@@ -1,0 +1,41 @@
+class_name HandlingTuning
+extends Resource
+## Per-mode handling parameters. Each car has one for Realistic and one for Arcade.
+
+@export_group("Tyres")
+@export var grip: float = 1.0
+@export var rear_grip_mult: float = 1.0
+@export var peak_slip_angle_deg: float = 7.0
+@export var slide_grip: float = 0.75
+@export var load_sensitivity: float = 0.15
+@export var kinetic_grip: float = 0.8
+@export var abs_enabled: bool = true
+@export var tcs_enabled: bool = false
+
+@export_group("Steering")
+@export var max_steer_deg: float = 30.0
+@export var steer_rate_deg: float = 120.0
+@export var high_speed_steer_factor: float = 0.4
+
+@export_group("Power")
+@export var power_mult: float = 1.0
+@export var final_drive_mult: float = 1.0
+@export var drag_mult: float = 1.0
+@export var downforce: float = 0.0
+@export var extra_gravity: float = 0.0
+
+@export_group("Body")
+@export_range(0.0, 1.0) var roll_reduction: float = 0.0
+@export var stability_assist: float = 0.0
+
+@export_group("Drift")
+@export var drift_enabled: bool = false
+@export var drift_min_speed: float = 10.0
+@export var drift_rear_grip: float = 0.5
+@export var drift_yaw_assist: float = 2.5
+@export var drift_max_angle_deg: float = 40.0
+@export var drift_speed_retention: float = 0.6
+@export var drift_exit_angle_deg: float = 6.0
+
+@export_group("Air")
+@export var air_control: float = 0.0

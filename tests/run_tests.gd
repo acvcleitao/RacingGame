@@ -1,0 +1,278 @@
+extends SceneTree
+## Headless automated tests for the vehicle simulation.
+## Run (after a one-time import):
+##   godot --headless --path . --import
+##   godot --headless --fixed-fps 120 --path . -s res://tests/run_tests.gd
+## Exit code 0 = all passed.
+
+const CAR := "res://data/cars/placeholder_coupe.tres"
+const TICK := 120
+
+var _failures: int = 0
+var _test_failed: bool = false
+var _passed: int = 0
+var _world: Node3D
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	print("=== RacingGame headless tests ===")
+	_begin("car data is valid"); _test_car_data(); _end()
+	_begin("car settles on its suspension"); await _test_settles(); _end()
+	_begin("realistic: accelerates straight, shifts up, weight moves rearward"); await _test_accelerates(); _end()
+	_begin("realistic: brakes to a stop, weight moves forward"); await _test_brakes(); _end()
+	_begin("realistic: steering right turns right"); await _test_turns_right(); _end()
+	_begin("reverse engages from standstill"); await _test_reverse(); _end()
+	_begin("manual gearbox shifts on request"); await _test_manual_shift(); _end()
+	_begin("both modes stable at top speed"); await _test_high_speed_stable(); _end()
+	_begin("arcade accelerates harder than realistic"); await _test_arcade_faster(); _end()
+	_begin("arcade handbrake drift engages and recovers"); await _test_arcade_drift(); _end()
+	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
+	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
+	print("=== %d passed, %d failed ===" % [_passed, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+# --- helpers ---------------------------------------------------------------------------------
+
+func _begin(test_name: String) -> void:
+	_test_failed = false
+	print("- " + test_name)
+
+
+func _end() -> void:
+	if _world:
+		_world.queue_free()
+		_world = null
+	if _test_failed:
+		_failures += 1
+		print("  FAIL")
+	else:
+		_passed += 1
+		print("  ok")
+
+
+func _check(cond: bool, msg: String) -> void:
+	if not cond:
+		_test_failed = true
+		print("  assertion failed: " + msg)
+
+
+func _spawn(mode: Vehicle.Mode) -> Vehicle:
+	_world = Node3D.new()
+	root.add_child(_world)
+	var ground := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4000, 2, 4000)
+	shape.shape = box
+	shape.position = Vector3(0, -1, 0)
+	ground.add_child(shape)
+	_world.add_child(ground)
+	var v := Vehicle.new()
+	v.spec = load(CAR)
+	v.mode = mode
+	v.position = Vector3(0, 0.6, 0)
+	_world.add_child(v)
+	return v
+
+
+func _steps(n: int) -> void:
+	for i in n:
+		await physics_frame
+
+
+func _drive(v: Vehicle, seconds: float, throttle: float, brake: float = 0.0, steer: float = 0.0, handbrake: float = 0.0) -> void:
+	v.throttle_input = throttle
+	v.brake_input = brake
+	v.steer_input = steer
+	v.handbrake_input = handbrake
+	await _steps(int(seconds * TICK))
+
+
+func _loads(v: Vehicle) -> Vector2:
+	return Vector2(v.wheels[0].load + v.wheels[1].load, v.wheels[2].load + v.wheels[3].load)
+
+
+func _finite(v: Vehicle) -> bool:
+	return v.global_position.is_finite() and v.linear_velocity.is_finite()
+
+
+# --- tests -------------------------------------------------------------------------------------
+
+func _test_car_data() -> void:
+	var spec: CarSpec = load(CAR)
+	_check(spec != null, "car spec loads")
+	if spec == null:
+		return
+	_check(spec.realistic != null and spec.arcade != null, "both handling tunings present")
+	_check(is_equal_approx(spec.torque_at(5000.0), 280.0), "torque curve lookup")
+	for i in range(1, spec.gear_ratios.size()):
+		_check(spec.gear_ratios[i] < spec.gear_ratios[i - 1], "gear ratios descend")
+
+
+func _test_settles() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(3 * TICK)
+	_check(v.grounded_count == 4, "all wheels grounded (got %d)" % v.grounded_count)
+	_check(v.linear_velocity.length() < 0.05, "at rest (speed %.3f)" % v.linear_velocity.length())
+	var l := _loads(v)
+	var weight := v.spec.mass * Vehicle.GRAVITY
+	_check(absf(l.x + l.y - weight) / weight < 0.05, "wheel loads carry the weight (%.0f vs %.0f)" % [l.x + l.y, weight])
+	var front := l.x / (l.x + l.y)
+	_check(absf(front - v.spec.weight_front) < 0.04, "front weight share %.2f ~ %.2f" % [front, v.spec.weight_front])
+	_check(v.global_transform.basis.y.y > 0.99, "body level")
+
+
+func _test_accelerates() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(TICK)
+	await _drive(v, 1.0, 1.0)
+	var l := _loads(v)
+	_check(l.y > l.x, "rear loaded under acceleration (front %.0f, rear %.0f)" % [l.x, l.y])
+	await _drive(v, 5.0, 1.0)
+	print("    speed after 6 s: %.1f km/h, gear %d" % [v.speed_kmh(), v.gear])
+	_check(v.speed_forward > 22.0, "reached > 80 km/h in 6 s")
+	_check(v.speed_forward < 45.0, "not unrealistically fast in 6 s")
+	_check(absf(v.global_position.x) < 1.5, "drove straight (x drift %.2f)" % v.global_position.x)
+	_check(v.gear >= 3, "automatic upshifted (gear %d)" % v.gear)
+
+
+func _test_brakes() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(TICK)
+	await _drive(v, 4.5, 1.0)
+	var start_speed := v.speed_forward
+	var start := v.global_position
+	await _drive(v, 0.3, 0.0, 1.0)
+	var l := _loads(v)
+	_check(l.x > l.y, "front loaded under braking (front %.0f, rear %.0f)" % [l.x, l.y])
+	await _drive(v, 5.0, 0.0, 1.0)
+	var dist := v.global_position.distance_to(start)
+	print("    stopped from %.1f km/h in %.1f m" % [start_speed * 3.6, dist])
+	_check(start_speed > 20.0, "reached braking test speed")
+	_check(absf(v.speed_forward) < 0.5 or v.gear == -1, "came to a stop")
+	_check(dist < start_speed * start_speed / (2.0 * 0.7 * Vehicle.GRAVITY) + 5.0, "stopping distance plausible")
+
+
+func _test_turns_right() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(TICK)
+	await _drive(v, 3.0, 0.6)
+	var x0 := v.global_position.x
+	await _drive(v, 2.0, 0.3, 0.0, 1.0)
+	var fwd := -v.global_transform.basis.z
+	_check(v.global_position.x - x0 > 5.0, "moved right (dx %.1f)" % (v.global_position.x - x0))
+	_check(fwd.x > 0.3, "heading turned right (fwd.x %.2f)" % fwd.x)
+	_check(v.global_transform.basis.y.y > 0.9, "stayed upright")
+
+
+func _test_reverse() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(TICK)
+	await _drive(v, 2.0, 0.0, 1.0)
+	_check(v.gear == -1, "reverse gear selected")
+	_check(v.speed_forward < -1.0, "moving backwards (%.2f m/s)" % v.speed_forward)
+
+
+func _test_manual_shift() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(TICK)
+	v.automatic = false
+	await _drive(v, 2.0, 1.0)
+	_check(v.gear == 1, "manual stays in 1st without input")
+	v.shift_up()
+	await _drive(v, 0.5, 1.0)
+	_check(v.gear == 2, "shift up to 2nd")
+	v.shift_down()
+	_check(v.gear == 1, "shift down to 1st")
+
+
+func _test_high_speed_stable() -> void:
+	for mode in [Vehicle.Mode.REALISTIC, Vehicle.Mode.ARCADE]:
+		var v := _spawn(mode)
+		await _steps(TICK)
+		await _drive(v, 20.0, 1.0)
+		var name := v.handling.mode_name()
+		print("    %s top speed after 20 s: %.0f km/h" % [name, v.speed_kmh()])
+		_check(_finite(v), name + ": physics values finite")
+		_check(v.global_transform.basis.y.y > 0.97, name + ": upright and level")
+		_check(absf(v.global_position.x) < 4.0, name + ": straight line (x %.2f)" % v.global_position.x)
+		_check(v.grounded_count == 4, name + ": all wheels on ground")
+		_world.queue_free()
+		_world = null
+		await _steps(2)
+
+
+func _test_arcade_faster() -> void:
+	var speeds := {}
+	for mode in [Vehicle.Mode.REALISTIC, Vehicle.Mode.ARCADE]:
+		var v := _spawn(mode)
+		await _steps(TICK)
+		await _drive(v, 6.0, 1.0)
+		speeds[mode] = v.speed_forward
+		_world.queue_free()
+		_world = null
+		await _steps(2)
+	print("    6 s: realistic %.0f km/h, arcade %.0f km/h" % [speeds[Vehicle.Mode.REALISTIC] * 3.6, speeds[Vehicle.Mode.ARCADE] * 3.6])
+	_check(speeds[Vehicle.Mode.ARCADE] > speeds[Vehicle.Mode.REALISTIC] * 1.1, "arcade at least 10% faster")
+
+
+func _test_arcade_drift() -> void:
+	var v := _spawn(Vehicle.Mode.ARCADE)
+	await _steps(TICK)
+	await _drive(v, 3.0, 1.0)
+	var entry_speed := v.speed_forward
+	var drifted := false
+	var max_beta := 0.0
+	v.steer_input = 1.0
+	v.handbrake_input = 1.0
+	v.throttle_input = 0.6
+	for i in int(0.5 * TICK):
+		await physics_frame
+		drifted = drifted or v.handling.is_drifting
+		max_beta = maxf(max_beta, absf(v.body_slip_angle()))
+	v.handbrake_input = 0.0
+	v.throttle_input = 1.0
+	for i in int(1.5 * TICK):
+		await physics_frame
+		drifted = drifted or v.handling.is_drifting
+		max_beta = maxf(max_beta, absf(v.body_slip_angle()))
+	var mid_speed := v.linear_velocity.length()
+	await _drive(v, 3.0, 0.7, 0.0, 0.0)
+	print("    entry %.0f km/h, drift angle max %.0f°, speed in drift %.0f km/h, final angle %.0f°" % [
+		entry_speed * 3.6, rad_to_deg(max_beta), mid_speed * 3.6, rad_to_deg(v.body_slip_angle())])
+	_check(drifted, "drift state engaged")
+	_check(max_beta > deg_to_rad(15.0), "car slid sideways (> 15°)")
+	_check(max_beta < deg_to_rad(80.0), "did not spin out")
+	_check(mid_speed > entry_speed * 0.55, "kept speed while drifting")
+	_check(not v.handling.is_drifting, "drift ended after straightening")
+	_check(absf(v.body_slip_angle()) < deg_to_rad(10.0), "recovered to straight line")
+	_check(v.global_transform.basis.y.y > 0.9, "stayed upright")
+
+
+func _test_realistic_no_drift() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(TICK)
+	await _drive(v, 3.0, 1.0)
+	var drifted := false
+	v.steer_input = 1.0
+	v.handbrake_input = 1.0
+	for i in TICK:
+		await physics_frame
+		drifted = drifted or v.handling.is_drifting
+	_check(not drifted, "realistic mode has no drift assist")
+	_check(_finite(v), "physics values finite")
+
+
+func _test_mode_switch() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(2)
+	_check(v.handling is RealisticHandling, "starts realistic")
+	v.toggle_mode()
+	_check(v.handling is ArcadeHandling and v.tuning == v.spec.arcade, "switched to arcade")
+	v.toggle_mode()
+	_check(v.handling is RealisticHandling and v.tuning == v.spec.realistic, "back to realistic")

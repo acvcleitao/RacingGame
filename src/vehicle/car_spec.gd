@@ -1,0 +1,79 @@
+class_name CarSpec
+extends Resource
+## Data definition of a car. Shared by both driving modes; mode-specific handling lives in the tunings.
+
+enum Drivetrain { FF, FR, MR, AWD }
+
+@export var display_name: String = "Car"
+
+@export_group("Chassis")
+@export var mass: float = 1200.0
+@export var wheelbase: float = 2.5
+@export var track_width: float = 1.5
+@export var wheel_radius: float = 0.32
+@export var weight_front: float = 0.53
+@export var cg_height: float = 0.25
+@export var body_size: Vector3 = Vector3(1.75, 0.6, 4.2)
+@export var body_color: Color = Color(0.9, 0.1, 0.25)
+
+@export_group("Suspension")
+@export var mount_height: float = 0.3
+@export var rest_length: float = 0.25
+@export var spring_front: float = 30000.0
+@export var spring_rear: float = 28000.0
+@export var damper: float = 2400.0
+@export var anti_roll_front: float = 9000.0
+@export var anti_roll_rear: float = 6000.0
+
+@export_group("Engine")
+@export var torque_curve: PackedVector2Array = PackedVector2Array([
+	Vector2(1000, 180), Vector2(3000, 240), Vector2(5000, 280), Vector2(6500, 265), Vector2(7500, 230)])
+@export var idle_rpm: float = 900.0
+@export var redline_rpm: float = 7500.0
+@export var engine_braking: float = 0.12
+
+@export_group("Gearbox")
+@export var gear_ratios: PackedFloat32Array = PackedFloat32Array([3.3, 2.1, 1.5, 1.15, 0.92])
+@export var reverse_ratio: float = 3.2
+@export var final_drive: float = 4.1
+@export var shift_time: float = 0.25
+@export var drivetrain: Drivetrain = Drivetrain.FR
+@export var awd_front_split: float = 0.4
+@export var drivetrain_efficiency: float = 0.85
+
+@export_group("Brakes")
+@export var brake_force: float = 16000.0
+@export var brake_bias_front: float = 0.65
+@export var handbrake_force: float = 7000.0
+
+@export_group("Aero")
+@export var drag: float = 0.38
+@export var rolling_resistance: float = 0.015
+
+@export_group("Handling")
+@export var realistic: HandlingTuning
+@export var arcade: HandlingTuning
+
+
+func torque_at(rpm: float) -> float:
+	var pts := torque_curve
+	if pts.is_empty():
+		return 0.0
+	if rpm <= pts[0].x:
+		return pts[0].y
+	for i in range(1, pts.size()):
+		if rpm <= pts[i].x:
+			var a := pts[i - 1]
+			var b := pts[i]
+			return lerpf(a.y, b.y, (rpm - a.x) / (b.x - a.x))
+	return pts[pts.size() - 1].y
+
+
+func front_drive_share() -> float:
+	match drivetrain:
+		Drivetrain.FF:
+			return 1.0
+		Drivetrain.AWD:
+			return awd_front_split
+		_:
+			return 0.0
