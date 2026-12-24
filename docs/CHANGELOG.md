@@ -4,7 +4,24 @@ _Last updated: 2026-12-24_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
-## 2026-12-24
+## 2026-12-24 — First playable prototype
+
+### Fixed
+- Car accelerated far too slowly and topped out around 110 km/h: Godot's default body damping was acting as hidden extra drag. Now disabled for cars; our own drag model applies.
+- Car stayed stuck in 1st gear in a permanent wheelspin: wheelspin now raises engine revs (so the gearbox shifts up), and grip fades gradually instead of dropping at once.
+- Car crept slowly when standing still: added a parking hold.
+- Arcade drift didn't end after straightening the steering: drift now steers toward an angle chosen by your steering, and rear grip returns as you centre it.
+- Visuals: wheels were hidden inside the body; road colours were washed out; fog hid the sky; speed and gear readouts overlapped.
+
+### Changed
+- Placeholder car slightly narrower body / wider track so the wheels show.
+- Telemetry shows "Forward speed" and "Drift angle".
+
+### Technical
+- All 12 automated tests pass; braking test now measures true stopping distance.
+- Rendering verified with screenshots on the dev machine (Vulkan, Forward+).
+
+## 2026-12-24 — Initial setup
 
 ### Added
 - Driving prototype (work in progress): one placeholder low-poly coupe driven on a procedurally built test area (road loop with kerbs, start gantry, skid pad, cone slalom, two jump ramps, trees).

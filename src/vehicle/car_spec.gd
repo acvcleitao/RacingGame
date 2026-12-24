@@ -9,11 +9,11 @@ enum Drivetrain { FF, FR, MR, AWD }
 @export_group("Chassis")
 @export var mass: float = 1200.0
 @export var wheelbase: float = 2.5
-@export var track_width: float = 1.5
+@export var track_width: float = 1.62
 @export var wheel_radius: float = 0.32
 @export var weight_front: float = 0.53
 @export var cg_height: float = 0.25
-@export var body_size: Vector3 = Vector3(1.75, 0.6, 4.2)
+@export var body_size: Vector3 = Vector3(1.7, 0.6, 4.2)
 @export var body_color: Color = Color(0.9, 0.1, 0.25)
 
 @export_group("Suspension")

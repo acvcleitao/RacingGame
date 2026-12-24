@@ -29,12 +29,17 @@ var _help: Label
 
 
 func _ready() -> void:
-	_speed = _label(64, Vector2(-260, -150), Control.PRESET_BOTTOM_RIGHT)
-	_gear = _label(40, Vector2(-80, -150), Control.PRESET_BOTTOM_RIGHT)
+	_speed = _label(60, Vector2(-440, -140), Control.PRESET_BOTTOM_RIGHT)
+	_speed.size = Vector2(320, 80)
+	_speed.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_gear = _label(60, Vector2(-110, -140), Control.PRESET_BOTTOM_RIGHT)
+	_gear.size = Vector2(80, 80)
+	_gear.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_gear.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1))
 	_rpm_bar = ProgressBar.new()
 	_rpm_bar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	_rpm_bar.position = Vector2(-270, -60)
-	_rpm_bar.size = Vector2(250, 20)
+	_rpm_bar.position = Vector2(-440, -50)
+	_rpm_bar.size = Vector2(410, 18)
 	_rpm_bar.show_percentage = false
 	add_child(_rpm_bar)
 	_info = _label(20, Vector2(20, 16), Control.PRESET_TOP_LEFT)
@@ -42,7 +47,7 @@ func _ready() -> void:
 	_drift.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1))
 	_telemetry = _label(15, Vector2(-430, 16), Control.PRESET_TOP_RIGHT)
 	_telemetry.visible = false
-	_help = _label(15, Vector2(20, -290), Control.PRESET_BOTTOM_LEFT)
+	_help = _label(14, Vector2(20, -270), Control.PRESET_BOTTOM_LEFT)
 	_help.text = HELP_TEXT
 
 
@@ -82,7 +87,7 @@ func _process(_delta: float) -> void:
 
 
 func _telemetry_text(v: Vehicle) -> String:
-	var s := "TELEMETRY\nRPM %5d   Speed %5.1f m/s   Slip angle %5.1f°\n" % [
+	var s := "TELEMETRY\nRPM %5d   Forward speed %5.1f m/s   Drift angle %5.1f°\n" % [
 		int(v.rpm), v.speed_forward, rad_to_deg(v.body_slip_angle())]
 	s += "Wheel   Load(N)  Slip°   Long(N)  Lat(N)  State\n"
 	for w in v.wheels:

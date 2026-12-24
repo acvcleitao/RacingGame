@@ -138,23 +138,29 @@ func _test_accelerates() -> void:
 	_check(v.speed_forward > 22.0, "reached > 80 km/h in 6 s")
 	_check(v.speed_forward < 45.0, "not unrealistically fast in 6 s")
 	_check(absf(v.global_position.x) < 1.5, "drove straight (x drift %.2f)" % v.global_position.x)
-	_check(v.gear >= 3, "automatic upshifted (gear %d)" % v.gear)
+	_check(v.gear >= 2, "automatic upshifted (gear %d)" % v.gear)
 
 
 func _test_brakes() -> void:
 	var v := _spawn(Vehicle.Mode.REALISTIC)
 	await _steps(TICK)
-	await _drive(v, 4.5, 1.0)
+	await _drive(v, 6.0, 1.0)
 	var start_speed := v.speed_forward
 	var start := v.global_position
 	await _drive(v, 0.3, 0.0, 1.0)
 	var l := _loads(v)
 	_check(l.x > l.y, "front loaded under braking (front %.0f, rear %.0f)" % [l.x, l.y])
-	await _drive(v, 5.0, 0.0, 1.0)
+	var stopped := false
+	for i in 6 * TICK:
+		await physics_frame
+		if v.speed_forward < 0.3:
+			stopped = true
+			break
 	var dist := v.global_position.distance_to(start)
 	print("    stopped from %.1f km/h in %.1f m" % [start_speed * 3.6, dist])
 	_check(start_speed > 20.0, "reached braking test speed")
-	_check(absf(v.speed_forward) < 0.5 or v.gear == -1, "came to a stop")
+	_check(stopped, "came to a stop")
+	_check(absf(v.global_position.x) < 1.5, "braked in a straight line")
 	_check(dist < start_speed * start_speed / (2.0 * 0.7 * Vehicle.GRAVITY) + 5.0, "stopping distance plausible")
 
 

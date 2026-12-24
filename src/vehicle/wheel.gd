@@ -21,6 +21,7 @@ var slip_angle: float = 0.0
 var long_force: float = 0.0
 var lat_force: float = 0.0
 var spinning: bool = false
+var spin_excess: float = 0.0
 var sliding: bool = false
 var spin_angle: float = 0.0
 var visual: Node3D

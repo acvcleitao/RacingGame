@@ -11,9 +11,9 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | # | Milestone | Status |
 |---|---|---|
 | M0 | Project Foundation | Awaiting Validation |
-| M1 | Technical Foundation | Not Started |
-| M2 | Driving Prototype | Not Started |
-| M3 | Two Handling Models | Not Started |
+| M1 | Technical Foundation | Awaiting Validation |
+| M2 | Driving Prototype | Awaiting Validation |
+| M3 | Two Handling Models | In Progress |
 | M4 | Tracks and Timing | Not Started |
 | M5 | Racing and AI Opponents | Not Started |
 | M6 | Vertical Slice | Not Started |
@@ -41,7 +41,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** engine project committed; a build that opens a test scene with a placeholder car-shaped object; "how to run" instructions in README.
 - **Dependencies:** M0; decisions D-OPEN-01 (engine) and D-OPEN-02 (platforms).
 - **Completion criteria:** director runs the build on their machine successfully; automated tests run in the dev environment.
-- **Status:** Not Started.
+- **Status:** Awaiting Validation — project, inputs, tests and run instructions done; waiting for the director to run it (M1-06). Standalone export (M1-07) still to do.
 
 ## M2 — Driving Prototype
 
@@ -50,7 +50,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** one placeholder car drivable on a test ground plane with a few corners/obstacles.
 - **Dependencies:** M1.
 - **Completion criteria:** car accelerates, brakes, steers, shifts gears and responds to weight transfer believably; stable at all speeds; director play-tests and approves the baseline feel.
-- **Status:** Not Started.
+- **Status:** Awaiting Validation — prototype built and passing automated tests; needs director play-test.
 
 ## M3 — Two Handling Models
 
@@ -59,7 +59,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** same car drivable in both modes, switchable in the test scene.
 - **Dependencies:** M2.
 - **Completion criteria:** director confirms each mode matches its intent (Realistic: grounded, traction/braking matter; Arcade: fast, forgiving, satisfying drifts).
-- **Status:** Not Started.
+- **Status:** In Progress — both handling models and mode switch built; tuning panel and assist options remain; needs director approval of feel.
 
 ## M4 — Tracks and Timing
 

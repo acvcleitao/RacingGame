@@ -36,6 +36,7 @@ var yaw_inertia: float = 2000.0
 
 var wheels: Array[Wheel] = []
 var _steer_angle: float = 0.0
+var _since_shift: float = 0.0
 var _body_visual: Node3D
 
 
@@ -49,6 +50,10 @@ func _ready() -> void:
 	var size := spec.body_size
 	yaw_inertia = spec.mass / 12.0 * (size.x * size.x + size.z * size.z)
 	can_sleep = false
+	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	linear_damp = 0.0
+	angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
+	angular_damp = 0.05
 	continuous_cd = true
 	_build_collision()
 	_build_wheels()
@@ -196,27 +201,38 @@ func _update_drivetrain(delta: float) -> float:
 	var engine_rpm := wheel_rpm * total_ratio
 	var clutch_rpm := spec.idle_rpm + eff_throttle * (0.45 * spec.redline_rpm - spec.idle_rpm)
 	var target_rpm := maxf(engine_rpm, clutch_rpm)
+	if eff_throttle > 0.05:
+		var excess := 0.0
+		var front_share := spec.front_drive_share()
+		for w in wheels:
+			var share := front_share if w.is_front else 1.0 - front_share
+			if share > 0.0:
+				excess = maxf(excess, w.spin_excess)
+		target_rpm += clampf(excess * 1.8, 0.0, 1.0) * (spec.redline_rpm - target_rpm)
 	if shift_timer > 0.0:
 		target_rpm = maxf(target_rpm, spec.idle_rpm)
 	rpm = lerpf(rpm, minf(target_rpm, spec.redline_rpm * 1.02), 1.0 - exp(-delta * 20.0))
+	_since_shift += delta
 
 	if automatic and gear >= 1 and shift_timer <= 0.0:
 		var n := spec.gear_ratios.size()
-		if engine_rpm > spec.redline_rpm * 0.93 and gear < n:
+		if rpm > spec.redline_rpm * 0.93 and gear < n:
 			gear += 1
 			shift_timer = spec.shift_time
-		elif gear > 1:
+			_since_shift = 0.0
+		elif gear > 1 and _since_shift > 1.0:
 			var down_rpm := engine_rpm * spec.gear_ratios[gear - 2] / spec.gear_ratios[gear - 1]
-			if engine_rpm < spec.redline_rpm * 0.5 and down_rpm < spec.redline_rpm * 0.8:
+			if rpm < spec.redline_rpm * 0.45 and down_rpm < spec.redline_rpm * 0.8:
 				gear -= 1
 				shift_timer = spec.shift_time * 0.6
+				_since_shift = 0.0
 
 	if gear == 0 or shift_timer > 0.0:
 		return 0.0
 	var force := 0.0
 	if eff_throttle > 0.02:
 		var torque := spec.torque_at(rpm) * eff_throttle * tuning.power_mult
-		if engine_rpm >= spec.redline_rpm:
+		if rpm >= spec.redline_rpm:
 			torque = 0.0
 		force = torque * total_ratio * spec.drivetrain_efficiency / spec.wheel_radius
 		if gear == -1:
@@ -257,17 +273,24 @@ func _apply_tyre(w: Wheel, delta: float, drive_force: float, com: Vector3, up: V
 	if absf(vx) > 0.1:
 		fx_req -= signf(vx) * spec.rolling_resistance * w.load
 
+	if eff_throttle < 0.05 and brake <= 0.0 and absf(vx) < 0.5:
+		var hold := 0.05 * w.load
+		fx_req += clampf(-vx * spec.mass * 0.125 / delta, -hold, hold)
+
 	var ratio := absf(fx_req) / maxf(max_f, 1.0)
 	var fx: float
 	var lat_avail: float
 	if ratio <= 1.0:
 		fx = fx_req
 		lat_avail = max_f * sqrt(maxf(0.0, 1.0 - 0.9 * ratio * ratio))
-		w.spinning = false
+		w.spin_excess = 0.0
 	else:
-		fx = signf(fx_req) * max_f * tuning.kinetic_grip
-		lat_avail = max_f * sqrt(1.0 - tuning.kinetic_grip * tuning.kinetic_grip) * 0.7
-		w.spinning = true
+		var t := clampf((ratio - 1.0) / 0.6, 0.0, 1.0)
+		fx = signf(fx_req) * max_f * lerpf(1.0, tuning.kinetic_grip, t)
+		var slide_lat := sqrt(1.0 - tuning.kinetic_grip * tuning.kinetic_grip) * 0.7
+		lat_avail = max_f * lerpf(sqrt(0.1), slide_lat, t)
+		w.spin_excess = minf(ratio - 1.0, 1.0)
+	w.spinning = w.spin_excess > 0.1
 
 	var alpha := atan2(vy, maxf(absf(vx), 3.0))
 	w.slip_angle = alpha

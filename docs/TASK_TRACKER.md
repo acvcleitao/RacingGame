@@ -31,15 +31,17 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M2-01 | Raycast suspension with anti-roll bars | In Progress | M1-02 | Implemented; car creeps slightly at rest |
-| M2-02 | Tyre model (slip curve, friction circle, load sensitivity) | In Progress | M2-01 | Implemented |
-| M2-03 | Engine, gearbox (auto/manual), reverse, brakes, handbrake | In Progress | M2-02 | Acceleration too weak; auto upshift not triggering |
+| M2-01 | Raycast suspension with anti-roll bars | In Progress | M1-02 | Implemented + tested; awaiting play-test |
+| M2-02 | Tyre model (slip curve, friction circle, load sensitivity, progressive wheelspin) | In Progress | M2-01 | Implemented + tested; awaiting play-test |
+| M2-03 | Engine, gearbox (auto/manual), reverse, brakes, handbrake | In Progress | M2-02 | Implemented + tested (acceleration, braking, reverse, shifting) |
 | M2-04 | Aerodynamic drag / downforce | In Progress | M2-02 | Implemented |
 | M2-05 | Chase + bumper camera | In Progress | M1-02 | Implemented, needs play-test |
 | M2-06 | HUD and telemetry overlay | In Progress | M2-03 | Implemented, needs play-test |
 | M2-07 | Prototype test area (road loop, skid pad, slalom, ramps) | In Progress | M1-02 | Implemented, needs play-test |
 | M2-08 | Reset car | In Progress | M2-07 | Implemented |
 | M2-09 | Director play-test of baseline feel | Not Started | M2-01..08 | Completion criterion for M2 |
+| M2-10 | Fix: engine default damping slowed the car | Completed | M2-03 | Found via tests; car now reaches expected speeds |
+| M2-11 | Fix: parking hold so the car doesn't creep at rest | Completed | M2-02 | |
 
 ## M3 — Two Handling Models
 
@@ -48,7 +50,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M3-01 | HandlingModel strategy + per-mode tuning data | In Progress | M2-02 | Implemented |
 | M3-02 | Realistic handling profile | In Progress | M3-01 | Implemented |
 | M3-03 | Arcade profile: grip, power, stability assist, air control | In Progress | M3-01 | Implemented |
-| M3-04 | Arcade drift system | In Progress | M3-03 | Drift starts, but car doesn't straighten out fully afterwards |
+| M3-04 | Arcade drift system | In Progress | M3-03 | Implemented + tested; steering sets drift angle, centring straightens |
 | M3-05 | In-game mode switch (Tab) | In Progress | M3-01 | Implemented |
 | M3-06 | In-game tuning panel for fast iteration | Not Started | M3-01 | |
 | M3-07 | Driving assists options (ABS/TCS toggles in menu) | Not Started | M3-02 | Currently fixed in tuning data |

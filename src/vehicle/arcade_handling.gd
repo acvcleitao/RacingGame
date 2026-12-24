@@ -3,6 +3,8 @@ extends HandlingModel
 ## Exaggerated, forgiving handling: drift system, stability assist, extra grip/downforce, air control.
 
 var _exit_timer: float = 0.0
+var _prev_beta: float = 0.0
+var _drift_intensity: float = 0.0
 
 
 func mode_name() -> String:
@@ -12,11 +14,12 @@ func mode_name() -> String:
 func lateral_grip_mult(wheel: Wheel) -> float:
 	var m := super.lateral_grip_mult(wheel)
 	if is_drifting and not wheel.is_front:
-		m *= tuning.drift_rear_grip
+		m *= lerpf(1.0, tuning.drift_rear_grip, _drift_intensity)
 	return m
 
 
 func pre_step(v: Vehicle, delta: float) -> void:
+	_drift_intensity = clampf(absf(v.steer_input) * 1.5 + v.handbrake_input, 0.0, 1.0)
 	if not tuning.drift_enabled:
 		is_drifting = false
 		return
@@ -40,7 +43,7 @@ func pre_step(v: Vehicle, delta: float) -> void:
 			_exit_timer = 0.0
 
 
-func post_step(v: Vehicle, _delta: float) -> void:
+func post_step(v: Vehicle, delta: float) -> void:
 	var basis := v.global_transform.basis
 	var up := basis.y
 	var inertia := v.yaw_inertia
@@ -52,12 +55,12 @@ func post_step(v: Vehicle, _delta: float) -> void:
 		return
 
 	var beta := v.body_slip_angle()
+	var beta_rate := (beta - _prev_beta) / delta
+	_prev_beta = beta
 	if is_drifting:
-		var accel := -v.steer_input * tuning.drift_yaw_assist
 		var max_beta := deg_to_rad(tuning.drift_max_angle_deg)
-		if absf(beta) > max_beta:
-			accel += -signf(beta) * (absf(beta) - max_beta) * 25.0
-			accel += -v.angular_velocity.dot(up) * 3.0
+		var target := -v.steer_input * max_beta
+		var accel := (target - beta) * tuning.drift_yaw_assist * 8.0 - beta_rate * tuning.drift_yaw_assist * 2.0
 		v.apply_torque(up * accel * inertia)
 		var vel := v.linear_velocity
 		var flat := vel - up * vel.dot(up)

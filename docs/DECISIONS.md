@@ -63,6 +63,14 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Alternatives:** Godot default 60 Hz.
 - **Consequences:** slightly more CPU per car; revisit when many AI cars are on track.
 
+## D-008 — Arcade drift is steered by a target drift angle
+- **Date:** 2026-12-24 · **Decided by:** Claude (implementation; feel to be validated by director)
+- **Decision:** while drifting in Arcade mode, steering input sets the target drift angle (full lock = maximum angle, centred = straighten out). An assist turns the car toward that angle, and rear grip returns as steering is centred.
+- **Context:** the first version let drifts continue indefinitely at a large angle even with the steering centred.
+- **Reasoning:** predictable, controllable drifts suit "accessible handling" and "aggressive drifting" in the brief.
+- **Alternatives:** purely physics-driven drifting with reduced rear grip (hard to control with a keyboard); fixed-angle scripted drifts (less expressive).
+- **Consequences:** drift feel is mostly controlled by tuning values (`drift_yaw_assist`, `drift_max_angle_deg`, `drift_rear_grip`), which can be adjusted after play-tests.
+
 ---
 
 ## Open decisions
