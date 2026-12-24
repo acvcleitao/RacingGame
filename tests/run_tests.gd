@@ -32,6 +32,7 @@ func _run() -> void:
 	_begin("arcade handbrake drift engages and recovers"); await _test_arcade_drift(); _end()
 	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
 	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
+	_begin("keyboard steering taps never spin the car (both modes, 40-130 km/h)"); await _test_keyboard_taps(); _end()
 	print("=== %d passed, %d failed ===" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -282,3 +283,35 @@ func _test_mode_switch() -> void:
 	_check(v.handling is ArcadeHandling and v.tuning == v.spec.arcade, "switched to arcade")
 	v.toggle_mode()
 	_check(v.handling is RealisticHandling and v.tuning == v.spec.realistic, "back to realistic")
+
+
+## Regression for director report "car goes out of control above 40 km/h": full digital steering
+## (keyboard) with and without throttle must not make the car spin or keep sliding.
+func _test_keyboard_taps() -> void:
+	for mode in [Vehicle.Mode.REALISTIC, Vehicle.Mode.ARCADE]:
+		for kmh in [40.0, 70.0, 100.0, 130.0]:
+			for throttle in [0.0, 1.0]:
+				for hold in [0.3, 1.0]:
+					var v := _spawn(mode)
+					await _steps(TICK / 2)
+					v.throttle_input = 1.0
+					var n := 0
+					while v.speed_kmh() < kmh and n < 30 * TICK:
+						await physics_frame
+						n += 1
+					v.throttle_input = throttle
+					v.steer_input = 1.0
+					var max_beta := 0.0
+					for i in int(hold * TICK):
+						await physics_frame
+						max_beta = maxf(max_beta, absf(v.body_slip_angle()))
+					v.steer_input = 0.0
+					for i in 2 * TICK:
+						await physics_frame
+						max_beta = maxf(max_beta, absf(v.body_slip_angle()))
+					var label := "%s %d km/h throttle %.0f hold %.1fs" % [v.handling.mode_name(), kmh, throttle, hold]
+					_check(max_beta < deg_to_rad(15.0), label + ": max slide %.1f° (< 15°)" % rad_to_deg(max_beta))
+					_check(absf(v.body_slip_angle()) < deg_to_rad(3.0), label + ": straightened out")
+					_world.queue_free()
+					_world = null
+					await _steps(1)

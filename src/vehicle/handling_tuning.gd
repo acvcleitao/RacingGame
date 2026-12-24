@@ -16,6 +16,7 @@ extends Resource
 @export var max_steer_deg: float = 30.0
 @export var steer_rate_deg: float = 120.0
 @export var high_speed_steer_factor: float = 0.4
+@export var steer_grip_limit: float = 1.15
 
 @export_group("Power")
 @export var power_mult: float = 1.0

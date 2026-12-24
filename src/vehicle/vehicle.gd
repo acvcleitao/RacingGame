@@ -158,7 +158,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_steering(delta: float) -> void:
-	var target := -steer_input * handling.steer_limit(linear_velocity.length())
+	var target := -steer_input * handling.steer_limit(self, linear_velocity.length())
 	var rate := deg_to_rad(tuning.steer_rate_deg) * delta
 	_steer_angle = move_toward(_steer_angle, target, rate)
 	wheels[0].steer_angle = _steer_angle
@@ -263,8 +263,11 @@ func _apply_tyre(w: Wheel, delta: float, drive_force: float, com: Vector3, up: V
 	if not w.is_front:
 		brake += handbrake_input * spec.handbrake_force * 0.5
 	var fx_req := drive_force
-	if tuning.tcs_enabled and absf(fx_req) > max_f * 0.95:
-		fx_req = signf(fx_req) * max_f * 0.95
+	if tuning.tcs_enabled and max_f > 1.0:
+		var lat_use := clampf(absf(w.lat_force) / max_f, 0.0, 1.0)
+		var cap := max_f * 0.95 * sqrt(maxf(0.1, 1.0 - lat_use * lat_use))
+		if absf(fx_req) > cap:
+			fx_req = signf(fx_req) * cap
 	if brake > 0.0:
 		if absf(vx) > 0.5:
 			fx_req -= signf(vx) * brake

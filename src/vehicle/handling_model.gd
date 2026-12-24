@@ -15,9 +15,17 @@ func mode_name() -> String:
 	return "Base"
 
 
-func steer_limit(speed: float) -> float:
+## Steering lock for the current speed. With steer_grip_limit > 0 the lock is capped near the
+## angle that gives maximum cornering grip, so a full keyboard press doesn't overwhelm the tyres.
+func steer_limit(v: Vehicle, speed: float) -> float:
 	var t := clampf(speed / 55.0, 0.0, 1.0)
-	return deg_to_rad(tuning.max_steer_deg) * lerpf(1.0, tuning.high_speed_steer_factor, t)
+	var lock := deg_to_rad(tuning.max_steer_deg) * lerpf(1.0, tuning.high_speed_steer_factor, t)
+	if tuning.steer_grip_limit > 0.0 and speed > 3.0:
+		var lat_acc := Vehicle.GRAVITY * tuning.grip
+		var geometric := atan(v.spec.wheelbase * lat_acc / (speed * speed))
+		var useful := (geometric + deg_to_rad(tuning.peak_slip_angle_deg)) * tuning.steer_grip_limit
+		lock = minf(lock, useful)
+	return lock
 
 
 func lateral_grip_mult(wheel: Wheel) -> float:

@@ -29,7 +29,7 @@ func pre_step(v: Vehicle, delta: float) -> void:
 		_exit_timer = 0.0
 		if speed > tuning.drift_min_speed and v.grounded_count >= 2:
 			var flick := v.handbrake_input > 0.5 and absf(v.steer_input) > 0.2
-			var power_slide := beta > deg_to_rad(12.0) and v.eff_throttle > 0.5
+			var power_slide := beta > deg_to_rad(20.0) and v.eff_throttle > 0.5 and absf(v.steer_input) > 0.3
 			if flick or power_slide:
 				is_drifting = true
 	else:
@@ -84,3 +84,10 @@ func _air_control(v: Vehicle, basis: Basis) -> void:
 	var level_axis := basis.y.cross(Vector3.UP)
 	torque += level_axis * 4.0 - v.angular_velocity * 1.5
 	v.apply_torque(torque * inertia)
+
+
+func steer_limit(v: Vehicle, speed: float) -> float:
+	if is_drifting:
+		var t := clampf(speed / 55.0, 0.0, 1.0)
+		return deg_to_rad(tuning.max_steer_deg) * lerpf(1.0, tuning.high_speed_steer_factor, t)
+	return super.steer_limit(v, speed)
