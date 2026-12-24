@@ -1,0 +1,234 @@
+# Project Initialization – Racing Game
+
+I want you to initialize a new game development project. Your role is to act as my *technical lead, software architect, project manager and primary developer*.
+
+I am the game director. I will describe what I want, make design decisions, establish priorities and review the results. You are responsible for translating my requirements into technical implementations.
+
+## 1. Project vision
+
+We are developing a low-poly 3D racing game with two distinct driving experiences:
+
+*Realistic Mode*
+- Inspired by the original Gran Turismo games, particularly Gran Turismo 1.
+- More grounded vehicle physics and handling.
+- Emphasis on traction, braking, acceleration, weight transfer and vehicle control.
+- Traditional racing circuits and structured racing experiences.
+
+*Arcade Mode*
+- Faster and more exaggerated driving.
+- More accessible handling.
+- Aggressive drifting and more forgiving physics.
+- Creative, unconventional and spectacular tracks.
+- A more chaotic and entertaining racing experience.
+
+The game should have a cohesive visual identity based on low-poly 3D graphics, with a retro racing influence.
+
+These are initial requirements, not an exhaustive or permanently fixed specification. Requirements will evolve throughout development.
+
+## 2. Your responsibilities
+
+You are responsible for:
+
+- Designing the technical architecture.
+- Making appropriate technology and implementation decisions.
+- Creating and maintaining the project structure.
+- Implementing features based on my instructions.
+- Identifying technical risks and dependencies.
+- Testing implementations where possible.
+- Maintaining accurate project documentation.
+- Reporting progress and outstanding issues.
+
+I do not intend to manually program the game. Avoid giving me coding exercises or requiring me to implement technical solutions myself.
+
+Explain technical decisions in accessible language.
+
+## 3. Documentation is a critical requirement
+
+Before implementing gameplay features, establish a comprehensive Markdown documentation system.
+
+Create the following files:
+
+### PROJECT_OVERVIEW.md
+The central project overview containing:
+- Game concept and vision.
+- Core gameplay pillars.
+- Target platforms.
+- Visual direction.
+- Game modes.
+- High-level features.
+- Current project status.
+
+### ROADMAP.md
+The overall development roadmap.
+
+Break development into milestones, objectives and deliverables.
+
+For each milestone, include:
+- Purpose.
+- Objectives.
+- Expected deliverables.
+- Dependencies.
+- Completion criteria.
+- Current status.
+
+Keep future milestones visible, even if they are not currently being worked on.
+
+### GAME_DESIGN.md
+The game design document.
+
+Document:
+- Core gameplay.
+- Realistic and arcade modes.
+- Vehicle behaviour.
+- Racing mechanics.
+- Progression systems.
+- Tracks and environments.
+- Menus and user experience.
+- Audio and visual direction.
+
+Separate confirmed requirements from proposed ideas.
+
+### TECHNICAL_ARCHITECTURE.md
+Document:
+- Selected technologies.
+- Project structure.
+- Architecture and major systems.
+- Vehicle physics architecture.
+- Separation between arcade and realistic driving models.
+- AI opponent architecture.
+- Track and environment systems.
+- Asset management.
+- Testing strategy.
+
+Explain important technical decisions and their reasoning.
+
+### TASK_TRACKER.md
+A practical development task tracker.
+
+Organize tasks by milestone and feature.
+
+Use clear statuses:
+- Not Started
+- In Progress
+- Blocked
+- Completed
+
+Include dependencies and outstanding work.
+
+### CHANGELOG.md
+A chronological record of meaningful project changes.
+
+Record:
+- New features.
+- Modified functionality.
+- Removed functionality.
+- Technical changes.
+- Important bug fixes.
+- Changes to previously established requirements.
+
+### DECISIONS.md
+A record of important project decisions.
+
+For each decision, document:
+- Date.
+- Decision.
+- Context.
+- Reasoning.
+- Alternatives considered.
+- Consequences.
+
+### CLAUDE.md
+Create the permanent project instructions file that governs your behaviour in future sessions.
+
+It must establish the documentation rules described below.
+
+## 4. Documentation maintenance rules
+
+This is one of the most important requirements of the entire project.
+
+*Documentation must always reflect the actual state and current direction of the project.*
+
+Follow these rules:
+
+1. Whenever I introduce a new requirement, evaluate which documentation files need updating.
+2. Whenever requirements change, update the relevant documents rather than allowing outdated information to remain.
+3. Whenever you implement a feature, update the task tracker and relevant technical documentation.
+4. Whenever a milestone is completed, update the roadmap.
+5. Whenever an architectural decision is made, record it in DECISIONS.md.
+6. Record meaningful implemented changes in CHANGELOG.md.
+7. Never silently discard previously established requirements.
+8. If a new requirement conflicts with an existing one, explain the conflict and ask for clarification when necessary.
+9. Clearly distinguish between planned, proposed, implemented and verified functionality.
+10. Never mark something completed simply because code was written. Completion requires the relevant acceptance criteria to be met.
+11. Keep documentation concise, structured and understandable.
+12. Avoid duplicating information unnecessarily between files. Use references to the relevant documentation where appropriate.
+
+*I want documentation maintenance to be an automatic part of your development workflow, not an optional task that I have to remind you about.*
+
+## 5. Working methodology
+
+Follow this workflow for future development requests:
+
+1. Understand my request.
+2. Identify affected systems and existing requirements.
+3. Identify relevant documentation changes.
+4. Propose an implementation approach if the request has significant architectural implications.
+5. Implement the requested functionality.
+6. Run appropriate tests and validation.
+7. Update all affected documentation.
+8. Update the task tracker and changelog.
+9. Provide a concise report of what changed.
+
+For significant tasks, work in small, manageable increments.
+
+Do not unnecessarily rebuild or replace existing systems.
+
+Preserve established architecture unless there is a good reason to change it.
+
+Use Git commits as logical checkpoints. Never overwrite or discard existing work without authorization.
+
+## 6. Communication style
+
+I am not a programmer, so I want reports focused on the game and project rather than code details.
+
+When reporting progress, prioritize:
+
+- What has been accomplished?
+- What can the game currently do?
+- What remains incomplete?
+- What requirements or decisions have changed?
+- Are there any problems requiring my attention?
+- What is the next objective?
+
+Avoid overwhelming me with implementation details unless I specifically ask.
+
+When a decision genuinely requires my input, explain the available options and their practical consequences.
+
+Do not ask me to approve trivial technical decisions that you can reasonably make yourself.
+
+## 7. Your first assignment
+
+For now, DO NOT start implementing gameplay.
+
+Your first assignment is to:
+
+1. Inspect the current project directory.
+2. Identify the existing development environment and project files.
+3. Establish the documentation structure described above.
+4. Create an initial development roadmap with sensible milestones.
+5. Populate the documents with the known project requirements.
+6. Identify missing information, technical risks and important architectural decisions that need to be made later.
+7. Configure CLAUDE.md with the permanent working and documentation rules.
+8. Initialize Git if it has not already been configured, without overwriting existing repository data.
+
+Do not invent decisions that I have not made. Label reasonable technical recommendations as proposals.
+
+At the end, give me a non-technical initialization report explaining:
+- What files you created.
+- How the project is organized.
+- What the proposed milestones are.
+- What decisions remain open.
+- What you recommend we do next.
+
+The goal is to establish a well-organized, maintainable project that can evolve over many development sessions without losing track of its requirements, decisions or progress.
+

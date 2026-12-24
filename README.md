@@ -1,1 +1,37 @@
 # RacingGame
+
+A low-poly 3D racing game with a retro feel and two driving experiences:
+
+- **Realistic Mode:** grounded handling and traditional circuits, inspired by the early Gran Turismo games.
+- **Arcade Mode:** fast, forgiving, drift-heavy racing on spectacular, unconventional tracks.
+
+**Status:** early driving prototype (work in progress). See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+
+## How to run
+
+1. Download **Godot 4.8** (standard version, not .NET) from https://godotengine.org/download — it's a single program, no installation needed.
+2. Start Godot, choose **Import**, and select this folder's `project.godot`.
+3. Press **F5** (or the ▶ Play button, top right) to drive.
+
+Controls are shown on screen (press **H** to hide them). Main keys: W/S accelerate/brake, A/D steer, Space handbrake, Tab switches Realistic/Arcade, R resets the car, C changes camera, F1 shows telemetry.
+
+### Automated tests (for development)
+
+```
+godot --headless --path . --import
+godot --headless --fixed-fps 120 --path . -s res://tests/run_tests.gd
+```
+
+## Documentation
+
+Start with [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md), then:
+
+- [Project Overview](docs/PROJECT_OVERVIEW.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Game Design](docs/GAME_DESIGN.md)
+- [Technical Architecture](docs/TECHNICAL_ARCHITECTURE.md)
+- [Task Tracker](docs/TASK_TRACKER.md)
+- [Decisions](docs/DECISIONS.md)
+- [Changelog](docs/CHANGELOG.md)
+
+Working rules for AI-assisted development: [CLAUDE.md](CLAUDE.md).
