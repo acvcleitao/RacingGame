@@ -454,7 +454,7 @@ func _build_visuals() -> void:
 	_visual_meshes.clear()
 	_body_visual = Node3D.new()
 	add_child(_body_visual)
-	_visual_meshes.append(CarModel.build_body(_body_visual, mat))
+	_visual_meshes.append(CarModel.build_body(_body_visual, mat, spec.shape()))
 	for w in wheels:
 		var holder := Node3D.new()
 		add_child(holder)

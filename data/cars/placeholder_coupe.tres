@@ -71,7 +71,9 @@ landing_assist = 3.0
 
 [resource]
 script = ExtResource("1_spec")
-display_name = "Placeholder Coupe"
+display_name = "Toyoda Celibra GT"
+maker = "Toyoda"
+description = "Balanced rear-drive sports coupe. The all-rounder: predictable, quick and easy to slide."
 mass = 1200.0
 wheelbase = 2.5
 track_width = 1.62

@@ -43,6 +43,7 @@ func _run() -> void:
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
 	_begin("full races finish: Hillcrest (realistic), Canyon (arcade)"); await _test_races(); _end()
+	_begin("every car in the roster drives, stays stable and laps"); await _test_roster(); _end()
 	print("=== %d passed, %d failed ===" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -72,7 +73,7 @@ func _check(cond: bool, msg: String) -> void:
 		print("  assertion failed: " + msg)
 
 
-func _spawn(mode: Vehicle.Mode) -> Vehicle:
+func _spawn(mode: Vehicle.Mode, car: String = CAR) -> Vehicle:
 	_world = Node3D.new()
 	root.add_child(_world)
 	var ground := StaticBody3D.new()
@@ -84,7 +85,7 @@ func _spawn(mode: Vehicle.Mode) -> Vehicle:
 	ground.add_child(shape)
 	_world.add_child(ground)
 	var v := Vehicle.new()
-	v.spec = load(CAR)
+	v.spec = load(car)
 	v.mode = mode
 	v.position = Vector3(0, 0.6, 0)
 	_world.add_child(v)
@@ -511,6 +512,78 @@ func _test_wrong_way() -> void:
 	print("    driving backwards: warning %s · driving forwards: warning %s" % [results[true], results[false]])
 	_check(results[true], "warning shown after driving the wrong way")
 	_check(not results[false], "no warning when driving the right way")
+
+
+## Every car in the menu: drives straight and stable at top speed, survives a steering tap at
+## 100 km/h, and the AI can lap Hillcrest cleanly with it (both modes).
+func _test_roster() -> void:
+	for path in GameSettings.CARS:
+		var spec: CarSpec = load(path)
+		for mode in [Vehicle.Mode.REALISTIC, Vehicle.Mode.ARCADE]:
+			var v := _spawn(mode, path)
+			await _steps(TICK)
+			await _drive(v, 6.0, 1.0)
+			var accel := v.speed_kmh()
+			await _drive(v, 14.0, 1.0)
+			var label := "%s / %s" % [spec.display_name, v.handling.mode_name()]
+			print("    %s: %s · 6 s %.0f km/h · top %.0f km/h" % [label, spec.summary(), accel, v.speed_kmh()])
+			_check(_finite(v) and v.global_transform.basis.y.y > 0.97, label + ": upright at top speed")
+			_check(absf(v.global_position.x) < 4.0, label + ": straight line")
+			_check(v.speed_kmh() > 150.0, label + ": reaches 150 km/h")
+			_world.queue_free()
+			_world = null
+			await _steps(2)
+			for throttle in [0.0, 1.0]:
+				v = _spawn(mode, path)
+				await _steps(TICK / 2)
+				v.throttle_input = 1.0
+				var n := 0
+				while v.speed_kmh() < 100.0 and n < 30 * TICK:
+					await physics_frame
+					n += 1
+				v.throttle_input = throttle
+				v.steer_input = 1.0
+				var max_beta := 0.0
+				for i in TICK:
+					await physics_frame
+					max_beta = maxf(max_beta, absf(v.body_slip_angle()))
+				v.steer_input = 0.0
+				await _steps(2 * TICK)
+				_check(max_beta < deg_to_rad(15.0), label + " tap at 100 km/h, throttle %.0f: max slide %.1f°" % [throttle, rad_to_deg(max_beta)])
+				_check(absf(v.body_slip_angle()) < deg_to_rad(3.0), label + " tap, throttle %.0f: straightened out" % throttle)
+				_world.queue_free()
+				_world = null
+				await _steps(1)
+			var tr := _make_track(TRACK_PATHS[0])
+			var car := Vehicle.new()
+			car.spec = spec
+			car.mode = mode
+			car.transform = tr.spawn_transform
+			_world.add_child(car)
+			var lt := LapTimer.new()
+			lt.track = tr
+			lt.vehicle = car
+			_world.add_child(lt)
+			var ad := AutoDriver.new()
+			ad.vehicle = car
+			ad.track = tr
+			_world.add_child(ad)
+			var respawns := [0]
+			ad.respawned.connect(func() -> void:
+				respawns[0] += 1
+				lt.reset_progress())
+			var valid := []
+			lt.lap_completed.connect(func(_lap: int, _t: float, ok: bool) -> void: valid.append(ok))
+			var steps := 0
+			while lt.laps_completed < 1 and steps < 200 * TICK:
+				await physics_frame
+				steps += 1
+			print("      Hillcrest lap %s, respawns %d" % [LapTimer.format_time(lt.last_lap), respawns[0]])
+			_check(lt.laps_completed >= 1 and valid.size() > 0 and valid[0], label + ": valid AI lap of Hillcrest")
+			_check(respawns[0] == 0, label + ": no respawns")
+			_world.queue_free()
+			_world = null
+			await _steps(2)
 
 
 func _test_auto_laps() -> void:

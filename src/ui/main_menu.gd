@@ -1,11 +1,14 @@
 extends Control
-## Minimal prototype front-end: choose track and driving mode, then drive.
+## Prototype front-end: choose track, driving mode, car and event, then drive.
 
 var _track_buttons: Dictionary = {}
 var _mode_buttons: Dictionary = {}
 var _info: Label
 var _event_buttons: Array[Button] = []
 var _race_options: VBoxContainer
+var _car_buttons: Array[Button] = []
+var _car_info: Label
+var _preview: CarPreview
 
 
 func _ready() -> void:
@@ -28,38 +31,51 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.15))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	var sub := Label.new()
-	sub.text = "prototype build — working title"
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(sub)
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 48)
+	cols.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(cols)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 8)
+	left.custom_minimum_size = Vector2(620, 0)
+	cols.add_child(left)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 8)
+	right.custom_minimum_size = Vector2(380, 0)
+	cols.add_child(right)
 
-	box.add_child(_heading("TRACK"))
+	left.add_child(_heading("TRACK"))
 	var tracks := HBoxContainer.new()
 	tracks.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(tracks)
+	left.add_child(tracks)
 	for id in GameSettings.TRACKS:
 		var b := _toggle(GameSettings.TRACKS[id]["name"])
 		b.pressed.connect(_select_track.bind(id))
 		tracks.add_child(b)
 		_track_buttons[id] = b
+	_info = Label.new()
+	_info.custom_minimum_size = Vector2(620, 52)
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	left.add_child(_info)
 
-	box.add_child(_heading("DRIVING MODE"))
+	left.add_child(_heading("DRIVING MODE"))
 	var modes := HBoxContainer.new()
 	modes.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(modes)
+	left.add_child(modes)
 	for m in [Vehicle.Mode.REALISTIC, Vehicle.Mode.ARCADE]:
 		var b := _toggle("Realistic" if m == Vehicle.Mode.REALISTIC else "Arcade")
 		b.pressed.connect(_select_mode.bind(m))
 		modes.add_child(b)
 		_mode_buttons[m] = b
 
-	box.add_child(_heading("EVENT"))
-	box.add_child(_choice_row("", ["Time Trial", "Race"], GameSettings.race_type, func(i: int) -> void:
+	left.add_child(_heading("EVENT"))
+	left.add_child(_choice_row("", ["Time Trial", "Race"], GameSettings.race_type, func(i: int) -> void:
 		GameSettings.race_type = i as GameSettings.RaceType
 		_refresh_race_options(), _event_buttons))
 	_race_options = VBoxContainer.new()
 	_race_options.add_theme_constant_override("separation", 6)
-	box.add_child(_race_options)
+	left.add_child(_race_options)
 	var opp_labels: Array = []
 	for c in GameSettings.OPPONENT_CHOICES:
 		opp_labels.append(str(c))
@@ -73,11 +89,25 @@ func _ready() -> void:
 	_race_options.add_child(_choice_row("Difficulty", GameSettings.DIFFICULTY_NAMES, GameSettings.difficulty,
 		func(i: int) -> void: GameSettings.difficulty = i))
 
-	_info = Label.new()
-	_info.custom_minimum_size = Vector2(620, 52)
-	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_info)
+	right.add_child(_heading("CAR"))
+	for path in GameSettings.CARS:
+		var spec: CarSpec = load(path)
+		var b := _toggle(spec.display_name)
+		b.custom_minimum_size = Vector2(320, 40)
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		b.pressed.connect(_select_car.bind(path))
+		right.add_child(b)
+		_car_buttons.append(b)
+	_car_info = Label.new()
+	_car_info.custom_minimum_size = Vector2(380, 70)
+	_car_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_car_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_car_info.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
+	_preview = CarPreview.new()
+	_preview.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	right.add_child(_preview)
+	right.add_child(_car_info)
+
 
 	var drive := Button.new()
 	drive.text = "DRIVE"
@@ -107,6 +137,7 @@ func _ready() -> void:
 
 	_select_track(GameSettings.track_id)
 	_select_mode(GameSettings.mode)
+	_select_car(GameSettings.car_path)
 	_refresh_race_options()
 	drive.grab_focus()
 
@@ -197,3 +228,12 @@ func _drive() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("quit"):
 		get_tree().quit()
+
+
+func _select_car(path: String) -> void:
+	GameSettings.car_path = path
+	for i in _car_buttons.size():
+		_car_buttons[i].button_pressed = GameSettings.CARS[i] == path
+	var spec: CarSpec = load(path)
+	_car_info.text = "%s\n%s" % [spec.summary(), spec.description]
+	_preview.show_car(path)

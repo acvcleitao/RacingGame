@@ -10,6 +10,13 @@ const TRACKS := {
 	"hillcrest_circuit": {"name": "Hillcrest Circuit", "path": "res://data/tracks/hillcrest_circuit.tres"},
 	"sunset_canyon_rush": {"name": "Sunset Canyon Rush", "path": "res://data/tracks/sunset_canyon_rush.tres"},
 }
+## Selectable cars (fictional parody makers, D-013).
+const CARS := [
+	"res://data/cars/placeholder_coupe.tres",
+	"res://data/cars/hondo_civvy.tres",
+	"res://data/cars/mitsubashi_lancet.tres",
+	"res://data/cars/fjord_mustanger.tres",
+]
 const OPPONENT_CHOICES := [3, 5, 7]
 const LAP_CHOICES := [1, 3, 5]
 const DIFFICULTY_NAMES := ["Easy", "Medium", "Hard"]

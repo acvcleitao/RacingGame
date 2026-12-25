@@ -1,10 +1,10 @@
 extends SceneTree
-## Paints the placeholder coupe's 512×512 texture atlas (assets/cars/coupe_atlas.png) in a PS1-era
-## style: baked shading, panel lines, glass reflections, lights, plates and multi-spoke rims, reduced
-## to 15-bit colour with ordered dithering. Uses CarModel's layout so details match the geometry.
+## Paints each car's 512×512 texture atlas (CarSpec.texture_path) in a PS1-era style: baked shading,
+## panel lines, glass reflections, lights, plates and multi-spoke rims, reduced to 15-bit colour with
+## ordered dithering. Uses CarModel's layout and the car's BodyShape so details match the geometry.
 ## Run: godot --headless --path . -s res://tools/generate_car_texture.gd
 
-const OUT := "res://assets/cars/coupe_atlas.png"
+const CARS_DIR := "res://data/cars"
 const PAINT := 1.0
 const TRIM := 160.0 / 255.0
 const GLASS := 96.0 / 255.0
@@ -16,13 +16,41 @@ var dist: PackedFloat32Array
 var total: float
 var lower_poly := PackedVector2Array()
 var green_poly := PackedVector2Array()
-var profile: Array
+var profile: PackedVector2Array
+var shape: BodyShape
+## Detail positions along the car (z), derived from the shape and wheelbase.
+var wheel_z: float
+var nose: float
+var tail: float
+var door_front: float
+var door_rear: float
 
 
 func _initialize() -> void:
-	profile = CarModel.PROFILE
-	dist = CarModel.strip_distances()
+	var done := {}
+	for file in DirAccess.get_files_at(CARS_DIR):
+		if not file.ends_with(".tres"):
+			continue
+		var spec := load(CARS_DIR + "/" + file) as CarSpec
+		if spec == null or done.has(spec.texture_path):
+			continue
+		done[spec.texture_path] = true
+		_paint_car(spec)
+	quit()
+
+
+func _paint_car(spec: CarSpec) -> void:
+	shape = spec.shape()
+	profile = shape.profile
+	wheel_z = spec.wheelbase * 0.5
+	nose = shape.front_z()
+	tail = shape.rear_z()
+	door_front = profile[4].x + 0.08
+	door_rear = profile[6].x - 0.2
+	dist = shape.strip_distances()
 	total = dist[dist.size() - 1]
+	lower_poly = PackedVector2Array()
+	green_poly = PackedVector2Array()
 	for k in CarModel.LOWER_BODY:
 		lower_poly.append(profile[k])
 	for k in CarModel.GREENHOUSE:
@@ -38,9 +66,8 @@ func _initialize() -> void:
 	_fill(CarModel.BLACK_RECT, _matte(Color(0.06, 0.06, 0.065)))
 	_dither()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/cars"))
-	var err := img.save_png(OUT)
-	print("Saved %s (%s)" % [OUT, error_string(err)])
-	quit()
+	var err := img.save_png(spec.texture_path)
+	print("Saved %s (%s)" % [spec.texture_path, error_string(err)])
 
 
 # --- Colour helpers ------------------------------------------------------------------------------
@@ -97,7 +124,7 @@ func _top_edge(z: float) -> float:
 
 func _side(z: float, y: float) -> Color:
 	var pt := Vector2(z, y)
-	for wz in [-1.25, 1.25]:
+	for wz in [-wheel_z, wheel_z]:
 		var d := pt.distance_to(Vector2(wz, 0.15))
 		if d < CarModel.WHEEL_ARCH_RADIUS:
 			return _matte(Color(0.02, 0.02, 0.025).lerp(Color(0.07, 0.07, 0.08), clampf((0.15 - y) * 2.0, 0.0, 1.0)))
@@ -121,19 +148,19 @@ func _side(z: float, y: float) -> Color:
 		g *= 0.65
 	elif y > 0.306 and y < 0.32:
 		g = minf(g + 0.12, 1.0)
-	if (absf(z + 0.72) < 0.0065 or absf(z - 0.42) < 0.0065) and y > 0.06 and below > 0.01:
+	if (absf(z - door_front) < 0.0065 or absf(z - door_rear) < 0.0065) and y > 0.06 and below > 0.01:
 		g = 0.28
-	if (z < -1.72 or z > 1.75) and absf(y - 0.19) < 0.006:
+	if (z < nose + 0.4 or z > tail - 0.35) and absf(y - 0.19) < 0.006:
 		g = 0.32
-	if absf(z + 1.72) < 0.006 and y > 0.19 and below > 0.01:
+	if absf(z - nose - 0.4) < 0.006 and y > 0.19 and below > 0.01:
 		g = 0.32
-	if absf(pt.distance_to(Vector2(1.62, 0.44)) - 0.065) < 0.006:
+	if absf(pt.distance_to(Vector2(wheel_z + 0.37, 0.44)) - 0.065) < 0.006:
 		g = 0.32
-	if z > 0.2 and z < 0.34 and y > 0.455 and y < 0.495:
+	if z > door_rear - 0.22 and z < door_rear - 0.08 and y > 0.455 and y < 0.495:
 		return _trim(lerpf(0.95, 0.55, (0.495 - y) / 0.04))
-	if z > -1.94 and z < -1.82 and y > 0.3 and y < 0.345:
+	if z > nose + 0.18 and z < nose + 0.3 and y > 0.3 and y < 0.345:
 		return _matte(Color(1.0, 0.55, 0.1))
-	if z > 1.86 and z < 1.98 and y > 0.3 and y < 0.345:
+	if z > tail - 0.24 and z < tail - 0.12 and y > 0.3 and y < 0.345:
 		return _matte(Color(0.8, 0.06, 0.05))
 	return _paint(g)
 
@@ -160,7 +187,7 @@ func _greenhouse(z: float, y: float) -> Color:
 		return _paint(0.72 if d_roof < 0.05 else 0.8)
 	if d_a < 0.06 or d_roof < 0.065 or d_c < 0.145:
 		return _matte(Color(0.04, 0.04, 0.05))
-	if z > 0.2 and z < 0.27:
+	if z > door_rear - 0.22 and z < door_rear - 0.15:
 		return _matte(Color(0.05, 0.05, 0.06))
 	var top := clampf((y - 0.6) / 0.38, 0.0, 1.0)
 	return _glass(_glass_color(z * 0.35 + y * 0.9 - 0.1, top))
@@ -177,7 +204,7 @@ func _paint_strip() -> void:
 			k += 1
 		var seg_len := dist[k + 1] - dist[k]
 		var t := (s - dist[k]) / seg_len
-		var hw := lerpf(CarModel.half_width(k), CarModel.half_width(k + 1), t)
+		var hw := lerpf(shape.half_width_at(k), shape.half_width_at(k + 1), t)
 		for py in int(r.size.y):
 			var xn := (py + 0.5) / r.size.y * 2.0 - 1.0
 			img.set_pixel(int(r.position.x) + px, int(r.position.y) + py, _strip(k, t, xn, seg_len, hw))

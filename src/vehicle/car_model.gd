@@ -18,15 +18,6 @@ const BLACK_RECT := Rect2(320, 320, 32, 32)
 const SIDE_Z := Vector2(-2.2, 2.2)
 const SIDE_Y := Vector2(1.12, -0.26)
 
-## Side silhouette (z, y), front bottom → over the roof → rear bottom. Car faces -Z.
-const PROFILE := [
-	Vector2(-2.02, -0.04), Vector2(-2.10, 0.08), Vector2(-2.12, 0.30), Vector2(-2.02, 0.44),
-	Vector2(-0.80, 0.58), Vector2(-0.12, 0.98), Vector2(0.62, 0.99), Vector2(1.38, 0.66),
-	Vector2(2.02, 0.62), Vector2(2.10, 0.52), Vector2(2.08, 0.06), Vector2(2.00, -0.04)]
-## Plan-view width factor per profile point (rounds off nose and tail).
-const WIDTH_FACTOR := [0.90, 0.93, 0.95, 0.96, 1.0, 1.0, 1.0, 1.0, 0.97, 0.95, 0.93, 0.90]
-const HALF_WIDTH := 0.85
-const ROOF_HALF_WIDTH := 0.66
 ## Profile indices bounding the glasshouse (cowl, roof front, roof rear, rear deck).
 const GREENHOUSE := [4, 5, 6, 7]
 const LOWER_BODY := [0, 1, 2, 3, 4, 7, 8, 9, 10, 11]
@@ -36,25 +27,11 @@ const BEVEL := 0.05
 ## Profile bends gentler than this are shaded smoothly; sharper ones keep a crisp crease.
 const SMOOTH_ANGLE_DEG := 50.0
 
-## Segment names along the strip that wraps nose → roof → tail (index i joins PROFILE[i] and [i+1]).
+## Segment names along the strip that wraps nose → roof → tail (index i joins profile points i and i+1).
 enum Seg { APRON_F, BUMPER_F, LIGHTS_F, HOOD, WINDSCREEN, ROOF, REAR_GLASS, TRUNK, LIP_R, TAIL, APRON_R }
 
 static var _materials: Dictionary = {}
 static var _env_map: Texture2D
-
-
-static func half_width(i: int) -> float:
-	if i == 5 or i == 6:
-		return ROOF_HALF_WIDTH
-	return HALF_WIDTH * WIDTH_FACTOR[i]
-
-
-## Cumulative arc length at each profile point along the wrapping strip (bottom excluded).
-static func strip_distances() -> PackedFloat32Array:
-	var d := PackedFloat32Array([0.0])
-	for i in PROFILE.size() - 1:
-		d.append(d[i] + (PROFILE[i + 1] - PROFILE[i]).length())
-	return d
 
 
 static func side_uv(z: float, y: float) -> Vector2:
@@ -91,19 +68,20 @@ static func set_environment(panorama: Texture2D) -> void:
 		m.set_shader_parameter("env_map", panorama)
 
 
-static func build_body(parent: Node3D, mat: Material) -> MeshInstance3D:
+static func build_body(parent: Node3D, mat: Material, shape: BodyShape) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var center := Vector3(0.0, 0.45, 0.0)
-	var dist := strip_distances()
+	var prof := shape.profile
+	var dist := shape.strip_distances()
 	var total := dist[dist.size() - 1]
-	var np := PROFILE.size()
+	var np := prof.size()
 
 	# Profile normals in (z, y): one per segment, then per point (averaged across gentle bends so the
 	# body shades smoothly like Gouraud-shaded era cars; kept split across sharp creases).
 	var seg_n: Array[Vector2] = []
 	for i in np - 1:
-		var d: Vector2 = PROFILE[i + 1] - PROFILE[i]
+		var d: Vector2 = prof[i + 1] - prof[i]
 		seg_n.append(Vector2(-d.y, d.x).normalized())
 	var under_n := Vector2(0.0, -1.0)
 	var point_n: Array[Vector2] = []
@@ -114,12 +92,12 @@ static func build_body(parent: Node3D, mat: Material) -> MeshInstance3D:
 
 	# Strip (nose → roof → tail) is inset by BEVEL on each side; a chamfer joins it to the sides.
 	for i in np - 1:
-		var a: Vector2 = PROFILE[i]
-		var b: Vector2 = PROFILE[i + 1]
+		var a: Vector2 = prof[i]
+		var b: Vector2 = prof[i + 1]
 		var na := _end_normal(seg_n, i, i)
 		var nb := _end_normal(seg_n, i, i + 1)
-		var ia := half_width(i) - BEVEL
-		var ib := half_width(i + 1) - BEVEL
+		var ia := shape.half_width_at(i) - BEVEL
+		var ib := shape.half_width_at(i + 1) - BEVEL
 		var uv_la := strip_uv(dist[i], total, -1.0)
 		var uv_ra := strip_uv(dist[i], total, 1.0)
 		var uv_lb := strip_uv(dist[i + 1], total, -1.0)
@@ -128,8 +106,8 @@ static func build_body(parent: Node3D, mat: Material) -> MeshInstance3D:
 		var nrm := [_n3(na, -1.0, 0.3), _n3(na, 1.0, 0.3), _n3(nb, 1.0, 0.3), _n3(nb, -1.0, 0.3)]
 		_quad_n(st, pts, nrm, [uv_la, uv_ra, uv_rb, uv_lb], _n3(seg_n[i], 0.0, 0.0))
 		for side in [-1.0, 1.0]:
-			var sa := _side_point(i, side, point_n)
-			var sb := _side_point(i + 1, side, point_n)
+			var sa := _side_point(shape, i, side, point_n)
+			var sb := _side_point(shape, i + 1, side, point_n)
 			var uva := strip_uv(dist[i], total, side * 0.94)
 			var uvb := strip_uv(dist[i + 1], total, side * 0.94)
 			var inner_a := Vector3(side * ia, a.y, a.x)
@@ -140,23 +118,23 @@ static func build_body(parent: Node3D, mat: Material) -> MeshInstance3D:
 	# Underside and its chamfers.
 	var under := rect_center_uv(UNDER_RECT)
 	var last := np - 1
-	var pl: Vector2 = PROFILE[last]
-	var p0: Vector2 = PROFILE[0]
-	var i_l := half_width(last) - BEVEL
-	var i_0 := half_width(0) - BEVEL
+	var pl: Vector2 = prof[last]
+	var p0: Vector2 = prof[0]
+	var i_l := shape.half_width_at(last) - BEVEL
+	var i_0 := shape.half_width_at(0) - BEVEL
 	var dn := Vector3.DOWN
 	_quad_n(st, [Vector3(-i_l, pl.y, pl.x), Vector3(i_l, pl.y, pl.x), Vector3(i_0, p0.y, p0.x), Vector3(-i_0, p0.y, p0.x)],
 		[dn, dn, dn, dn], [under, under, under, under], dn)
 	for side in [-1.0, 1.0]:
-		_quad_n(st, [Vector3(side * i_l, pl.y, pl.x), Vector3(side * i_0, p0.y, p0.x), _side_point(0, side, point_n),
-			_side_point(last, side, point_n)], [dn, dn, dn, dn], [under, under, under, under], Vector3(side, -1.0, 0.0))
+		_quad_n(st, [Vector3(side * i_l, pl.y, pl.x), Vector3(side * i_0, p0.y, p0.x), _side_point(shape, 0, side, point_n),
+			_side_point(shape, last, side, point_n)], [dn, dn, dn, dn], [under, under, under, under], Vector3(side, -1.0, 0.0))
 
 	# Sides: the profile shrunk by the chamfer, at full width (narrower for the glasshouse).
 	for side in [-1.0, 1.0]:
 		for poly_idx in [LOWER_BODY, GREENHOUSE]:
 			var poly := PackedVector2Array()
 			for k in poly_idx:
-				var sp := _side_point(k, side, point_n)
+				var sp := _side_point(shape, k, side, point_n)
 				poly.append(Vector2(sp.z, sp.y))
 			var tris := Geometry2D.triangulate_polygon(poly)
 			for t in range(0, tris.size(), 3):
@@ -165,7 +143,7 @@ static func build_body(parent: Node3D, mat: Material) -> MeshInstance3D:
 				var nrms: Array = []
 				for j in 3:
 					var k: int = poly_idx[tris[t + j]]
-					var sp := _side_point(k, side, point_n)
+					var sp := _side_point(shape, k, side, point_n)
 					verts.append(sp)
 					uvs.append(side_uv(sp.z, sp.y))
 				var face: Vector3 = (verts[1] - verts[0]).cross(verts[2] - verts[0]).normalized()
@@ -178,13 +156,21 @@ static func build_body(parent: Node3D, mat: Material) -> MeshInstance3D:
 
 	var paint := rect_center_uv(PAINT_RECT)
 	var black := rect_center_uv(BLACK_RECT)
+	var hw := shape.half_width
+	var cowl: Vector2 = prof[4]
+	var mz := cowl.x + 0.2
+	var my := cowl.y + 0.09
 	for side in [-1.0, 1.0]:
-		_box(st, Vector3(side * 0.89, 0.67, -0.6), Vector3(0.1, 0.08, 0.13), paint)
-		_box(st, Vector3(side * 0.83, 0.63, -0.6), Vector3(0.08, 0.03, 0.05), black)
-		_box(st, Vector3(side * 0.52, 0.73, 1.9), Vector3(0.05, 0.16, 0.12), black)
-	_box(st, Vector3(0.0, 0.82, 1.92), Vector3(1.56, 0.04, 0.26), paint)
-	for side in [-1.0, 1.0]:
-		_box(st, Vector3(side * 0.79, 0.79, 1.92), Vector3(0.03, 0.12, 0.3), paint)
+		_box(st, Vector3(side * (hw + 0.04), my, mz), Vector3(0.1, 0.08, 0.13), paint)
+		_box(st, Vector3(side * (hw - 0.02), my - 0.04, mz), Vector3(0.08, 0.03, 0.05), black)
+	if shape.rear_wing:
+		var tail: Vector2 = prof[8]
+		var wz := tail.x - 0.1
+		for side in [-1.0, 1.0]:
+			_box(st, Vector3(side * hw * 0.61, tail.y + 0.11, wz - 0.02), Vector3(0.05, 0.16, 0.12), black)
+		_box(st, Vector3(0.0, tail.y + 0.2, wz), Vector3(hw * 1.84, 0.04, 0.26), paint)
+		for side in [-1.0, 1.0]:
+			_box(st, Vector3(side * (hw - 0.06), tail.y + 0.17, wz), Vector3(0.03, 0.12, 0.3), paint)
 
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
@@ -252,9 +238,9 @@ static func _n3(n2: Vector2, side: float, tilt: float) -> Vector3:
 
 
 ## Side-panel corner for profile point k: pulled in by the chamfer, at full half-width.
-static func _side_point(k: int, side: float, point_n: Array[Vector2]) -> Vector3:
-	var p: Vector2 = PROFILE[k] - point_n[k] * BEVEL
-	return Vector3(side * half_width(k), p.y, p.x)
+static func _side_point(shape: BodyShape, k: int, side: float, point_n: Array[Vector2]) -> Vector3:
+	var p: Vector2 = shape.profile[k] - point_n[k] * BEVEL
+	return Vector3(side * shape.half_width_at(k), p.y, p.x)
 
 
 static func _quad_n(st: SurfaceTool, v: Array, n: Array, uv: Array, outward: Vector3) -> void:

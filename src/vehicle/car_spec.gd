@@ -19,6 +19,10 @@ enum Drivetrain { FF, FR, MR, AWD }
 @export_group("Appearance")
 @export_file("*.png") var texture_path: String = "res://assets/cars/coupe_atlas.png"
 @export var trim_color: Color = Color(0.85, 0.85, 0.88)
+## Body silhouette; empty means the default coupe shape.
+@export var body_shape: BodyShape
+@export var maker: String = ""
+@export_multiline var description: String = ""
 
 @export_group("Suspension")
 @export var mount_height: float = 0.35
@@ -83,3 +87,22 @@ func front_drive_share() -> float:
 			return awd_front_split
 		_:
 			return 0.0
+
+
+func shape() -> BodyShape:
+	if body_shape == null:
+		body_shape = BodyShape.new()
+	return body_shape
+
+
+## Peak engine power in horsepower, from the torque curve (for menus).
+func peak_power_hp() -> float:
+	var best := 0.0
+	for p in torque_curve:
+		best = maxf(best, p.x * p.y / 7121.0)
+	return best
+
+
+func summary() -> String:
+	var layout: String = ["Front-wheel drive", "Rear-wheel drive", "Mid-engine", "Four-wheel drive"][drivetrain]
+	return "%s  ·  %d hp  ·  %d kg" % [layout, int(round(peak_power_hp())), int(mass)]
