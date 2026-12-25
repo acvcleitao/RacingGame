@@ -12,6 +12,9 @@ signal mode_changed(mode: Mode)
 @export var spec: CarSpec
 
 var mode: Mode = Mode.REALISTIC
+## Paint and trim (rim) colours; transparent means "use the car's default colours".
+var paint_color: Color = Color(0, 0, 0, 0)
+var trim_color: Color = Color(0, 0, 0, 0)
 var handling: HandlingModel
 var tuning: HandlingTuning
 
@@ -20,6 +23,10 @@ var throttle_input: float = 0.0
 var brake_input: float = 0.0
 var steer_input: float = 0.0
 var handbrake_input: float = 0.0
+## While true the car is held on the brakes whatever its controller does (race countdown).
+var controls_locked: bool = false
+## Number of times this car has made contact with another car.
+var car_contacts: int = 0
 
 # Drivetrain state
 var automatic: bool = true
@@ -38,6 +45,7 @@ var wheels: Array[Wheel] = []
 var _steer_angle: float = 0.0
 var _since_shift: float = 0.0
 var _body_visual: Node3D
+var _visual_meshes: Array[MeshInstance3D] = []
 
 
 func _ready() -> void:
@@ -51,6 +59,11 @@ func _ready() -> void:
 	angular_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 	angular_damp = 0.05
 	continuous_cd = true
+	contact_monitor = true
+	max_contacts_reported = 4
+	body_entered.connect(func(body: Node) -> void:
+		if body is Vehicle:
+			car_contacts += 1)
 	_build_collision()
 	_build_wheels()
 	_build_visuals()
@@ -135,6 +148,10 @@ func speed_kmh() -> float:
 
 
 func _physics_process(delta: float) -> void:
+	if controls_locked:
+		throttle_input = 0.0
+		brake_input = 1.0
+		handbrake_input = 0.0
 	var b := global_transform.basis
 	var up := b.y
 	speed_forward = linear_velocity.dot(-b.z)
@@ -359,9 +376,9 @@ func _build_collision() -> void:
 	add_child(body)
 	var cabin := CollisionShape3D.new()
 	var cbox := BoxShape3D.new()
-	cbox.size = Vector3(size.x * 0.8, size.y * 0.6, size.z * 0.45)
+	cbox.size = Vector3(size.x * 0.8, size.y * 0.7, size.z * 0.45)
 	cabin.shape = cbox
-	cabin.position = Vector3(0.0, size.y * 0.75 + size.y * 0.3 + 0.1, size.z * 0.05)
+	cabin.position = Vector3(0.0, size.y * 0.75 + size.y * 0.35 + 0.1, size.z * 0.05)
 	add_child(cabin)
 	var mat := PhysicsMaterial.new()
 	mat.friction = 0.3
@@ -388,34 +405,33 @@ func _build_wheels() -> void:
 
 
 func _build_visuals() -> void:
-	var size := spec.body_size
+	var mat := CarModel.material(spec.texture_path)
+	_visual_meshes.clear()
 	_body_visual = Node3D.new()
 	add_child(_body_visual)
-	var paint := LowPoly.material(spec.body_color)
-	var dark := LowPoly.material(Color(0.08, 0.08, 0.1))
-	var glass := LowPoly.material(Color(0.2, 0.35, 0.5))
-	var light := LowPoly.material(Color(1.0, 0.95, 0.7), true)
-	var tail := LowPoly.material(Color(0.9, 0.05, 0.05), true)
-	var lower_h := size.y * 0.55
-	LowPoly.box(_body_visual, Vector3(size.x, lower_h, size.z), Vector3(0, 0.12 + lower_h * 0.5, 0), paint)
-	LowPoly.box(_body_visual, Vector3(size.x * 0.96, 0.08, size.z * 0.98), Vector3(0, 0.1, 0), dark)
-	LowPoly.wedge(_body_visual, Vector3(size.x * 0.82, size.y * 0.45, size.z * 0.5), Vector3(0, 0.12 + lower_h, size.z * 0.06), glass)
-	LowPoly.box(_body_visual, Vector3(size.x * 0.84, 0.05, size.z * 0.26), Vector3(0, 0.12 + lower_h + size.y * 0.45, size.z * 0.1), paint)
-	LowPoly.box(_body_visual, Vector3(size.x * 0.9, 0.06, 0.25), Vector3(0, 0.12 + lower_h + 0.18, size.z * 0.47), paint)
-	for side in [-1.0, 1.0]:
-		LowPoly.box(_body_visual, Vector3(0.35, 0.12, 0.05), Vector3(side * size.x * 0.32, 0.12 + lower_h * 0.6, -size.z * 0.5), light)
-		LowPoly.box(_body_visual, Vector3(0.35, 0.1, 0.05), Vector3(side * size.x * 0.32, 0.12 + lower_h * 0.65, size.z * 0.5), tail)
-	var tyre := LowPoly.material(Color(0.07, 0.07, 0.07))
-	var rim := LowPoly.material(Color(0.75, 0.75, 0.8))
+	_visual_meshes.append(CarModel.build_body(_body_visual, mat))
 	for w in wheels:
 		var holder := Node3D.new()
 		add_child(holder)
 		var spin := Node3D.new()
 		holder.add_child(spin)
-		LowPoly.cylinder(spin, w.radius, 0.24, 8, tyre)
-		LowPoly.cylinder(spin, w.radius * 0.6, 0.26, 6, rim)
+		var mesh := CarModel.build_wheel(spin, w.radius, 0.22, mat)
+		mesh.position.x = 0.03 if w.is_left else -0.03
+		if w.is_left:
+			mesh.rotation.y = PI
+		_visual_meshes.append(mesh)
 		w.visual = holder
 		holder.set_meta("spin", spin)
+	set_colors(paint_color if paint_color.a > 0.0 else spec.body_color, trim_color if trim_color.a > 0.0 else spec.trim_color)
+
+
+## Repaints the car (body paint and wheel rims/trim).
+func set_colors(paint: Color, trim: Color) -> void:
+	paint_color = paint
+	trim_color = trim
+	for mi in _visual_meshes:
+		mi.set_instance_shader_parameter("paint_color", paint)
+		mi.set_instance_shader_parameter("trim_color", trim)
 
 
 func _update_wheel_visuals(delta: float) -> void:

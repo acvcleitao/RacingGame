@@ -16,6 +16,10 @@ enum Drivetrain { FF, FR, MR, AWD }
 @export var body_size: Vector3 = Vector3(1.7, 0.6, 4.2)
 @export var body_color: Color = Color(0.9, 0.1, 0.25)
 
+@export_group("Appearance")
+@export_file("*.png") var texture_path: String = "res://assets/cars/coupe_atlas.png"
+@export var trim_color: Color = Color(0.85, 0.85, 0.88)
+
 @export_group("Suspension")
 @export var mount_height: float = 0.35
 @export var rest_length: float = 0.3
