@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-25 (play-test feedback: handling, hold-to-drift, crashes, gearbox, GT-style scenery, reflections, sound)_
+_Last updated: 2026-12-25 (wrong-way warning, new HUD, car roster and car select)_
 
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
@@ -67,9 +67,16 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Arcade: exaggerated, accessible, forgiving, aggressive drifting.
 - **Crashes are not limited** (director, 2026-12-25): a hard enough impact throws the car into the air and into a tumble. Implemented in both modes (slightly softer in Realistic) (D-019).
 - Gearbox: 6 speeds; roughly 65 / 95 / 130 / 165 / 205 / 245 km/h at the rev limit in Realistic (Arcade gears are taller). The automatic shifts down while sliding or drifting (bug fixed 2026-12-25).
+- **Car roster (Implemented, D-023; names are proposals):** four cars, each with its own body shape, texture and driving character:
+  - Toyoda Celibra GT: balanced rear-drive coupe (the original car);
+  - Hondo Civvy SR: light front-drive hatchback, high-revving;
+  - Mitsubashi Lancet GSX: turbo four-wheel-drive rally saloon;
+  - Fjord Mustanger GT: heavy V8 rear-drive muscle car.
+
+  The AI drives a Hillcrest lap within about 1.5 s with each of them, so they are roughly equal in pace. AI opponents use the same car as the player for now.
 
 **Proposed**
-- Every car defined by data (mass, power curve, gears, grip, suspension, drivetrain) so new cars need no code.
+- Every car defined by data (mass, power curve, gears, grip, suspension, drivetrain, body shape) so new cars need no code. **Implemented** (D-023).
 - Car classes / performance rating to group cars into fair races.
 
 **Confirmed — future**
@@ -139,14 +146,15 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 
 ## 7. Menus and user experience
 
-**Confirmed:** none specific yet.
+**Confirmed**
+- **Wrong-way warning** (director, 2026-12-25): after driving against the track direction for a while, show an arrow at the top of the screen and play a warning sound. Implemented: after 2 s, a flashing red U-turn arrow (pointing the way to turn) with "WRONG WAY" and a two-tone beep; it clears as soon as the car is going the right way again.
 
-**Implemented (prototype):** one-screen menu: track, driving mode, event (Time Trial or Race) and race options (opponents, laps, difficulty).
+**Implemented (prototype):** one-screen menu in two columns: track, driving mode, event (Time Trial or Race) and race options (opponents, laps, difficulty) on the left; car choice with a short spec line, description and a turning 3D showroom preview on the right.
 
 **Proposed**
 - Main menu → mode select (Realistic / Arcade) → car select → track select → race.
 - Clear visual distinction between the two modes in the UI (colour, typography).
-- HUD: speed, gear, RPM, position, lap, lap times; arcade adds boost/drift score.
+- HUD: speed, gear, RPM, position, lap, lap times; arcade adds boost/drift score. **Implemented (2026-12-25):** retro rev-counter dial (red zone, needle, digital speed and gear inside; gear flashes red near the limiter) and a track map with every car as a dot; position, lap and times on the left.
 - Full controller support; rebindable controls; pause menu with restart.
 
 ## 8. Audio and visual direction

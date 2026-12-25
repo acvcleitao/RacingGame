@@ -4,6 +4,23 @@ _Last updated: 2026-12-25_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-25 — Wrong-way warning, new HUD, four-car roster
+
+### Added
+- **Wrong-way warning** (director request): drive against the track direction for 2 seconds and a flashing red U-turn arrow appears at the top of the screen with "WRONG WAY" and a warning beep. The arrow points the quicker way to turn round. It disappears as soon as you're heading the right way.
+- **New HUD:** a retro rev counter with red zone and needle, with speed and gear inside (the gear flashes red at the limiter), and a track map in the top-right corner showing every car.
+- **Three new cars**, each with its own body shape and character (names are proposals, D-023):
+  - Hondo Civvy SR: light front-drive hatchback;
+  - Mitsubashi Lancet GSX: turbo four-wheel-drive rally saloon with a wing;
+  - Fjord Mustanger GT: big V8 muscle car.
+
+  The original coupe is now the Toyoda Celibra GT.
+- **Car select in the menu** with power, weight, drive type, a short description and a turning 3D showroom preview. The menu now uses two columns so everything fits on screen.
+
+### Technical
+- Car bodies are now data (`BodyShape`), used by both the 3D model and the texture generator; the original coupe is unchanged.
+- Two new automated tests (24 in total): the wrong-way warning, and every car (stability at top speed, steering taps, a clean AI lap of Hillcrest).
+
 ## 2026-12-25 — Second play-test: tyre sound, lighter drift, more Realistic grip
 
 ### Changed

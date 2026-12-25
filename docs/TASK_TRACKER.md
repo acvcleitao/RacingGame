@@ -103,6 +103,10 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-04 | Semi-realistic car reflections from the track scenery | In Progress | M6-01 | D-020; awaiting director approval |
 | M6-05 | Car audio: engine, tyres, wind, impacts | In Progress | M2 | D-021 (synthesised); awaiting director feedback on the sound |
 | M6-06 | Music: integrate the director's tracks (player, playlists, volume) | Blocked | Director's music (D-022) | The director composes the music |
+| M6-07 | Wrong-way warning: arrow at top of screen + warning sound | In Progress | M4 | Director request 2026-12-25; implemented (after 2 s, U-turn arrow, beep); awaiting play-test |
+| M6-08 | HUD polish: rev-counter dial, track map with car dots | In Progress | — | Implemented 2026-12-25; awaiting director approval |
+| M6-09 | Car roster: data-driven body shapes + three new parody-maker cars | In Progress | M6-01 | D-023; names are proposals; awaiting director play-test |
+| M6-10 | Car select in menu with showroom preview; two-column menu | In Progress | M6-09 | Implemented 2026-12-25; awaiting director approval |
 
 ## M7–M15
 

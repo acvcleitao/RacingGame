@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-25 (D-013 – D-022)_
+_Last updated: 2026-12-25 (D-013 – D-023)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -176,6 +176,17 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Date:** 2026-12-25 · **Decided by:** Director
 - **Decision:** the director composes the game's music. Claude does not generate or source music; the game will play the director's tracks once they are provided.
 - **Consequences:** M6-06 becomes "integrate the director's music" (music player, menu/race playlists, volume setting) and waits on the tracks. D-OPEN-14 (music direction) belongs to the director as composer.
+
+## D-023 — Data-driven car bodies and the first car roster
+- **Date:** 2026-12-25 · **Decided by:** Claude (M6 "first real car models", D-013 parody makers); car and maker names are **Proposals** for the director
+- **Decision:**
+  - each car's body silhouette is data (`BodyShape`: twelve profile points, widths, rear wing yes/no) used by both the 3D model and the texture painter, so a new car is a data file plus a generated texture;
+  - first roster: Toyoda Celibra GT (the original coupe), Hondo Civvy SR (front-drive hatch), Mitsubashi Lancet GSX (four-wheel-drive turbo saloon), Fjord Mustanger GT (V8 muscle car), tuned to similar lap pace;
+  - car select in the menu with a turning showroom preview;
+  - AI opponents keep using the player's car for now (fair, and keeps existing balance).
+- **Reasoning:** gives the director variety to try now and proves the pipeline for many more cars (shop, D-009), without hand-modelling.
+- **Alternatives:** hand-made models per car (needs an artist, D-OPEN-12); one body shape scaled per car (looks the same).
+- **Consequences:** names can be changed in data at any time. Mixed-car AI fields need a performance rating to stay fair (open question).
 
 ## Open decisions
 

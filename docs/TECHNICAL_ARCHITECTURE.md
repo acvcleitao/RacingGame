@@ -1,6 +1,6 @@
 # Technical Architecture
 
-_Last updated: 2026-12-25 (crash launch, hold-to-drift, environment art, car audio)_
+_Last updated: 2026-12-25 (wrong-way detection, HUD dial and map, BodyShape car roster, car select)_
 
 Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**. Decisions referenced as D-xxx are in [DECISIONS.md](DECISIONS.md).
 
@@ -23,20 +23,20 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 project.godot            Godot project file (engine settings)
 icon.svg                 Project icon
 scenes/                  Playable scenes (.tscn)
-  menu.tscn              Start scene: track and mode selection
+  menu.tscn              Start scene: track, mode, car and event selection
   main.tscn              Driving scene: track (or test area) + car + camera + HUD + lap timer
 src/                     Game code (GDScript)
   core/                  Input bindings, menu selection (GameSettings), player controls
   track/                 Track builder, track data format, surfaces
   race/                  Lap timing, race manager (grid, countdown, positions, results)
   ai/                    Racing line and AI driver (opponents and automated test driver)
-  vehicle/               Vehicle simulation (see §4), textured car model and paint shader
+  vehicle/               Vehicle simulation (see §4), car body shapes, textured car model and paint shader
   camera/                Cameras
   world/                 Test area, low-poly geometry helpers, environment builder (sky, sun, fog)
   audio/                 Synthesised car audio (engine, tyres, wind, impacts)
-  ui/                    Menu, HUD, telemetry, tuning panel, CRT screen filter (autoload)
+  ui/                    Menu (car showroom preview), HUD (rev dial, track map, wrong-way warning), telemetry, tuning panel, CRT screen filter (autoload)
 data/                    Game data
-  cars/                  Car definitions (data, not code)
+  cars/                  Car definitions incl. body shape (data, not code)
   tracks/                Track definitions (control points, banking, look)
 assets/                  Art assets
   cars/                  Car texture atlases (+ Godot import settings)
@@ -55,16 +55,16 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Input | Keyboard and gamepad bindings defined in code at startup (`src/core/input_setup.gd`) | Implemented |
 | Vehicle simulation | Suspension, tyres, drivetrain, handling models | Implemented (prototype, awaiting play-test) |
 | Camera | Chase camera with speed-based distance/FOV; alternate views | Implemented (chase + bumper) |
-| HUD / debug | Speed, gear, RPM, mode, lap times; telemetry overlay (F1) | Implemented (prototype) |
+| HUD / debug | `RevGauge` dial (rpm, speed, gear), `TrackMap` (overhead outline + car dots), position/lap/times, `WrongWayIndicator` (arrow + beep, fed by `LapTimer.wrong_way`); telemetry overlay (F1) | Implemented |
 | Tuning panel | Live sliders for all handling values (F2); save to car file, revert, copy values | Implemented |
 | World / test area | Procedurally built test ground with road loop, cones, ramps | Implemented |
 | Track system | Spline-built tracks from data; surfaces; banking; barriers (D-011); textured surfaces (world-projected), sprite scenery in MultiMesh batches (camera-facing billboard shader), catch fences, sponsor boards, start gantry (D-020) | Implemented |
 | Environment look | `EnvironmentBuilder`: per-track panorama sky, sun, fog, ambient from track data; hands the panorama to the car shader as its reflection map (D-020) | Implemented |
-| Lap timer | Time trial with checkpoints and track limits | Implemented |
-| Menu | Track, mode, event (time trial / race) and race options | Implemented (prototype) |
+| Lap timer | Time trial with checkpoints and track limits; wrong-way detection (moving and facing against the track tangent for 2 s) | Implemented |
+| Menu | Two columns: track, mode, event and race options; car select (`GameSettings.CARS`) with `CarPreview` showroom (SubViewport with its own world, the real Vehicle on a turntable) | Implemented (prototype) |
 | Race manager | Grid, countdown, laps, live positions, finishing order, results (D-016) | Implemented (awaiting play-test) |
 | AI drivers | Racing line, braking plan, overtaking, avoidance, recovery, difficulty (D-016) | Implemented (awaiting play-test) |
-| Car visuals | Textured low-poly body (chamfered, smooth-shaded) and wheels from one atlas; paint/rim tint per car; reflections sampled from the track panorama, blurred by material (D-015, D-020) | Implemented (awaiting approval) |
+| Car visuals | Textured low-poly body (chamfered, smooth-shaded) built from the car's `BodyShape` data, and wheels, from one atlas per car; paint/rim tint per car; reflections sampled from the track panorama, blurred by material (D-015, D-020) | Implemented (awaiting approval) |
 | Screen filter | `CrtFilter` autoload: top CanvasLayer with a screen-texture shader (scanlines, mask, curvature, vignette); setting saved in `user://settings.cfg` via GameSettings (D-017) | Implemented |
 | Progression (save, currency, garage, shop, missions, story) | See ROADMAP M7–M10 | Confirmed — future |
 | Damage | HP, visual wear, detachable parts, handling penalty | Confirmed — future (M11) |
@@ -133,7 +133,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 **Status: Partly implemented.**
 
-- **Cars (D-015):** `CarModel` builds the body by extruding a side profile across the width (narrower glasshouse), plus mirrors, wing and 12-sided wheels, all UV-mapped to one 512×512 atlas. Atlas layout: side view, a wrap-around strip (nose → hood → windscreen → roof → rear glass → trunk → tail), wheel face, tread and small solid patches. `tools/generate_car_texture.gd` paints the atlas from the same layout constants, so details line up with the geometry. The alpha channel marks the material: paint, trim/rims, glass or matte. `car_paint.gdshader` tints paint and trim per car instance and reflects the track's sky panorama (blurred mip levels on paint, sharper on glass and chrome, road colour for downward reflections) (D-020). Texture import: lossless, mipmaps, nearest filtering, no alpha-border fix (that would recolour matte texels).
+- **Cars (D-015, D-023):** `CarModel` builds the body by extruding the car's `BodyShape` side profile (twelve points in a fixed order) across the width (narrower glasshouse), plus mirrors, wing and 12-sided wheels, all UV-mapped to one 512×512 atlas. Atlas layout: side view, a wrap-around strip (nose → hood → windscreen → roof → rear glass → trunk → tail), wheel face, tread and small solid patches. `tools/generate_car_texture.gd` paints one atlas per car in `data/cars/` (to its `texture_path`) from the same layout and body shape; door lines, markers and wheel arches are placed relative to the shape and wheelbase, so details line up with each car. The alpha channel marks the material: paint, trim/rims, glass or matte. `car_paint.gdshader` tints paint and trim per car instance and reflects the track's sky panorama (blurred mip levels on paint, sharper on glass and chrome, road colour for downward reflections) (D-020). Texture import: lossless, mipmaps, nearest filtering, no alpha-border fix (that would recolour matte texels).
 - **Environment (D-020):** `tools/generate_environment_textures.gd` paints `assets/env/`: 128-px tiling detail textures (grass, asphalt, concrete, gravel, sand, rock strata), sprite images with alpha (pine, broadleaf, shrub, cactus, chain-link fence) and 2048×1024 equirectangular sky panoramas per track, all in 15-bit colour with dithering. Imports: lossless, mipmaps, alpha coverage preserved for sprites. Tracks pick their textures and sky in data.
 - Other placeholder geometry is generated in code (boxes/cylinders) so gameplay work isn't blocked on art.
 - Real models: low-poly `.glb` files in `assets/` (Blender proposed), one material palette shared to keep the look cohesive.
@@ -144,7 +144,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 **Status: Implemented (runner + first tests).**
 
-- **Automated headless tests** (`tests/run_tests.gd`, 22 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, and complete races with 6 cars. Run with:
+- **Automated headless tests** (`tests/run_tests.gd`, 24 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars, the wrong-way warning, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
   `godot --headless --path . -s tests/run_tests.gd`
 - **Director play-testing** is required for anything about *feel*. Automated tests prove the car works; only the director can confirm it feels right. Features stay "Implemented" until play-tested and approved.
 - **Telemetry overlay** (F1 in game) shows tyre loads and slip so feel issues can be described and diagnosed.
