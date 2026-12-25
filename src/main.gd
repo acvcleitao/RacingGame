@@ -1,22 +1,47 @@
 extends Node3D
-## Entry point for the driving prototype: builds the test area, car, camera, HUD and controls.
+## Driving scene: builds the selected track (or the test area), the car, camera, HUD, lap timer,
+## tuning panel and controls, using the choices made in the menu (GameSettings).
 
-const CAR_PATH := "res://data/cars/placeholder_coupe.tres"
+var track_node: Node3D
+var car: Vehicle
+var lap_timer: LapTimer
 
 
 func _ready() -> void:
 	InputSetup.setup()
 	_build_environment()
 
-	var track := TestTrack.new()
-	track.name = "TestTrack"
-	add_child(track)
+	var spawn: Transform3D
+	var path: String = GameSettings.TRACKS[GameSettings.track_id]["path"]
+	if path == "":
+		var test_area := TestTrack.new()
+		test_area.name = "TestTrack"
+		track_node = test_area
+		add_child(test_area)
+		spawn = test_area.spawn_transform
+	else:
+		var track := Track.new()
+		track.name = "Track"
+		track.definition = load(path)
+		track_node = track
+		add_child(track)
+		spawn = track.spawn_transform
 
-	var car := Vehicle.new()
+	car = Vehicle.new()
 	car.name = "PlayerCar"
-	car.spec = load(CAR_PATH)
-	car.transform = track.spawn_transform
+	car.spec = load(GameSettings.car_path)
+	car.mode = GameSettings.mode
+	car.transform = spawn
 	add_child(car)
+
+	if track_node is Track:
+		lap_timer = LapTimer.new()
+		lap_timer.track = track_node
+		lap_timer.vehicle = car
+		lap_timer.enforce_track_limits = car.mode == Vehicle.Mode.REALISTIC
+		car.mode_changed.connect(func(m: Vehicle.Mode) -> void:
+			lap_timer.enforce_track_limits = m == Vehicle.Mode.REALISTIC)
+		add_child(lap_timer)
 
 	var cam := ChaseCamera.new()
 	cam.target = car
@@ -26,13 +51,20 @@ func _ready() -> void:
 	var hud := Hud.new()
 	hud.vehicle = car
 	hud.camera = cam
+	hud.lap_timer = lap_timer
 	add_child(hud)
+
+	var tuning := TuningPanel.new()
+	tuning.vehicle = car
+	add_child(tuning)
 
 	var controller := PlayerController.new()
 	controller.vehicle = car
 	controller.camera = cam
 	controller.hud = hud
-	controller.track = track
+	controller.tuning_panel = tuning
+	controller.track = track_node
+	controller.lap_timer = lap_timer
 	add_child(controller)
 
 

@@ -8,6 +8,7 @@ extends Resource
 @export var peak_slip_angle_deg: float = 7.0
 @export var slide_grip: float = 0.75
 @export var load_sensitivity: float = 0.15
+@export var cornering_load_sensitivity: float = 0.5
 @export var kinetic_grip: float = 0.8
 @export var abs_enabled: bool = true
 @export var tcs_enabled: bool = false
@@ -22,10 +23,12 @@ extends Resource
 @export var power_mult: float = 1.0
 @export var final_drive_mult: float = 1.0
 @export var drag_mult: float = 1.0
+@export_range(0.0, 1.0) var offroad_penalty: float = 1.0
 @export var downforce: float = 0.0
 @export var extra_gravity: float = 0.0
 
 @export_group("Body")
+@export var spring_mult: float = 1.0
 @export_range(0.0, 1.0) var roll_reduction: float = 0.0
 @export var stability_assist: float = 0.0
 
@@ -40,3 +43,5 @@ extends Resource
 
 @export_group("Air")
 @export var air_control: float = 0.0
+## Arcade: on touchdown after a jump, vertical speed into the ground is capped to this (m/s). 0 = off.
+@export var landing_assist: float = 0.0

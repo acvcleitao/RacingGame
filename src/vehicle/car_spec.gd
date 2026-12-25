@@ -17,8 +17,8 @@ enum Drivetrain { FF, FR, MR, AWD }
 @export var body_color: Color = Color(0.9, 0.1, 0.25)
 
 @export_group("Suspension")
-@export var mount_height: float = 0.3
-@export var rest_length: float = 0.25
+@export var mount_height: float = 0.35
+@export var rest_length: float = 0.3
 @export var spring_front: float = 30000.0
 @export var spring_rear: float = 28000.0
 @export var damper: float = 2400.0

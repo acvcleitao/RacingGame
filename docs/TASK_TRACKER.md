@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-25_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -52,17 +52,35 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M3-03 | Arcade profile: grip, power, stability assist, air control | In Progress | M3-01 | Implemented |
 | M3-04 | Arcade drift system | In Progress | M3-03 | Implemented + tested; steering sets drift angle, centring straightens |
 | M3-05 | In-game mode switch (Tab) | In Progress | M3-01 | Implemented |
-| M3-06 | In-game tuning panel for fast iteration | Not Started | M3-01 | |
+| M3-06 | In-game tuning panel for fast iteration (F2) | In Progress | M3-01 | Implemented: live sliders, save/revert/copy; awaiting director use |
+| M3-09 | Fix: loss of control above 40 km/h (director report) | Completed | M3-02 | D-010; regression test for keyboard steering 40–130 km/h |
+| M3-10 | Fix: spins when braking into corners | Completed | M3-02 | Rear brake limiting + tyre load sensitivity |
+| M3-11 | Fix: car kept turning after releasing steering under power | Completed | M3-02 | Even axle drive split; axle-level traction control |
 | M3-07 | Driving assists options (ABS/TCS toggles in menu) | Not Started | M3-02 | Currently fixed in tuning data |
 | M3-08 | Director approval of both modes' feel | Not Started | M3-01..05 | Completion criterion for M3 |
 
-## M4–M9
+## M4 — Tracks and Timing
 
-Not broken down yet; see objectives in [ROADMAP.md](ROADMAP.md). Tasks will be added when each milestone approaches.
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M4-01 | Track data format and spline track builder | In Progress | M3 | Implemented (D-011) |
+| M4-02 | Surfaces: tarmac, kerb, grass, gravel | In Progress | M4-01 | Implemented + tested |
+| M4-03 | Barriers, run-off, embankments, banking | In Progress | M4-01 | Implemented + tested (banking direction) |
+| M4-04 | Lap timing, checkpoints, track limits | In Progress | M4-01 | Implemented + tested (shortcut rejection) |
+| M4-05 | Hillcrest Circuit (greybox) | In Progress | M4-01 | Test driver laps cleanly (about 1:26 Realistic, 1:08 Arcade) |
+| M4-06 | Sunset Canyon Rush (greybox, arcade) | In Progress | M4-01 | Crest jump + 30° banking; test driver laps (about 0:54) |
+| M4-07 | Prototype menu (track + mode selection) | In Progress | M4-01 | Implemented |
+| M4-08 | Automatic test driver + lap tests | Completed | M4-01 | D-012 |
+| M4-09 | Director play-test of both layouts | Not Started | M4-01..07 | Completion criterion for M4 |
+| M4-10 | Decide on loops for arcade tracks | Not Started | Director | Not built yet |
+
+## M5–M15
+
+Not broken down yet; objectives in [ROADMAP.md](ROADMAP.md). M7–M13 hold the confirmed future scope from D-009 (shop, missions, story mode, damage, wonky cars, track diversity) — **not to be started before M6**. Tasks will be added when each milestone approaches.
 
 ## Outstanding / cross-cutting
 
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| X-01 | Resolve open decisions D-OPEN-02…14 | Not Started | See [DECISIONS.md](DECISIONS.md#open-decisions) |
+| X-01 | Resolve open decisions D-OPEN-02…19 | Not Started | See [DECISIONS.md](DECISIONS.md#open-decisions) |
 | X-02 | Art/asset sourcing approach (R-02) | Not Started | Needed before M6 |

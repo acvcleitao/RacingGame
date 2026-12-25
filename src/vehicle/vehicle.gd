@@ -43,12 +43,8 @@ var _body_visual: Node3D
 func _ready() -> void:
 	if spec == null:
 		spec = load("res://data/cars/placeholder_coupe.tres")
-	mass = spec.mass
 	center_of_mass_mode = RigidBody3D.CENTER_OF_MASS_MODE_CUSTOM
-	var com_z := (spec.weight_front - 0.5) * -spec.wheelbase
-	center_of_mass = Vector3(0.0, spec.cg_height, com_z)
-	var size := spec.body_size
-	yaw_inertia = spec.mass / 12.0 * (size.x * size.x + size.z * size.z)
+	_apply_mass_properties()
 	can_sleep = false
 	linear_damp_mode = RigidBody3D.DAMP_MODE_REPLACE
 	linear_damp = 0.0
@@ -61,6 +57,23 @@ func _ready() -> void:
 	set_mode(mode)
 
 
+## Re-apply car data after it was edited live (tuning panel).
+func refresh_from_spec() -> void:
+	_apply_mass_properties()
+	var mult := tuning.spring_mult if tuning else 1.0
+	for w in wheels:
+		w.spring = (spec.spring_front if w.is_front else spec.spring_rear) * mult
+		w.damper = spec.damper * sqrt(mult)
+
+
+func _apply_mass_properties() -> void:
+	mass = spec.mass
+	var com_z := (spec.weight_front - 0.5) * -spec.wheelbase
+	center_of_mass = Vector3(0.0, spec.cg_height, com_z)
+	var size := spec.body_size
+	yaw_inertia = spec.mass / 12.0 * (size.x * size.x + size.z * size.z)
+
+
 func set_mode(m: Mode) -> void:
 	mode = m
 	if m == Mode.ARCADE:
@@ -69,6 +82,8 @@ func set_mode(m: Mode) -> void:
 	else:
 		tuning = spec.realistic
 		handling = RealisticHandling.new(tuning)
+	if not wheels.is_empty():
+		refresh_from_spec()
 	mode_changed.emit(m)
 
 
@@ -142,6 +157,15 @@ func _physics_process(delta: float) -> void:
 	var com := to_global(center_of_mass)
 	for w in wheels:
 		w.load = w.susp_force if w.grounded else 0.0
+	# Engine force is split evenly across each driven axle (open differential). Traction control
+	# limits the axle as a whole, to what the weaker wheel can take.
+	var axle_drive := [drive * front_share * 0.5, drive * (1.0 - front_share) * 0.5]
+	if tuning.tcs_enabled:
+		for axle in 2:
+			var cap := minf(_tcs_cap(wheels[axle * 2]), _tcs_cap(wheels[axle * 2 + 1]))
+			if absf(axle_drive[axle]) > cap:
+				axle_drive[axle] = signf(axle_drive[axle]) * cap
+	for w in wheels:
 		if not w.grounded:
 			w.long_force = 0.0
 			w.lat_force = 0.0
@@ -149,8 +173,7 @@ func _physics_process(delta: float) -> void:
 			w.spinning = false
 			continue
 		apply_force(up * w.susp_force, w.contact_point - global_position)
-		var share := front_share if w.is_front else 1.0 - front_share
-		_apply_tyre(w, delta, drive * share * 0.5, com, up)
+		_apply_tyre(w, delta, axle_drive[0 if w.is_front else 1], com, up)
 
 	_apply_aero(up)
 	handling.post_step(self, delta)
@@ -253,28 +276,24 @@ func _apply_tyre(w: Wheel, delta: float, drive_force: float, com: Vector3, up: V
 	var vy := pv.dot(ws)
 
 	var nominal := spec.mass * GRAVITY * 0.25
-	var load_factor := clampf(1.0 - tuning.load_sensitivity * (w.load / nominal - 1.0), 0.6, 1.3)
-	var max_f := w.load * tuning.grip * load_factor
+	var rolling := spec.rolling_resistance + (Surface.rolling(w.surface) - Surface.rolling(Surface.TARMAC)) * tuning.offroad_penalty
+	var max_f := _max_grip(w)
 
 	# Longitudinal demand: drive, foot brake (with optional ABS), handbrake, rolling resistance.
 	var brake := eff_brake * spec.brake_force * (spec.brake_bias_front if w.is_front else 1.0 - spec.brake_bias_front) * 0.5
 	if tuning.abs_enabled:
-		brake = minf(brake, max_f * 0.95)
+		var brake_cap := 0.95 if w.is_front else 0.55
+		brake = minf(brake, max_f * brake_cap)
 	if not w.is_front:
 		brake += handbrake_input * spec.handbrake_force * 0.5
 	var fx_req := drive_force
-	if tuning.tcs_enabled and max_f > 1.0:
-		var lat_use := clampf(absf(w.lat_force) / max_f, 0.0, 1.0)
-		var cap := max_f * 0.95 * sqrt(maxf(0.1, 1.0 - lat_use * lat_use))
-		if absf(fx_req) > cap:
-			fx_req = signf(fx_req) * cap
 	if brake > 0.0:
 		if absf(vx) > 0.5:
 			fx_req -= signf(vx) * brake
 		else:
 			fx_req += clampf(-vx * spec.mass * 0.125 / delta, -brake, brake)
 	if absf(vx) > 0.1:
-		fx_req -= signf(vx) * spec.rolling_resistance * w.load
+		fx_req -= signf(vx) * rolling * w.load
 
 	if eff_throttle < 0.05 and brake <= 0.0 and absf(vx) < 0.5:
 		var hold := 0.05 * w.load
@@ -297,7 +316,8 @@ func _apply_tyre(w: Wheel, delta: float, drive_force: float, com: Vector3, up: V
 
 	var alpha := atan2(vy, maxf(absf(vx), 3.0))
 	w.slip_angle = alpha
-	var peak := deg_to_rad(tuning.peak_slip_angle_deg)
+	var load_ratio := maxf(w.load / nominal, 0.1)
+	var peak := deg_to_rad(tuning.peak_slip_angle_deg) * pow(load_ratio, tuning.cornering_load_sensitivity)
 	var curve := _slip_curve(absf(alpha) / peak, tuning.slide_grip)
 	var fy := -signf(alpha) * curve * lat_avail * handling.lateral_grip_mult(w)
 	w.sliding = w.spinning or absf(alpha) > peak * 1.5
@@ -335,13 +355,13 @@ func _build_collision() -> void:
 	var box := BoxShape3D.new()
 	box.size = Vector3(size.x, size.y * 0.75, size.z)
 	body.shape = box
-	body.position = Vector3(0.0, size.y * 0.375 + 0.05, 0.0)
+	body.position = Vector3(0.0, size.y * 0.375 + 0.15, 0.0)
 	add_child(body)
 	var cabin := CollisionShape3D.new()
 	var cbox := BoxShape3D.new()
 	cbox.size = Vector3(size.x * 0.8, size.y * 0.6, size.z * 0.45)
 	cabin.shape = cbox
-	cabin.position = Vector3(0.0, size.y * 0.75 + size.y * 0.3, size.z * 0.05)
+	cabin.position = Vector3(0.0, size.y * 0.75 + size.y * 0.3 + 0.1, size.z * 0.05)
 	add_child(cabin)
 	var mat := PhysicsMaterial.new()
 	mat.friction = 0.3
@@ -410,3 +430,22 @@ func _update_wheel_visuals(delta: float) -> void:
 		w.spin_angle -= ground_speed / w.radius * delta
 		var spin: Node3D = w.visual.get_meta("spin")
 		spin.rotation = Vector3(w.spin_angle, 0.0, 0.0)
+
+
+## Peak tyre force available at this wheel right now (load, load sensitivity, surface).
+func _max_grip(w: Wheel) -> float:
+	if not w.grounded:
+		return 0.0
+	var nominal := spec.mass * GRAVITY * 0.25
+	var load_factor := clampf(1.0 - tuning.load_sensitivity * (w.load / nominal - 1.0), 0.6, 1.3)
+	var surface_grip := 1.0 - (1.0 - Surface.grip(w.surface)) * tuning.offroad_penalty
+	return w.load * tuning.grip * load_factor * surface_grip
+
+
+## Traction-control drive limit for a wheel: leaves room for the cornering force it is using.
+func _tcs_cap(w: Wheel) -> float:
+	var max_f := _max_grip(w)
+	if max_f <= 1.0:
+		return 0.0
+	var lat_use := clampf(absf(w.lat_force) / max_f, 0.0, 1.0)
+	return max_f * 0.95 * sqrt(maxf(0.1, 1.0 - lat_use * lat_use))

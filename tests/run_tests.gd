@@ -33,6 +33,10 @@ func _run() -> void:
 	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
 	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
 	_begin("keyboard steering taps never spin the car (both modes, 40-130 km/h)"); await _test_keyboard_taps(); _end()
+	_begin("tracks build; banking raises the outside of corners"); await _test_track_build(); _end()
+	_begin("grass slows the car (realistic)"); await _test_grass_slower(); _end()
+	_begin("lap timer counts laps and rejects shortcuts"); await _test_lap_timer(); _end()
+	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	print("=== %d passed, %d failed ===" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -311,7 +315,126 @@ func _test_keyboard_taps() -> void:
 						max_beta = maxf(max_beta, absf(v.body_slip_angle()))
 					var label := "%s %d km/h throttle %.0f hold %.1fs" % [v.handling.mode_name(), kmh, throttle, hold]
 					_check(max_beta < deg_to_rad(15.0), label + ": max slide %.1f° (< 15°)" % rad_to_deg(max_beta))
-					_check(absf(v.body_slip_angle()) < deg_to_rad(3.0), label + ": straightened out")
+					_check(absf(v.body_slip_angle()) < deg_to_rad(3.0), label + ": straightened out (final %.1f°, yaw rate %.2f, speed %.0f)" % [rad_to_deg(v.body_slip_angle()), v.angular_velocity.y, v.speed_kmh()])
 					_world.queue_free()
 					_world = null
 					await _steps(1)
+
+
+const TRACK_PATHS := ["res://data/tracks/hillcrest_circuit.tres", "res://data/tracks/sunset_canyon_rush.tres"]
+
+
+func _make_track(path: String) -> Track:
+	_world = Node3D.new()
+	root.add_child(_world)
+	var tr := Track.new()
+	tr.definition = load(path)
+	_world.add_child(tr)
+	return tr
+
+
+func _test_track_build() -> void:
+	for path in TRACK_PATHS:
+		var tr := _make_track(path)
+		var name := tr.definition.display_name
+		_check(tr.sample_count() > 100, name + ": has samples")
+		_check(tr.length > 1000.0 and tr.length < 5000.0, name + ": length plausible (%.0f m)" % tr.length)
+		_check(tr.checkpoint_indices.size() == tr.definition.checkpoints, name + ": checkpoints created")
+		var bi := 0
+		for i in tr.sample_count():
+			if absf(tr.bank_signed[i]) > absf(tr.bank_signed[bi]):
+				bi = i
+		var right_rise := tr.rights[bi].y
+		var a := tr.samples[(bi - 4 + tr.sample_count()) % tr.sample_count()]
+		var b := tr.samples[bi]
+		var c := tr.samples[(bi + 4) % tr.sample_count()]
+		var cross := (b.x - a.x) * (c.z - b.z) - (b.z - a.z) * (c.x - b.x)
+		var left_turn := cross < 0.0
+		_check((right_rise > 0.0) == left_turn, name + ": outside edge raised at most-banked corner")
+		var sp := tr.spawn_transform.origin
+		_check(absf(tr.lateral_offset(sp, tr.nearest_index(sp))) < tr.definition.road_width * 0.5, name + ": spawn on the road")
+		_world.queue_free()
+		_world = null
+		await _steps(1)
+
+
+func _test_grass_slower() -> void:
+	var speeds := []
+	for surface in [Surface.TARMAC, Surface.GRASS]:
+		var v := _spawn(Vehicle.Mode.REALISTIC)
+		_world.get_child(0).set_meta("surface", surface)
+		await _steps(TICK)
+		await _drive(v, 6.0, 1.0)
+		speeds.append(v.speed_forward)
+		_world.queue_free()
+		_world = null
+		await _steps(1)
+	print("    6 s full throttle: tarmac %.0f km/h, grass %.0f km/h" % [speeds[0] * 3.6, speeds[1] * 3.6])
+	_check(speeds[1] < speeds[0] * 0.9, "grass at least 10% slower")
+
+
+func _test_lap_timer() -> void:
+	var tr := _make_track(TRACK_PATHS[0])
+	var v := Vehicle.new()
+	v.spec = load(CAR)
+	v.freeze = true
+	_world.add_child(v)
+	var lt := LapTimer.new()
+	lt.track = tr
+	lt.vehicle = v
+	lt.enforce_track_limits = false
+	_world.add_child(lt)
+	var n := tr.sample_count()
+	var completed := []
+	var rejected := []
+	lt.lap_completed.connect(func(lap: int, t: float, valid: bool) -> void: completed.append(t))
+	lt.lap_rejected.connect(func(reason: String) -> void: rejected.append(reason))
+	# Drive the full lap by moving the car along the centre line (start a little before the line).
+	for k in range(n - 5, n + n + 3, 2):
+		v.global_position = tr.samples[k % n] + Vector3.UP
+		await physics_frame
+	_check(lt.running, "timer started at the line")
+	_check(completed.size() == 1, "full lap counted (%d)" % completed.size())
+	# Shortcut: jump from 20% of the lap straight to 95%, then cross the line.
+	for k in range(2, int(n * 0.2), 2):
+		v.global_position = tr.samples[k] + Vector3.UP
+		await physics_frame
+	for k in range(int(n * 0.95), n + 3, 2):
+		v.global_position = tr.samples[k % n] + Vector3.UP
+		await physics_frame
+	_check(completed.size() == 1, "shortcut lap not counted")
+	_check(rejected.size() == 1, "shortcut reported as missed checkpoint")
+
+
+func _test_auto_laps() -> void:
+	for c in [[TRACK_PATHS[0], Vehicle.Mode.REALISTIC], [TRACK_PATHS[0], Vehicle.Mode.ARCADE], [TRACK_PATHS[1], Vehicle.Mode.ARCADE]]:
+		var tr := _make_track(c[0])
+		var v := Vehicle.new()
+		v.spec = load(CAR)
+		v.mode = c[1]
+		v.transform = tr.spawn_transform
+		_world.add_child(v)
+		var lt := LapTimer.new()
+		lt.track = tr
+		lt.vehicle = v
+		_world.add_child(lt)
+		var ad := AutoDriver.new()
+		ad.vehicle = v
+		ad.track = tr
+		_world.add_child(ad)
+		ad.respawned.connect(lt.reset_progress)
+		var max_slip := 0.0
+		var steps := 0
+		while lt.laps_completed < 1 and steps < 200 * TICK:
+			await physics_frame
+			steps += 1
+			if v.speed_kmh() > 30.0:
+				max_slip = maxf(max_slip, absf(v.body_slip_angle()))
+		var label := "%s / %s" % [tr.definition.display_name, v.handling.mode_name()]
+		print("    %s: lap %s, max slide %.0f°, respawns %d" % [label, LapTimer.format_time(lt.last_lap), rad_to_deg(max_slip), ad.respawns])
+		_check(lt.laps_completed >= 1, label + ": completed a lap")
+		_check(ad.respawns == 0, label + ": never got stuck")
+		_check(max_slip < deg_to_rad(25.0), label + ": no spins")
+		_world.queue_free()
+		_world = null
+		await _steps(1)

@@ -18,6 +18,7 @@ static func setup() -> void:
 	_action("reset_car", [KEY_R], [JOY_BUTTON_Y], [])
 	_action("change_camera", [KEY_C], [JOY_BUTTON_X], [])
 	_action("toggle_telemetry", [KEY_F1], [], [])
+	_action("toggle_tuning", [KEY_F2], [], [])
 	_action("toggle_help", [KEY_H], [], [])
 	_action("quit", [KEY_ESCAPE], [], [])
 

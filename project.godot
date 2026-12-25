@@ -6,7 +6,7 @@ config_version=5
 
 config/name="RacingGame"
 config/description="Low-poly retro racing game with Realistic and Arcade driving modes."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 

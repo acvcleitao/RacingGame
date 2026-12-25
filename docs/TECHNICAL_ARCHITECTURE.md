@@ -1,6 +1,6 @@
 # Technical Architecture
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-24 (track system, tuning panel)_
 
 Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**. Decisions referenced as D-xxx are in [DECISIONS.md](DECISIONS.md).
 
@@ -23,20 +23,25 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 project.godot            Godot project file (engine settings)
 icon.svg                 Project icon
 scenes/                  Playable scenes (.tscn)
-  main.tscn              Entry scene: test ground + car + camera + HUD
+  menu.tscn              Start scene: track and mode selection
+  main.tscn              Driving scene: track (or test area) + car + camera + HUD + lap timer
 src/                     Game code (GDScript)
-  core/                  Global setup: input bindings, game settings
+  core/                  Input bindings, menu selection (GameSettings), player controls
+  track/                 Track builder, track data format, surfaces
+  race/                  Lap timing
+  ai/                    Automatic driver (test driver; base for AI opponents)
   vehicle/               Vehicle simulation (see §4)
   camera/                Cameras
-  world/                 Test ground / track building helpers
-  ui/                    HUD and debug overlays
+  world/                 Test area and low-poly geometry helpers
+  ui/                    Menu, HUD, telemetry, tuning panel
 data/                    Game data
   cars/                  Car definitions (data, not code)
+  tracks/                Track definitions (control points, banking, look)
 tests/                   Automated headless tests + runner
 docs/                    Project documentation
 ```
 
-Planned additions: `src/track/`, `src/ai/`, `src/race/`, `assets/` (models, textures, audio).
+Planned additions: `assets/` (models, textures, audio).
 
 ## 3. Architecture and major systems
 
@@ -45,11 +50,17 @@ Planned additions: `src/track/`, `src/ai/`, `src/race/`, `assets/` (models, text
 | Input | Keyboard and gamepad bindings defined in code at startup (`src/core/input_setup.gd`) | Implemented |
 | Vehicle simulation | Suspension, tyres, drivetrain, handling models | Implemented (prototype, awaiting play-test) |
 | Camera | Chase camera with speed-based distance/FOV; alternate views | Implemented (chase + bumper) |
-| HUD / debug | Speed, gear, RPM, mode; telemetry overlay | Implemented (prototype) |
-| World / test area | Procedurally built test ground with road loop, cones, ramp | Implemented |
-| Track system | Track geometry, surfaces, checkpoints, laps | Planned (M4) |
+| HUD / debug | Speed, gear, RPM, mode, lap times; telemetry overlay (F1) | Implemented (prototype) |
+| Tuning panel | Live sliders for all handling values (F2); save to car file, revert, copy values | Implemented |
+| World / test area | Procedurally built test ground with road loop, cones, ramps | Implemented |
+| Track system | Spline-built tracks from data; surfaces; banking; barriers (D-011) | Implemented |
+| Lap timer | Time trial with checkpoints and track limits | Implemented |
+| Menu | Track and mode selection | Implemented (prototype) |
 | Race manager | Start, positions, results | Planned (M5) |
-| AI drivers | Opponent driving | Planned (M5) |
+| AI drivers | Opponent driving; current automatic test driver is the starting point (D-012) | Planned (M5) |
+| Progression (save, currency, garage, shop, missions, story) | See ROADMAP M7–M10 | Confirmed — future |
+| Damage | HP, visual wear, detachable parts, handling penalty | Confirmed — future (M11) |
+| Environment | Time of day, weather, hazards | Confirmed — future (M13) |
 | Audio | Engine/tyre/impact sounds, music | Planned (M6) |
 | Front-end | Menus, settings, save data | Planned (M6–M7) |
 
@@ -65,6 +76,8 @@ The car is a single rigid body (the chassis). Four *wheel* components each cast 
 2. **Tyre forces** — at each contact the wheel's sliding velocity is measured. Lateral (sideways) grip follows a *slip-angle* curve (grip rises, peaks, then falls off when sliding — a simplified "magic formula"). Longitudinal force comes from engine drive and braking. Both share one **friction circle**: if a tyre uses its grip to accelerate or brake, less is left for cornering (traction loss, power oversteer, lock-up understeer). Grip scales with load, with diminishing returns (load sensitivity).
 3. **Drivetrain** — engine torque curve by RPM, gearbox (ratios, final drive, automatic or manual shifting), drive layout (FF / FR / MR / 4WD), brakes with front/rear bias, handbrake on the rear wheels.
 4. **Aerodynamics** — drag, rolling resistance, optional downforce.
+
+Stability measures (D-010): grip-limited steering lock, engine force split evenly per axle with axle-level traction control, ABS with rear brake limiting, load-dependent tyre cornering stiffness, mild-understeer Realistic set-up. Arcade adds stability assist, drift control by target angle (D-008), landing assist and air control that lines the car up with the ground.
 
 ### Separation between Realistic and Arcade models
 
@@ -87,11 +100,18 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 ## 6. Track and environment systems
 
-**Status: Planned (M4) — Proposed design.**
+**Status: Implemented (M4), awaiting play-test.**
 
-- Track **authoring approach is open** (D-OPEN-07). Proposed: tracks defined by a centre-line spline with width/banking, from which road, kerbs and barriers are generated — fast to iterate and gives the AI racing line for free. Spectacular arcade pieces (loops, jumps) are hand-built segments that plug in.
-- Track metadata: checkpoints, start grid, racing line, surface zones (tarmac/grass/gravel with different grip).
-- Environments: modular low-poly prop kits.
+- A track is a data file (`data/tracks/*.tres`): control points (x, height, z), banking per point, road/kerb/run-off widths, barrier height, colours, scenery type (D-011).
+- `Track` samples a smooth centre line (every ~3 m), computes direction, banking (outside of corners raised automatically) and curvature, then builds road, kerbs, run-off shoulders, barriers and embankments as meshes with matching collision. Inside run-off narrows in tight corners so barriers never cross the road.
+- Surfaces are tagged on colliders (tarmac, kerb, grass, gravel) and read by each wheel; grass/gravel reduce grip and add drag. Arcade reduces the off-road penalty (`offroad_penalty`).
+- Queries: nearest point and progress, lateral offset, reset transform, grid slots — used by lap timing, reset and the automatic driver.
+- Planned: hand-built special pieces (loops, splits), props and buildings; environment system for time of day and weather (M13).
+
+### Future-proofing for confirmed future scope (D-009)
+- Car models must be built from separable parts so damage can detach them (M11).
+- Car data must tolerate extreme values and allow special abilities (wonky cars, M12).
+- Surfaces and lighting must be parameterised so weather can change grip and visibility (M13).
 
 ## 7. Asset management
 
@@ -106,7 +126,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 **Status: Implemented (runner + first tests).**
 
-- **Automated headless tests** (`tests/run_tests.gd`): Godot runs without a window, spawns a car on flat ground, simulates physics and checks measurable behaviour (settles on suspension, accelerates, brakes, turns, stays stable, mode differences). Run with:
+- **Automated headless tests** (`tests/run_tests.gd`, 17 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, and full automatic laps of both tracks. Run with:
   `godot --headless --path . -s tests/run_tests.gd`
 - **Director play-testing** is required for anything about *feel*. Automated tests prove the car works; only the director can confirm it feels right. Features stay "Implemented" until play-tested and approved.
 - **Telemetry overlay** (F1 in game) shows tyre loads and slip so feel issues can be described and diagnosed.

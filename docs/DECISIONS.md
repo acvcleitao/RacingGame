@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-24 (scope additions)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -71,6 +71,32 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Alternatives:** purely physics-driven drifting with reduced rear grip (hard to control with a keyboard); fixed-angle scripted drifts (less expressive).
 - **Consequences:** drift feel is mostly controlled by tuning values (`drift_yaw_assist`, `drift_max_angle_deg`, `drift_rear_grip`), which can be adjusted after play-tests.
 
+## D-009 — Future scope additions (shop, missions, story mode, damage, wonky cars, track diversity, textured cars)
+- **Date:** 2026-12-24 · **Decided by:** Director
+- **Decision:** add to the confirmed scope, to be built much later (not now): car shop with makers, currency and free test drives; missions with bronze/silver/gold medals and money rewards; story mode as a main aspect (races around the world, each with its own mode); car damage with HP, detachable parts and handling penalties; wonky (absurd) cars; diverse tracks (day/night, weather, natural hazards, real/fictional/pop-culture-inspired); textured PS1-style car models.
+- **Context:** director's direction for the long-term game.
+- **Consequences:** roadmap extended with M7–M13 after the vertical slice; GAME_DESIGN updated ("Confirmed — future"). Partly resolves D-OPEN-05 (progression), D-OPEN-08 (cars are textured low-poly) and D-OPEN-10 (damage). Raises new open questions D-OPEN-15…19. Technical implications to respect early: car models must be built from separable parts (for detachable damage), the car data format must allow extreme values and special abilities (wonky cars), and the track/environment system should leave room for weather and time of day.
+
+## D-010 — Handling stability measures (keyboard-friendly)
+- **Date:** 2026-12-24 · **Decided by:** Claude (fix for director report "car goes out of control above 40 km/h")
+- **Decision:** (1) grip-limited steering: at speed, full steering input turns the wheels only as far as gives maximum cornering grip; (2) engine force split evenly per axle, traction control limits the axle as a whole and leaves room for cornering (TCS on by default, can be switched off in the tuning panel); (3) ABS includes rear brake limiting (EBD); (4) tyre cornering stiffness grows less than linearly with load; (5) Realistic set-up biased to mild understeer; (6) Arcade: stronger stability assist, harder accidental drift entry, extra gravity only in the air, stiffer springs, landing assist, air control aligns the car with the ground.
+- **Reasoning:** each item reproduces how real cars and their standard aids behave, or (Arcade) a common arcade assist; all were found and verified with automated keyboard-style and driving tests.
+- **Alternatives:** heavy virtual stability control (feels artificial in Realistic mode); removing weight transfer (loses the Realistic brief).
+- **Consequences:** Realistic is forgiving but still requires braking before corners; all values are adjustable live (F2).
+
+## D-011 — Track system: spline-built tracks from data
+- **Date:** 2026-12-24 · **Decided by:** Claude under delegation (resolves D-OPEN-07; revisitable)
+- **Decision:** each track is a data file of control points (position, height, banking). The game builds road, kerbs, run-off, barriers and embankments from it; banking automatically raises the outside of corners; inside run-off narrows in tight corners so barriers never cross the road.
+- **Reasoning:** very fast to create and change layouts (a few numbers), gives the centre line for lap timing, resets and AI, and fits the low-poly look.
+- **Alternatives:** hand-modelled tracks in a 3D tool (more freedom, much slower to iterate).
+- **Consequences:** unusual pieces (loops, splits, buildings) will need hand-built additions placed along the spline later.
+
+## D-012 — Automated test driver for play-testing
+- **Date:** 2026-12-24 · **Decided by:** Claude
+- **Decision:** a simple automatic driver follows the track centre line at grip-limited speeds; tests make it lap each track and check for spins, crashes and lap completion.
+- **Reasoning:** Claude can't play the game; this catches handling and track problems before the director plays, and is the starting point for AI opponents (M5).
+- **Consequences:** it is a tester, not a racer — lap times are conservative.
+
 ---
 
 ## Open decisions
@@ -82,14 +108,19 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-01 | ~~Game engine~~ | — | Resolved by D-003 (revisitable) |
 | D-OPEN-02 | Target platforms (Windows only? Linux/macOS? consoles? web?) | Controls, performance budget, builds | Windows PC first |
 | D-OPEN-03 | Input devices: keyboard, gamepad, steering wheel? | Handling tuning, UI navigation | Keyboard + gamepad |
-| D-OPEN-04 | Real licensed cars or fictional cars? | Legal risk, art workload | Fictional 90s-style cars |
-| D-OPEN-05 | Progression: career/money/upgrades/licences? Shared or separate per mode? | Defines M7 | None |
-| D-OPEN-06 | Content targets (number of cars, circuits, arcade tracks) | Scope, schedule | None |
-| D-OPEN-07 | Track authoring approach (spline-generated vs hand-modelled) | Track pipeline in M4 | Spline-based (proposal) |
-| D-OPEN-08 | Visual fidelity: faithful PS1-style vs modern clean low-poly vs hybrid | Art pipeline, shaders | None |
+| D-OPEN-04 | Car makers in the shop: real licensed brands or fictional makers? | Legal risk, art workload; the shop browses "by maker" (D-009) | Fictional makers evoking real-world styles |
+| D-OPEN-05 | ~~Progression~~ — partly resolved by D-009 (currency, shop, missions, story). Still open: upgrades/tuning parts? licence tests? shared or separate progress per mode? | Defines M7–M10 | Shared progress, one currency |
+| D-OPEN-06 | Content targets (number of cars, tracks, missions, story races) | Scope, schedule | None |
+| D-OPEN-07 | ~~Track authoring approach~~ | — | Resolved by D-011 |
+| D-OPEN-08 | Visual fidelity — partly resolved by D-009 (textured low-poly cars, PS1-GT spirit). Still open: faithful PS1 rendering effects (low resolution, texture wobble, dithering) vs modern lighting? | Shaders, post-processing | Textured low-poly with optional retro filter |
 | D-OPEN-09 | Multiplayer (split-screen, online, none)? | Architecture impact if added late | None (not planned) |
-| D-OPEN-10 | Damage model (none / visual / mechanical)? | Physics, art | None |
+| D-OPEN-10 | ~~Damage model~~ | — | Resolved by D-009 (HP, detachable parts, handling penalty) |
 | D-OPEN-11 | Arcade extras: boost/nitro, car combat, AI rubber-banding? | Arcade identity | None |
-| D-OPEN-12 | Who creates 3D art/audio (Claude procedural, asset packs, artist)? | Visual quality, budget | Procedural placeholders |
-| D-OPEN-13 | Distribution/commercial intent (personal, free release, commercial)? | Licensing, platform work | None |
+| D-OPEN-12 | Who creates 3D art/audio (Claude procedural, asset packs, artist)? | Visual quality; textured cars need painted textures | Procedural placeholders |
+| D-OPEN-13 | Distribution/commercial intent (personal, free release, commercial)? | Licensing — especially for real circuits and pop-culture-inspired tracks | None |
 | D-OPEN-14 | Music direction | Audio identity | None |
+| D-OPEN-15 | Tracks "from real circuits, other video games or pop culture": how close may they be? | Copyright/trademark risk. Real circuit layouts can usually be approximated but names are trademarks; another game's tracks and pop-culture properties are protected | Original tracks that *pay homage* (themes, spirit) under our own names; no copies of other games' tracks, names or assets |
+| D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Damage in both; repairs cost money in story/career |
+| D-OPEN-17 | Story mode design: setting, characters/narrative or pure race sequence, world locations, structure | Defines M10 | None |
+| D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Arcade and special events only |
+| D-OPEN-19 | Economy: how money is earned and car prices | Balance of shop/missions/story | To be designed in M7 |

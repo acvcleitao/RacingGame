@@ -13,11 +13,13 @@ Realistic / Arcade  Tab  ·  Back
 Reset car           R  ·  Y
 Camera              C  ·  X
 Telemetry           F1
+Tuning panel        F2
 Hide this help      H
-Quit                Esc"""
+Back to menu        Esc"""
 
 var vehicle: Vehicle
 var camera: ChaseCamera
+var lap_timer: LapTimer
 
 var _speed: Label
 var _gear: Label
@@ -26,6 +28,8 @@ var _rpm_bar: ProgressBar
 var _drift: Label
 var _telemetry: Label
 var _help: Label
+var _laps: Label
+var _message: Label
 
 
 func _ready() -> void:
@@ -47,8 +51,12 @@ func _ready() -> void:
 	_drift.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1))
 	_telemetry = _label(15, Vector2(-430, 16), Control.PRESET_TOP_RIGHT)
 	_telemetry.visible = false
-	_help = _label(14, Vector2(20, -270), Control.PRESET_BOTTOM_LEFT)
+	_help = _label(14, Vector2(20, -290), Control.PRESET_BOTTOM_LEFT)
 	_help.text = HELP_TEXT
+	_laps = _label(22, Vector2(20, 80), Control.PRESET_TOP_LEFT)
+	_message = _label(30, Vector2(-250, 110), Control.PRESET_CENTER_TOP)
+	_message.size = Vector2(500, 40)
+	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 func toggle_telemetry() -> void:
@@ -82,6 +90,7 @@ func _process(_delta: float) -> void:
 	_info.text = "%s  ·  %s MODE\nTransmission: %s   Camera: %s" % [
 		v.spec.display_name, v.handling.mode_name().to_upper(), "Auto" if v.automatic else "Manual", cam]
 	_drift.text = "DRIFT!" if v.handling.is_drifting else ""
+	_update_laps()
 	if _telemetry.visible:
 		_telemetry.text = _telemetry_text(v)
 
@@ -97,3 +106,19 @@ func _telemetry_text(v: Vehicle) -> String:
 		s += "%-5s  %7d  %6.1f  %7d  %7d  %s\n" % [
 			w.name, int(w.load), rad_to_deg(w.slip_angle), int(w.long_force), int(w.lat_force), state]
 	return s
+
+
+func _update_laps() -> void:
+	if lap_timer == null:
+		_laps.text = ""
+		_message.text = ""
+		return
+	var t := lap_timer
+	if not t.running:
+		_laps.text = "TIME TRIAL\nCross the start line to begin"
+	else:
+		_laps.text = "LAP %d   %s%s\nLast  %s\nBest  %s\nCheckpoint %d/%d" % [
+			t.laps_completed + 1, LapTimer.format_time(t.current_time), "" if t.lap_valid else "  INVALID",
+			LapTimer.format_time(t.last_lap), LapTimer.format_time(t.best_lap),
+			t.next_checkpoint, t.track.checkpoint_indices.size()]
+	_message.text = t.message if t.message_time > 0.0 else ""

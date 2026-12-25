@@ -1,6 +1,6 @@
 # Project Overview
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-24 (scope additions)_
 
 ## Game concept and vision
 
@@ -19,7 +19,9 @@ Confirmed by the brief:
 2. **Driving feel first.** Vehicle handling is the heart of the game in both modes.
 3. **Cohesive retro low-poly identity.** One visual language across both modes.
 
-Proposed (not yet confirmed): 4. *Easy to pick up, satisfying to master* — Arcade is the entry point, Realistic rewards practice.
+Confirmed — future (D-009): 4. **Story mode is one of the main aspects of the game** — a journey of races around the world.
+
+Proposed (not yet confirmed): 5. *Easy to pick up, satisfying to master* — Arcade is the entry point, Realistic rewards practice.
 
 ## Target platforms
 
@@ -28,7 +30,7 @@ Proposed (not yet confirmed): 4. *Easy to pick up, satisfying to master* — Arc
 ## Visual direction
 
 Confirmed: low-poly 3D, retro racing influence, cohesive identity.
-Open: exact fidelity target (e.g. faithful PS1-era look vs modern clean low-poly), colour palette, UI style. See [GAME_DESIGN.md § Audio and visual direction](GAME_DESIGN.md#8-audio-and-visual-direction).
+Confirmed — future: textured low-poly cars in the spirit of PS1-era Gran Turismo. Open: exact fidelity target (e.g. faithful PS1-era look vs modern clean low-poly), colour palette, UI style. See [GAME_DESIGN.md § Audio and visual direction](GAME_DESIGN.md#8-audio-and-visual-direction).
 
 ## Game modes
 
@@ -37,22 +39,30 @@ Open: exact fidelity target (e.g. faithful PS1-era look vs modern clean low-poly
 | Realistic Mode | Confirmed requirement | Grounded physics, traditional circuits, structured racing |
 | Arcade Mode | Confirmed requirement | Exaggerated physics, drifting, creative/spectacular tracks |
 
-Sub-modes (time trial, single race, championship, career, multiplayer…) are **not yet defined** — see [GAME_DESIGN.md](GAME_DESIGN.md).
+Confirmed — future: **Story mode** (main aspect), **Missions** with medals. Implemented now: **Time trial** on two greybox tracks. Other sub-modes are not defined yet — see [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ## High-level features
 
 | Feature | Maturity |
 |---|---|
-| Realistic driving model | Planned |
-| Arcade driving model (incl. drifting) | Planned |
-| Traditional circuits (Realistic) | Planned |
-| Creative / spectacular tracks (Arcade) | Planned |
-| AI opponents | Planned (implied by "racing"; details open) |
-| Race structure (laps, positions, results) | Planned |
-| Menus and front-end | Planned |
-| Progression system | Proposed (not confirmed) |
+| Realistic driving model | Implemented (awaiting play-test) |
+| Arcade driving model (incl. drifting) | Implemented (awaiting play-test) |
+| Live handling tuning panel | Implemented |
+| Traditional circuits (Realistic) | Implemented — 1 greybox (Hillcrest Circuit) |
+| Creative / spectacular tracks (Arcade) | Implemented — 1 greybox (Sunset Canyon Rush) |
+| Time trial: lap timing, checkpoints, track limits | Implemented |
+| AI opponents | Planned (M5) |
+| Race structure (positions, results) | Planned (M5) |
+| Menus and front-end | Prototype menu implemented; full front-end planned (M6) |
+| Currency, car shop with makers, free test drives | Confirmed — future (M7–M8) |
+| Missions with bronze/silver/gold medals | Confirmed — future (M9) |
+| Story mode (main aspect) | Confirmed — future (M10) |
+| Car damage (HP, detachable parts, handling penalty) | Confirmed — future (M11) |
+| Wonky cars | Confirmed — future (M12) |
+| Diverse tracks: day/night, weather, hazards, themed origins | Confirmed — future (M13) |
+| Textured PS1-style car models | Confirmed — future (M6) |
 | Multiplayer | Not discussed |
 
 ## Current project status
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md). Summary: pre-production, documentation complete, no gameplay code yet.
+See [PROJECT_STATUS.md](PROJECT_STATUS.md). Summary: playable prototype with two driving modes, two greybox tracks and time trial; awaiting director play-test.

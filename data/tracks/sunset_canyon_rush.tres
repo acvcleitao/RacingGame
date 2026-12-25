@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Sunset Canyon Rush"
+description = "Greybox arcade track: a crest jump off the start straight, a steeply banked U-turn, banked downhill S-bends and an elevated banked final turn."
+intended_mode = 1
+points = PackedVector3Array(0, 0, 0, 0, 0, -120, 0, 2, -230, 0, 8, -300, 0, 10, -330, 0, 4, -390, 0, 0, -450, 0, 0, -540, 25, 0, -620, 95, 4, -660, 175, 8, -630, 210, 8, -550, 200, 6, -460, 175, 4, -380, 220, 3, -300, 180, 2, -220, 205, 1, -140, 205, 0, -60, 195, 4, 20, 150, 8, 75, 70, 8, 90, 15, 4, 55)
+banking_deg = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 10, 25, 30, 30, 20, 10, 15, 15, 10, 0, 15, 30, 30, 20)
+road_width = 16.0
+kerb_width = 1.5
+shoulder_width = 1.5
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.5
+checkpoints = 8
+road_color = Color(0.3, 0.27, 0.3, 1)
+shoulder_color = Color(0.75, 0.55, 0.35, 1)
+wall_color = Color(1, 0.55, 0.1, 1)
+ground_color = Color(0.82, 0.55, 0.34, 1)
+scenery = "rocks"
+scenery_color = Color(0.7, 0.35, 0.2, 1)

@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-24 (scope additions)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -14,12 +14,20 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | M1 | Technical Foundation | Awaiting Validation |
 | M2 | Driving Prototype | Awaiting Validation |
 | M3 | Two Handling Models | In Progress |
-| M4 | Tracks and Timing | Not Started |
+| M4 | Tracks and Timing | Awaiting Validation |
 | M5 | Racing and AI Opponents | Not Started |
 | M6 | Vertical Slice | Not Started |
-| M7 | Game Structure and Progression | Not Started |
-| M8 | Content Expansion | Not Started |
-| M9 | Polish and Release Preparation | Not Started |
+| M7 | Progression Foundation (save, currency, garage) | Not Started |
+| M8 | Car Shop and Test Drives | Not Started |
+| M9 | Missions and Medals | Not Started |
+| M10 | Story Mode | Not Started |
+| M11 | Car Damage | Not Started |
+| M12 | Wonky Cars | Not Started |
+| M13 | Track Diversity (time of day, weather, hazards, themes) | Not Started |
+| M14 | Content Expansion | Not Started |
+| M15 | Polish and Release Preparation | Not Started |
+
+M7–M13 come from the director's scope additions of 2026-12-24 (D-009). They are confirmed direction but deliberately late: none of them starts before the vertical slice (M6). Their order after M6 is a proposal.
 
 The order puts **driving feel first** (M2–M3): it is the biggest risk and the core of both modes, so it gets validated before investing in content and art.
 
@@ -59,16 +67,16 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** same car drivable in both modes, switchable in the test scene.
 - **Dependencies:** M2.
 - **Completion criteria:** director confirms each mode matches its intent (Realistic: grounded, traction/braking matter; Arcade: fast, forgiving, satisfying drifts).
-- **Status:** In Progress — both handling models and mode switch built; tuning panel and assist options remain; needs director approval of feel.
+- **Status:** In Progress — both handling models, mode switch and live tuning panel (F2) built; assist options menu remains; needs director approval of feel.
 
 ## M4 — Tracks and Timing
 
 - **Purpose:** a repeatable way to build tracks, and the first real tracks.
-- **Objectives:** track building pipeline; track surfaces (tarmac, grass, gravel…); walls/barriers; checkpoints, lap counting and lap timing; respawn; one greybox traditional circuit; one greybox arcade track with at least one spectacular feature (e.g. jump or banked loop — to be confirmed).
+- **Objectives:** track building pipeline; track surfaces (tarmac, grass, gravel…); walls/barriers; checkpoints, lap counting and lap timing; respawn; one greybox traditional circuit; one greybox arcade track with at least one spectacular feature (crest jump and steep banking built; loop not built — to be confirmed).
 - **Deliverables:** two greybox tracks with working time trial (lap times, best lap).
 - **Dependencies:** M3 (track design depends on handling), decision on track authoring approach.
 - **Completion criteria:** laps time correctly and can't be cheated by shortcuts; director approves both layouts as fun to drive.
-- **Status:** Not Started.
+- **Status:** Awaiting Validation — track builder, surfaces, lap timing with checkpoints and track limits, Hillcrest Circuit and Sunset Canyon Rush (greybox) built; automated test driver laps both; needs director play-test of layouts.
 
 ## M5 — Racing and AI Opponents
 
@@ -82,39 +90,93 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 ## M6 — Vertical Slice
 
 - **Purpose:** one small, finished-quality slice of the real game that defines the look and sound.
-- **Objectives:** final visual style (low-poly cars, environments, retro post-processing); first real car models; one finished track per mode; engine/tyre/collision audio and music; minimal front-end menus (mode, car, track, race); HUD.
+- **Objectives:** final visual style (low-poly environments, retro post-processing); first real car models — **textured low-poly in the spirit of PS1-era Gran Turismo** (confirmed direction); one finished track per mode; engine/tyre/collision audio and music; front-end menus (mode, car, track, race); HUD.
 - **Deliverables:** a short playable build that looks, sounds and plays like the intended game.
-- **Dependencies:** M5; art direction decisions; asset creation approach (risk R-02).
+- **Dependencies:** M5; art direction decisions (D-OPEN-08); asset creation approach (risk R-02, D-OPEN-12).
 - **Completion criteria:** director approves the slice as representative of the final game's identity and quality.
 - **Status:** Not Started.
 
-## M7 — Game Structure and Progression
+## M7 — Progression Foundation
 
-- **Purpose:** give players reasons to keep playing.
-- **Objectives:** to be designed — candidates include career, championships, licence tests, money, garage, upgrades/tuning (Realistic) and unlocks/challenges (Arcade); save system; settings.
-- **Deliverables:** defined by the progression design (not yet decided).
-- **Dependencies:** M6; progression design decisions (D-OPEN-05).
-- **Completion criteria:** to be defined with the design.
+- **Purpose:** the shared backbone that shop, missions and story mode build on.
+- **Objectives:** save/load system; player profile; currency; garage of owned cars; settings menu.
+- **Deliverables:** money and owned cars persist between sessions.
+- **Dependencies:** M6.
+- **Completion criteria:** progress survives restarts; director approves the garage flow.
 - **Status:** Not Started.
 
-## M8 — Content Expansion
+## M8 — Car Shop and Test Drives
 
-- **Purpose:** enough cars and tracks for a complete game.
-- **Objectives:** additional cars, circuits and arcade tracks; environments; balancing.
-- **Deliverables:** content list to be defined (target numbers open — D-OPEN-06).
-- **Dependencies:** M6 pipeline proven; M7 structure.
+- **Purpose:** players browse and buy cars (confirmed, D-009).
+- **Objectives:** shop browsable by maker; car details and prices; buy with currency; free test drive of any car on a racing track.
+- **Deliverables:** working shop with a starter catalogue.
+- **Dependencies:** M7; makers real or fictional (D-OPEN-04); enough car models (M6 pipeline).
+- **Completion criteria:** director can browse, test drive and buy cars; purchases appear in the garage.
+- **Status:** Not Started.
+
+## M9 — Missions and Medals
+
+- **Purpose:** short challenges that reward skill and fund the shop (confirmed, D-009).
+- **Objectives:** mission framework (target times and conditions); bronze/silver/gold medals; money rewards; mission select screen.
+- **Deliverables:** a first set of missions on existing tracks.
+- **Dependencies:** M7; M4 timing; M5 (missions involving opponents).
+- **Completion criteria:** medals and rewards work and persist; director approves difficulty curve.
+- **Status:** Not Started.
+
+## M10 — Story Mode
+
+- **Purpose:** one of the main aspects of the game — a journey of races around the world (confirmed, D-009).
+- **Objectives:** story structure and progression; locations around the world; each race has a specific mode (initially Realistic or Arcade; more race modes later); presentation (map, intros, rewards).
+- **Deliverables:** a playable first chapter.
+- **Dependencies:** M5, M7; story design (D-OPEN-17); tracks from M13/M14.
+- **Completion criteria:** to be defined with the story design.
+- **Status:** Not Started.
+
+## M11 — Car Damage
+
+- **Purpose:** collisions have visible and gameplay consequences (confirmed, D-009).
+- **Objectives:** car HP; progressive visual wear; detachable parts (hood, mirrors, chassis pieces); handling degrades with damage; repair rules.
+- **Deliverables:** damage on all car models.
+- **Dependencies:** M6 car model pipeline (models must be built in separable parts); M5 collisions.
+- **Completion criteria:** damage is visible, parts come off, damaged cars handle measurably worse; director approves feel.
+- **Status:** Not Started.
+
+## M12 — Wonky Cars
+
+- **Purpose:** absurd, chaotic cars for fun (confirmed, D-009).
+- **Objectives:** extreme performance cars (e.g. 0–100 km/h in 0.01 s); cosmetic extras (wheel spikes); special abilities (flying, exploding, etc.).
+- **Deliverables:** a first set of wonky cars.
+- **Dependencies:** M11 (explosions/damage), vehicle core stability at extreme values; where they may be used (D-OPEN-18).
+- **Completion criteria:** each wonky car works without breaking the game; director approves.
+- **Status:** Not Started.
+
+## M13 — Track Diversity
+
+- **Purpose:** varied, spectacular settings (confirmed, D-009).
+- **Objectives:** day/night; weather (snow, rain, sandstorm, thunderstorm) with effects on grip and visibility; dynamic hazards (earthquakes, volcano eruptions); tracks based on real circuits, fictional tracks, and tracks inspired by video games and pop culture.
+- **Deliverables:** environment/weather system and a set of themed tracks.
+- **Dependencies:** M6 visual pipeline; IP constraint for track origins (D-OPEN-15).
+- **Completion criteria:** to be defined per feature; director approves.
+- **Status:** Not Started.
+
+## M14 — Content Expansion
+
+- **Purpose:** enough cars, tracks, missions and story content for a complete game.
+- **Objectives:** additional cars (normal and wonky), tracks, missions, story chapters; balancing.
+- **Deliverables:** content list to be defined (D-OPEN-06).
+- **Dependencies:** M7–M13.
 - **Completion criteria:** agreed content targets met and balanced.
 - **Status:** Not Started.
 
-## M9 — Polish and Release Preparation
+## M15 — Polish and Release Preparation
 
 - **Purpose:** a stable, shippable game.
 - **Objectives:** performance optimisation; bug fixing; accessibility and options; packaging for target platforms; distribution (if any).
 - **Deliverables:** release build(s).
-- **Dependencies:** M8.
+- **Dependencies:** M14.
 - **Completion criteria:** release checklist to be defined; director sign-off.
 - **Status:** Not Started.
 
 ## Not yet placed on the roadmap
 
-Topics mentioned as possibilities but not requested — they will only be scheduled if the director confirms them: multiplayer (split-screen / online), replays, photo mode, weather/night, damage, steering wheel support, track editor.
+Mentioned as possibilities but not requested — scheduled only if the director confirms: multiplayer (split-screen / online), replays, photo mode, steering wheel support, track editor, loops on arcade tracks.

@@ -5,6 +5,7 @@ extends HandlingModel
 var _exit_timer: float = 0.0
 var _prev_beta: float = 0.0
 var _drift_intensity: float = 0.0
+var _air_time: float = 0.0
 
 
 func mode_name() -> String:
@@ -47,12 +48,19 @@ func post_step(v: Vehicle, delta: float) -> void:
 	var basis := v.global_transform.basis
 	var up := basis.y
 	var inertia := v.yaw_inertia
-	if tuning.extra_gravity > 0.0:
-		v.apply_central_force(Vector3.DOWN * tuning.extra_gravity * v.mass)
-
 	if v.grounded_count == 0:
+		if tuning.extra_gravity > 0.0:
+			v.apply_central_force(Vector3.DOWN * tuning.extra_gravity * v.mass)
+		_air_time += delta
 		_air_control(v, basis)
 		return
+	if _air_time > 0.3 and tuning.landing_assist > 0.0:
+		var vel_up := v.linear_velocity.dot(up)
+		var limit := -tuning.landing_assist
+		if vel_up < limit:
+			v.linear_velocity -= up * (vel_up - limit)
+		v.angular_velocity -= basis.x * v.angular_velocity.dot(basis.x) * 0.5
+	_air_time = 0.0
 
 	var beta := v.body_slip_angle()
 	var beta_rate := (beta - _prev_beta) / delta
@@ -78,10 +86,16 @@ func _air_control(v: Vehicle, basis: Basis) -> void:
 	if tuning.air_control <= 0.0:
 		return
 	var inertia := v.yaw_inertia
-	var pitch_in := v.throttle_input - v.brake_input
 	var torque := basis.y * -v.steer_input * tuning.air_control
-	torque += basis.x * -pitch_in * tuning.air_control * 0.6
-	var level_axis := basis.y.cross(Vector3.UP)
+	# Line the car up with the ground below so it lands on its wheels.
+	var target_up := Vector3.UP
+	var space := v.get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(v.global_position, v.global_position + Vector3.DOWN * 40.0)
+	query.exclude = [v.get_rid()]
+	var hit := space.intersect_ray(query)
+	if not hit.is_empty():
+		target_up = hit.normal
+	var level_axis := basis.y.cross(target_up)
 	torque += level_axis * 4.0 - v.angular_velocity * 1.5
 	v.apply_torque(torque * inertia)
 
