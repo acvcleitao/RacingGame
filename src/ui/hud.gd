@@ -16,7 +16,7 @@ Telemetry           F1
 Tuning panel        F2
 Hide this help      H
 Race again          Enter (after a race)
-Pause menu          Esc"""
+Pause menu          Esc  ·  Start"""
 
 var vehicle: Vehicle
 var camera: ChaseCamera

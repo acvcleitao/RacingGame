@@ -44,6 +44,10 @@ const SETTINGS_PATH := "user://settings.cfg"
 static var crt_enabled: bool = true
 ## Realistic-mode driving guide line (on by default, D-026).
 static var driving_line: bool = true
+## Volumes, 0..1 (D-027). Effects = engines, tyres, impacts, warnings; Music = the director's tracks.
+static var master_volume: float = 0.8
+static var sfx_volume: float = 1.0
+static var music_volume: float = 0.8
 
 
 static func load_settings() -> void:
@@ -51,6 +55,10 @@ static func load_settings() -> void:
 	if cfg.load(SETTINGS_PATH) == OK:
 		crt_enabled = cfg.get_value("video", "crt_filter", true)
 		driving_line = cfg.get_value("gameplay", "driving_line", true)
+		master_volume = cfg.get_value("audio", "master", 0.8)
+		sfx_volume = cfg.get_value("audio", "effects", 1.0)
+		music_volume = cfg.get_value("audio", "music", 0.8)
+	apply_audio()
 
 
 static func save_settings() -> void:
@@ -58,4 +66,25 @@ static func save_settings() -> void:
 	cfg.load(SETTINGS_PATH)
 	cfg.set_value("video", "crt_filter", crt_enabled)
 	cfg.set_value("gameplay", "driving_line", driving_line)
+	cfg.set_value("audio", "master", master_volume)
+	cfg.set_value("audio", "effects", sfx_volume)
+	cfg.set_value("audio", "music", music_volume)
 	cfg.save(SETTINGS_PATH)
+
+
+## Creates the Effects and Music buses if needed and applies the volume settings.
+static func apply_audio() -> void:
+	for bus_name in ["SFX", "Music"]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, bus_name)
+			AudioServer.set_bus_send(AudioServer.bus_count - 1, "Master")
+	_set_bus("Master", master_volume)
+	_set_bus("SFX", sfx_volume)
+	_set_bus("Music", music_volume)
+
+
+static func _set_bus(bus_name: String, volume: float) -> void:
+	var idx := AudioServer.get_bus_index(bus_name)
+	AudioServer.set_bus_volume_db(idx, linear_to_db(maxf(volume, 0.0001)))
+	AudioServer.set_bus_mute(idx, volume <= 0.001)

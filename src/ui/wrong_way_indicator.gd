@@ -41,6 +41,7 @@ func _ready() -> void:
 	_beep = AudioStreamPlayer.new()
 	_beep.stream = _make_beep()
 	_beep.volume_db = -8.0
+	_beep.bus = "SFX"
 	add_child(_beep)
 	visible = false
 

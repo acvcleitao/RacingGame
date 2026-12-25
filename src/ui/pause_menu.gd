@@ -1,10 +1,12 @@
 class_name PauseMenu
 extends CanvasLayer
-## Pause menu (Esc / Start): freezes the game and offers Resume, Restart, the video and driving
-## options, and a way back to the main menu.
+## Pause menu (Esc / Start): freezes the game and offers Resume, Restart, the game options
+## (volumes, driving line, CRT filter) and a way back to the main menu.
 
 var _panel: Control
 var _first: Button
+## The race, if any: on the results screen the gamepad Start button means "race again", not pause.
+var race: RaceManager
 
 
 func _ready() -> void:
@@ -20,10 +22,10 @@ func _ready() -> void:
 	box.anchor_right = 0.5
 	box.anchor_top = 0.5
 	box.anchor_bottom = 0.5
-	box.offset_left = -170
-	box.offset_right = 170
-	box.offset_top = -190
-	box.offset_bottom = 190
+	box.offset_left = -200
+	box.offset_right = 200
+	box.offset_top = -250
+	box.offset_bottom = 250
 	box.add_theme_constant_override("separation", 12)
 	shade.add_child(box)
 	var title := Label.new()
@@ -36,19 +38,9 @@ func _ready() -> void:
 	_button(box, "Restart", func() -> void:
 		get_tree().paused = false
 		get_tree().reload_current_scene())
-	var guide := _button(box, _guide_text(), Callable())
-	guide.pressed.connect(func() -> void:
-		GameSettings.driving_line = not GameSettings.driving_line
-		GameSettings.save_settings()
-		guide.text = _guide_text())
-	var crt := _button(box, _crt_text(), Callable())
-	crt.pressed.connect(func() -> void:
-		var filter := get_node_or_null("/root/CrtFilter")
-		if filter:
-			filter.set_enabled(not GameSettings.crt_enabled)
-		else:
-			GameSettings.crt_enabled = not GameSettings.crt_enabled
-		crt.text = _crt_text())
+	var opts := SettingsPanel.new()
+	opts.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(opts)
 	_button(box, "Quit to menu", func() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://scenes/menu.tscn"))
@@ -58,7 +50,7 @@ func _ready() -> void:
 func _button(box: VBoxContainer, text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(340, 46)
+	b.custom_minimum_size = Vector2(400, 46)
 	b.add_theme_font_size_override("font_size", 20)
 	if action.is_valid():
 		b.pressed.connect(action)
@@ -66,16 +58,12 @@ func _button(box: VBoxContainer, text: String, action: Callable) -> Button:
 	return b
 
 
-func _guide_text() -> String:
-	return "Driving line (Realistic): " + ("On" if GameSettings.driving_line else "Off")
-
-
-func _crt_text() -> String:
-	return "CRT filter: " + ("On" if GameSettings.crt_enabled else "Off")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("quit"):
+		if event is InputEventJoypadButton and race and race.state == RaceManager.State.FINISHED and not visible:
+			return
 		if visible:
 			resume()
 		else:

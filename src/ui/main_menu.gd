@@ -120,26 +120,11 @@ func _ready() -> void:
 	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
 	bottom.add_theme_constant_override("separation", 16)
 	box.add_child(bottom)
-	var crt := Button.new()
-	crt.toggle_mode = true
-	crt.button_pressed = GameSettings.crt_enabled
-	crt.custom_minimum_size = Vector2(160, 0)
-	crt.text = _crt_label(crt.button_pressed)
-	crt.toggled.connect(func(on: bool) -> void:
-		CrtFilter.set_enabled(on)
-		crt.text = _crt_label(on))
-	bottom.add_child(crt)
-	var guide := Button.new()
-	guide.toggle_mode = true
-	guide.button_pressed = GameSettings.driving_line
-	guide.custom_minimum_size = Vector2(200, 0)
-	guide.text = _guide_label(guide.button_pressed)
-	guide.tooltip_text = "Realistic mode: dashed line showing where to drive, red when you are too fast"
-	guide.toggled.connect(func(on: bool) -> void:
-		GameSettings.driving_line = on
-		GameSettings.save_settings()
-		guide.text = _guide_label(on))
-	bottom.add_child(guide)
+	var settings := Button.new()
+	settings.text = "Settings"
+	settings.custom_minimum_size = Vector2(160, 0)
+	settings.pressed.connect(_open_settings)
+	bottom.add_child(settings)
 	var quit := Button.new()
 	quit.text = "Quit"
 	quit.custom_minimum_size = Vector2(100, 0)
@@ -169,14 +154,6 @@ func _toggle(text: String) -> Button:
 	b.custom_minimum_size = Vector2(200, 44)
 	b.add_theme_font_size_override("font_size", 18)
 	return b
-
-
-func _guide_label(on: bool) -> String:
-	return "Driving line: On" if on else "Driving line: Off"
-
-
-func _crt_label(on: bool) -> String:
-	return "CRT filter: On" if on else "CRT filter: Off"
 
 
 ## A row of mutually exclusive buttons. `on_pick` receives the chosen index.
@@ -252,3 +229,31 @@ func _select_car(path: String) -> void:
 	var spec: CarSpec = load(path)
 	_car_info.text = "%s\n%s" % [spec.summary(), spec.description]
 	_preview.show_car(path)
+
+
+## Settings overlay: volumes, driving line and CRT filter (the same panel as in the pause menu).
+func _open_settings() -> void:
+	var shade := ColorRect.new()
+	shade.color = Color(0.02, 0.03, 0.06, 0.85)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var box := VBoxContainer.new()
+	box.anchor_left = 0.5
+	box.anchor_right = 0.5
+	box.anchor_top = 0.5
+	box.anchor_bottom = 0.5
+	box.offset_left = -200
+	box.offset_right = 200
+	box.offset_top = -170
+	box.offset_bottom = 170
+	box.add_theme_constant_override("separation", 14)
+	shade.add_child(box)
+	box.add_child(_heading("SETTINGS"))
+	box.add_child(SettingsPanel.new())
+	var close := Button.new()
+	close.text = "Close"
+	close.custom_minimum_size = Vector2(380, 46)
+	close.add_theme_font_size_override("font_size", 20)
+	close.pressed.connect(shade.queue_free)
+	box.add_child(close)
+	close.grab_focus()

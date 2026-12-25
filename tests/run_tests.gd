@@ -42,7 +42,7 @@ func _run() -> void:
 	_begin("lap timer counts laps and rejects shortcuts"); await _test_lap_timer(); _end()
 	_begin("wrong-way warning after driving against the track direction"); await _test_wrong_way(); _end()
 	_begin("realistic driving line: blue when slow, red where the car is too fast"); await _test_driving_line(); _end()
-	_begin("pause menu freezes the car and resumes"); await _test_pause(); _end()
+	_begin("pause menu freezes the car and resumes; volume settings apply"); await _test_pause(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
@@ -685,6 +685,13 @@ func _test_pause() -> void:
 	pm.resume()
 	await _steps(TICK / 2)
 	_check(not paused and v.global_position.distance_to(p0) > 1.0, "car moves again after resume")
+	var old := GameSettings.sfx_volume
+	GameSettings.sfx_volume = 0.5
+	GameSettings.apply_audio()
+	var db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index("SFX"))
+	_check(absf(db - linear_to_db(0.5)) < 0.1, "effects volume setting drives the effects bus (%.1f dB)" % db)
+	GameSettings.sfx_volume = old
+	GameSettings.apply_audio()
 
 
 func _test_auto_laps() -> void:

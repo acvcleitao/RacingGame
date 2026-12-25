@@ -36,6 +36,8 @@ static var _crunch: AudioStreamWAV
 
 
 func _ready() -> void:
+	if AudioServer.get_bus_index("SFX") == -1:
+		GameSettings.apply_audio()
 	_base_db = -2.0 if is_player else -6.0
 	var unit := 10.0 if is_player else 6.0
 	var redline := vehicle.spec.redline_rpm if vehicle else 7000.0
@@ -59,6 +61,7 @@ func _ready() -> void:
 
 func _voice(stream: AudioStreamWAV, unit: float, looping: bool) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
+	p.bus = "SFX"
 	p.stream = stream
 	p.unit_size = unit
 	p.max_db = 3.0

@@ -76,6 +76,7 @@ func _ready() -> void:
 	add_child(hud)
 	var pause := PauseMenu.new()
 	pause.name = "PauseMenu"
+	pause.race = race
 	add_child(pause)
 
 	var tuning := TuningPanel.new()

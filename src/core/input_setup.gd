@@ -20,7 +20,7 @@ static func setup() -> void:
 	_action("toggle_telemetry", [KEY_F1], [], [])
 	_action("toggle_tuning", [KEY_F2], [], [])
 	_action("toggle_help", [KEY_H], [], [])
-	_action("quit", [KEY_ESCAPE], [], [])
+	_action("quit", [KEY_ESCAPE], [JOY_BUTTON_START], [])
 
 
 static func _action(action_name: String, keys: Array, buttons: Array, axes: Array) -> void:
