@@ -12,7 +12,7 @@ None fully completed. M0 is Awaiting Validation. M1–M5 need the director's pla
 
 ## Current active task
 
-The director play-tests the darker look, the faster game and its new car sound and shadows (D-025, M6-12, M6-13), and confirms the drift-tap jump is gone (M6-14).
+The director play-tests the new sky and scan lines, the Realistic driving line, tyre marks, track relief, grandstands and forest walls (D-026, M6-15 – M6-19), plus the darker palette, blob shadows and looped car sound (D-025).
 
 ## Features already implemented
 
@@ -69,6 +69,7 @@ These are built and covered by automated tests, but **not yet verified by play-t
 - New handling: Realistic turning, hold-to-drift (calmer turn rate, D-024), gearbox, crash launch: director play-test.
 - Wrong-way warning (M6-07), new HUD (M6-08), four cars and car select (M6-09, M6-10), mixed-car AI fields (M6-11): director play-test and approval.
 - Darker palette (M6-12), blob shadows and looped car sound (M6-13): director approval.
+- Sky, scan lines, driving line, tyre marks, relief, grandstands and forest walls (M6-15 – M6-19): director play-test and approval.
 - Gamepad controls: not tested, because there is no controller in the dev environment.
 
 ## Known issues
@@ -92,7 +93,8 @@ These are built and covered by automated tests, but **not yet verified by play-t
 ## Next planned task
 
 1. Act on the director's play-test of today's changes.
-2. Continue M6: integrate the director's music when ready; a finished track per mode; more front-end polish (pause menu, settings); a performance rating for AI cars once faster or slower cars are added.
+2. Continue M6: integrate the director's music when ready; a finished track per mode (with the new painted-image scenery); more front-end polish (pause menu, settings); a performance rating for AI cars once faster or slower cars are added.
+3. Later (M13 and new tracks): very varied courses — beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon city (X-03).
 
 ## Open questions for the director
 
@@ -105,4 +107,4 @@ See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 ## Last documentation update
 
-2026-12-25: third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-25: director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

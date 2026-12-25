@@ -4,6 +4,25 @@ _Last updated: 2026-12-25_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-25 — Director requests: period sky, driving line, tyre marks, relief, grandstands
+
+### Added
+- **Driving line in Realistic mode:** a dashed line along the ideal racing line. It is blue, and turns red (with a blue-to-red blend) where you are too fast to make the corner, going back to blue as you slow down. It can be switched on or off in the menu ("Driving line"), and is on by default.
+- **Tyre marks:** the asphalt now shows rubber from earlier races (a darker groove along the racing line, braking streaks, sliding arcs). Every car, yours and the computer's, leaves marks when braking hard, sliding, spinning its wheels or drifting, and the marks stay for the whole race.
+- **Grandstands full of spectators** on steel lattice, and **forest walls**: long painted tree lines at two distances that make the woods look deep, as in the GT track-viewer reference.
+- **Gentle relief off the road:** kerbs rise slightly to the outside, the grass beside the track has small bumps, and low hills rise beyond the circuit.
+
+### Changed
+- **Sky:** now a deliberately simple banded gradient, blue at the top to near-white at the horizon, with a few chunky low-poly clouds.
+- **Scan lines** are clearly stronger.
+- About half of the single sprite trees are replaced by the forest walls.
+
+### Requirements
+- Future courses must be very varied: beach, mountains, caverns, bridges, tunnels, abandoned railway lines, old towns and neon-lit Tokyo-like streets (GAME_DESIGN §6).
+
+### Technical
+- 27 automated tests (new: driving line colours, tyre marks). An 8-car race still runs above 500 fps on the dev machine.
+
 ## 2026-12-25 — Third play-test: drift-tap jump fixed, darker look, faster game
 
 ### Fixed

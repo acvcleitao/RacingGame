@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-25 (D-013 – D-025)_
+_Last updated: 2026-12-25 (D-013 – D-026)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -211,6 +211,20 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Reasoning:** play-test found the game too bright and colourful and getting slower. Measurement showed the slowdown came from real-time shadows and per-sample sound synthesis, not the trees (already flat sprites, D-020). A full 8-car race went from about 150 to about 430 frames per second on the dev machine.
 - **Alternatives:** keep real shadows at lower quality (still costly, and not period-correct); recorded audio files (licensing, D-OPEN-12).
 - **Consequences:** buildings and boards no longer cast shadows. The engine sound changed character slightly and needs the director's ear. Partly resolves D-OPEN-08: the direction is period-faithful techniques; specific effects such as low-resolution rendering, texture wobble and dithering are still open. Further candidate tricks are listed as Proposals in GAME_DESIGN §8.
+
+
+## D-026 — Period sky, driving line, tyre marks, track relief and painted-image scenery
+- **Date:** 2026-12-25 · **Decided by:** Director (requests after the third play-test, with a GT track-viewer screenshot as reference); implementation by Claude
+- **Decision:**
+  - **sky:** a deliberately low-quality banded gradient (blue at the top, near-white at the horizon) with a few flat-shaded low-poly clouds; the old painted panorama stays only as the cars' reflection map;
+  - **CRT scanlines** clearly stronger;
+  - **driving line (Realistic only):** dashed line along the racing line; each dash compares the car's speed with the highest speed from which it could still brake for that point; blue when fine, blending to red when too fast; menu option, on by default;
+  - **tyre marks:** rubber painted on the asphalt when the track loads (groove along the racing line, braking streaks, sliding arcs), plus lasting marks from every car's hard braking, sliding, wheelspin and drifting for the whole race;
+  - **relief:** kerbs rise about 7 cm to the outside; the grass beside the track has gentle bumps; low-poly hills rise beyond the circuit (flat near it, trees placed on them);
+  - **painted-image scenery:** grandstands made of a sloping crowd image on see-through steel lattice, and forest walls (long tree-line images at two distances) replacing about half of the single sprite trees.
+- **Reasoning:** the director's direction (D-025) to use period techniques and flat images for depth, matched to the GT reference. Everything is drawn in a few batches: an 8-car race still runs above 500 frames per second on the dev machine.
+- **Alternatives:** a detailed painted sky (rejected by the director); individual 3D spectators (costly and not period-correct).
+- **Consequences:** two new automated tests (driving line colours, tyre marks), 27 in total. New painted textures (tree_wall, crowd, truss) come from the environment texture tool. Future tracks must be very varied (GAME_DESIGN §6).
 
 ## Open decisions
 

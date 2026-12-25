@@ -111,6 +111,11 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-12 | Darker, muted palette (colour grade, track colours, tree shades) | In Progress | M6-03 | Director request 2026-12-25 (D-025); awaiting director approval |
 | M6-13 | Period techniques for performance: blob shadows, looped-sample car audio | In Progress | M6-05 | D-025; 8-car race about 150 → 430 fps on the dev machine; awaiting director play-test |
 | M6-14 | Bug: double-tapping the drift button made the car jump | In Progress | M3-04 | Fixed 2026-12-25 (assist speed changes no longer count as crashes); regression test added; awaiting director confirmation |
+| M6-15 | Low-quality gradient sky with low-poly clouds; stronger scanlines | In Progress | M6-02 | Director request 2026-12-25 (D-026); awaiting director approval |
+| M6-16 | Realistic driving line (dashed, blue to red by speed), menu option | In Progress | M5 | D-026; tested; awaiting director play-test |
+| M6-17 | Tyre marks: painted rubber plus lasting marks from braking, sliding and drifting | In Progress | — | D-026; tested; awaiting director approval |
+| M6-18 | Track relief: rising kerbs, bumpy grass, low-poly hills | In Progress | M4 | D-026; awaiting director approval |
+| M6-19 | Painted-image scenery: grandstands with crowds, layered forest walls | In Progress | M6-03 | D-026 (GT track-viewer reference); awaiting director approval |
 
 ## M7–M15
 
@@ -122,3 +127,4 @@ Not broken down yet; objectives in [ROADMAP.md](ROADMAP.md). M7–M13 hold the c
 |---|---|---|---|
 | X-01 | Resolve open decisions D-OPEN-02…19 | In Progress | D-OPEN-04 and D-OPEN-15 resolved 2026-12-25 (D-013, D-014). See [DECISIONS.md](DECISIONS.md#open-decisions) |
 | X-02 | Art/asset sourcing approach (R-02) | Not Started | Needed before M6 |
+| X-03 | Varied future courses: beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon-lit city | Not Started | Director requirement 2026-12-25 (GAME_DESIGN §6); applies to every new track (M13 track diversity) |

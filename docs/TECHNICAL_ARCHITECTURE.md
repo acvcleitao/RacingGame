@@ -7,7 +7,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-25 (looped-sample audio, blob shadows, colour grade, assist-safe crash detection)_
+_Last updated: 2026-12-25 (D-026: driving line, tyre marks, sky, relief, painted-image scenery)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -60,6 +60,9 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | World / test area | Procedurally built test ground with road loop, cones, ramps | Implemented |
 | Track system | Spline-built tracks from data; surfaces; banking; barriers (D-011); textured surfaces (world-projected), sprite scenery in MultiMesh batches (camera-facing billboard shader), catch fences, sponsor boards, start gantry (D-020) | Implemented |
 | Environment look | `EnvironmentBuilder`: per-track panorama sky, sun (no shadow maps), fog, ambient and colour grade (saturation/brightness/contrast) from track data; hands the panorama to the car shader as its reflection map (D-020, D-025). Cars draw a blob shadow quad laid on the plane under their wheels (D-025) | Implemented |
+| Driving line | `DrivingLine` (src/race): one MultiMesh of dash quads on the racing line; per-dash allowed speed = corner limit + braking pass (pace 0.92, 6.5 m/s²); colour = blue→red by current speed / allowed speed (0.97–1.15); Realistic only, `GameSettings.driving_line` (saved) (D-026) | Implemented |
+| Tyre marks | `SkidMarks` (src/race): one MultiMesh ring buffer of 20 000 dark quads; vehicles report each wheel's marking intensity (slide, hard braking, wheelspin, drift) every physics step. Track paints static rubber (`Track._build_rubber`) once from the racing line and a speed plan (D-026) | Implemented |
+| Scenery images | `Track`: grandstands (crowd texture on a sloping strip, truss texture on lattice faces), two layers of forest-wall strips, low-poly terrain grid (24 m cells, `ground_height()` for prop placement), bumpy shoulders, rising kerbs; sky = banded gradient panorama + low-poly cloud MultiMesh (`EnvironmentBuilder`) (D-026) | Implemented |
 | Lap timer | Time trial with checkpoints and track limits; wrong-way detection (moving and facing against the track tangent for 2 s) | Implemented |
 | Menu | Two columns: track, mode, event and race options; car select (`GameSettings.CARS`) with `CarPreview` showroom (SubViewport with its own world, the real Vehicle on a turntable) | Implemented (prototype) |
 | Race manager | Grid, countdown, laps, live positions, finishing order, results (D-016) | Implemented (awaiting play-test) |
@@ -135,7 +138,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 **Status: Partly implemented.**
 
 - **Cars (D-015, D-023):** `CarModel` builds the body by extruding the car's `BodyShape` side profile (twelve points in a fixed order) across the width (narrower glasshouse), plus mirrors, wing and 12-sided wheels, all UV-mapped to one 512×512 atlas. Atlas layout: side view, a wrap-around strip (nose → hood → windscreen → roof → rear glass → trunk → tail), wheel face, tread and small solid patches. `tools/generate_car_texture.gd` paints one atlas per car in `data/cars/` (to its `texture_path`) from the same layout and body shape; door lines, markers and wheel arches are placed relative to the shape and wheelbase, so details line up with each car. The alpha channel marks the material: paint, trim/rims, glass or matte. `car_paint.gdshader` tints paint and trim per car instance and reflects the track's sky panorama (blurred mip levels on paint, sharper on glass and chrome, road colour for downward reflections) (D-020). Texture import: lossless, mipmaps, nearest filtering, no alpha-border fix (that would recolour matte texels).
-- **Environment (D-020):** `tools/generate_environment_textures.gd` paints `assets/env/`: 128-px tiling detail textures (grass, asphalt, concrete, gravel, sand, rock strata), sprite images with alpha (pine, broadleaf, shrub, cactus, chain-link fence) and 2048×1024 equirectangular sky panoramas per track, all in 15-bit colour with dithering. Imports: lossless, mipmaps, alpha coverage preserved for sprites. Tracks pick their textures and sky in data.
+- **Environment (D-020, D-026):** `tools/generate_environment_textures.gd` paints `assets/env/`: 128-px tiling detail textures (grass, asphalt, concrete, gravel, sand, rock strata), sprite images with alpha (pine, broadleaf, shrub, cactus, chain-link fence), scenery strips (tree_wall, crowd, truss) and 2048×1024 equirectangular sky panoramas per track, all in 15-bit colour with dithering. Imports: lossless, mipmaps, alpha coverage preserved for sprites. Tracks pick their textures and sky in data.
 - Other placeholder geometry is generated in code (boxes/cylinders) so gameplay work isn't blocked on art.
 - Real models: low-poly `.glb` files in `assets/` (Blender proposed), one material palette shared to keep the look cohesive.
 - Car definitions and tuning are Godot resource files in `data/`, editable without code.
@@ -145,7 +148,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 **Status: Implemented (runner + first tests).**
 
-- **Automated headless tests** (`tests/run_tests.gd`, 25 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, quick drift taps never triggering a crash launch, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars in a mixed field, the wrong-way warning, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
+- **Automated headless tests** (`tests/run_tests.gd`, 27 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, quick drift taps never triggering a crash launch, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars in a mixed field, the wrong-way warning, the driving line colours, tyre marks, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
   `godot --headless --path . -s tests/run_tests.gd`
 - **Director play-testing** is required for anything about *feel*. Automated tests prove the car works; only the director can confirm it feels right. Features stay "Implemented" until play-tested and approved.
 - **Telemetry overlay** (F1 in game) shows tyre loads and slip so feel issues can be described and diagnosed.

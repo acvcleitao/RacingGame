@@ -1,7 +1,7 @@
 # Game Design Document
 
 _Last updated: 2026-12-25 (wrong-way warning, new HUD, car roster and car select)_
-_Last updated: 2026-12-25 (period techniques and darker palette D-025; drift tap fix)_
+_Last updated: 2026-12-25 (D-026: sky, driving line, tyre marks, relief, grandstands, forest walls; track variety)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -34,6 +34,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 
 **Proposed**
 - Driving assists as options (traction control, ABS, braking line) — off by default or selectable.
+- **Driving line (Confirmed, director 2026-12-25, D-026; Implemented):** a dashed guide line along the racing line, blue by default; where the car is too fast to make the corner it turns red, blending blue → red by how much too fast, and back to blue as the car slows. On/off in the menu, on by default (saved).
 - Manual/automatic gearbox choice.
 - Car differences that matter: drivetrain (FF / FR / MR / 4WD), power, weight, tyres.
 - Structured events: championships, licence-style tests (GT1 inspiration, own design).
@@ -139,6 +140,12 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Dynamic hazards: earthquakes, volcano eruptions.
 - Track origins (confirmed 2026-12-25, D-014): **real-world circuits**, original fictional tracks, and **homage tracks** inspired by video games and pop culture (our own names and designs; no copies of another game's tracks, names or assets). Real circuit names are used only if checked or licensed before release, otherwise descriptive names.
 
+**Confirmed — future (track variety, director 2026-12-25)**
+- New courses must be very varied: by the beach, in the mountains, through caverns, over bridges and through tunnels, along abandoned railway lines, through old towns, and Tokyo-like city streets full of neon signs, among others.
+
+**Implemented (2026-12-25, D-026, awaiting director approval)**
+- Track detail in the spirit of the director's GT track-viewer reference: rubber marks painted on the asphalt (racing groove, braking streaks, sliding arcs); lasting tyre marks laid by every car when braking hard, sliding or drifting; kerbs that rise to the outside; gently bumpy grass beside the track and low-poly hills beyond; grandstands full of spectators on steel lattice; layered painted forest walls.
+
 **Implemented (prototype, awaiting play-test)**
 - Track system with spline-built road, kerbs, run-off, barriers, banking and elevation; surfaces (tarmac, kerb, grass, gravel) with grip and drag; Arcade softens the off-road penalty.
 - Two greybox tracks: Hillcrest Circuit (traditional) and Sunset Canyon Rush (arcade: crest jump, 30° banked turns).
@@ -165,13 +172,16 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Cohesive visual identity across the game.
 - **Period techniques (Confirmed, director 2026-12-25, D-025):** use the same shortcuts 90s console developers used — flat images instead of models where possible, blob shadows instead of real shadows, looped sound samples — both to save resources and because it makes the game look and sound like it came from that era. Implemented: sprite trees and shrubs, painted panorama skies, blob car shadows, looped engine/tyre/wind samples.
 - **Palette (Confirmed, director 2026-12-25, D-025):** darker colours with more shades, closer to Gran Turismo's muted, serious look. Implemented: per-track colour grade, darker asphalt, olive grass, muted kerbs and boards, hazier air, darker and more varied trees. Awaiting director approval.
+- **Sky (Confirmed, director 2026-12-25, D-026; Implemented):** low quality on purpose: a coarse blue-to-white gradient from the top of the sky to the horizon, with a few low-poly clouds.
+- **Scan lines (director 2026-12-25):** made clearly visible (CRT filter strength raised).
+- **Painted images for depth (Confirmed, director 2026-12-25, D-026):** scenery should rely on flat images arranged to create the illusion of depth, as in the GT track viewer: forest walls, crowds and similar.
 
 **Confirmed — future**
 - **Better car models:** not necessarily more polygons, but **textured** low-poly models in the spirit of PS1-era Gran Turismo cars (painted texture maps for details such as lights, grilles, windows, decals).
 
 **Implemented (awaiting director approval)** — see D-015
 - First textured car: the placeholder coupe now has a 90s sports-coupe body with one painted texture (lights, grilles, plates, panel lines, tinted glass with reflections, 5-spoke rims, 15-bit colour with dithering). Body and rim colours can be changed per car. After director feedback the body has rounded, smooth-shaded edges, deep crimson default paint and a soft, blurry reflection closer to Gran Turismo 1 (D-015 revision).
-- **CRT filter (Implemented, D-017):** subtle scanlines, aperture mask, slight curvature and vignette over the whole game; on by default, can be turned off in the main menu (saved).
+- **CRT filter (Implemented, D-017; scanlines strengthened 2026-12-25):** scanlines, aperture mask, slight curvature and vignette over the whole game; on by default, can be turned off in the main menu (saved).
 - **Gran Turismo-like scenery (Implemented, D-020):** director request with PS1 reference screenshots. Flat painted sprite trees that turn to face the player (dense forest walls along the circuit), textured grass, asphalt, gravel, sand and concrete, chain-link catch fences, fictional sponsor boards, a lattice start gantry with a START banner, textured mesas, shrubs and cacti in the desert, and 360° painted skies with distant hills or mesas and clouds.
 - **Semi-realistic car reflections (Implemented, D-020):** the paint reflects the track's own sky, hills and tree line (blurred on paint, sharper on glass and chrome), replacing the single bright band.
 - **Car sound (Implemented, D-021, D-025):** synthesised engine loops pitched with rpm and cross-faded by throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is composed by the director (D-022).
