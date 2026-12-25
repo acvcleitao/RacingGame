@@ -33,6 +33,8 @@ var _relief := FastNoiseLite.new()
 var _terrain_origin := Vector2.ZERO
 var _terrain_size := Vector2i.ZERO
 var _terrain_h := PackedFloat32Array()
+## Grandstand stretches: [first sample, sample count, side].
+var _stands: Array = []
 var _racing_line: RacingLine
 
 static var _materials: Dictionary = {}
@@ -583,12 +585,16 @@ func _build_start_line() -> void:
 
 
 func _build_scenery() -> void:
+	_plan_stands()
 	if definition.scenery == "rocks":
 		_build_desert()
 	else:
 		_build_forest()
 	if definition.hoardings:
 		_build_hoardings()
+	_build_stands()
+	if definition.scenery == "trees" and definition.tree_walls:
+		_build_tree_walls()
 
 
 ## Rows of sprite trees close to the track (a forest wall, as on classic circuits) plus a scattered
@@ -603,7 +609,7 @@ func _build_forest() -> void:
 	var n := samples.size()
 	for i in range(0, n, 2):
 		for side in [-1.0, 1.0]:
-			var count := _rng.randi_range(1, 3)
+			var count := _rng.randi_range(0, 2)
 			for c in count:
 				var d := clear + _rng.randf_range(0.0, 34.0)
 				var p := samples[i] + _flat_out(i, side) * (d + samples[i].y * EMBANK_SLOPE) + tangents[i] * _rng.randf_range(-3.0, 3.0)
@@ -612,7 +618,7 @@ func _build_forest() -> void:
 	var bounds := _bounds(220.0)
 	var placed := 0
 	var attempts := 0
-	while placed < 700 and attempts < 8000:
+	while placed < 400 and attempts < 8000:
 		attempts += 1
 		var p := Vector3(_rng.randf_range(bounds.position.x, bounds.end.x), 0.0, _rng.randf_range(bounds.position.y, bounds.end.y))
 		if _add_tree(p, clear + 30.0, pines, broads, pine_tints, broad_tints):
@@ -623,6 +629,8 @@ func _build_forest() -> void:
 
 func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Array[Transform3D], pt: PackedColorArray, bt: PackedColorArray) -> bool:
 	p.y = ground_height(p.x, p.z) - 0.2
+	if _near_stand(p):
+		return false
 	if _too_close(p, clear):
 		return false
 	var pine := _rng.randf() < 0.6
@@ -800,6 +808,163 @@ func _build_hoardings() -> void:
 		label.position = Vector3(0, 2.1, 0.11)
 		holder.add_child(label)
 
+
+
+# --- Painted-image scenery (D-026) ---------------------------------------------------------------
+
+const STAND_GAP := 3.0
+const STAND_DEPTH := 9.0
+const STAND_FRONT_H := 2.5
+const STAND_RISE := 7.0
+
+
+## Chooses where the grandstands go: spread around the lap, on the outside of the bend there.
+func _plan_stands() -> void:
+	_stands.clear()
+	var n := samples.size()
+	var count := definition.grandstands
+	for s in count:
+		var length := _rng.randi_range(14, 22)
+		var start := int((float(s) + _rng.randf_range(0.15, 0.55)) / count * n) % n
+		var turn := tangents[start].cross(tangents[(start + 6) % n]).dot(ups[start])
+		var side := 1.0 if turn > 0.0 else -1.0
+		if absf(turn) < 0.01:
+			side = 1.0 if _rng.randf() < 0.5 else -1.0
+		_stands.append([start, length, side])
+
+
+func _near_stand(p: Vector3) -> bool:
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	for st in _stands:
+		for k in range(0, st[1] + 1, 2):
+			var i: int = (st[0] + k) % samples.size()
+			var c := samples[i] + _flat_out(i, st[2]) * (outer + STAND_GAP + STAND_DEPTH * 0.5)
+			if Vector2(p.x - c.x, p.z - c.z).length() < STAND_DEPTH + 6.0:
+				return true
+	return false
+
+
+func _in_stand(i: int, side: float) -> bool:
+	var n := samples.size()
+	for st in _stands:
+		if st[2] == side and posmod(i - st[0], n) <= st[1] + 1:
+			return true
+	return false
+
+
+static func _strip_material(tex_path: String, cutout: bool) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(tex_path)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	m.vertex_color_use_as_albedo = true
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 1.0
+	if cutout:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		m.alpha_scissor_threshold = 0.5
+	return m
+
+
+## Grandstands: a sloping plane painted with a crowd texture, raised on see-through steel lattice.
+func _build_stands() -> void:
+	if _stands.is_empty():
+		return
+	var n := samples.size()
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var seats := SurfaceTool.new()
+	seats.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var truss := SurfaceTool.new()
+	truss.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for st in _stands:
+		var side: float = st[2]
+		var front := []
+		var back := []
+		var dist := [0.0]
+		for k in st[1] + 1:
+			var i: int = (st[0] + k) % n
+			var y := maxf(samples[i].y, 0.0)
+			var f := samples[i] + _flat_out(i, side) * (outer + STAND_GAP)
+			var b := samples[i] + _flat_out(i, side) * (outer + STAND_GAP + STAND_DEPTH)
+			front.append(Vector3(f.x, y + STAND_FRONT_H, f.z))
+			back.append(Vector3(b.x, y + STAND_FRONT_H + STAND_RISE, b.z))
+			if k > 0:
+				dist.append(dist[k - 1] + (front[k] - front[k - 1]).length())
+		var shade := Color(1, 1, 1)
+		for k in st[1]:
+			var u0: float = dist[k] / 8.0
+			var u1: float = dist[k + 1] / 8.0
+			_uv_quad(seats, front[k], front[k + 1], back[k + 1], back[k], Vector2(u0, 1), Vector2(u1, 1), Vector2(u1, 0), Vector2(u0, 0), shade)
+			for edge in [front, back]:
+				var top0: Vector3 = edge[k]
+				var top1: Vector3 = edge[k + 1]
+				var g0 := Vector3(top0.x, ground_height(top0.x, top0.z) - 0.3, top0.z)
+				var g1 := Vector3(top1.x, ground_height(top1.x, top1.z) - 0.3, top1.z)
+				_uv_quad(truss, g0, g1, top1, top0, Vector2(u0 * 2.0, (top0.y - g0.y) / 4.0), Vector2(u1 * 2.0, (top1.y - g1.y) / 4.0), Vector2(u1 * 2.0, 0), Vector2(u0 * 2.0, 0), shade)
+		for end in [0, st[1]]:
+			var f: Vector3 = front[end]
+			var b: Vector3 = back[end]
+			var fg := Vector3(f.x, ground_height(f.x, f.z) - 0.3, f.z)
+			var bg := Vector3(b.x, ground_height(b.x, b.z) - 0.3, b.z)
+			var wd := STAND_DEPTH / 4.0
+			_uv_quad(truss, fg, bg, b, f, Vector2(0, (f.y - fg.y) / 4.0), Vector2(wd, (b.y - bg.y) / 4.0), Vector2(wd, 0), Vector2(0, 0), shade)
+	var mesh := seats.commit()
+	truss.commit(mesh)
+	mesh.surface_set_material(0, _strip_material("res://assets/env/crowd.png", false))
+	mesh.surface_set_material(1, _strip_material("res://assets/env/truss.png", true))
+	var mi := MeshInstance3D.new()
+	mi.name = "Grandstands"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+## Forest walls: long painted strips of tree line that follow the circuit at two distances, the far
+## one taller and darker, so the woods read as deep without thousands of trees.
+func _build_tree_walls() -> void:
+	var n := samples.size()
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for layer in [[10.0, 10.0, 1.0, 16.0, true], [30.0, 17.0, 0.78, 24.0, false]]:
+		var extra: float = layer[0]
+		var height: float = layer[1]
+		var tint := Color(layer[2], layer[2], layer[2] * 1.04)
+		var tile: float = layer[3]
+		for side in [-1.0, 1.0]:
+			var prev := Vector3.INF
+			var u := _rng.randf() * 4.0
+			for i in range(0, n + 2, 2):
+				var idx := i % n
+				var p: Vector3 = samples[idx] + _flat_out(idx, side) * (outer + extra + maxf(samples[idx].y, 0.0) * EMBANK_SLOPE)
+				var ok: bool = not _too_close(p, outer + extra - 3.0) and not (layer[4] and _in_stand(idx, side))
+				if not ok:
+					prev = Vector3.INF
+					continue
+				p.y = ground_height(p.x, p.z) - 0.8
+				if prev != Vector3.INF:
+					var seg := (p - prev).length()
+					if seg < 20.0:
+						var u1 := u + seg / tile
+						_uv_quad(st, prev, p, p + Vector3.UP * height, prev + Vector3.UP * height, Vector2(u, 1), Vector2(u1, 1), Vector2(u1, 0), Vector2(u, 0), tint)
+						u = u1
+				prev = p
+	var mi := MeshInstance3D.new()
+	mi.name = "TreeWalls"
+	mi.mesh = st.commit()
+	mi.material_override = _strip_material("res://assets/env/tree_wall.png", true)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+func _uv_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2, color: Color) -> void:
+	var nrm := (b - a).cross(d - a).normalized()
+	var pts := [a, b, c, d]
+	var uvs := [ua, ub, uc, ud]
+	for idx in [0, 1, 2, 0, 2, 3]:
+		st.set_normal(nrm)
+		st.set_color(color)
+		st.set_uv(uvs[idx])
+		st.add_vertex(pts[idx])
 
 func _bounds(margin: float) -> Rect2:
 	var lo := Vector2(INF, INF)

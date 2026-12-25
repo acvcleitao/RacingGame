@@ -3,6 +3,7 @@ extends SceneTree
 ## 15-bit colour with ordered dithering) into assets/env/:
 ##   tiling surfaces: grass, asphalt, concrete, gravel, sand, rock
 ##   billboard sprites: tree_pine, tree_broad, shrub, cactus; chain-link fence
+##   scenery strips: tree_wall (forest band), crowd (spectators on stands), truss (steel lattice)
 ##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
 ## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
 
@@ -26,6 +27,9 @@ func _initialize() -> void:
 	_save(_shrub(), "shrub")
 	_save(_cactus(), "cactus")
 	_save(_fence(), "fence")
+	_save(_tree_wall(), "tree_wall")
+	_save(_crowd(), "crowd")
+	_save(_truss(), "truss")
 	_save(_panorama(false), "sky_hillcrest")
 	_save(_panorama(true), "sky_canyon")
 	print("environment textures written to ", DIR)
@@ -435,4 +439,101 @@ func _panorama(canyon: bool) -> Image:
 					c = c.lerp(horizon, 0.12)
 			c.a = 1.0
 			img.set_pixel(x, y, c)
+	return img
+
+
+# --- scenery strips: flat painted images that fake depth along the circuit ------------------------
+
+## A band of forest, tileable left to right: a ragged canopy line on top, round clumps of foliage
+## shaded light above and dark below, darkest at the base where trunks show.
+func _tree_wall() -> Image:
+	var w := 256
+	var h := 128
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var top := _noise(71, 1.0, 3)
+	var spikes := _noise(72, 1.0, 1)
+	var leaf := _noise(73, 0.18, 3)
+	var dark := Color(0.04, 0.12, 0.07)
+	var mid := Color(0.12, 0.3, 0.14)
+	var light := Color(0.3, 0.46, 0.22)
+	var canopy := PackedFloat32Array()
+	for x in w:
+		var u := float(x) / w
+		var c := 14.0 + 30.0 * _ring(top, u, 0.0, 1.6) + 22.0 * pow(_ring(spikes, u, 7.0, 5.0), 3.0)
+		canopy.append(c)
+	for y in h:
+		for x in w:
+			var c0 := canopy[x]
+			if y < int(c0):
+				continue
+			var u := float(x) / w
+			var depth := (float(y) - c0) / maxf(h - c0, 1.0)
+			var clump := _ring(leaf, u, float(y) * 0.15, 6.0)
+			var above := _ring(leaf, u, float(y - 3) * 0.15, 6.0)
+			var shade := 0.8 - depth * 0.6 + (clump - 0.5) * 0.8 + (clump - above) * 2.5
+			if y < c0 + 4.0:
+				shade += 0.15
+			var col := dark.lerp(mid, clampf(shade * 1.4, 0.0, 1.0)).lerp(light, clampf((shade - 0.6) * 2.0, 0.0, 1.0))
+			if y > h - 14 and posmod(x * 7 + int(clump * 40.0), 23) < 2:
+				col = Color(0.16, 0.11, 0.07)
+			col.a = 1.0
+			img.set_pixel(x, y, col)
+	return img
+
+
+## Spectators on a grandstand, tileable both ways: rows of seated people (heads and shirts in many
+## colours) with the odd empty seat, as the dense colourful noise of 90s crowd textures.
+func _crowd() -> Image:
+	var w := 128
+	var h := 128
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var seat := Color(0.32, 0.33, 0.36, 1.0)
+	img.fill(seat)
+	var shirts := [Color(0.75, 0.12, 0.1), Color(0.12, 0.25, 0.6), Color(0.85, 0.85, 0.8), Color(0.85, 0.7, 0.15),
+		Color(0.15, 0.45, 0.25), Color(0.1, 0.1, 0.12), Color(0.55, 0.2, 0.55), Color(0.9, 0.45, 0.1), Color(0.4, 0.6, 0.8)]
+	var skins := [Color(0.92, 0.74, 0.6), Color(0.78, 0.56, 0.4), Color(0.5, 0.33, 0.22), Color(0.95, 0.8, 0.68)]
+	var hairs := [Color(0.1, 0.07, 0.05), Color(0.35, 0.22, 0.12), Color(0.75, 0.6, 0.3), Color(0.2, 0.2, 0.2)]
+	var row_h := 8
+	for row in h / row_h:
+		var y0 := row * row_h
+		for x in w:
+			img.set_pixel(x, y0 + row_h - 1, seat.darkened(0.45))
+		var x := _rng.randi_range(0, 2)
+		while x < w:
+			var pw := 3
+			if _rng.randf() < 0.1:
+				x += pw
+				continue
+			var shirt: Color = shirts[_rng.randi() % shirts.size()]
+			var skin: Color = skins[_rng.randi() % skins.size()]
+			var hair: Color = hairs[_rng.randi() % hairs.size()]
+			var lift := _rng.randi_range(0, 1)
+			for dx in pw:
+				var px := posmod(x + dx, w)
+				for dy in 4:
+					img.set_pixel(px, y0 + 3 + dy - lift, shirt * (0.85 if dx == pw - 1 else 1.0))
+				if dx > 0:
+					img.set_pixel(px, y0 + 2 - lift, skin)
+					img.set_pixel(px, y0 + 1 - lift, hair if _rng.randf() < 0.85 else skin)
+			x += pw + (1 if _rng.randf() < 0.5 else 0)
+	return img
+
+
+## Steel lattice for the grandstand supports, tileable: two posts and crossed braces, transparent
+## in between.
+func _truss() -> Image:
+	var s := 64
+	var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var steel := Color(0.5, 0.52, 0.55, 1.0)
+	for y in s:
+		for x in s:
+			var post := x < 4 or x >= s - 4
+			var rail := y < 3 or (y >= s / 2 - 1 and y < s / 2 + 1)
+			var brace := absi(x - y) < 2 or absi(x - (s - 1 - y)) < 2
+			if post or rail or brace:
+				var c := steel * (1.1 if post and x % 4 == 0 else (0.8 if brace else 1.0))
+				c.a = 1.0
+				img.set_pixel(x, y, c)
 	return img

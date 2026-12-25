@@ -55,3 +55,7 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 ## Gentle relief off the road (D-026): bumps on the grass beside the track and low hills beyond it.
 @export var shoulder_bump: float = 0.45
 @export var terrain_height: float = 5.0
+## Painted-image scenery that fakes depth (D-026): grandstands full of spectators, and layered
+## forest walls (tree tracks only).
+@export var grandstands: int = 4
+@export var tree_walls: bool = true
