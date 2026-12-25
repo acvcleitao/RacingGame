@@ -9,7 +9,7 @@ static func build(parent: Node, def: TrackDefinition) -> void:
 	var sky_tex := gradient_sky(def.sky_top_color, def.sky_horizon_color)
 	var sky_mat := PanoramaSkyMaterial.new()
 	sky_mat.panorama = sky_tex
-	sky_mat.filter = false
+	sky_mat.filter = true
 	var sky := Sky.new()
 	sky.sky_material = sky_mat
 	sky.radiance_size = Sky.RADIANCE_SIZE_64
@@ -45,19 +45,17 @@ static func build(parent: Node, def: TrackDefinition) -> void:
 	_build_clouds(parent, def)
 
 
-## A tiny banded gradient panorama: blue at the top, fading to near-white at the horizon, shown
-## without filtering so the colour steps stay visible, like a 90s sky.
+## A smooth gradient panorama: blue at the top, fading linearly to near-white at the horizon.
 static func gradient_sky(top: Color, horizon: Color) -> ImageTexture:
-	var h := 64
+	var h := 512
 	var img := Image.create(4, h, false, Image.FORMAT_RGB8)
-	var bands := 14.0
 	for y in h:
 		var e := 1.0 - (float(y) + 0.5) / (h * 0.5)
 		var c: Color
 		if e <= 0.0:
 			c = horizon.darkened(0.06)
 		else:
-			var t := floorf(pow(clampf(e / 0.55, 0.0, 1.0), 0.75) * bands) / bands
+			var t := clampf(e / 0.55, 0.0, 1.0)
 			c = horizon.lerp(top, t)
 		for x in 4:
 			img.set_pixel(x, y, c)
