@@ -5,11 +5,11 @@ shader_type canvas_item;
 uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
 uniform float curvature : hint_range(0.0, 0.2) = 0.018;
 uniform float scanline_count = 240.0;
-uniform float scanline_strength : hint_range(0.0, 1.0) = 0.16;
+uniform float scanline_strength : hint_range(0.0, 1.0) = 0.34;
 uniform float mask_strength : hint_range(0.0, 1.0) = 0.06;
 uniform float aberration_px : hint_range(0.0, 4.0) = 0.7;
 uniform float vignette : hint_range(0.0, 1.0) = 0.22;
-uniform float brightness = 1.07;
+uniform float brightness = 1.13;
 
 vec2 bend(vec2 uv) {
 	vec2 c = uv * 2.0 - 1.0;

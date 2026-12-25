@@ -26,8 +26,13 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var scenery_color: Color = Color(0.15, 0.42, 0.18)
 
 @export_group("Look")
-## 360° sky panorama; also reflected in the cars' paint.
+## Painted 360° panorama of the surroundings, used only as the cars' reflection map (the visible sky is the gradient below).
 @export_file("*.png") var sky_texture: String = "res://assets/env/sky_hillcrest.png"
+## Visible sky: a coarse gradient from the zenith colour down to the horizon colour, with a few
+## low-poly clouds (period style, D-026).
+@export var sky_top_color: Color = Color(0.02, 0.14, 0.78)
+@export var sky_horizon_color: Color = Color(0.9, 0.94, 1.0)
+@export var cloud_count: int = 9
 ## Tiling detail textures (tinted by the colours above).
 @export_file("*.png") var ground_texture: String = "res://assets/env/grass.png"
 @export_file("*.png") var shoulder_texture: String = "res://assets/env/grass.png"
