@@ -44,7 +44,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Faster and more exaggerated driving.
 - More accessible handling.
 - Aggressive drifting.
-- **Drift works like kart racers** (director, 2026-12-25): hold the drift button while steering to drift; the drift lasts while the button is held and ends when it is released. Implemented: steering into the drift tightens it, steering away widens it; releasing straightens the car with a small speed boost that grows with drift length (the boost is a Proposal pending director approval) (D-018).
+- **Drift works like kart racers** (director, 2026-12-25): hold the drift button while steering to drift; the drift lasts while the button is held and ends when it is released. Implemented: steering into the drift tightens it, steering away widens it; releasing straightens the car with a small speed boost that grows with drift length (boost approved by the director, D-024). Drift circles about 18–60 m; the turn builds up smoothly over the first half second (D-024).
 - More forgiving physics.
 - Creative, unconventional and spectacular tracks.
 - More chaotic and entertaining racing.
@@ -73,7 +73,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
   - Mitsubashi Lancet GSX: turbo four-wheel-drive rally saloon;
   - Fjord Mustanger GT: heavy V8 rear-drive muscle car.
 
-  The AI drives a Hillcrest lap within about 1.5 s with each of them, so they are roughly equal in pace. AI opponents use the same car as the player for now.
+  The AI drives a Hillcrest lap within about 1.5 s with each of them, so they are roughly equal in pace. Names approved by the director. AI opponents drive a mix of cars: the roster is shuffled and dealt out each race (D-024).
 
 **Proposed**
 - Every car defined by data (mass, power curve, gears, grip, suspension, drivetrain, body shape) so new cars need no code. **Implemented** (D-023).

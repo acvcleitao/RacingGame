@@ -50,7 +50,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M3-01 | HandlingModel strategy + per-mode tuning data | In Progress | M2-02 | Implemented |
 | M3-02 | Realistic handling profile | In Progress | M3-01 | Implemented |
 | M3-03 | Arcade profile: grip, power, stability assist, air control | In Progress | M3-01 | Implemented |
-| M3-04 | Arcade drift system | In Progress | M3-03 | Reworked 2026-12-25 to kart-style hold-to-drift (D-018); tested (lasts while held, ends on release) |
+| M3-04 | Arcade drift system | In Progress | M3-03 | Reworked 2026-12-25 to kart-style hold-to-drift (D-018); boost approved, calmer turn rate (D-024); awaiting play-test |
 | M3-12 | Realistic: faster, more responsive turning (director feedback) | In Progress | M3-02 | More grip, quicker steering, more lock at speed (D-018); awaiting play-test |
 | M3-13 | 6-speed gearbox; fix automatic not shifting down while drifting | In Progress | M2 | Implemented + tested (D-018) |
 | M3-14 | Unlimited crashes: big impacts throw the car | In Progress | M3-02 | Implemented + tested in both modes (D-019); awaiting play-test |
@@ -105,8 +105,9 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-06 | Music: integrate the director's tracks (player, playlists, volume) | Blocked | Director's music (D-022) | The director composes the music |
 | M6-07 | Wrong-way warning: arrow at top of screen + warning sound | In Progress | M4 | Director request 2026-12-25; implemented (after 2 s, U-turn arrow, beep); awaiting play-test |
 | M6-08 | HUD polish: rev-counter dial, track map with car dots | In Progress | — | Implemented 2026-12-25; awaiting director approval |
-| M6-09 | Car roster: data-driven body shapes + three new parody-maker cars | In Progress | M6-01 | D-023; names are proposals; awaiting director play-test |
+| M6-09 | Car roster: data-driven body shapes + three new parody-maker cars | In Progress | M6-01 | D-023; names approved (D-024); awaiting director play-test of the cars |
 | M6-10 | Car select in menu with showroom preview; two-column menu | In Progress | M6-09 | Implemented 2026-12-25; awaiting director approval |
+| M6-11 | Mixed-car AI fields (roster shuffled per race) | In Progress | M6-09 | D-024; race test uses a mixed field; awaiting director play-test |
 
 ## M7–M15
 

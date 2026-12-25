@@ -650,9 +650,9 @@ func _test_racing_line() -> void:
 		await _steps(1)
 
 
-func _add_ai_car(tr: Track, xf: Transform3D, mode: Vehicle.Mode, pace: float) -> AutoDriver:
+func _add_ai_car(tr: Track, xf: Transform3D, mode: Vehicle.Mode, pace: float, car := CAR) -> AutoDriver:
 	var v := Vehicle.new()
-	v.spec = load(CAR)
+	v.spec = load(car)
 	v.mode = mode
 	v.transform = xf
 	_world.add_child(v)
@@ -701,7 +701,7 @@ func _test_races() -> void:
 		_world.add_child(race)
 		var drivers: Array[AutoDriver] = []
 		for i in 5:
-			var ad := _add_ai_car(tr, tr.grid_transform(i), c[1], AutoDriver.DIFFICULTY_PACE[i % 3])
+			var ad := _add_ai_car(tr, tr.grid_transform(i), c[1], AutoDriver.DIFFICULTY_PACE[i % 3], GameSettings.CARS[i % GameSettings.CARS.size()])
 			ad.start_delay = 0.1 + 0.07 * i
 			race.add_car(ad.vehicle, "AI %d" % (i + 1), ad)
 			drivers.append(ad)

@@ -12,7 +12,7 @@ None fully completed. M0 is Awaiting Validation. M1–M5 need the director's pla
 
 ## Current active task
 
-The director play-tests: lighter drift and grippier Realistic mode (second retune), the new tyre sound, the wrong-way warning (M6-07), the new HUD (M6-08) and the four cars with car select (M6-09, M6-10).
+The director play-tests the calmer Arcade drift and the mixed-car AI fields (D-024, M6-11), plus the items still awaiting validation below.
 
 ## Features already implemented
 
@@ -20,7 +20,7 @@ These are built and covered by automated tests, but **not yet verified by play-t
 
 - **Scenery (Gran Turismo style):** sprite trees that face the player, textured grass/asphalt/concrete, catch fences, sponsor boards, steel start gantry, painted 360° skies; desert mesas, shrubs and cacti on the Canyon.
 - **Car sound:** engine, tyre squeal, wind and crash sounds, heard in 3D for every car.
-- **Cars:** four cars to choose from in the menu, each with its own shape and character (names are proposals, D-023): Toyoda Celibra GT (rear-drive coupe), Hondo Civvy SR (front-drive hatch), Mitsubashi Lancet GSX (4WD turbo saloon), Fjord Mustanger GT (V8 muscle car). AI opponents use the player's car.
+- **Cars:** four cars to choose from in the menu, each with its own shape and character (names approved, D-024): Toyoda Celibra GT (rear-drive coupe), Hondo Civvy SR (front-drive hatch), Mitsubashi Lancet GSX (4WD turbo saloon), Fjord Mustanger GT (V8 muscle car). AI opponents drive a mix of these cars (D-024).
 - **HUD:** rev-counter dial with speed and gear, track map with all cars, position/lap/times; wrong-way warning (arrow + beep after 2 s going the wrong way).
 - **Crashes:** big impacts throw the car into the air and a tumble (both modes).
 - **Main menu:**
@@ -66,8 +66,8 @@ These are built and covered by automated tests, but **not yet verified by play-t
 - Tracks, lap timer, menu and tuning panel: director play-test.
 - Races and AI behaviour (M5-10): director play-test.
 - Revised car look and reflections (M6-01, M6-04), CRT filter strength (M6-02), new scenery (M6-03) and car sound (M6-05): director approval.
-- New handling: Realistic turning, hold-to-drift (and whether to keep the release boost), gearbox, crash launch: director play-test.
-- Wrong-way warning (M6-07), new HUD (M6-08), four cars and car select (M6-09, M6-10): director play-test and approval.
+- New handling: Realistic turning, hold-to-drift (calmer turn rate, D-024), gearbox, crash launch: director play-test.
+- Wrong-way warning (M6-07), new HUD (M6-08), four cars and car select (M6-09, M6-10), mixed-car AI fields (M6-11): director play-test and approval.
 - Gamepad controls: not tested, because there is no controller in the dev environment.
 
 ## Known issues
@@ -89,15 +89,12 @@ These are built and covered by automated tests, but **not yet verified by play-t
 ## Next planned task
 
 1. Act on the director's play-test of today's changes.
-2. Continue M6: integrate the director's music when ready; a finished track per mode; more front-end polish (pause menu, settings); possibly mixed-car AI fields with a performance rating.
+2. Continue M6: integrate the director's music when ready; a finished track per mode; more front-end polish (pause menu, settings); a performance rating for AI cars once faster or slower cars are added.
 
 ## Open questions for the director
 
 See [DECISIONS.md](DECISIONS.md#open-decisions):
 
-- D-018: keep the speed boost after a drift?
-- D-023: are the car and maker names OK (Toyoda Celibra GT, Hondo Civvy SR, Mitsubashi Lancet GSX, Fjord Mustanger GT)?
-- Should AI opponents drive a mix of cars, or the same car as you?
 - D-OPEN-11: rubber-banding in Arcade races;
 - D-OPEN-08: how far to push PS1-style effects beyond the CRT filter;
 - D-OPEN-17: story structure;
@@ -105,4 +102,4 @@ See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 ## Last documentation update
 
-2026-12-25: wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-25: director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

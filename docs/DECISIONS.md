@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-25 (D-013 – D-023)_
+_Last updated: 2026-12-25 (D-013 – D-024)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -134,7 +134,7 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 
 ## D-018 — Handling feedback: responsive Realistic steering, kart-style Arcade drift, 6-speed gearbox
 - **Date:** 2026-12-25 · **Decided by:** Director (play-test feedback); tuning values by Claude
-- **Decision:** Realistic: tyre grip 1.0 → 1.15, less understeer (rear grip bias 1.12 → 1.06), quicker steering (150 → 200°/s) and more steering lock kept at speed. Arcade: the handbrake button is the drift button. Hold it while steering above 36 km/h and the car slides in that direction for as long as it is held. Steering into the drift tightens the arc (about 16 m radius) and steering away widens it (about 55 m). Releasing straightens the car. **Proposal (Claude's addition, pending approval):** a small speed boost on release, up to about 11 km/h after a 2.5 s drift. Gearbox: 6 speeds instead of 5, so cars sit in sensible gears (about 165 km/h in 4th in Realistic). The automatic now judges downshifts on road speed, so it also shifts down while sliding.
+- **Decision:** Realistic: tyre grip 1.0 → 1.15, less understeer (rear grip bias 1.12 → 1.06), quicker steering (150 → 200°/s) and more steering lock kept at speed. Arcade: the handbrake button is the drift button. Hold it while steering above 36 km/h and the car slides in that direction for as long as it is held. Steering into the drift tightens the arc (about 16 m radius) and steering away widens it (about 55 m). Releasing straightens the car. **Approved by the director (D-024):** a small speed boost on release, up to about 11 km/h after a 2.5 s drift. Gearbox: 6 speeds instead of 5, so cars sit in sensible gears (about 165 km/h in 4th in Realistic). The automatic now judges downshifts on road speed, so it also shifts down while sliding.
 - **Reasoning:** the director found Realistic too slow to turn and the drift unclear. Drift was asked to work "like Mario Kart" (hold to drift, release to stop). Reaching 170 km/h in 3rd felt wrong, and automatic downshifts failed while drifting.
 - **Alternatives:** keep the handbrake-flick drift with a toggle (rejected by the director); keep 5 speeds with shorter ratios (lower top speed).
 - **Consequences:** Realistic is grippier than a strict simulation, in line with GT1's accessible feel. AI lap times dropped (Hillcrest Realistic about 1:11, previously 1:16). The earlier drift implementation is superseded (GAME_DESIGN).
@@ -178,15 +178,27 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Consequences:** M6-06 becomes "integrate the director's music" (music player, menu/race playlists, volume setting) and waits on the tracks. D-OPEN-14 (music direction) belongs to the director as composer.
 
 ## D-023 — Data-driven car bodies and the first car roster
-- **Date:** 2026-12-25 · **Decided by:** Claude (M6 "first real car models", D-013 parody makers); car and maker names are **Proposals** for the director
+- **Date:** 2026-12-25 · **Decided by:** Claude (M6 "first real car models", D-013 parody makers); car and maker names approved by the director (D-024)
 - **Decision:**
   - each car's body silhouette is data (`BodyShape`: twelve profile points, widths, rear wing yes/no) used by both the 3D model and the texture painter, so a new car is a data file plus a generated texture;
   - first roster: Toyoda Celibra GT (the original coupe), Hondo Civvy SR (front-drive hatch), Mitsubashi Lancet GSX (four-wheel-drive turbo saloon), Fjord Mustanger GT (V8 muscle car), tuned to similar lap pace;
   - car select in the menu with a turning showroom preview;
-  - AI opponents keep using the player's car for now (fair, and keeps existing balance).
+  - AI opponents first used the player's car; superseded by D-024 (mixed fields).
 - **Reasoning:** gives the director variety to try now and proves the pipeline for many more cars (shop, D-009), without hand-modelling.
 - **Alternatives:** hand-made models per car (needs an artist, D-OPEN-12); one body shape scaled per car (looks the same).
-- **Consequences:** names can be changed in data at any time. Mixed-car AI fields need a performance rating to stay fair (open question).
+- **Consequences:** names can be changed in data at any time. Mixed-car AI fields adopted in D-024.
+
+
+## D-024 — Director's answers: roster names, mixed AI fields, drift boost kept, calmer drift
+- **Date:** 2026-12-25 · **Decided by:** Director (play-test answers); implementation and tuning values by Claude
+- **Decision:**
+  - the car and maker names in D-023 are approved (Toyoda Celibra GT, Hondo Civvy SR, Mitsubashi Lancet GSX, Fjord Mustanger GT);
+  - AI opponents drive a mix of cars: the roster is shuffled each race and dealt out to the opponents, so the field always shows different cars;
+  - the speed boost after a drift (D-018 Proposal) is kept;
+  - the Arcade drift was "way too aggressive (curves too much and too fast)": drift circles widened to 18–60 m (were 10–38 m), sideways grip limit lowered (1.9 g instead of 2.6 g), the turn builds up over the first half second instead of snapping in, and the drift angle settles more smoothly. Speed kept while drifting is unchanged.
+- **Reasoning:** direct director feedback. The roster cars already lap within about 1.5 s of each other with the AI, so a mixed field needs no extra balancing yet.
+- **Alternatives:** a performance rating to match AI cars to the player's car (not needed while all four cars are close in pace; revisit when faster or slower cars are added).
+- **Consequences:** test drift turns 184° in 2.5 s (was 237°). The race test now runs a mixed field. AI difficulty no longer fully explains race order, because car choice adds about ±1 s per lap.
 
 ## Open decisions
 

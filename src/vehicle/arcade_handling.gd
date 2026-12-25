@@ -121,8 +121,9 @@ func _drift_step(v: Vehicle, delta: float, up: Vector3, beta: float) -> void:
 	if spd < 1.0:
 		return
 	var radius := lerpf(tuning.drift_wide_radius, tuning.drift_tight_radius, k)
-	var max_lat := Vehicle.GRAVITY * 2.6
-	var turn_rate := minf(spd / radius, max_lat / spd)
+	var max_lat := Vehicle.GRAVITY * 1.9
+	var ramp := smoothstep(0.0, 0.45, drift_time)
+	var turn_rate := minf(spd / radius, max_lat / spd) * lerpf(0.35, 1.0, ramp)
 	var yaw := -drift_dir * turn_rate
 	flat = flat.rotated(up, yaw * delta)
 	# Sliding scrubs a little speed; throttle pushes back (drift_speed_retention).
@@ -133,10 +134,10 @@ func _drift_step(v: Vehicle, delta: float, up: Vector3, beta: float) -> void:
 
 	var angle := deg_to_rad(lerpf(tuning.drift_min_angle_deg, tuning.drift_max_angle_deg, k))
 	var target := -drift_dir * angle
-	var want_rate := yaw + (target - beta) * tuning.drift_yaw_assist * 4.0
+	var want_rate := yaw + (target - beta) * tuning.drift_yaw_assist * 2.8
 	var av := v.angular_velocity
 	var cur := av.dot(up)
-	v.angular_velocity = av + up * (want_rate - cur) * (1.0 - exp(-delta * 18.0))
+	v.angular_velocity = av + up * (want_rate - cur) * (1.0 - exp(-delta * 11.0))
 
 
 func _air_control(v: Vehicle, basis: Basis) -> void:

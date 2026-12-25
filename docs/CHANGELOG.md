@@ -4,6 +4,24 @@ _Last updated: 2026-12-25_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-25 — Director answers: mixed AI fields, calmer drift
+
+### Changed
+- **AI opponents now drive a mix of cars** (director decision, D-024): every race shuffles the four cars and gives one to each opponent. Before, they all drove your car in different paint colours.
+- **Arcade drift is calmer** (director feedback: "curves too much and too fast"):
+  - wider drift circles (18–60 m instead of 10–38 m);
+  - a lower sideways limit;
+  - the turn builds up over the first half second instead of snapping in;
+  - the drift angle settles more smoothly.
+
+  Speed kept while drifting is unchanged. In the test drift the car now turns 184° in 2.5 s (was 237°).
+
+### Requirements
+- Car and maker names approved; speed boost after a drift kept (D-024).
+
+### Technical
+- The race test now runs a mixed field of all four cars.
+
 ## 2026-12-25 — Wrong-way warning, new HUD, four-car roster
 
 ### Added

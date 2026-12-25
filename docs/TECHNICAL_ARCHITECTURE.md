@@ -94,7 +94,7 @@ Stability measures (D-010): grip-limited steering lock, engine force split evenl
 - **Shared core:** chassis, suspension, raycasting, drivetrain, telemetry. One car definition drives in both modes.
 - **Handling model (swappable strategy):** `HandlingModel` base class with two implementations:
   - `RealisticHandling` — physically grounded tyre curve, real friction circle, no hidden help beyond optional assists (ABS/TCS planned as options).
-  - `ArcadeHandling` — higher, more forgiving grip; speed-sensitive steering; a **hold-to-drift system** (D-018): while the drift button is held the travel direction is carved along an arc whose radius the steering sets, the body is held at a drift angle relative to it, tyre grip is reduced and the handbrake does not brake; release straightens the path and adds a boost scaled by drift length; extra stability and down-force; air control.
+  - `ArcadeHandling` — higher, more forgiving grip; speed-sensitive steering; a **hold-to-drift system** (D-018): while the drift button is held the travel direction is carved along an arc whose radius the steering sets (18–60 m, turn rate capped at 1.9 g and eased in over 0.45 s, D-024), the body is held at a drift angle relative to it, tyre grip is reduced and the handbrake does not brake; release straightens the path and adds a boost scaled by drift length; extra stability and down-force; air control.
 - **Tuning data per mode:** each car has a realistic and an arcade tuning resource (`HandlingTuning`), so modes can be tuned independently without touching code.
 
 This keeps the two experiences genuinely different while avoiding two separate physics engines (D-005).
@@ -108,6 +108,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 - **Speed plan:** cornering speed per point from line curvature and the car's grip (scaled by difficulty "pace"), then a backward pass so braking for each corner starts in time.
 - **Driving:** steers at a look-ahead point on the line (distance grows with speed); throttle/brake track the planned speed.
 - **Traffic:** for cars ahead in its path (including ones about to cross, predicted 0.6 s ahead) the AI picks the passing side with more room, or else follows at a speed it could still brake from. It moves away from cars alongside.
+- **Field:** in a race, `main.gd` shuffles `GameSettings.CARS` and deals one car to each opponent (D-024); opponents keep their own driver paint colours.
 - **Recovery:** respawns on the track after 2.5 s stuck or upside down, shifted sideways if another car is on that spot.
 - **Difficulty:** Easy/Medium/Hard = 80 / 87 / 94 % of the cornering limit, ±2 % per driver, plus random start reactions.
 - **Race manager** (`src/race/race_manager.gd`): holds the cars on the brakes during the countdown, then gives each car its own lap timer (lap 1 starts from the grid behind the line). It ranks running cars by distance covered and finished cars by finishing order, and ends the race when everyone has finished or 40 s after the player finishes.
@@ -144,7 +145,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 **Status: Implemented (runner + first tests).**
 
-- **Automated headless tests** (`tests/run_tests.gd`, 24 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars, the wrong-way warning, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
+- **Automated headless tests** (`tests/run_tests.gd`, 24 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars in a mixed field, the wrong-way warning, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
   `godot --headless --path . -s tests/run_tests.gd`
 - **Director play-testing** is required for anything about *feel*. Automated tests prove the car works; only the director can confirm it feels right. Features stay "Implemented" until play-tested and approved.
 - **Telemetry overlay** (F1 in game) shows tyre loads and slip so feel issues can be described and diagnosed.

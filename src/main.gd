@@ -90,11 +90,13 @@ func _setup_race() -> void:
 	add_child(race)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
+	var garage: Array = GameSettings.CARS.duplicate()
+	garage.shuffle()
 	for i in GameSettings.opponents:
 		var d: Array = GameSettings.AI_DRIVERS[i % GameSettings.AI_DRIVERS.size()]
 		var v := Vehicle.new()
 		v.name = "AI_%d" % (i + 1)
-		v.spec = car.spec
+		v.spec = load(garage[i % garage.size()])
 		v.mode = GameSettings.mode
 		v.paint_color = d[1]
 		v.trim_color = d[2]
