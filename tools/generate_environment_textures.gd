@@ -4,6 +4,7 @@ extends SceneTree
 ##   tiling surfaces: grass, asphalt, concrete, gravel, sand, rock
 ##   billboard sprites: tree_pine, tree_broad, shrub, cactus; chain-link fence
 ##   scenery strips: tree_wall (forest band), crowd (spectators on stands), truss (steel lattice)
+##   building front: pit_facade (pit garages with a window band above)
 ##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
 ## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
 
@@ -30,6 +31,7 @@ func _initialize() -> void:
 	_save(_tree_wall(), "tree_wall")
 	_save(_crowd(), "crowd")
 	_save(_truss(), "truss")
+	_save(_pit_facade(), "pit_facade")
 	_save(_panorama(false), "sky_hillcrest")
 	_save(_panorama(true), "sky_canyon")
 	print("environment textures written to ", DIR)
@@ -536,4 +538,41 @@ func _truss() -> Image:
 				var c := steel * (1.1 if post and x % 4 == 0 else (0.8 if brace else 1.0))
 				c.a = 1.0
 				img.set_pixel(x, y, c)
+	return img
+
+
+## Pit building front, tileable left to right: concrete parapet, a band of tinted windows, a stripe,
+## then garage bays (some shutters down, some open onto a dark garage).
+func _pit_facade() -> Image:
+	var w := 256
+	var h := 128
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var concrete := Color(0.62, 0.62, 0.6, 1.0)
+	var grain := _noise(81, 0.3, 2)
+	for y in h:
+		for x in w:
+			var c := concrete * (0.92 + grain.get_noise_2d(x, y) * 0.1)
+			c.a = 1.0
+			if y >= 18 and y < 52:
+				var pane := posmod(x, 32)
+				if pane >= 2 and y >= 20 and y < 50:
+					var glass := Color(0.12, 0.17, 0.24).lerp(Color(0.45, 0.55, 0.65), clampf(1.0 - absf(float(pane - y + 20) - 8.0) / 10.0, 0.0, 1.0) * 0.6)
+					c = glass
+					c.a = 1.0
+				else:
+					c = Color(0.25, 0.26, 0.28, 1.0)
+			elif y >= 54 and y < 59:
+				c = Color(0.55, 0.12, 0.1, 1.0)
+			elif y >= 64 and y < 124:
+				var bay := posmod(x, 64)
+				var open := (x / 64) % 2 == 1
+				if bay >= 5 and bay < 59 and y >= 68:
+					if open:
+						c = Color(0.06, 0.06, 0.07, 1.0).lerp(Color(0.18, 0.18, 0.2, 1.0), float(y - 68) / 56.0 * 0.4)
+					else:
+						c = Color(0.5, 0.52, 0.55, 1.0) * (0.85 if posmod(y, 4) == 0 else 1.0)
+						c.a = 1.0
+			elif y >= 124:
+				c = Color(0.2, 0.2, 0.21, 1.0)
+			img.set_pixel(x, y, c)
 	return img

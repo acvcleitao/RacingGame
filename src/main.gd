@@ -74,6 +74,9 @@ func _ready() -> void:
 	hud.lap_timer = lap_timer
 	hud.race = race
 	add_child(hud)
+	var pause := PauseMenu.new()
+	pause.name = "PauseMenu"
+	add_child(pause)
 
 	var tuning := TuningPanel.new()
 	tuning.vehicle = car

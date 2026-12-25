@@ -35,6 +35,8 @@ var _terrain_size := Vector2i.ZERO
 var _terrain_h := PackedFloat32Array()
 ## Grandstand stretches: [first sample, sample count, side].
 var _stands: Array = []
+## Stretches kept clear for buildings (pits): same format as _stands.
+var _blocked: Array = []
 var _racing_line: RacingLine
 
 static var _materials: Dictionary = {}
@@ -593,6 +595,10 @@ func _build_scenery() -> void:
 	if definition.hoardings:
 		_build_hoardings()
 	_build_stands()
+	if definition.pit_building:
+		_build_pits()
+	if definition.sponsor_bridge:
+		_build_bridge()
 	if definition.scenery == "trees" and definition.tree_walls:
 		_build_tree_walls()
 
@@ -820,6 +826,9 @@ const STAND_RISE := 7.0
 
 ## Chooses where the grandstands go: spread around the lap, on the outside of the bend there.
 func _plan_stands() -> void:
+	_blocked.clear()
+	if definition.pit_building:
+		_blocked.append([posmod(-PIT_BEFORE, samples.size()), PIT_BEFORE + PIT_AFTER, definition.pit_side])
 	_stands.clear()
 	var n := samples.size()
 	var count := definition.grandstands
@@ -830,12 +839,15 @@ func _plan_stands() -> void:
 		var side := 1.0 if turn > 0.0 else -1.0
 		if absf(turn) < 0.01:
 			side = 1.0 if _rng.randf() < 0.5 else -1.0
+		for b in _blocked:
+			if b[2] == side and (posmod(start - b[0], n) <= b[1] or posmod(b[0] - start, n) <= length):
+				side = -side
 		_stands.append([start, length, side])
 
 
 func _near_stand(p: Vector3) -> bool:
 	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
-	for st in _stands:
+	for st in _stands + _blocked:
 		for k in range(0, st[1] + 1, 2):
 			var i: int = (st[0] + k) % samples.size()
 			var c := samples[i] + _flat_out(i, st[2]) * (outer + STAND_GAP + STAND_DEPTH * 0.5)
@@ -846,7 +858,7 @@ func _near_stand(p: Vector3) -> bool:
 
 func _in_stand(i: int, side: float) -> bool:
 	var n := samples.size()
-	for st in _stands:
+	for st in _stands + _blocked:
 		if st[2] == side and posmod(i - st[0], n) <= st[1] + 1:
 			return true
 	return false
@@ -955,6 +967,104 @@ func _build_tree_walls() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
+
+
+const PIT_BEFORE := 16
+const PIT_AFTER := 8
+const PIT_GAP := 4.0
+const PIT_DEPTH := 11.0
+const PIT_HEIGHT := 7.0
+
+
+## Pit building along the main straight: a long block whose track-facing side is a painted garage
+## front, the rest plain concrete.
+func _build_pits() -> void:
+	var n := samples.size()
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var side := definition.pit_side
+	var front := SurfaceTool.new()
+	front.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shell := SurfaceTool.new()
+	shell.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var u := 0.0
+	var count := PIT_BEFORE + PIT_AFTER
+	var fr := []
+	var bk := []
+	for k in count + 1:
+		var i := posmod(k - PIT_BEFORE, n)
+		var y := maxf(samples[i].y, 0.0) - 0.3
+		var f := samples[i] + _flat_out(i, side) * (outer + PIT_GAP)
+		var b := samples[i] + _flat_out(i, side) * (outer + PIT_GAP + PIT_DEPTH)
+		fr.append(Vector3(f.x, y, f.z))
+		bk.append(Vector3(b.x, y, b.z))
+	var up := Vector3.UP * PIT_HEIGHT
+	var grey := Color(1, 1, 1)
+	for k in count:
+		var f0: Vector3 = fr[k]
+		var f1: Vector3 = fr[k + 1]
+		var b0: Vector3 = bk[k]
+		var b1: Vector3 = bk[k + 1]
+		var u1 := u + f0.distance_to(f1) / 16.0
+		_uv_quad(front, f0, f1, f1 + up, f0 + up, Vector2(u, 1), Vector2(u1, 1), Vector2(u1, 0), Vector2(u, 0), grey)
+		_uv_quad(shell, f0 + up, f1 + up, b1 + up, b0 + up, Vector2(u * 4.0, 0), Vector2(u1 * 4.0, 0), Vector2(u1 * 4.0, 2.7), Vector2(u * 4.0, 2.7), grey)
+		_uv_quad(shell, b1, b0, b0 + up, b1 + up, Vector2(u1 * 4.0, 1.7), Vector2(u * 4.0, 1.7), Vector2(u * 4.0, 0), Vector2(u1 * 4.0, 0), grey)
+		u = u1
+	for end in [0, count]:
+		var f: Vector3 = fr[end]
+		var b: Vector3 = bk[end]
+		_uv_quad(shell, f, b, b + up, f + up, Vector2(0, 1.7), Vector2(2.7, 1.7), Vector2(2.7, 0), Vector2(0, 0), grey)
+	var mesh := front.commit()
+	shell.commit(mesh)
+	mesh.surface_set_material(0, _strip_material("res://assets/env/pit_facade.png", false))
+	mesh.surface_set_material(1, _strip_material("res://assets/env/concrete.png", false))
+	var mi := MeshInstance3D.new()
+	mi.name = "PitBuilding"
+	mi.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+## A sponsor bridge spanning the track on two pillars, on the straightest stretch away from the start.
+func _build_bridge() -> void:
+	var n := samples.size()
+	var best := -1
+	var best_score := INF
+	for i in range(int(n * 0.3), int(n * 0.7)):
+		var score := 0.0
+		for k in range(-6, 7):
+			score += curvature[posmod(i + k, n)] + absf(bank_signed[posmod(i + k, n)]) * 0.05
+		if score < best_score:
+			best_score = score
+			best = i
+	if best < 0:
+		return
+	var holder := Node3D.new()
+	holder.name = "SponsorBridge"
+	var basis := frame_basis(best)
+	var fwd := -basis.z
+	fwd.y = 0.0
+	basis = Basis.looking_at(fwd.normalized(), Vector3.UP)
+	holder.transform = Transform3D(basis, samples[best])
+	add_child(holder)
+	var sponsor: Array = SPONSORS[_rng.randi() % SPONSORS.size()]
+	var half := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0) + 1.0
+	var steel := LowPoly.material(Color(0.42, 0.43, 0.46))
+	for x in [-half, half]:
+		var bottom := -maxf(samples[best].y, 0.0) - 1.0
+		LowPoly.box(holder, Vector3(1.2, 7.0 - bottom, 1.2), Vector3(x, (7.0 + bottom) * 0.5, 0), steel)
+	LowPoly.box(holder, Vector3(half * 2.0 + 1.2, 1.6, 1.8), Vector3(0, 7.4, 0), LowPoly.material(sponsor[1]))
+	for face in [1.0, -1.0]:
+		var label := Label3D.new()
+		label.text = sponsor[0]
+		label.font_size = 160
+		label.pixel_size = 0.009
+		label.outline_size = 0
+		label.modulate = sponsor[2]
+		label.shaded = true
+		label.double_sided = false
+		label.position = Vector3(0, 7.4, 0.91 * face)
+		label.rotation.y = 0.0 if face > 0.0 else PI
+		holder.add_child(label)
 
 func _uv_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2, color: Color) -> void:
 	var nrm := (b - a).cross(d - a).normalized()

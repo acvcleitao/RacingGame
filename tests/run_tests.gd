@@ -42,6 +42,7 @@ func _run() -> void:
 	_begin("lap timer counts laps and rejects shortcuts"); await _test_lap_timer(); _end()
 	_begin("wrong-way warning after driving against the track direction"); await _test_wrong_way(); _end()
 	_begin("realistic driving line: blue when slow, red where the car is too fast"); await _test_driving_line(); _end()
+	_begin("pause menu freezes the car and resumes"); await _test_pause(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
@@ -664,6 +665,23 @@ func _test_driving_line() -> void:
 	v.mode = Vehicle.Mode.ARCADE
 	dl._process(0.0)
 	_check(not dl.visible, "hidden in Arcade mode")
+
+
+func _test_pause() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	var pm := PauseMenu.new()
+	_world.add_child(pm)
+	await _steps(TICK)
+	await _drive(v, 2.0, 1.0)
+	pm.open()
+	var p0 := v.global_position
+	await _steps(TICK)
+	var moved := v.global_position.distance_to(p0)
+	_check(paused and pm.is_open(), "game paused")
+	_check(moved < 0.01, "car frozen while paused (moved %.3f m)" % moved)
+	pm.resume()
+	await _steps(TICK / 2)
+	_check(not paused and v.global_position.distance_to(p0) > 1.0, "car moves again after resume")
 
 
 func _test_auto_laps() -> void:

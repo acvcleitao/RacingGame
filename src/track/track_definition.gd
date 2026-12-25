@@ -59,3 +59,8 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 ## forest walls (tree tracks only).
 @export var grandstands: int = 4
 @export var tree_walls: bool = true
+## Circuit landmarks: pit building along the main straight (side -1 left, +1 right) and a sponsor
+## bridge across the track.
+@export var pit_building: bool = true
+@export var pit_side: float = -1.0
+@export var sponsor_bridge: bool = true

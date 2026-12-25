@@ -58,8 +58,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		tuning_panel.toggle()
 	elif event.is_action_pressed("toggle_help") and hud:
 		hud.toggle_help()
-	elif event.is_action_pressed("quit"):
-		get_tree().change_scene_to_file("res://scenes/menu.tscn")
 
 
 ## Enter (or Start on a gamepad) — not the generic "accept" action, which includes Space (handbrake).

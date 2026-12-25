@@ -16,7 +16,7 @@ Telemetry           F1
 Tuning panel        F2
 Hide this help      H
 Race again          Enter (after a race)
-Back to menu        Esc"""
+Pause menu          Esc"""
 
 var vehicle: Vehicle
 var camera: ChaseCamera
@@ -210,5 +210,5 @@ func _results_text() -> String:
 			time_text = "DNF (%d laps)" % r["laps"]
 		s += "%s%d. %-14s %12s   best %s\n" % ["> " if r["player"] else "  ", r["position"], r["name"], time_text,
 			LapTimer.format_time(r["best"])]
-	s += "\nEnter: race again     Esc: menu" if final else "\nEsc: menu"
+	s += "\nEnter: race again     Esc: pause menu" if final else "\nEsc: pause menu"
 	return s
