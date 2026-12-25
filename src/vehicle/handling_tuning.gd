@@ -43,8 +43,8 @@ extends Resource
 @export var drift_max_angle_deg: float = 40.0
 @export var drift_min_angle_deg: float = 18.0
 ## Turn radius while drifting with the stick pushed into the drift (tight) or away from it (wide).
-@export var drift_tight_radius: float = 16.0
-@export var drift_wide_radius: float = 55.0
+@export var drift_tight_radius: float = 10.0
+@export var drift_wide_radius: float = 38.0
 ## Speed boost (m/s) after a full-length drift, scaled by how long the drift lasted.
 @export var drift_boost: float = 3.0
 @export var drift_speed_retention: float = 0.6

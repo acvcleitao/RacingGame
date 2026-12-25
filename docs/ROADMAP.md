@@ -94,7 +94,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a short playable build that looks, sounds and plays like the intended game.
 - **Dependencies:** M5; art direction decisions (D-OPEN-08); asset creation approach (risk R-02, D-OPEN-12).
 - **Completion criteria:** director approves the slice as representative of the final game's identity and quality.
-- **Status:** In Progress — textured car (D-015), CRT filter (D-017), Gran Turismo-like environment art and scenery reflections (D-020), synthesised car audio (D-021) built and awaiting director review. Still to do: music, front-end and HUD polish, one finished track per mode.
+- **Status:** In Progress — textured car (D-015), CRT filter (D-017), Gran Turismo-like environment art and scenery reflections (D-020), synthesised car audio (D-021) built and awaiting director review. Still to do: integrating the director's music (D-022), front-end and HUD polish, one finished track per mode.
 
 ## M7 — Progression Foundation
 

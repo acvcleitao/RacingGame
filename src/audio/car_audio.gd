@@ -15,7 +15,8 @@ var _pb: AudioStreamGeneratorPlayback
 var _rate: float = 22050.0
 var _phase: float = 0.0
 var _sub_phase: float = 0.0
-var _squeal_phase: float = 0.0
+var _sq_low: float = 0.0
+var _sq_band: float = 0.0
 var _lp: float = 0.0
 var _wind_lp: float = 0.0
 var _seed: int = 12345
@@ -84,9 +85,9 @@ func _process(_delta: float) -> void:
 	for w in vehicle.wheels:
 		if not w.grounded:
 			continue
-		var s := clampf((absf(w.slip_angle) - 0.12) / 0.3, 0.0, 1.0)
+		var s := clampf((absf(w.slip_angle) - 0.18) / 0.35, 0.0, 1.0)
 		if w.spinning or (w.sliding and vehicle.linear_velocity.length() > 4.0):
-			s = maxf(s, 0.6)
+			s = maxf(s, 0.45)
 		slip = maxf(slip, s)
 	if vehicle.linear_velocity.length() < 3.0:
 		slip = 0.0
@@ -115,8 +116,12 @@ func _process(_delta: float) -> void:
 		_t += 1.0 / _rate
 		var squeal := 0.0
 		if slipv > 0.01:
-			_squeal_phase = fmod(_squeal_phase + (820.0 + 90.0 * sin(_t * 23.0) + 60.0 * slipv) / _rate, 1.0)
-			squeal = (sin(_squeal_phase * TAU) * 0.7 + _noise() * 0.3) * slipv * 0.28
+			var fc := 1150.0 + 250.0 * slipv + 120.0 * _noise()
+			var g := 2.0 * sin(PI * fc / _rate)
+			_sq_low += g * _sq_band
+			var high := _noise() - _sq_low - 0.18 * _sq_band
+			_sq_band += g * high
+			squeal = clampf(_sq_band * 0.5, -1.0, 1.0) * slipv * 0.2
 		_wind_lp += 0.08 * (_noise() - _wind_lp)
 		var s := clampf((_lp * e_vol + squeal + _wind_lp * wind * wind * 0.5) * 0.7, -1.0, 1.0)
 		_pb.push_frame(Vector2(s, s))

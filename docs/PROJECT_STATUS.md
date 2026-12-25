@@ -70,14 +70,15 @@ These are built and covered by automated tests, but **not yet verified by play-t
 ## Known issues
 
 - AI cars still touch lightly now and then in races (about 4 light contacts per test race), never hard enough to launch a car.
-- Hold-to-drift with full steering makes a tight circle (about 16 m radius); this may need tuning after play-test (F2 panel: drift radii).
+- Drift and Realistic grip were retuned after the second play-test (lighter drift, more grip); both need another play-test.
 - Canyon jump landings still give one noticeable jolt.
-- Car sound is synthesised and needs the director's ear; no music yet.
+- Car sound is synthesised and needs the director's ear (tyre squeal reworked after the "siren" feedback). Music will come from the director (D-022).
 - AI cars use the same car and tuning as the player, so live tuning in F2 changes them too.
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
 
 ## Fixed this session
 
+- Tyre squeal sounding like a siren.
 - Automatic gearbox not shifting down while drifting.
 - AI could drift back into a car it was overtaking.
 - Earlier today: cars rolling backwards on the grid during the countdown; road sections sinking below the grass.
@@ -85,7 +86,7 @@ These are built and covered by automated tests, but **not yet verified by play-t
 ## Next planned task
 
 1. Act on the director's play-test of today's changes.
-2. Continue M6: music, HUD and front-end polish (garage / car select), more cars with parody makers (D-013).
+2. Continue M6: integrate the director's music when ready, HUD and front-end polish (garage / car select), more cars with parody makers (D-013).
 
 ## Open questions for the director
 

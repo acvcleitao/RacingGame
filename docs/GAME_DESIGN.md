@@ -164,7 +164,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **CRT filter (Implemented, D-017):** subtle scanlines, aperture mask, slight curvature and vignette over the whole game; on by default, can be turned off in the main menu (saved).
 - **Gran Turismo-like scenery (Implemented, D-020):** director request with PS1 reference screenshots. Flat painted sprite trees that turn to face the player (dense forest walls along the circuit), textured grass, asphalt, gravel, sand and concrete, chain-link catch fences, fictional sponsor boards, a lattice start gantry with a START banner, textured mesas, shrubs and cacti in the desert, and 360° painted skies with distant hills or mesas and clouds.
 - **Semi-realistic car reflections (Implemented, D-020):** the paint reflects the track's own sky, hills and tree line (blurred on paint, sharper on glass and chrome), replacing the single bright band.
-- **Car sound (Implemented, D-021):** synthesised engine note following rpm and throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is still open.
+- **Car sound (Implemented, D-021):** synthesised engine note following rpm and throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is composed by the director (D-022).
 
 **Proposed**
 - Visual reference point: late-1990s console racers, with a choice between
@@ -172,7 +172,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
   (b) a *modern low-poly* look — clean flat-shaded models, modern lighting, retro colour and UI.
   (A hybrid with an optional "retro filter" is also possible.)
 - Fictional car designs evoking 90s cars (avoids licensing).
-- Music style open (90s-inspired electronic / rock?). (Engine, tyre and impact sounds are now implemented, see above.)
+- Music: composed by the director (D-022, 2026-12-25); the game will integrate the tracks once provided.
 
 ## Superseded requirements
 

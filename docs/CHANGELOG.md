@@ -4,6 +4,17 @@ _Last updated: 2026-12-25_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-25 — Second play-test: tyre sound, lighter drift, more Realistic grip
+
+### Changed
+- **Tyre squeal no longer sounds like a siren** (director feedback): it was a wobbling pure tone. It is now a rough screech made from filtered noise, and it starts only when the tyres are clearly sliding.
+- **Arcade drift feels lighter:** tighter drift circles (10–38 m instead of 16–55 m), the drift angle settles faster, and less speed is lost while sliding.
+- **Realistic mode turns more:** more tyre grip (1.45 instead of 1.15), a little downforce, quicker steering and more steering lock kept at speed. AI lap of Hillcrest 1:05 (was 1:11).
+- **Arcade engine slightly stronger** (power ×1.7 instead of ×1.6), so Arcade still accelerates clearly harder than the grippier Realistic car.
+
+### Requirements
+- Music will be composed by the director (D-022). M6-06 now waits on the director's tracks.
+
 ## 2026-12-25 — Play-test feedback: handling, drift, crashes, scenery, reflections, sound
 
 ### Changed

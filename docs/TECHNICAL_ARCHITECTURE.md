@@ -69,7 +69,7 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Progression (save, currency, garage, shop, missions, story) | See ROADMAP M7–M10 | Confirmed — future |
 | Damage | HP, visual wear, detachable parts, handling penalty | Confirmed — future (M11) |
 | Environment | Time of day, weather, hazards | Confirmed — future (M13) |
-| Audio | `CarAudio` per car: AudioStreamGenerator synthesis of engine (rpm/throttle), tyre squeal, wind; synthesised impact WAV; 3D positional (D-021). Music: planned | Implemented (sound effects) |
+| Audio | `CarAudio` per car: AudioStreamGenerator synthesis of engine (rpm/throttle), tyre squeal, wind; synthesised impact WAV; 3D positional (D-021). Music: planned, tracks from the director (D-022) | Implemented (sound effects) |
 | Front-end | Menus, settings, save data | Planned (M6–M7) |
 
 Principle: systems talk through small, clear interfaces (e.g. the vehicle exposes *controls in* — throttle, brake, steer, handbrake, shift — and *telemetry out*). The player and AI drive cars through the same controls interface.

@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-25 (D-013 – D-021)_
+_Last updated: 2026-12-25 (D-013 – D-022)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -170,7 +170,12 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
   Every car has positional sound; opponents use a lower sample rate to save processing.
 - **Reasoning:** works now without licensing or recording assets, and responds exactly to the simulation.
 - **Alternatives:** recorded engine loops (needs assets, D-OPEN-12); no sound until an audio artist is found.
-- **Consequences:** sound character can be tuned in code, and can be replaced by recorded samples later. Music is not covered.
+- **Consequences:** sound character can be tuned in code, and can be replaced by recorded samples later. Music is covered by D-022.
+
+## D-022 — Music is composed by the director
+- **Date:** 2026-12-25 · **Decided by:** Director
+- **Decision:** the director composes the game's music. Claude does not generate or source music; the game will play the director's tracks once they are provided.
+- **Consequences:** M6-06 becomes "integrate the director's music" (music player, menu/race playlists, volume setting) and waits on the tracks. D-OPEN-14 (music direction) belongs to the director as composer.
 
 ## Open decisions
 
@@ -191,7 +196,7 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-11 | Arcade extras: boost/nitro, car combat, AI rubber-banding? | Arcade identity | None |
 | D-OPEN-12 | Who creates 3D art/audio (Claude procedural, asset packs, artist)? | Visual quality; textured cars need painted textures | Procedural placeholders |
 | D-OPEN-13 | Distribution/commercial intent (personal, free release, commercial)? | Licensing — especially for real circuits and pop-culture-inspired tracks | None |
-| D-OPEN-14 | Music direction | Audio identity | None |
+| D-OPEN-14 | ~~Music direction~~ | — | Resolved by D-022 (the director composes the music) |
 | D-OPEN-15 | ~~How close may real/game/pop-culture tracks be?~~ | — | Resolved by D-014 (homage tracks + real circuits) |
 | D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Damage in both; repairs cost money in story/career |
 | D-OPEN-17 | Story mode design: setting, characters/narrative or pure race sequence, world locations, structure | Defines M10 | None |

@@ -102,7 +102,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-03 | Gran Turismo-like environment art: sprite trees, textures, fences, boards, painted skies | In Progress | M4-01 | Director request 2026-12-25 (D-020); awaiting director approval |
 | M6-04 | Semi-realistic car reflections from the track scenery | In Progress | M6-01 | D-020; awaiting director approval |
 | M6-05 | Car audio: engine, tyres, wind, impacts | In Progress | M2 | D-021 (synthesised); awaiting director feedback on the sound |
-| M6-06 | Music | Not Started | — | Style open (GAME_DESIGN §8) |
+| M6-06 | Music: integrate the director's tracks (player, playlists, volume) | Blocked | Director's music (D-022) | The director composes the music |
 
 ## M7–M15
 
