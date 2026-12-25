@@ -4,6 +4,42 @@ _Last updated: 2026-12-25_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-25 — Play-test feedback: handling, drift, crashes, scenery, reflections, sound
+
+### Changed
+- **Realistic mode turns much better at speed** (director feedback): more tyre grip, less understeer, quicker steering and more steering lock kept at speed. AI lap of Hillcrest about 1:11 (was 1:16).
+- **Arcade drift now works like kart racers:** hold the drift button (Space / A) while steering and the car drifts that way for as long as you hold it. Push into the turn to tighten the drift, away to widen it. Let go and the car straightens out with a small speed boost that grows the longer you drifted (the boost is a proposal, see D-018). The HUD shows "DRIFT!", turning orange as the boost charges.
+- **Crashes are no longer limited:** hit a wall or a car hard enough and your car flies and tumbles (both modes; a bit softer in Realistic). Gentle bumps and normal racing contact don't trigger it.
+- **6-speed gearbox:** gears now match speeds more sensibly (about 165 km/h in 4th in Realistic).
+- **Sunset Canyon Rush:** the start line and grid moved onto the straight, away from the banked final turn.
+
+### Added
+- **Gran Turismo-style scenery:**
+  - flat painted trees that turn to face you, forming forest walls along Hillcrest;
+  - textured grass, asphalt and concrete barriers;
+  - chain-link catch fences;
+  - advertising boards with fictional sponsors;
+  - a steel start gantry with a START banner;
+  - painted 360° skies with clouds, distant hills and a tree line.
+- **Sunset Canyon Rush desert:** striped rock mesas, desert shrubs and cacti, sand and gravel, and a sunset sky with distant mesas.
+- **Realistic reflections:** car paint, glass and rims reflect the track's own sky, hills and trees (soft on paint, sharper on glass), replacing the single white band.
+- **Car sound:**
+  - an engine that revs with the rpm and growls under throttle;
+  - tyre squeal when sliding;
+  - wind at speed;
+  - crunches for crashes and hard landings.
+
+  Every car is heard in 3D, so opponents can be heard around you.
+
+### Fixed
+- The automatic gearbox didn't shift down while drifting at speed: spinning wheels kept the engine revs high. Downshifts are now based on road speed.
+- AI cars could drift back into a car they were overtaking once alongside; they now keep a car's width of space until clear.
+
+### Technical
+- Sprite scenery uses one batched, camera-facing billboard per type; surfaces use world-projected tiling textures; all environment textures are painted by `tools/generate_environment_textures.gd` (D-020).
+- Car audio is synthesised in real time (D-021); no audio files.
+- 22 automated tests (new: hold-to-drift, downshift while drifting, crash launch in both modes plus no launch on a gentle bump). All pass.
+
 ## 2026-12-25 — Races against AI, textured car, CRT filter
 
 ### Added

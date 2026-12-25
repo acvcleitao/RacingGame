@@ -50,7 +50,10 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M3-01 | HandlingModel strategy + per-mode tuning data | In Progress | M2-02 | Implemented |
 | M3-02 | Realistic handling profile | In Progress | M3-01 | Implemented |
 | M3-03 | Arcade profile: grip, power, stability assist, air control | In Progress | M3-01 | Implemented |
-| M3-04 | Arcade drift system | In Progress | M3-03 | Implemented + tested; steering sets drift angle, centring straightens |
+| M3-04 | Arcade drift system | In Progress | M3-03 | Reworked 2026-12-25 to kart-style hold-to-drift (D-018); tested (lasts while held, ends on release) |
+| M3-12 | Realistic: faster, more responsive turning (director feedback) | In Progress | M3-02 | More grip, quicker steering, more lock at speed (D-018); awaiting play-test |
+| M3-13 | 6-speed gearbox; fix automatic not shifting down while drifting | In Progress | M2 | Implemented + tested (D-018) |
+| M3-14 | Unlimited crashes: big impacts throw the car | In Progress | M3-02 | Implemented + tested in both modes (D-019); awaiting play-test |
 | M3-05 | In-game mode switch (Tab) | In Progress | M3-01 | Implemented |
 | M3-06 | In-game tuning panel for fast iteration (F2) | In Progress | M3-01 | Implemented: live sliders, save/revert/copy; awaiting director use |
 | M3-09 | Fix: loss of control above 40 km/h (director report) | Completed | M3-02 | D-010; regression test for keyboard steering 40–130 km/h |
@@ -67,8 +70,8 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M4-02 | Surfaces: tarmac, kerb, grass, gravel | In Progress | M4-01 | Implemented + tested |
 | M4-03 | Barriers, run-off, embankments, banking | In Progress | M4-01 | Implemented + tested (banking direction) |
 | M4-04 | Lap timing, checkpoints, track limits | In Progress | M4-01 | Implemented + tested (shortcut rejection) |
-| M4-05 | Hillcrest Circuit (greybox) | In Progress | M4-01 | Test driver laps cleanly (about 1:26 Realistic, 1:08 Arcade) |
-| M4-06 | Sunset Canyon Rush (greybox, arcade) | In Progress | M4-01 | Crest jump + 30° banking; test driver laps (about 0:54) |
+| M4-05 | Hillcrest Circuit | In Progress | M4-01 | AI laps cleanly (about 1:11 Realistic, 1:00 Arcade) |
+| M4-06 | Sunset Canyon Rush (arcade) | In Progress | M4-01 | Crest jump + 30° banking; start line moved off the banked final turn onto the straight (2026-12-25) |
 | M4-07 | Prototype menu (track + mode selection) | In Progress | M4-01 | Implemented |
 | M4-08 | Automatic test driver + lap tests | Completed | M4-01 | D-012 |
 | M4-09 | Director play-test of both layouts | Not Started | M4-01..07 | Completion criterion for M4 |
@@ -90,12 +93,16 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M5-10 | Director play-test of races in both modes | Not Started | M5-01..09 | Completion criterion for M5 |
 | M5-11 | Decide on Arcade rubber-banding (D-OPEN-11) | Not Started | Director | Not built (D-016) |
 
-## M6 — Vertical Slice (early work)
+## M6 — Vertical Slice
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
 | M6-01 | First textured car (PS1-era style): model, atlas, paint shader | In Progress | — | Requested by director 2026-12-25 (D-015); revised after "looks like a toy" feedback (rounded edges, crimson, soft reflections); awaiting director approval |
 | M6-02 | Subtle CRT filter, on by default, toggle in menu (saved) | In Progress | — | Requested by director 2026-12-25 (D-017); awaiting director approval of strength |
+| M6-03 | Gran Turismo-like environment art: sprite trees, textures, fences, boards, painted skies | In Progress | M4-01 | Director request 2026-12-25 (D-020); awaiting director approval |
+| M6-04 | Semi-realistic car reflections from the track scenery | In Progress | M6-01 | D-020; awaiting director approval |
+| M6-05 | Car audio: engine, tyres, wind, impacts | In Progress | M2 | D-021 (synthesised); awaiting director feedback on the sound |
+| M6-06 | Music | Not Started | — | Style open (GAME_DESIGN §8) |
 
 ## M7–M15
 

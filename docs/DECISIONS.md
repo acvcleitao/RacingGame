@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-25 (D-013 – D-017)_
+_Last updated: 2026-12-25 (D-013 – D-021)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -131,6 +131,46 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Consequences:** a settings file (`user://settings.cfg`) now exists and can hold future options. A fuller settings screen will be needed later; the toggle sits in the main menu for now.
 
 ---
+
+## D-018 — Handling feedback: responsive Realistic steering, kart-style Arcade drift, 6-speed gearbox
+- **Date:** 2026-12-25 · **Decided by:** Director (play-test feedback); tuning values by Claude
+- **Decision:** Realistic: tyre grip 1.0 → 1.15, less understeer (rear grip bias 1.12 → 1.06), quicker steering (150 → 200°/s) and more steering lock kept at speed. Arcade: the handbrake button is the drift button. Hold it while steering above 36 km/h and the car slides in that direction for as long as it is held. Steering into the drift tightens the arc (about 16 m radius) and steering away widens it (about 55 m). Releasing straightens the car. **Proposal (Claude's addition, pending approval):** a small speed boost on release, up to about 11 km/h after a 2.5 s drift. Gearbox: 6 speeds instead of 5, so cars sit in sensible gears (about 165 km/h in 4th in Realistic). The automatic now judges downshifts on road speed, so it also shifts down while sliding.
+- **Reasoning:** the director found Realistic too slow to turn and the drift unclear. Drift was asked to work "like Mario Kart" (hold to drift, release to stop). Reaching 170 km/h in 3rd felt wrong, and automatic downshifts failed while drifting.
+- **Alternatives:** keep the handbrake-flick drift with a toggle (rejected by the director); keep 5 speeds with shorter ratios (lower top speed).
+- **Consequences:** Realistic is grippier than a strict simulation, in line with GT1's accessible feel. AI lap times dropped (Hillcrest Realistic about 1:11, previously 1:16). The earlier drift implementation is superseded (GAME_DESIGN).
+
+## D-019 — Crashes are not limited
+- **Date:** 2026-12-25 · **Decided by:** Director ("if I'm going fast enough and hit something my car should go flying"); implementation by Claude
+- **Decision:** a sudden change of horizontal speed above 7 m/s within about 25 ms (a hard hit on a wall or car) throws the car upward and into a tumble, scaled by the impact. For 2.5 s afterwards the assists that keep the car upright (air control, landing assist, stability assist, drift) are off. Strength is set per mode: Arcade 1.0, Realistic 0.7 (tuning panel: "Crash launch").
+- **Reasoning:** walls had been absorbing impacts, and the Arcade air-control assist damped any tumble.
+- **Alternatives:** purely physical impacts (cars rarely leave the ground); launch only in Arcade.
+- **Consequences:** spectacular crashes in both modes. Light racing contacts stay below the threshold, and AI race tests show no launches. Ties in with future damage (D-009).
+
+## D-020 — Environment art: sprite scenery, painted skies, environment-mapped car reflections
+- **Date:** 2026-12-25 · **Decided by:** Director (Gran Turismo-like scenery, flat sprite trees that turn towards the player, PS1 reference screenshots); technical approach by Claude
+- **Decision:** scenery uses classic techniques:
+  - camera-facing painted sprites for trees, shrubs and cacti (drawn in large batches);
+  - small tiling textures projected onto the track (asphalt, grass, gravel, sand, concrete, rock strata);
+  - chain-link fences and fictional sponsor boards;
+  - one 360° painted sky per track (distant hills, tree line or mesas, clouds, sun).
+
+  The sky panorama is also the environment map for car reflections. All textures are painted by `tools/generate_environment_textures.gd` in 15-bit colour with dithering. Each track's look (sky, textures, sun, fog, fence, boards) is data in its definition.
+- **Reasoning:** matches the PS1 aesthetic the director asked for and stays cheap to render. Reflections now show the real surroundings instead of a single bright band.
+- **Alternatives:** 3D low-poly trees (previous; looked "dull"); real-time reflection probes (costly, too modern-looking).
+- **Consequences:** new tracks choose a sky and textures in data. A hand-painted art pass can replace any generated texture later without code changes.
+
+## D-021 — Synthesised car audio
+- **Date:** 2026-12-25 · **Decided by:** Claude (M6 objective "engine/tyre/collision audio"; sound to be judged by the director)
+- **Decision:** car sound is generated in real time instead of using recordings:
+  - an engine note from rpm and throttle (four-cylinder firing frequency, harmonics, load-dependent tone);
+  - tyre squeal from sliding;
+  - wind at speed;
+  - a synthesised crunch for impacts and landings.
+
+  Every car has positional sound; opponents use a lower sample rate to save processing.
+- **Reasoning:** works now without licensing or recording assets, and responds exactly to the simulation.
+- **Alternatives:** recorded engine loops (needs assets, D-OPEN-12); no sound until an audio artist is found.
+- **Consequences:** sound character can be tuned in code, and can be replaced by recorded samples later. Music is not covered.
 
 ## Open decisions
 

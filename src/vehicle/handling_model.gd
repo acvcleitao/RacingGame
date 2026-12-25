@@ -32,6 +32,11 @@ func lateral_grip_mult(wheel: Wheel) -> float:
 	return 1.0 if wheel.is_front else tuning.rear_grip_mult
 
 
+## Share of the handbrake force actually applied (Arcade uses the button for drifting instead).
+func handbrake_mult(_vehicle: Vehicle) -> float:
+	return 1.0
+
+
 func pre_step(_vehicle: Vehicle, _delta: float) -> void:
 	pass
 

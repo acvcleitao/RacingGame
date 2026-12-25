@@ -128,6 +128,9 @@ func _traffic(speed: float, delta: float, aim_line_off: float) -> float:
 	var road_limit := track.definition.road_width * 0.5 - 1.2
 	var line_off := _line_offset(_index)
 	var nearest_ahead := INF
+	# Cars alongside fence off part of the road: stay a car width plus air away from them.
+	var lat_min := -INF
+	var lat_max := INF
 	for o in opponents:
 		if o == vehicle or not is_instance_valid(o):
 			continue
@@ -166,14 +169,26 @@ func _traffic(speed: float, delta: float, aim_line_off: float) -> float:
 				if gap <= 0.0:
 					safe = maxf(ahead_speed - 2.0, 0.0)
 				follow = minf(follow, safe)
+		if absf(along) < 7.5 and absf(side) < 4.6:
+			if side > 0.0:
+				lat_max = minf(lat_max, o_lat - 3.6)
+			else:
+				lat_min = maxf(lat_min, o_lat + 3.6)
 		# Overlapping lengthwise (alongside, slightly ahead or behind): keep a car's width of air.
 		if absf(along) < 6.5 and absf(side) < 3.6:
 			push += -signf(side) * (3.6 - absf(side)) * 1.5
 			if along > -1.0 and absf(side) < 2.2:
 				follow = minf(follow, maxf(o_speed - 1.5, 0.0))
 	var want := 0.0
-	if not is_nan(abs_target) or push != 0.0:
-		var base := abs_target if not is_nan(abs_target) else my_lat
+	var fenced := lat_min > -INF or lat_max < INF
+	if not is_nan(abs_target) or push != 0.0 or fenced:
+		var base := aim_line_off
+		if not is_nan(abs_target):
+			base = abs_target
+		elif push != 0.0:
+			base = my_lat
+		if lat_min <= lat_max:
+			base = clampf(base, lat_min, lat_max)
 		want = clampf(base + push, -road_limit, road_limit) - aim_line_off
 	_avoid = move_toward(_avoid, clampf(want, -2.0 * road_limit, 2.0 * road_limit), 4.0 * delta)
 	return follow

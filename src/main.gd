@@ -10,10 +10,12 @@ var race: RaceManager
 
 func _ready() -> void:
 	InputSetup.setup()
-	_build_environment()
+	var path: String = GameSettings.TRACKS[GameSettings.track_id]["path"]
+	# The test area borrows Hillcrest's sky and lighting.
+	var look: TrackDefinition = load(path if path != "" else "res://data/tracks/hillcrest_circuit.tres")
+	EnvironmentBuilder.build(self, look)
 
 	var spawn: Transform3D
-	var path: String = GameSettings.TRACKS[GameSettings.track_id]["path"]
 	if path == "":
 		var test_area := TestTrack.new()
 		test_area.name = "TestTrack"
@@ -38,6 +40,7 @@ func _ready() -> void:
 	car.mode = GameSettings.mode
 	car.transform = spawn
 	add_child(car)
+	_add_audio(car, true)
 
 	if is_race:
 		_setup_race()
@@ -97,6 +100,7 @@ func _setup_race() -> void:
 		v.trim_color = d[2]
 		v.transform = track.grid_transform(i)
 		add_child(v)
+		_add_audio(v, false)
 		var ai := AutoDriver.new()
 		ai.name = "AIDriver_%d" % (i + 1)
 		ai.vehicle = v
@@ -122,31 +126,9 @@ func _setup_race() -> void:
 			add_child(cool))
 
 
-func _build_environment() -> void:
-	var sky_mat := ProceduralSkyMaterial.new()
-	sky_mat.sky_top_color = Color(0.25, 0.45, 0.8)
-	sky_mat.sky_horizon_color = Color(0.95, 0.75, 0.55)
-	sky_mat.ground_horizon_color = Color(0.6, 0.55, 0.45)
-	sky_mat.ground_bottom_color = Color(0.3, 0.3, 0.25)
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	var env := Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.8
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.fog_enabled = true
-	env.fog_light_color = Color(0.85, 0.75, 0.65)
-	env.fog_density = 0.0012
-	env.fog_sky_affect = 0.25
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
 
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, -35, 0)
-	sun.light_energy = 1.2
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 150.0
-	add_child(sun)
+func _add_audio(v: Vehicle, player: bool) -> void:
+	var audio := CarAudio.new()
+	audio.vehicle = v
+	audio.is_player = player
+	v.add_child(audio)

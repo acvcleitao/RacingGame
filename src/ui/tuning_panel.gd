@@ -30,16 +30,20 @@ const MODE_PARAMS := [
 	["spring_mult", "Suspension stiffness", 0.5, 2.5, 0.05],
 	["roll_reduction", "Body roll reduction", 0.0, 1.0, 0.05],
 	["stability_assist", "Stability assist", 0.0, 40.0, 0.5],
+	["crash_launch", "Crash launch (big impacts)", 0.0, 2.0, 0.05],
 	["air_control", "Air control", 0.0, 10.0, 0.1],
 	["landing_assist", "Landing assist (0 = off)", 0.0, 10.0, 0.5],
 	["Drift", ""],
 	["drift_enabled", "Drift system"],
 	["drift_min_speed", "Min speed to drift (m/s)", 0.0, 30.0, 0.5],
-	["drift_rear_grip", "Rear grip while drifting", 0.1, 1.0, 0.01],
+	["drift_rear_grip", "Tyre grip while drifting", 0.05, 1.0, 0.01],
 	["drift_yaw_assist", "Drift angle assist", 0.5, 6.0, 0.1],
 	["drift_max_angle_deg", "Max drift angle (°)", 10.0, 80.0, 1.0],
 	["drift_speed_retention", "Speed kept while drifting", 0.0, 2.0, 0.05],
-	["drift_exit_angle_deg", "Drift exit angle (°)", 2.0, 20.0, 0.5],
+	["drift_min_angle_deg", "Min drift angle (°)", 5.0, 60.0, 1.0],
+	["drift_tight_radius", "Tight drift radius (m)", 6.0, 40.0, 0.5],
+	["drift_wide_radius", "Wide drift radius (m)", 20.0, 150.0, 1.0],
+	["drift_boost", "Drift boost (m/s)", 0.0, 10.0, 0.1],
 ]
 
 const CAR_PARAMS := [

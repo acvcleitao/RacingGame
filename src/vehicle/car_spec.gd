@@ -53,6 +53,8 @@ enum Drivetrain { FF, FR, MR, AWD }
 @export_group("Aero")
 @export var drag: float = 0.38
 @export var rolling_resistance: float = 0.015
+## Change of horizontal speed (m/s within ~25 ms) that counts as a big crash and throws the car.
+@export var crash_threshold: float = 7.0
 
 @export_group("Handling")
 @export var realistic: HandlingTuning

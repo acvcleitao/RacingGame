@@ -40,6 +40,7 @@ const SMOOTH_ANGLE_DEG := 50.0
 enum Seg { APRON_F, BUMPER_F, LIGHTS_F, HOOD, WINDSCREEN, ROOF, REAR_GLASS, TRUNK, LIP_R, TAIL, APRON_R }
 
 static var _materials: Dictionary = {}
+static var _env_map: Texture2D
 
 
 static func half_width(i: int) -> float:
@@ -77,8 +78,17 @@ static func material(texture_path: String) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = load("res://src/vehicle/car_paint.gdshader")
 	m.set_shader_parameter("atlas", load(texture_path))
+	if _env_map:
+		m.set_shader_parameter("env_map", _env_map)
 	_materials[texture_path] = m
 	return m
+
+
+## The scenery panorama the car paint reflects (set by the track's environment).
+static func set_environment(panorama: Texture2D) -> void:
+	_env_map = panorama
+	for m: ShaderMaterial in _materials.values():
+		m.set_shader_parameter("env_map", panorama)
 
 
 static func build_body(parent: Node3D, mat: Material) -> MeshInstance3D:

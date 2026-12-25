@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-25 (M5 built; first textured car)_
+_Last updated: 2026-12-25 (M6 in progress: environment art, reflections, car audio)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -16,7 +16,7 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | M3 | Two Handling Models | In Progress |
 | M4 | Tracks and Timing | Awaiting Validation |
 | M5 | Racing and AI Opponents | Awaiting Validation |
-| M6 | Vertical Slice | Not Started (first textured car built early) |
+| M6 | Vertical Slice | In Progress |
 | M7 | Progression Foundation (save, currency, garage) | Not Started |
 | M8 | Car Shop and Test Drives | Not Started |
 | M9 | Missions and Medals | Not Started |
@@ -94,7 +94,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a short playable build that looks, sounds and plays like the intended game.
 - **Dependencies:** M5; art direction decisions (D-OPEN-08); asset creation approach (risk R-02, D-OPEN-12).
 - **Completion criteria:** director approves the slice as representative of the final game's identity and quality.
-- **Status:** Not Started (early work: first textured car built at the director's request, D-015, awaiting approval).
+- **Status:** In Progress — textured car (D-015), CRT filter (D-017), Gran Turismo-like environment art and scenery reflections (D-020), synthesised car audio (D-021) built and awaiting director review. Still to do: music, front-end and HUD polish, one finished track per mode.
 
 ## M7 — Progression Foundation
 

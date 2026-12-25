@@ -31,15 +31,23 @@ extends Resource
 @export var spring_mult: float = 1.0
 @export_range(0.0, 1.0) var roll_reduction: float = 0.0
 @export var stability_assist: float = 0.0
+## Big impacts throw the car: 0 = off, 1 = full (arcade).
+@export var crash_launch: float = 1.0
 
 @export_group("Drift")
 @export var drift_enabled: bool = false
 @export var drift_min_speed: float = 10.0
-@export var drift_rear_grip: float = 0.5
+## Drift is held with the drift (handbrake) button: press while steering, release to end it.
+@export var drift_rear_grip: float = 0.3
 @export var drift_yaw_assist: float = 2.5
 @export var drift_max_angle_deg: float = 40.0
+@export var drift_min_angle_deg: float = 18.0
+## Turn radius while drifting with the stick pushed into the drift (tight) or away from it (wide).
+@export var drift_tight_radius: float = 16.0
+@export var drift_wide_radius: float = 55.0
+## Speed boost (m/s) after a full-length drift, scaled by how long the drift lasted.
+@export var drift_boost: float = 3.0
 @export var drift_speed_retention: float = 0.6
-@export var drift_exit_angle_deg: float = 6.0
 
 @export_group("Air")
 @export var air_control: float = 0.0

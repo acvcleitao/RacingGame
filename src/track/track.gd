@@ -27,6 +27,19 @@ var _inner_limit: PackedFloat32Array = PackedFloat32Array()
 var _rng := RandomNumberGenerator.new()
 var _racing_line: RacingLine
 
+static var _materials: Dictionary = {}
+
+## Fictional trackside sponsors: [name, board colour, text colour].
+const SPONSORS := [
+	["VELOX OIL", Color(0.85, 0.1, 0.1), Color(1, 1, 1)],
+	["KESTREL TYRES", Color(0.08, 0.08, 0.1), Color(1.0, 0.85, 0.1)],
+	["NOVA FUEL", Color(0.1, 0.3, 0.75), Color(1, 1, 1)],
+	["ZENITH BRAKES", Color(0.95, 0.95, 0.95), Color(0.8, 0.1, 0.1)],
+	["RAPIDA", Color(1.0, 0.8, 0.1), Color(0.1, 0.1, 0.1)],
+	["SUNRISE COLA", Color(0.9, 0.45, 0.1), Color(1, 1, 1)],
+	["ORBITAL SPARK", Color(0.1, 0.5, 0.3), Color(1, 1, 1)],
+]
+
 
 func _ready() -> void:
 	assert(definition != null, "Track needs a definition")
@@ -194,7 +207,7 @@ func _build_ground() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(4000, 4000)
 	mi.mesh = plane
-	mi.material_override = LowPoly.material(definition.ground_color)
+	mi.material_override = surface_material(definition.ground_texture, 8.0, false, definition.ground_color)
 	body.add_child(mi)
 	add_child(body)
 
@@ -240,7 +253,7 @@ func _build_surfaces() -> void:
 				var inner_o: float = side * sh_out
 				var outer_o: float = side * (sh_out + WALL_THICKNESS)
 				var h := d.wall_height
-				var wc := d.wall_color if (i / 4) % 2 == 0 else d.wall_color.darkened(0.25)
+				var wc := d.wall_color if (i / 4) % 2 == 0 else d.wall_color.darkened(0.08)
 				walls.quad(_point(i, inner_o), _point(j, inner_o), _point(j, inner_o, h), _point(i, inner_o, h), wc, -rights[i] * side)
 				walls.quad(_point(i, inner_o, h), _point(j, inner_o, h), _point(j, outer_o, h), _point(i, outer_o, h), wc, ups[i])
 				walls.quad(_point(i, outer_o, h), _point(j, outer_o, h), _point(j, outer_o), _point(i, outer_o), wc, rights[i] * side)
@@ -256,11 +269,14 @@ func _build_surfaces() -> void:
 			var gj := Vector3(ej.x + fj.x, 0.0, ej.z + fj.z)
 			embank.quad(ei, ej, gj, gi, d.ground_color.darkened(0.1), Vector3.UP)
 
-	_finish(road, "Road", Surface.TARMAC, true)
-	_finish(kerbs, "Kerbs", Surface.KERB, true)
-	_finish(shoulders, "Shoulders", d.shoulder_surface, true)
-	_finish(walls, "Walls", Surface.TARMAC, true)
-	_finish(embank, "Embankments", Surface.GRASS, true)
+	var asphalt := surface_material("res://assets/env/asphalt.png", 6.0)
+	_finish(road, "Road", Surface.TARMAC, true, asphalt)
+	_finish(kerbs, "Kerbs", Surface.KERB, true, asphalt)
+	_finish(shoulders, "Shoulders", d.shoulder_surface, true, surface_material(d.shoulder_texture, 6.0))
+	_finish(walls, "Walls", Surface.TARMAC, true, surface_material(d.wall_texture, 4.0))
+	_finish(embank, "Embankments", Surface.GRASS, true, surface_material(d.ground_texture, 8.0))
+	if d.walls and d.catch_fence:
+		_build_fence(sh_out + WALL_THICKNESS, d.wall_height)
 
 
 func _flat_out(i: int, side: float) -> Vector3:
@@ -269,7 +285,30 @@ func _flat_out(i: int, side: float) -> Vector3:
 	return r.normalized() * side
 
 
-func _finish(b: _Builder, node_name: String, surface: String, collide: bool) -> void:
+## Textured, world-projected (triplanar) surface material, PS1-style crisp texels. Vertex colours
+## (or `tint`) multiply the texture, so one detail texture serves several colours.
+static func surface_material(tex_path: String, tile_m: float, vertex_colors: bool = true, tint: Color = Color.WHITE) -> StandardMaterial3D:
+	var key := "%s|%s|%s|%s" % [tex_path, tile_m, vertex_colors, tint.to_html()]
+	if _materials.has(key):
+		return _materials[key]
+	var m := StandardMaterial3D.new()
+	if tex_path != "":
+		m.albedo_texture = load(tex_path)
+	m.albedo_color = tint
+	m.vertex_color_use_as_albedo = vertex_colors
+	m.vertex_color_is_srgb = true
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE / tile_m
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	m.roughness = 0.95
+	m.metallic_specular = 0.25
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_materials[key] = m
+	return m
+
+
+func _finish(b: _Builder, node_name: String, surface: String, collide: bool, mat: Material) -> void:
 	if b.verts.is_empty():
 		return
 	var mesh := ArrayMesh.new()
@@ -284,11 +323,6 @@ func _finish(b: _Builder, node_name: String, surface: String, collide: bool) -> 
 	body.set_meta("surface", surface)
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.vertex_color_use_as_albedo = true
-	mat.vertex_color_is_srgb = true
-	mat.roughness = 0.95
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mi.material_override = mat
 	body.add_child(mi)
 	if collide:
@@ -315,44 +349,253 @@ func _build_start_line() -> void:
 		for c in cells:
 			var mat := white if (c + row) % 2 == 0 else black
 			LowPoly.box(holder, Vector3(cell, 0.02, cell), Vector3(-w * 0.5 + cell * (c + 0.5), 0.015, -row * cell), mat)
-	var gantry := LowPoly.material(Color(0.9, 0.8, 0.1))
+	# Gantry: lattice-grey towers and a white banner facing the approaching cars.
+	var steel := LowPoly.material(Color(0.55, 0.57, 0.6))
 	var post_x := w * 0.5 + definition.kerb_width + 1.0
 	for side in [-1.0, 1.0]:
-		LowPoly.box(holder, Vector3(0.5, 7, 0.5), Vector3(side * post_x, 3.5, 0), gantry)
-	LowPoly.box(holder, Vector3(post_x * 2.0 + 0.5, 1.2, 0.5), Vector3(0, 7, 0), gantry)
+		for k in 4:
+			var corner := Vector3((k % 2) * 0.8 - 0.4, 0.0, (k / 2) * 0.8 - 0.4)
+			LowPoly.box(holder, Vector3(0.12, 8.0, 0.12), Vector3(side * post_x, 4.0, 0.0) + corner, steel)
+		for level in 8:
+			LowPoly.box(holder, Vector3(0.9, 0.08, 0.9), Vector3(side * post_x, 0.5 + level, 0.0), steel)
+	LowPoly.box(holder, Vector3(post_x * 2.0 + 1.0, 1.8, 0.3), Vector3(0, 7.2, 0), white)
+	for face in [1.0, -1.0]:
+		var label := Label3D.new()
+		label.text = "START" if face > 0.0 else "FINISH"
+		label.font_size = 160
+		label.pixel_size = 0.009
+		label.outline_size = 0
+		label.modulate = Color(0.08, 0.08, 0.1)
+		label.shaded = false
+		label.double_sided = false
+		label.position = Vector3(0, 7.2, 0.16 * face)
+		label.rotation.y = 0.0 if face > 0.0 else PI
+		holder.add_child(label)
 
 
 func _build_scenery() -> void:
-	var clear := half_width_total() + 12.0
+	if definition.scenery == "rocks":
+		_build_desert()
+	else:
+		_build_forest()
+	if definition.hoardings:
+		_build_hoardings()
+
+
+## Rows of sprite trees close to the track (a forest wall, as on classic circuits) plus a scattered
+## outer belt.
+func _build_forest() -> void:
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var clear := outer + 5.0
+	var pines: Array[Transform3D] = []
+	var broads: Array[Transform3D] = []
+	var pine_tints := PackedColorArray()
+	var broad_tints := PackedColorArray()
+	var n := samples.size()
+	for i in range(0, n, 2):
+		for side in [-1.0, 1.0]:
+			var count := _rng.randi_range(1, 3)
+			for c in count:
+				var d := clear + _rng.randf_range(0.0, 34.0)
+				var p := samples[i] + _flat_out(i, side) * (d + samples[i].y * EMBANK_SLOPE) + tangents[i] * _rng.randf_range(-3.0, 3.0)
+				p.y = 0.0
+				_add_tree(p, clear, pines, broads, pine_tints, broad_tints)
+	var bounds := _bounds(220.0)
+	var placed := 0
+	var attempts := 0
+	while placed < 700 and attempts < 8000:
+		attempts += 1
+		var p := Vector3(_rng.randf_range(bounds.position.x, bounds.end.x), 0.0, _rng.randf_range(bounds.position.y, bounds.end.y))
+		if _add_tree(p, clear + 30.0, pines, broads, pine_tints, broad_tints):
+			placed += 1
+	_sprites("Pines", "res://assets/env/tree_pine.png", Vector2(1.0, 2.0), pines, pine_tints)
+	_sprites("Broadleaves", "res://assets/env/tree_broad.png", Vector2(1.0, 2.0), broads, broad_tints)
+
+
+func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Array[Transform3D], pt: PackedColorArray, bt: PackedColorArray) -> bool:
+	if _too_close(p, clear):
+		return false
+	var pine := _rng.randf() < 0.6
+	var h := _rng.randf_range(9.0, 16.0) if pine else _rng.randf_range(7.0, 12.0)
+	var xf := Transform3D(Basis.from_scale(Vector3(h * 0.5, h * 0.5, 1.0)), p)
+	var shade := _rng.randf_range(0.8, 1.1)
+	var tint := Color(shade * _rng.randf_range(0.95, 1.05), shade, shade * _rng.randf_range(0.9, 1.0))
+	if pine:
+		pines.append(xf)
+		pt.append(tint)
+	else:
+		broads.append(xf)
+		bt.append(tint)
+	return true
+
+
+## Desert: textured mesas and buttes, with sprite shrubs and cacti near the road.
+func _build_desert() -> void:
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var rock := surface_material("res://assets/env/rock.png", 14.0, false, definition.scenery_color.lightened(0.45))
+	var bounds := _bounds(260.0)
+	var placed := 0
+	var attempts := 0
+	while placed < 90 and attempts < 6000:
+		attempts += 1
+		var p := Vector3(_rng.randf_range(bounds.position.x, bounds.end.x), 0.0, _rng.randf_range(bounds.position.y, bounds.end.y))
+		var radius := _rng.randf_range(6.0, 24.0)
+		if _too_close(p, outer + 14.0 + radius):
+			continue
+		var mi := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		var h := _rng.randf_range(8.0, 38.0)
+		cm.bottom_radius = radius
+		cm.top_radius = radius * _rng.randf_range(0.55, 0.85)
+		cm.height = h
+		cm.radial_segments = _rng.randi_range(5, 8)
+		cm.rings = 1
+		mi.mesh = cm
+		mi.material_override = rock
+		mi.position = p + Vector3(0, h * 0.5, 0)
+		mi.rotation.y = _rng.randf() * TAU
+		mi.scale = Vector3(1.0, 1.0, _rng.randf_range(0.6, 1.4))
+		add_child(mi)
+		placed += 1
+	var shrubs: Array[Transform3D] = []
+	var cacti: Array[Transform3D] = []
+	var st := PackedColorArray()
+	var ct := PackedColorArray()
+	var n := samples.size()
+	for i in range(0, n, 2):
+		for side in [-1.0, 1.0]:
+			for c in _rng.randi_range(0, 3):
+				var d := outer + 3.0 + _rng.randf_range(0.0, 45.0)
+				var p := samples[i] + _flat_out(i, side) * (d + samples[i].y * EMBANK_SLOPE) + tangents[i] * _rng.randf_range(-3.0, 3.0)
+				p.y = 0.0
+				if _too_close(p, outer + 3.0):
+					continue
+				var shade := _rng.randf_range(0.85, 1.1)
+				if _rng.randf() < 0.22:
+					var h := _rng.randf_range(3.0, 6.0)
+					cacti.append(Transform3D(Basis.from_scale(Vector3(h * 0.5, h * 0.5, 1.0)), p))
+					ct.append(Color(shade, shade, shade))
+				else:
+					var s := _rng.randf_range(1.0, 2.2)
+					shrubs.append(Transform3D(Basis.from_scale(Vector3(s, s, 1.0)), p))
+					st.append(Color(shade, shade, shade))
+	_sprites("Shrubs", "res://assets/env/shrub.png", Vector2(1.0, 1.0), shrubs, st)
+	_sprites("Cacti", "res://assets/env/cactus.png", Vector2(1.0, 2.0), cacti, ct)
+
+
+## One MultiMesh of camera-facing sprites. `aspect` is the quad size before per-instance scaling.
+func _sprites(node_name: String, tex_path: String, aspect: Vector2, xforms: Array[Transform3D], tints: PackedColorArray) -> void:
+	if xforms.is_empty():
+		return
+	var quad := QuadMesh.new()
+	quad.size = aspect
+	quad.center_offset = Vector3(0.0, aspect.y * 0.5, 0.0)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://src/track/billboard.gdshader")
+	mat.set_shader_parameter("sprite", load(tex_path))
+	mat.set_shader_parameter("tint", definition.sun_color.lerp(Color.WHITE, 0.5) * 0.95)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = quad
+	mm.instance_count = xforms.size()
+	for k in xforms.size():
+		mm.set_instance_transform(k, xforms[k])
+		mm.set_instance_color(k, tints[k])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = node_name
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+
+
+## Chain-link catch fence on top of the barriers, both sides.
+func _build_fence(offset: float, wall_h: float) -> void:
+	var verts := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var height := 2.6
+	var n := samples.size()
+	for side in [-1.0, 1.0]:
+		for i in n:
+			var j := (i + 1) % n
+			var a := _point(i, side * offset, wall_h)
+			var b := _point(j, side * offset, wall_h)
+			var a2 := a + Vector3.UP * height
+			var b2 := b + Vector3.UP * height
+			var u0 := distances[i] / 4.0
+			var u1 := u0 + a.distance_to(b) / 4.0
+			for v in [[a, u0, 1.0], [b, u1, 1.0], [b2, u1, 0.0], [a, u0, 1.0], [b2, u1, 0.0], [a2, u0, 0.0]]:
+				verts.append(v[0])
+				uvs.append(Vector2(v[1], v[2] * 1.3))
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load("res://assets/env/fence.png")
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	mat.alpha_scissor_threshold = 0.5
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.85, 0.85, 0.85)
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	mat.uv1_scale = Vector3(1.0, 1.0, 1.0)
+	var mi := MeshInstance3D.new()
+	mi.name = "CatchFence"
+	mi.mesh = mesh
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+## Advertising boards behind the barriers along the straighter parts of the track.
+func _build_hoardings() -> void:
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0) + 1.5
+	var n := samples.size()
+	var next_d := 40.0
+	var k := 0
+	for i in n:
+		if distances[i] < next_d:
+			continue
+		if curvature[i] > 0.006 or absf(bank_signed[i]) > 0.05:
+			continue
+		next_d = distances[i] + _rng.randf_range(45.0, 80.0)
+		var side := 1.0 if k % 2 == 0 else -1.0
+		var sponsor: Array = SPONSORS[k % SPONSORS.size()]
+		k += 1
+		var base := samples[i] + _flat_out(i, side) * outer
+		base.y = maxf(samples[i].y, 0.0)
+		var z := -_flat_out(i, side)
+		var basis := Basis(Vector3.UP.cross(z).normalized(), Vector3.UP, z)
+		var holder := Node3D.new()
+		holder.transform = Transform3D(basis, base)
+		add_child(holder)
+		var legs := LowPoly.material(Color(0.4, 0.4, 0.42))
+		for x in [-3.5, 3.5]:
+			LowPoly.box(holder, Vector3(0.15, 1.2, 0.15), Vector3(x, 0.6, 0.0), legs)
+		LowPoly.box(holder, Vector3(9.0, 1.8, 0.2), Vector3(0, 2.1, 0), LowPoly.material(sponsor[1]))
+		var label := Label3D.new()
+		label.text = sponsor[0]
+		label.font_size = 120
+		label.pixel_size = 0.01
+		label.outline_size = 0
+		label.modulate = sponsor[2]
+		label.shaded = true
+		label.double_sided = false
+		label.position = Vector3(0, 2.1, 0.11)
+		holder.add_child(label)
+
+
+func _bounds(margin: float) -> Rect2:
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
 	for s in samples:
 		lo = Vector2(minf(lo.x, s.x), minf(lo.y, s.z))
 		hi = Vector2(maxf(hi.x, s.x), maxf(hi.y, s.z))
-	lo -= Vector2(150, 150)
-	hi += Vector2(150, 150)
-	var trunk := LowPoly.material(Color(0.4, 0.25, 0.12))
-	var leaf := LowPoly.material(definition.scenery_color)
-	var leaf2 := LowPoly.material(definition.scenery_color.lightened(0.15))
-	var placed := 0
-	var attempts := 0
-	while placed < 220 and attempts < 6000:
-		attempts += 1
-		var p := Vector3(_rng.randf_range(lo.x, hi.x), 0, _rng.randf_range(lo.y, hi.y))
-		if _too_close(p, clear):
-			continue
-		var node := Node3D.new()
-		node.position = p
-		node.rotation.y = _rng.randf() * TAU
-		var sc := _rng.randf_range(0.8, 1.6)
-		if definition.scenery == "rocks":
-			var h := _rng.randf_range(6.0, 30.0)
-			LowPoly.box(node, Vector3(_rng.randf_range(4, 12), h, _rng.randf_range(4, 12)), Vector3(0, h * 0.5, 0), leaf if placed % 2 == 0 else leaf2)
-		else:
-			LowPoly.box(node, Vector3(0.5, 2.0, 0.5) * sc, Vector3(0, 1.0 * sc, 0), trunk)
-			LowPoly.cone(node, 2.0 * sc, 4.5 * sc, 6, Vector3(0, 4.0 * sc, 0), leaf if placed % 2 == 0 else leaf2)
-		add_child(node)
-		placed += 1
+	return Rect2(lo - Vector2(margin, margin), hi - lo + Vector2(margin, margin) * 2.0)
 
 
 func _too_close(p: Vector3, clear: float) -> bool:

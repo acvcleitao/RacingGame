@@ -1,0 +1,438 @@
+extends SceneTree
+## Paints the environment textures in a PS1-era style (small tiling textures, painted sprites,
+## 15-bit colour with ordered dithering) into assets/env/:
+##   tiling surfaces: grass, asphalt, concrete, gravel, sand, rock
+##   billboard sprites: tree_pine, tree_broad, shrub, cactus; chain-link fence
+##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
+## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
+
+const DIR := "res://assets/env/"
+const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+
+var _rng := RandomNumberGenerator.new()
+
+
+func _initialize() -> void:
+	_rng.seed = 1997
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
+	_save(_grass(), "grass")
+	_save(_asphalt(), "asphalt")
+	_save(_concrete(), "concrete")
+	_save(_gravel(), "gravel")
+	_save(_sand(), "sand")
+	_save(_rock(), "rock")
+	_save(_pine(), "tree_pine")
+	_save(_broadleaf(), "tree_broad")
+	_save(_shrub(), "shrub")
+	_save(_cactus(), "cactus")
+	_save(_fence(), "fence")
+	_save(_panorama(false), "sky_hillcrest")
+	_save(_panorama(true), "sky_canyon")
+	print("environment textures written to ", DIR)
+	quit()
+
+
+# --- helpers ---------------------------------------------------------------------------------------
+
+func _noise(seed: int, freq: float, octaves: int = 3) -> FastNoiseLite:
+	var n := FastNoiseLite.new()
+	n.seed = seed
+	n.frequency = freq
+	n.fractal_octaves = octaves
+	n.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	return n
+
+
+## Tileable noise as a 0..1 grid.
+func _tile(seed: int, size: Vector2i, freq: float, octaves: int = 3) -> Image:
+	return _noise(seed, freq, octaves).get_seamless_image(size.x, size.y, false, false, 0.15, true)
+
+
+func _v(img: Image, x: int, y: int) -> float:
+	return img.get_pixel(x, y).r
+
+
+## Noise that wraps around horizontally (u in 0..1), sampled on a cylinder.
+func _ring(n: FastNoiseLite, u: float, y: float, radius: float) -> float:
+	return n.get_noise_3d(cos(u * TAU) * radius, sin(u * TAU) * radius, y) * 0.5 + 0.5
+
+
+func _save(img: Image, file: String) -> void:
+	_dither(img)
+	var path := DIR + file + ".png"
+	img.save_png(path)
+	var f := FileAccess.open(path + ".import", FileAccess.WRITE)
+	f.store_string(_import_text(file))
+	f.close()
+
+
+func _dither(img: Image) -> void:
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			var t: float = (BAYER[(y % 4) * 4 + (x % 4)] / 16.0 - 0.5) / 31.0
+			c.r = floorf(clampf(c.r + t, 0.0, 1.0) * 31.0 + 0.5) / 31.0
+			c.g = floorf(clampf(c.g + t, 0.0, 1.0) * 31.0 + 0.5) / 31.0
+			c.b = floorf(clampf(c.b + t, 0.0, 1.0) * 31.0 + 0.5) / 31.0
+			img.set_pixel(x, y, c)
+
+
+func _import_text(file: String) -> String:
+	return """[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+path="res://.godot/imported/%s.png.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://assets/env/%s.png"
+dest_files=["res://.godot/imported/%s.png.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+mipmaps/preserve_alpha_test_coverage=true
+mipmaps/alpha_test_threshold=0.5
+roughness/mode=0
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=0
+""" % [file, file, file]
+
+
+# --- tiling surfaces (detail textures are near-white so the track colours tint them) -------------
+
+func _grass() -> Image:
+	var s := Vector2i(128, 128)
+	var big := _tile(1, s, 0.025, 3)
+	var mid := _tile(2, s, 0.09, 2)
+	var fine := _tile(3, s, 0.45, 1)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
+	var dark := Color(0.2, 0.36, 0.11)
+	var light := Color(0.42, 0.6, 0.2)
+	var dry := Color(0.58, 0.58, 0.28)
+	for y in s.y:
+		for x in s.x:
+			var c := dark.lerp(light, clampf(_v(big, x, y) * 0.8 + _v(mid, x, y) * 0.4 - 0.1, 0.0, 1.0))
+			c = c.lerp(dry, smoothstep(0.68, 0.85, _v(mid, x, y)) * 0.5)
+			var blade := _v(fine, x, y)
+			c *= 0.82 + blade * 0.32
+			if _rng.randf() < 0.04:
+				c = c.lightened(0.18)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+func _asphalt() -> Image:
+	var s := Vector2i(128, 128)
+	var blotch := _tile(11, s, 0.03, 3)
+	var fine := _tile(12, s, 0.6, 1)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
+	for y in s.y:
+		for x in s.x:
+			var g := 0.88 + (_v(fine, x, y) - 0.5) * 0.09 + (_v(blotch, x, y) - 0.5) * 0.07
+			var r := _rng.randf()
+			if r < 0.02:
+				g += 0.07
+			elif r < 0.05:
+				g -= 0.07
+			img.set_pixel(x, y, Color(g, g, g * 1.01, 1.0))
+	return img
+
+
+func _concrete() -> Image:
+	var s := Vector2i(128, 128)
+	var blotch := _tile(21, s, 0.04, 3)
+	var fine := _tile(22, s, 0.5, 1)
+	var streak := _tile(23, Vector2i(128, 128), 0.08, 2)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
+	for y in s.y:
+		for x in s.x:
+			var g := 0.9 + (_v(blotch, x, y) - 0.5) * 0.12 + (_v(fine, x, y) - 0.5) * 0.08
+			# Rain streaks: darker vertical smears, stronger towards the bottom of each panel.
+			g -= smoothstep(0.6, 0.85, _v(streak, x, 0)) * 0.1 * (float(y % 64) / 64.0)
+			if x % 64 < 2:
+				g *= 0.62
+			if y % 64 == 0:
+				g *= 0.8
+			img.set_pixel(x, y, Color(g, g, g * 0.98, 1.0))
+	return img
+
+
+func _gravel() -> Image:
+	var s := Vector2i(128, 128)
+	var blotch := _tile(31, s, 0.05, 2)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
+	var base := Color(0.8, 0.68, 0.52)
+	for y in s.y:
+		for x in s.x:
+			var c := base * (0.88 + _v(blotch, x, y) * 0.2)
+			var r := _rng.randf()
+			if r < 0.18:
+				c = c.darkened(_rng.randf_range(0.1, 0.35))
+			elif r < 0.3:
+				c = c.lightened(_rng.randf_range(0.1, 0.25))
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+func _sand() -> Image:
+	var s := Vector2i(128, 128)
+	var blotch := _tile(41, s, 0.03, 3)
+	var fine := _tile(42, s, 0.4, 1)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
+	var a := Color(0.86, 0.62, 0.4)
+	var b := Color(0.95, 0.74, 0.5)
+	for y in s.y:
+		for x in s.x:
+			var ripple := sin((float(y) + _v(blotch, x, y) * 18.0) * TAU * 8.0 / 128.0) * 0.5 + 0.5
+			var c := a.lerp(b, _v(blotch, x, y) * 0.7 + ripple * 0.3)
+			c *= 0.92 + _v(fine, x, y) * 0.14
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+func _rock() -> Image:
+	var s := Vector2i(128, 128)
+	var warp := _tile(51, s, 0.05, 3)
+	var fine := _tile(52, s, 0.35, 2)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
+	var bands := [Color(0.72, 0.36, 0.2), Color(0.86, 0.52, 0.32), Color(0.66, 0.3, 0.18), Color(0.92, 0.64, 0.42), Color(0.78, 0.44, 0.26)]
+	for y in s.y:
+		for x in s.x:
+			var t := fposmod(float(y) / 128.0 * 5.0 + (_v(warp, x, y) - 0.5) * 0.9, 5.0)
+			var i := int(t)
+			var c: Color = bands[i].lerp(bands[(i + 1) % 5], smoothstep(0.75, 1.0, t - i))
+			c *= 0.8 + _v(fine, x, y) * 0.32
+			if _v(fine, x, y) < 0.18:
+				c = c.darkened(0.3)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+# --- sprites -----------------------------------------------------------------------------------------
+
+func _pine() -> Image:
+	var img := Image.create(128, 256, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var edge := _noise(61, 0.12, 2)
+	var leaf := _noise(62, 0.25, 2)
+	var dark := Color(0.06, 0.2, 0.1)
+	var light := Color(0.24, 0.44, 0.2)
+	for y in 256:
+		for x in 128:
+			var dx := float(x) - 64.0
+			if y >= 214 and absf(dx) < 4.0 + (y - 214) * 0.04:
+				var tc := Color(0.32, 0.2, 0.12) * (0.8 + 0.3 * (1.0 if dx < 0.0 else 0.6))
+				tc.a = 1.0
+				img.set_pixel(x, y, tc)
+				continue
+			if y < 6 or y > 226:
+				continue
+			var down := (float(y) - 6.0) / 220.0
+			var tier := fposmod((float(y) - 6.0) / 38.0, 1.0)
+			var hw := (6.0 + down * 54.0) * (0.55 + 0.45 * tier)
+			hw += edge.get_noise_2d(x, y) * 7.0
+			if absf(dx) > hw:
+				continue
+			var side := dx / maxf(hw, 1.0)
+			var shade := 0.62 - side * 0.32 - (1.0 - tier) * 0.25 + leaf.get_noise_2d(x, y) * 0.35
+			var c := dark.lerp(light, clampf(shade, 0.0, 1.0))
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+func _broadleaf() -> Image:
+	var img := Image.create(128, 256, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var blobs: Array[Vector3] = []
+	for i in 16:
+		var a := _rng.randf() * TAU
+		var r := sqrt(_rng.randf())
+		blobs.append(Vector3(64.0 + cos(a) * r * 34.0, 92.0 + sin(a) * r * 62.0, _rng.randf_range(20.0, 30.0)))
+	var leaf := _noise(71, 0.22, 2)
+	var dark := Color(0.08, 0.24, 0.08)
+	var light := Color(0.36, 0.56, 0.18)
+	var light_dir := Vector3(-0.55, -0.6, 0.6).normalized()
+	for y in 256:
+		for x in 128:
+			var p := Vector2(x, y)
+			# Trunk and two branches.
+			var trunk := absf(x - 64.0) < 5.0 - (y - 150.0) * -0.01 and y > 140 and y < 252
+			var branch := (y > 135 and y < 175 and absf((x - 64.0) + (y - 175.0) * 0.6) < 2.5) \
+				or (y > 140 and y < 180 and absf((x - 64.0) - (y - 180.0) * 0.5) < 2.5)
+			var best := -1.0
+			var nrm := Vector3.ZERO
+			for bl in blobs:
+				var d := p.distance_to(Vector2(bl.x, bl.y))
+				var rr := bl.z + leaf.get_noise_2d(x, y) * 5.0
+				if d < rr:
+					var q := 1.0 - d / rr
+					if q > best:
+						best = q
+						var off := (p - Vector2(bl.x, bl.y)) / rr
+						nrm = Vector3(off.x, off.y, sqrt(maxf(0.0, 1.0 - off.length_squared())))
+			if best >= 0.0:
+				var shade := clampf(nrm.dot(-light_dir) * 0.7 + 0.25 + leaf.get_noise_2d(x * 2, y * 2) * 0.3, 0.0, 1.0)
+				shade *= lerpf(1.0, 0.75, clampf((y - 60.0) / 110.0, 0.0, 1.0))
+				var c := dark.lerp(light, shade)
+				c.a = 1.0
+				img.set_pixel(x, y, c)
+			elif trunk or branch:
+				var tc := Color(0.3, 0.2, 0.13) * (0.75 + (0.3 if x < 64 else 0.0))
+				tc.a = 1.0
+				img.set_pixel(x, y, tc)
+	return img
+
+
+func _shrub() -> Image:
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var n := _noise(81, 0.2, 2)
+	for y in 64:
+		for x in 64:
+			var p := Vector2((x - 32.0) / 30.0, (y - 44.0) / 22.0)
+			var r := p.length() + n.get_noise_2d(x, y) * 0.3
+			if r < 1.0 and y < 63:
+				var shade := clampf(0.6 - p.x * 0.25 - p.y * 0.35 + n.get_noise_2d(x * 3, y * 3) * 0.4, 0.0, 1.0)
+				var c := Color(0.3, 0.3, 0.16).lerp(Color(0.62, 0.6, 0.34), shade)
+				c.a = 1.0
+				img.set_pixel(x, y, c)
+	return img
+
+
+func _cactus() -> Image:
+	var img := Image.create(64, 128, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	# Column and arms as rounded capsules: [x0, y0, x1, y1, radius]
+	var parts := [[32, 14, 32, 127, 7.0], [32, 70, 14, 70, 5.0], [14, 70, 14, 40, 5.0], [32, 58, 50, 58, 5.0], [50, 58, 50, 32, 5.0]]
+	for y in 128:
+		for x in 64:
+			var p := Vector2(x, y)
+			for part in parts:
+				var a := Vector2(part[0], part[1])
+				var b := Vector2(part[2], part[3])
+				var t := clampf((p - a).dot(b - a) / maxf((b - a).length_squared(), 0.001), 0.0, 1.0)
+				var d := p.distance_to(a.lerp(b, t))
+				var rad: float = part[4]
+				if d < rad:
+					var across := (p - a.lerp(b, t))
+					var vert := absf(b.x - a.x) < 0.5
+					var s := (across.x if vert else -across.y) / rad
+					var rib := 0.85 + 0.15 * cos(s * PI * 3.0)
+					var c := Color(0.22, 0.42, 0.2).lerp(Color(0.45, 0.66, 0.34), clampf(0.55 - s * 0.45, 0.0, 1.0)) * rib
+					c.a = 1.0
+					img.set_pixel(x, y, c)
+					break
+	return img
+
+
+func _fence() -> Image:
+	var img := Image.create(128, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var wire := Color(0.72, 0.74, 0.76, 1.0)
+	for y in 64:
+		for x in 128:
+			var a := posmod(x + y, 16)
+			var b := posmod(x - y, 16)
+			if a == 0 or b == 0 or y < 3:
+				img.set_pixel(x, y, wire * (0.85 if y >= 3 else 1.0))
+			if x < 3:
+				img.set_pixel(x, y, Color(0.6, 0.62, 0.64, 1.0))
+	return img
+
+
+# --- sky panoramas (equirectangular: x = direction around, y = elevation +90° .. -90°) -------------
+
+func _panorama(canyon: bool) -> Image:
+	var w := 2048
+	var h := 1024
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var zenith := Color(0.26, 0.24, 0.55) if canyon else Color(0.26, 0.46, 0.84)
+	var horizon := Color(1.0, 0.62, 0.34) if canyon else Color(0.72, 0.82, 0.94)
+	var ground := Color(0.7, 0.46, 0.3) if canyon else Color(0.28, 0.42, 0.2)
+	var far_col := Color(0.6, 0.36, 0.38) if canyon else Color(0.5, 0.6, 0.7)
+	var near_col := Color(0.42, 0.2, 0.16) if canyon else Color(0.1, 0.24, 0.12)
+	var far_n := _noise(91 if canyon else 101, 1.0, 4)
+	var near_n := _noise(92 if canyon else 102, 2.5, 3)
+	var bump_n := _noise(93, 18.0, 2)
+	var cloud_n := _noise(94 if canyon else 104, 1.0, 5)
+	var sun_u := 0.75
+	var sun_e := 5.0 if canyon else 40.0
+	var far_h := PackedFloat32Array()
+	var near_h := PackedFloat32Array()
+	for x in w:
+		var u := float(x) / w
+		var fh: float
+		if canyon:
+			# Mesas: flat tops and steep sides.
+			fh = 1.5 + 7.5 * smoothstep(0.48, 0.53, _ring(far_n, u, 0.0, 1.6)) + _ring(bump_n, u, 3.0, 0.3) * 0.4
+		else:
+			fh = 3.0 + 9.0 * _ring(far_n, u, 0.0, 1.4)
+		far_h.append(fh)
+		var nh := (0.6 if canyon else 1.4) + (1.8 if canyon else 3.0) * _ring(near_n, u, 5.0, 1.2)
+		if not canyon:
+			nh += absf(_ring(bump_n, u, 9.0, 1.0) - 0.5) * 2.2
+		near_h.append(nh)
+	for y in h:
+		var e := (0.5 - (float(y) + 0.5) / h) * 180.0
+		for x in w:
+			var u := float(x) / w
+			var c: Color
+			if e < 0.0:
+				c = ground.lerp(ground.darkened(0.4), clampf(-e / 30.0, 0.0, 1.0))
+				c = c.lerp(horizon, clampf(1.0 + e / 1.5, 0.0, 1.0) * 0.5)
+			else:
+				var t := clampf(e / 70.0, 0.0, 1.0)
+				c = horizon.lerp(zenith, pow(t, 0.42))
+				# Sun glow.
+				var du := minf(absf(u - sun_u), 1.0 - absf(u - sun_u)) * 360.0
+				var ang := sqrt(du * du + (e - sun_e) * (e - sun_e))
+				var glow := exp(-ang * ang / (2.0 * 9.0 * 9.0))
+				var sun_col := Color(1.0, 0.85, 0.55) if canyon else Color(1.0, 0.98, 0.9)
+				c = c.lerp(sun_col, glow * (0.8 if canyon else 0.35))
+				if ang < (3.5 if canyon else 2.5):
+					c = sun_col.lightened(0.3)
+				# Clouds: wispy, stretched horizontally, thinning towards the horizon and the zenith.
+				if e > 1.5 and e < 55.0:
+					var cn := _ring(cloud_n, u, e * 0.05, 2.2)
+					var mask := smoothstep(0.56, 0.72, cn) * smoothstep(1.5, 8.0, e) * (1.0 - smoothstep(30.0, 55.0, e))
+					if mask > 0.0:
+						var cloud := Color(1.0, 0.8, 0.7) if canyon else Color(0.97, 0.97, 0.98)
+						var under := cloud.darkened(0.18)
+						c = c.lerp(cloud.lerp(under, clampf((0.72 - cn) * 4.0, 0.0, 1.0)), mask * 0.9)
+				# Distant ranges then the near tree line / ridge.
+				var fh := far_h[x]
+				if e < fh:
+					var haze := 0.35 + 0.3 * (1.0 - e / fh)
+					c = far_col.lerp(horizon, haze)
+					if canyon and e > fh - 0.6:
+						c = c.lightened(0.15)
+				var nh := near_h[x]
+				if e < nh:
+					var tex := _ring(bump_n, u, e * 2.0, 4.0)
+					c = near_col * (0.8 + tex * 0.4)
+					c = c.lerp(horizon, 0.12)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img

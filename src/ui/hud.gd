@@ -6,7 +6,7 @@ const HELP_TEXT := """CONTROLS            Keyboard / Gamepad
 Accelerate          W / Up  ·  RT
 Brake / Reverse     S / Down  ·  LT
 Steer               A D / Left Right  ·  Left stick
-Handbrake           Space  ·  A
+Handbrake / Drift   Space  ·  A   (Arcade: hold while steering to drift)
 Shift up / down     E / Q  ·  RB / LB  (switches to manual)
 Auto / Manual       T  ·  L3
 Realistic / Arcade  Tab  ·  Back  (not during races)
@@ -116,7 +116,12 @@ func _process(delta: float) -> void:
 	var cam := camera.view_name() if camera else "-"
 	_info.text = "%s  ·  %s MODE\nTransmission: %s   Camera: %s" % [
 		v.spec.display_name, v.handling.mode_name().to_upper(), "Auto" if v.automatic else "Manual", cam]
-	_drift.text = "DRIFT!" if v.handling.is_drifting else ""
+	_drift.text = ""
+	var ah := v.handling as ArcadeHandling
+	if ah and ah.is_drifting:
+		var charge := clampf((ah.drift_time - 0.6) / 1.9, 0.0, 1.0)
+		_drift.text = "DRIFT" + "!".repeat(1 + int(charge * 2.0))
+		_drift.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1).lerp(Color(1.0, 0.35, 0.1), charge))
 	if race:
 		_update_race(delta)
 	else:

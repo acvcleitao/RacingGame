@@ -27,6 +27,10 @@ var handbrake_input: float = 0.0
 var controls_locked: bool = false
 ## Number of times this car has made contact with another car.
 var car_contacts: int = 0
+## Seconds left of "crash mode" after a big impact (assists that keep the car upright are off).
+var crash_timer: float = 0.0
+## Number of big impacts that threw the car.
+var crashes: int = 0
 
 # Drivetrain state
 var automatic: bool = true
@@ -46,6 +50,9 @@ var _steer_angle: float = 0.0
 var _since_shift: float = 0.0
 var _body_visual: Node3D
 var _visual_meshes: Array[MeshInstance3D] = []
+var _vel_history: Array[Vector3] = []
+var _crash_cooldown: float = 0.0
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -126,6 +133,8 @@ func reset_to(xform: Transform3D) -> void:
 	gear = 1
 	rpm = spec.idle_rpm
 	handling.is_drifting = false
+	crash_timer = 0.0
+	_vel_history.clear()
 	for w in wheels:
 		w.grounded = false
 		w.compression = 0.0
@@ -152,6 +161,7 @@ func _physics_process(delta: float) -> void:
 		throttle_input = 0.0
 		brake_input = 1.0
 		handbrake_input = 0.0
+	_detect_crash(delta)
 	var b := global_transform.basis
 	var up := b.y
 	speed_forward = linear_velocity.dot(-b.z)
@@ -195,6 +205,34 @@ func _physics_process(delta: float) -> void:
 	_apply_aero(up)
 	handling.post_step(self, delta)
 	_update_wheel_visuals(delta)
+
+
+## A big sudden change of horizontal speed (hitting a wall or a car hard) throws the car upwards and
+## into a tumble, scaled by the impact. Normal driving, braking and landings stay far below the
+## threshold. The tumble is not damped by any assist while crash_timer runs.
+func _detect_crash(delta: float) -> void:
+	crash_timer = maxf(crash_timer - delta, 0.0)
+	_crash_cooldown = maxf(_crash_cooldown - delta, 0.0)
+	_vel_history.append(linear_velocity)
+	if _vel_history.size() > 4:
+		_vel_history.pop_front()
+	if _vel_history.size() < 4 or _crash_cooldown > 0.0 or tuning.crash_launch <= 0.0:
+		return
+	var dv := _vel_history[3] - _vel_history[0]
+	dv.y = 0.0
+	var excess := dv.length() - spec.crash_threshold
+	if excess <= 0.0:
+		return
+	var k := tuning.crash_launch
+	var n := dv.normalized()
+	linear_velocity += Vector3.UP * minf(excess * 0.45 * k, 16.0)
+	var tumble := Vector3.UP.cross(-n).normalized() * minf(excess * 0.3 * k, 10.0)
+	var spin := Vector3.UP * _rng.randf_range(-1.0, 1.0) * minf(excess * 0.2 * k, 6.0)
+	angular_velocity += tumble + spin
+	crash_timer = 2.5
+	_crash_cooldown = 0.6
+	crashes += 1
+	handling.is_drifting = false
 
 
 func _update_steering(delta: float) -> void:
@@ -263,9 +301,13 @@ func _update_drivetrain(delta: float) -> float:
 			gear += 1
 			shift_timer = spec.shift_time
 			_since_shift = 0.0
-		elif gear > 1 and _since_shift > 1.0:
-			var down_rpm := engine_rpm * spec.gear_ratios[gear - 2] / spec.gear_ratios[gear - 1]
-			if rpm < spec.redline_rpm * 0.45 and down_rpm < spec.redline_rpm * 0.8:
+		elif gear > 1 and _since_shift > 0.5:
+			# Judge downshifts on road speed, not engine rpm: spinning or sliding wheels (drifts)
+			# keep the rpm high and would otherwise block downshifts entirely.
+			var flat := linear_velocity - global_transform.basis.y * linear_velocity.dot(global_transform.basis.y)
+			var road_rpm := flat.length() / spec.wheel_radius * 60.0 / TAU * total_ratio
+			var down_rpm := road_rpm * spec.gear_ratios[gear - 2] / spec.gear_ratios[gear - 1]
+			if road_rpm < spec.redline_rpm * 0.5 and down_rpm < spec.redline_rpm * 0.85:
 				gear -= 1
 				shift_timer = spec.shift_time * 0.6
 				_since_shift = 0.0
@@ -305,7 +347,7 @@ func _apply_tyre(w: Wheel, delta: float, drive_force: float, com: Vector3, up: V
 		var brake_cap := 0.95 if w.is_front else 0.55
 		brake = minf(brake, max_f * brake_cap)
 	if not w.is_front:
-		brake += handbrake_input * spec.handbrake_force * 0.5
+		brake += handbrake_input * spec.handbrake_force * 0.5 * handling.handbrake_mult(self)
 	var fx_req := drive_force
 	if brake > 0.0:
 		if absf(vx) > 0.5:

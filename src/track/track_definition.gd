@@ -24,3 +24,22 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var ground_color: Color = Color(0.36, 0.55, 0.25)
 @export_enum("trees", "rocks") var scenery: String = "trees"
 @export var scenery_color: Color = Color(0.15, 0.42, 0.18)
+
+@export_group("Look")
+## 360° sky panorama; also reflected in the cars' paint.
+@export_file("*.png") var sky_texture: String = "res://assets/env/sky_hillcrest.png"
+## Tiling detail textures (tinted by the colours above).
+@export_file("*.png") var ground_texture: String = "res://assets/env/grass.png"
+@export_file("*.png") var shoulder_texture: String = "res://assets/env/grass.png"
+@export_file("*.png") var wall_texture: String = "res://assets/env/concrete.png"
+## Chain-link catch fence on top of the barriers.
+@export var catch_fence: bool = false
+## Advertising boards along the straights.
+@export var hoardings: bool = true
+@export var sun_elevation_deg: float = 40.0
+@export var sun_azimuth_deg: float = -35.0
+@export var sun_color: Color = Color(1.0, 0.97, 0.9)
+@export var sun_energy: float = 1.2
+@export var ambient_energy: float = 0.8
+@export var fog_color: Color = Color(0.82, 0.86, 0.9)
+@export var fog_density: float = 0.0012

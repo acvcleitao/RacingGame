@@ -29,7 +29,9 @@ func _run() -> void:
 	_begin("manual gearbox shifts on request"); await _test_manual_shift(); _end()
 	_begin("both modes stable at top speed"); await _test_high_speed_stable(); _end()
 	_begin("arcade accelerates harder than realistic"); await _test_arcade_faster(); _end()
-	_begin("arcade handbrake drift engages and recovers"); await _test_arcade_drift(); _end()
+	_begin("arcade drift lasts while the button is held and ends on release"); await _test_arcade_drift(); _end()
+	_begin("automatic gearbox shifts down while drifting"); await _test_drift_downshift(); _end()
+	_begin("big crashes throw the car (both modes)"); await _test_crash_launch(); _end()
 	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
 	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
 	_begin("keyboard steering taps never spin the car (both modes, 40-130 km/h)"); await _test_keyboard_taps(); _end()
@@ -240,32 +242,100 @@ func _test_arcade_drift() -> void:
 	await _steps(TICK)
 	await _drive(v, 3.0, 1.0)
 	var entry_speed := v.speed_forward
+	var prev_fwd := -v.global_transform.basis.z
+	var turned := 0.0
 	var drifted := false
+	var dropped_out := false
 	var max_beta := 0.0
+	# Hold the drift button while steering right for 2.5 s: the drift must last the whole time.
 	v.steer_input = 1.0
 	v.handbrake_input = 1.0
-	v.throttle_input = 0.6
-	for i in int(0.5 * TICK):
+	v.throttle_input = 0.8
+	for i in int(2.5 * TICK):
 		await physics_frame
-		drifted = drifted or v.handling.is_drifting
+		if i > 10:
+			if v.handling.is_drifting:
+				drifted = true
+			elif drifted:
+				dropped_out = true
 		max_beta = maxf(max_beta, absf(v.body_slip_angle()))
-	v.handbrake_input = 0.0
-	v.throttle_input = 1.0
-	for i in int(1.5 * TICK):
-		await physics_frame
-		drifted = drifted or v.handling.is_drifting
-		max_beta = maxf(max_beta, absf(v.body_slip_angle()))
+		var fwd_now := -v.global_transform.basis.z
+		turned += rad_to_deg(prev_fwd.signed_angle_to(fwd_now, Vector3.UP))
+		prev_fwd = fwd_now
 	var mid_speed := v.linear_velocity.length()
+	var right_turn := turned < -45.0
+	# Release: drift ends immediately and the car straightens.
+	v.handbrake_input = 0.0
+	await _steps(3)
+	var ended := not v.handling.is_drifting
 	await _drive(v, 3.0, 0.7, 0.0, 0.0)
-	print("    entry %.0f km/h, drift angle max %.0f°, speed in drift %.0f km/h, final angle %.0f°" % [
-		entry_speed * 3.6, rad_to_deg(max_beta), mid_speed * 3.6, rad_to_deg(v.body_slip_angle())])
+	print("    entry %.0f km/h, drift angle max %.0f°, speed after 2.5 s drift %.0f km/h, turned %.0f°, final angle %.0f°" % [
+		entry_speed * 3.6, rad_to_deg(max_beta), mid_speed * 3.6, turned, rad_to_deg(v.body_slip_angle())])
 	_check(drifted, "drift state engaged")
+	_check(not dropped_out, "drift lasted while the button was held")
+	_check(right_turn, "drifted around to the right (turned %.0f°)" % turned)
 	_check(max_beta > deg_to_rad(15.0), "car slid sideways (> 15°)")
-	_check(max_beta < deg_to_rad(80.0), "did not spin out")
-	_check(mid_speed > entry_speed * 0.55, "kept speed while drifting")
-	_check(not v.handling.is_drifting, "drift ended after straightening")
-	_check(absf(v.body_slip_angle()) < deg_to_rad(10.0), "recovered to straight line")
+	_check(max_beta < deg_to_rad(70.0), "did not spin out")
+	_check(mid_speed > entry_speed * 0.6, "kept speed while drifting")
+	_check(ended, "drift ended when the button was released")
+	_check(absf(v.body_slip_angle()) < deg_to_rad(8.0), "recovered to straight line")
 	_check(v.global_transform.basis.y.y > 0.9, "stayed upright")
+
+
+func _test_drift_downshift() -> void:
+	var v := _spawn(Vehicle.Mode.ARCADE)
+	await _steps(TICK)
+	await _drive(v, 6.0, 1.0)
+	var top_gear := v.gear
+	await _drive(v, 3.0, 0.0, 0.6, 1.0, 1.0)
+	var speed := v.linear_velocity.length() * 3.6
+	print("    gear %d at full speed -> gear %d after drifting and braking down to %.0f km/h" % [top_gear, v.gear, speed])
+	_check(top_gear >= 3, "reached a high gear first")
+	_check(v.gear < top_gear, "automatic gearbox shifted down during the drift")
+	_check(v.gear <= 3 or speed > 120.0, "gear suits the speed")
+
+
+func _test_crash_launch() -> void:
+	for mode in [Vehicle.Mode.REALISTIC, Vehicle.Mode.ARCADE]:
+		var v := _spawn(mode)
+		var wall := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(30, 1.2, 1)
+		shape.shape = box
+		wall.add_child(shape)
+		wall.position = Vector3(0, 0.6, -60)
+		_world.add_child(wall)
+		await _steps(TICK)
+		v.linear_velocity = Vector3(0, 0, -45)
+		var max_h := 0.0
+		var crashed := false
+		for i in 2 * TICK:
+			v.throttle_input = 1.0
+			await physics_frame
+			max_h = maxf(max_h, v.global_position.y)
+			crashed = crashed or v.crash_timer > 0.0
+		print("    %s: hit wall at 162 km/h, flew up to %.1f m" % ["Realistic" if mode == Vehicle.Mode.REALISTIC else "Arcade", max_h])
+		_check(crashed, "big impact detected")
+		_check(max_h > 2.0, "car was thrown into the air")
+		_check(_finite(v), "physics values finite")
+		_world.queue_free()
+		_world = null
+		await _steps(2)
+	# Gentle bump: no launch.
+	var g := _spawn(Vehicle.Mode.ARCADE)
+	var wall2 := StaticBody3D.new()
+	var shape2 := CollisionShape3D.new()
+	var box2 := BoxShape3D.new()
+	box2.size = Vector3(30, 1.2, 1)
+	shape2.shape = box2
+	wall2.add_child(shape2)
+	wall2.position = Vector3(0, 0.6, -20)
+	_world.add_child(wall2)
+	await _steps(TICK)
+	g.linear_velocity = Vector3(0, 0, -4)
+	await _steps(2 * TICK)
+	_check(g.crashes == 0, "slow bump does not launch the car")
 
 
 func _test_realistic_no_drift() -> void:

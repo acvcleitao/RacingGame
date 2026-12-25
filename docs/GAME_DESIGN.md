@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-25 (makers, track sources, races vs AI, textured car, GT1-style finish, CRT filter)_
+_Last updated: 2026-12-25 (play-test feedback: handling, hold-to-drift, crashes, gearbox, GT-style scenery, reflections, sound)_
 
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
@@ -30,6 +30,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - More grounded vehicle physics and handling.
 - Emphasis on traction, braking, acceleration, weight transfer and vehicle control.
 - Traditional racing circuits and structured racing experiences.
+- **Fast and responsive** (director play-test, 2026-12-25): cars must turn convincingly at speed without slowing to a crawl for moderate corners. Implemented: more tyre grip, quicker steering and more steering lock at speed (D-018).
 
 **Proposed**
 - Driving assists as options (traction control, ABS, braking line) — off by default or selectable.
@@ -43,6 +44,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Faster and more exaggerated driving.
 - More accessible handling.
 - Aggressive drifting.
+- **Drift works like kart racers** (director, 2026-12-25): hold the drift button while steering to drift; the drift lasts while the button is held and ends when it is released. Implemented: steering into the drift tightens it, steering away widens it; releasing straightens the car with a small speed boost that grows with drift length (the boost is a Proposal pending director approval) (D-018).
 - More forgiving physics.
 - Creative, unconventional and spectacular tracks.
 - More chaotic and entertaining racing.
@@ -63,6 +65,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 **Confirmed**
 - Realistic: grounded — traction, braking, acceleration, weight transfer, control.
 - Arcade: exaggerated, accessible, forgiving, aggressive drifting.
+- **Crashes are not limited** (director, 2026-12-25): a hard enough impact throws the car into the air and into a tumble. Implemented in both modes (slightly softer in Realistic) (D-019).
+- Gearbox: 6 speeds; roughly 65 / 95 / 130 / 165 / 205 / 245 km/h at the rev limit in Realistic (Arcade gears are taller). The automatic shifts down while sliding or drifting (bug fixed 2026-12-25).
 
 **Proposed**
 - Every car defined by data (mass, power curve, gears, grip, suspension, drivetrain) so new cars need no code.
@@ -158,6 +162,9 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 **Implemented (awaiting director approval)** — see D-015
 - First textured car: the placeholder coupe now has a 90s sports-coupe body with one painted texture (lights, grilles, plates, panel lines, tinted glass with reflections, 5-spoke rims, 15-bit colour with dithering). Body and rim colours can be changed per car. After director feedback the body has rounded, smooth-shaded edges, deep crimson default paint and a soft, blurry reflection closer to Gran Turismo 1 (D-015 revision).
 - **CRT filter (Implemented, D-017):** subtle scanlines, aperture mask, slight curvature and vignette over the whole game; on by default, can be turned off in the main menu (saved).
+- **Gran Turismo-like scenery (Implemented, D-020):** director request with PS1 reference screenshots. Flat painted sprite trees that turn to face the player (dense forest walls along the circuit), textured grass, asphalt, gravel, sand and concrete, chain-link catch fences, fictional sponsor boards, a lattice start gantry with a START banner, textured mesas, shrubs and cacti in the desert, and 360° painted skies with distant hills or mesas and clouds.
+- **Semi-realistic car reflections (Implemented, D-020):** the paint reflects the track's own sky, hills and tree line (blurred on paint, sharper on glass and chrome), replacing the single bright band.
+- **Car sound (Implemented, D-021):** synthesised engine note following rpm and throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is still open.
 
 **Proposed**
 - Visual reference point: late-1990s console racers, with a choice between
@@ -165,7 +172,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
   (b) a *modern low-poly* look — clean flat-shaded models, modern lighting, retro colour and UI.
   (A hybrid with an optional "retro filter" is also possible.)
 - Fictional car designs evoking 90s cars (avoids licensing).
-- Audio: engine sounds that respond to RPM/load, tyre squeal, impact sounds; music style open (90s-inspired electronic / rock?).
+- Music style open (90s-inspired electronic / rock?). (Engine, tyre and impact sounds are now implemented, see above.)
 
 ## Superseded requirements
 
@@ -173,3 +180,5 @@ When a requirement changes, the old version is kept here with date and reason.
 
 - **2026-12-25 — Proposal "Realistic circuits: original fictional circuits (not real-world replicas, avoiding licensing)"** (§6). Superseded by the director's decision to include real-world circuits (D-014).
 - **2026-12-25 — Working assumption "fictional makers evoking real-world styles"** (D-OPEN-04). Replaced by the director's decision: fictional makers with parody names clearly inspired by real ones (D-013).
+- **2026-12-25 — Arcade drift started by a handbrake flick or a power-slide and held by an assist until the car straightened** (D-016 era implementation). Superseded by the director's request for kart-style hold-to-drift (D-018).
+- **2026-12-25 — Strong recovery helpers that keep the car upright after big crashes** (§2 Arcade proposal; air control damped tumbles). Superseded by the director's "don't limit crashes" (D-019): after a big impact the upright assists switch off until the car settles. Recovery remains: reset (R) and AI respawn.

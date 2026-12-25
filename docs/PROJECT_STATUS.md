@@ -4,7 +4,7 @@ _Last updated: 2026-12-25_
 
 ## Current development phase
 
-**Early development: playable races against AI.** M1–M4 (foundation, driving, two handling models, tracks and timing) are built and waiting for the director's play-test. M5 (races against AI) is built and is Awaiting Validation. Early M6 work has started: the first textured car and a CRT screen filter. Future scope (shop, missions, story, damage, wonky cars, track diversity) is recorded as M7–M15 and will not start before M6.
+**Early development: playable races against AI; vertical slice (M6) in progress.** M1–M5 are built; the director play-tested them on 2026-12-25 and the director's feedback (handling, drift, gearbox, crashes, scenery, reflections) has been acted on. M6 is In Progress: textured car, CRT filter, Gran Turismo-style scenery, scenery reflections and car sound are built. Future scope (shop, missions, story, damage, wonky cars, track diversity) is recorded as M7–M15 and will not start before M6.
 
 ## Most recently completed milestone
 
@@ -12,12 +12,15 @@ None fully completed. M0 is Awaiting Validation. M1–M5 need the director's pla
 
 ## Current active task
 
-The director reviews the revised car look (M6-01) and the CRT filter (M6-02), and play-tests races (M5-10).
+The director play-tests the changes made from that feedback: Realistic turning (M3-12), hold-to-drift (M3-04), gearbox (M3-13), crashes (M3-14), new scenery and reflections (M6-03, M6-04), car sound (M6-05).
 
 ## Features already implemented
 
 These are built and covered by automated tests, but **not yet verified by play-test**:
 
+- **Scenery (Gran Turismo style):** sprite trees that face the player, textured grass/asphalt/concrete, catch fences, sponsor boards, steel start gantry, painted 360° skies; desert mesas, shrubs and cacti on the Canyon.
+- **Car sound:** engine, tyre squeal, wind and crash sounds, heard in 3D for every car.
+- **Crashes:** big impacts throw the car into the air and a tumble (both modes).
 - **Main menu:**
   - choose a track, a driving mode and an event (Time Trial or Race);
   - race options: 3/5/7 opponents, 1/3/5 laps, Easy/Medium/Hard;
@@ -37,8 +40,9 @@ These are built and covered by automated tests, but **not yet verified by play-t
 - **Lap timing:** checkpoints stop shortcuts, and track limits apply in Realistic mode.
 - **Car:**
   - a textured PS1-era-style coupe, with paint and rim colours that can change per car;
-  - since the "looks like a toy" feedback: rounded edges, smooth shading, deep crimson paint and soft reflections in the Gran Turismo 1 spirit.
-- **Vehicle simulation:** Realistic and Arcade handling models; Arcade adds drift, air control and soft landings.
+  - since the "looks like a toy" feedback: rounded edges, smooth shading and deep crimson paint;
+  - the paint, glass and rims reflect the track's own sky, hills and trees.
+- **Vehicle simulation:** Realistic (now grippier and more responsive) and Arcade handling models; Arcade adds kart-style hold-to-drift with a release boost, air control and soft landings; 6-speed gearbox.
 - **CRT filter:** subtle scanlines, curvature and vignette over the whole game. It is on by default, and the setting is saved.
 - **Tools and views:**
   - tuning panel (F2);
@@ -47,8 +51,9 @@ These are built and covered by automated tests, but **not yet verified by play-t
   - telemetry (F1);
   - help (H);
   - reset (R).
-- **Automated tests:** 20 of 20 pass.
+- **Automated tests:** 22 of 22 pass.
   - Full laps in both modes are within track limits.
+  - Drifts last while the button is held; the gearbox shifts down mid-drift; a 162 km/h wall hit throws the car about 9 m up.
   - The AI overtakes without contact.
   - Full 6-car races finish in both modes, with no car moving on the grid during the countdown.
 
@@ -58,33 +63,35 @@ These are built and covered by automated tests, but **not yet verified by play-t
 - Driving feel in both modes: director play-test.
 - Tracks, lap timer, menu and tuning panel: director play-test.
 - Races and AI behaviour (M5-10): director play-test.
-- Revised car look (M6-01) and CRT filter strength (M6-02): director approval.
+- Revised car look and reflections (M6-01, M6-04), CRT filter strength (M6-02), new scenery (M6-03) and car sound (M6-05): director approval.
+- New handling: Realistic turning, hold-to-drift (and whether to keep the release boost), gearbox, crash launch: director play-test.
 - Gamepad controls: not tested, because there is no controller in the dev environment.
 
 ## Known issues
 
-- On Sunset Canyon Rush the starting grid sits on the banked final U-turn, which looks awkward. AI cars still touch occasionally there (8 light contacts in a 2-lap test race; 0 on Hillcrest).
-- Arcade handbrake drifts can overshoot the intended maximum angle (about 56° against a target of 45°). This waits on play-test feedback.
+- AI cars still touch lightly now and then in races (about 4 light contacts per test race), never hard enough to launch a car.
+- Hold-to-drift with full steering makes a tight circle (about 16 m radius); this may need tuning after play-test (F2 panel: drift radii).
 - Canyon jump landings still give one noticeable jolt.
-- The automatic gearbox short-shifts into 2nd quickly from a standing start.
+- Car sound is synthesised and needs the director's ear; no music yet.
 - AI cars use the same car and tuning as the player, so live tuning in F2 changes them too.
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
 
 ## Fixed this session
 
-- Cars "facing the wrong way" in the last demo: on the grid, the cars were rolling backwards in reverse gear during the countdown. This is fixed and now covered by a test.
-- Road sections sank below the grass near hills and banked corners. This was the real cause of the earlier "invalid laps" issue.
+- Automatic gearbox not shifting down while drifting.
+- AI could drift back into a car it was overtaking.
+- Earlier today: cars rolling backwards on the grid during the countdown; road sections sinking below the grass.
 
 ## Next planned task
 
-1. Act on the director's feedback on the car look, the CRT filter and races.
-2. Move the Canyon start off the banked turn.
-3. Continue M6: sound, more cars with parody makers (D-013), and a settings screen.
+1. Act on the director's play-test of today's changes.
+2. Continue M6: music, HUD and front-end polish (garage / car select), more cars with parody makers (D-013).
 
 ## Open questions for the director
 
 See [DECISIONS.md](DECISIONS.md#open-decisions):
 
+- D-018: keep the speed boost after a drift?
 - D-OPEN-11: rubber-banding in Arcade races;
 - D-OPEN-08: how far to push PS1-style effects beyond the CRT filter;
 - D-OPEN-17: story structure;
@@ -92,4 +99,4 @@ See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 ## Last documentation update
 
-2026-12-25: races vs AI (M5), textured car revised toward the GT1 look, CRT filter (D-017), road and countdown fixes.
+2026-12-25: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
