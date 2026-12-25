@@ -2,13 +2,49 @@ class_name GameSettings
 extends RefCounted
 ## Selection made in the menu, read by the driving scene.
 
+enum RaceType { TIME_TRIAL, RACE }
+
 const TEST_AREA := "test_area"
 const TRACKS := {
 	TEST_AREA: {"name": "Test Area", "path": ""},
 	"hillcrest_circuit": {"name": "Hillcrest Circuit", "path": "res://data/tracks/hillcrest_circuit.tres"},
 	"sunset_canyon_rush": {"name": "Sunset Canyon Rush", "path": "res://data/tracks/sunset_canyon_rush.tres"},
 }
+const OPPONENT_CHOICES := [3, 5, 7]
+const LAP_CHOICES := [1, 3, 5]
+const DIFFICULTY_NAMES := ["Easy", "Medium", "Hard"]
+
+## Fictional AI drivers and their paint / rim colours (placeholders until the car roster exists).
+const AI_DRIVERS := [
+	["R. Castell", Color(0.1, 0.35, 0.85), Color(0.85, 0.85, 0.88)],
+	["M. Okafor", Color(0.95, 0.75, 0.1), Color(0.15, 0.15, 0.17)],
+	["J. Lindqvist", Color(0.92, 0.92, 0.9), Color(0.85, 0.7, 0.3)],
+	["T. Moreau", Color(0.1, 0.55, 0.3), Color(0.85, 0.7, 0.3)],
+	["K. Arima", Color(0.12, 0.12, 0.14), Color(0.85, 0.85, 0.88)],
+	["S. Duarte", Color(0.95, 0.45, 0.1), Color(0.15, 0.15, 0.17)],
+	["A. Petrova", Color(0.55, 0.2, 0.7), Color(0.85, 0.85, 0.88)],
+]
 
 static var track_id: String = TEST_AREA
 static var mode: Vehicle.Mode = Vehicle.Mode.REALISTIC
 static var car_path: String = "res://data/cars/placeholder_coupe.tres"
+static var race_type: RaceType = RaceType.TIME_TRIAL
+static var opponents: int = 5
+static var laps: int = 3
+static var difficulty: int = 1
+
+const SETTINGS_PATH := "user://settings.cfg"
+static var crt_enabled: bool = true
+
+
+static func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS_PATH) == OK:
+		crt_enabled = cfg.get_value("video", "crt_filter", true)
+
+
+static func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
+	cfg.set_value("video", "crt_filter", crt_enabled)
+	cfg.save(SETTINGS_PATH)

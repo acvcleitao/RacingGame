@@ -10,6 +10,10 @@ run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+CrtFilter="*res://src/ui/crt_filter.gd"
+
 [display]
 
 window/size/viewport_width=1280

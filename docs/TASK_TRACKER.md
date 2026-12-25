@@ -74,7 +74,30 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M4-09 | Director play-test of both layouts | Not Started | M4-01..07 | Completion criterion for M4 |
 | M4-10 | Decide on loops for arcade tracks | Not Started | Director | Not built yet |
 
-## M5–M15
+## M5 — Racing and AI Opponents
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M5-01 | Racing line per track | In Progress | M4-01 | Implemented + tested (stays on road, smoother than centre line) |
+| M5-02 | AI driver: speed plan, braking, steering on the line | In Progress | M5-01 | Implemented; auto laps now valid in Realistic |
+| M5-03 | AI traffic: overtaking, following, side-by-side avoidance | In Progress | M5-02 | Implemented + tested (passes a slower car without contact) |
+| M5-04 | AI recovery (respawn when stuck, avoiding other cars) | In Progress | M5-02 | Implemented |
+| M5-05 | Difficulty levels (Easy / Medium / Hard) | In Progress | M5-02 | Implemented; pace needs director play-test |
+| M5-06 | Race manager: grid, countdown, laps, positions, finish, results | In Progress | M4-04 | Implemented + tested (full races finish, unique positions) |
+| M5-07 | Race HUD and results screen; restart; cool-down lap | In Progress | M5-06 | Implemented |
+| M5-08 | Menu: event type and race options | In Progress | M4-07 | Implemented |
+| M5-09 | Car-to-car collisions | In Progress | — | Physical contact works; contacts counted (useful for damage, M11) |
+| M5-10 | Director play-test of races in both modes | Not Started | M5-01..09 | Completion criterion for M5 |
+| M5-11 | Decide on Arcade rubber-banding (D-OPEN-11) | Not Started | Director | Not built (D-016) |
+
+## M6 — Vertical Slice (early work)
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M6-01 | First textured car (PS1-era style): model, atlas, paint shader | In Progress | — | Requested by director 2026-12-25 (D-015); revised after "looks like a toy" feedback (rounded edges, crimson, soft reflections); awaiting director approval |
+| M6-02 | Subtle CRT filter, on by default, toggle in menu (saved) | In Progress | — | Requested by director 2026-12-25 (D-017); awaiting director approval of strength |
+
+## M7–M15
 
 Not broken down yet; objectives in [ROADMAP.md](ROADMAP.md). M7–M13 hold the confirmed future scope from D-009 (shop, missions, story mode, damage, wonky cars, track diversity) — **not to be started before M6**. Tasks will be added when each milestone approaches.
 
@@ -82,5 +105,5 @@ Not broken down yet; objectives in [ROADMAP.md](ROADMAP.md). M7–M13 hold the c
 
 | ID | Task | Status | Notes |
 |---|---|---|---|
-| X-01 | Resolve open decisions D-OPEN-02…19 | Not Started | See [DECISIONS.md](DECISIONS.md#open-decisions) |
+| X-01 | Resolve open decisions D-OPEN-02…19 | In Progress | D-OPEN-04 and D-OPEN-15 resolved 2026-12-25 (D-013, D-014). See [DECISIONS.md](DECISIONS.md#open-decisions) |
 | X-02 | Art/asset sourcing approach (R-02) | Not Started | Needed before M6 |

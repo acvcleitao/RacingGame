@@ -21,6 +21,9 @@ var next_checkpoint: int = 1
 var track_index: int = 0
 var message: String = ""
 var message_time: float = 0.0
+## Race start: the car begins on the grid behind the line, so its first crossing starts lap 1's
+## checkpoints rather than completing a lap.
+var awaiting_start_cross: bool = false
 
 var _prev_index: int = -1
 
@@ -60,12 +63,32 @@ func _physics_process(delta: float) -> void:
 	_prev_index = idx
 
 
+## Starts timing at the green light for a car on the starting grid.
+func begin_race() -> void:
+	running = true
+	laps_completed = 0
+	awaiting_start_cross = true
+	_start_lap()
+
+
+## Distance covered since the start of the race (negative while still behind the start line).
+func race_distance() -> float:
+	var d := track.distances[track_index]
+	if awaiting_start_cross:
+		d -= track.length if track_index > track.sample_count() / 2 else 0.0
+	return laps_completed * track.length + d
+
+
 func reset_progress() -> void:
 	_prev_index = -1
 	track_index = track.nearest_index(vehicle.global_position)
 
 
 func _on_cross_line() -> void:
+	if awaiting_start_cross:
+		awaiting_start_cross = false
+		next_checkpoint = 1
+		return
 	if not running:
 		running = true
 		_start_lap()

@@ -31,6 +31,10 @@ const ROOF_HALF_WIDTH := 0.66
 const GREENHOUSE := [4, 5, 6, 7]
 const LOWER_BODY := [0, 1, 2, 3, 4, 7, 8, 9, 10, 11]
 const WHEEL_ARCH_RADIUS := 0.40
+## Chamfer between the side panels and the top/nose/tail surfaces (softens the "toy box" edges).
+const BEVEL := 0.05
+## Profile bends gentler than this are shaded smoothly; sharper ones keep a crisp crease.
+const SMOOTH_ANGLE_DEG := 50.0
 
 ## Segment names along the strip that wraps nose → roof → tail (index i joins PROFILE[i] and [i+1]).
 enum Seg { APRON_F, BUMPER_F, LIGHTS_F, HOOD, WINDSCREEN, ROOF, REAR_GLASS, TRUNK, LIP_R, TAIL, APRON_R }
@@ -83,42 +87,84 @@ static func build_body(parent: Node3D, mat: Material) -> MeshInstance3D:
 	var center := Vector3(0.0, 0.45, 0.0)
 	var dist := strip_distances()
 	var total := dist[dist.size() - 1]
+	var np := PROFILE.size()
 
-	for i in PROFILE.size() - 1:
+	# Profile normals in (z, y): one per segment, then per point (averaged across gentle bends so the
+	# body shades smoothly like Gouraud-shaded era cars; kept split across sharp creases).
+	var seg_n: Array[Vector2] = []
+	for i in np - 1:
+		var d: Vector2 = PROFILE[i + 1] - PROFILE[i]
+		seg_n.append(Vector2(-d.y, d.x).normalized())
+	var under_n := Vector2(0.0, -1.0)
+	var point_n: Array[Vector2] = []
+	for k in np:
+		var before: Vector2 = seg_n[k - 1] if k > 0 else under_n
+		var after: Vector2 = seg_n[k] if k < np - 1 else under_n
+		point_n.append((before + after).normalized())
+
+	# Strip (nose → roof → tail) is inset by BEVEL on each side; a chamfer joins it to the sides.
+	for i in np - 1:
 		var a: Vector2 = PROFILE[i]
 		var b: Vector2 = PROFILE[i + 1]
-		var ha := half_width(i)
-		var hb := half_width(i + 1)
-		var la := Vector3(-ha, a.y, a.x)
-		var ra := Vector3(ha, a.y, a.x)
-		var lb := Vector3(-hb, b.y, b.x)
-		var rb := Vector3(hb, b.y, b.x)
-		_quad(st, [la, ra, rb, lb], [strip_uv(dist[i], total, -1.0), strip_uv(dist[i], total, 1.0),
-			strip_uv(dist[i + 1], total, 1.0), strip_uv(dist[i + 1], total, -1.0)], center)
+		var na := _end_normal(seg_n, i, i)
+		var nb := _end_normal(seg_n, i, i + 1)
+		var ia := half_width(i) - BEVEL
+		var ib := half_width(i + 1) - BEVEL
+		var uv_la := strip_uv(dist[i], total, -1.0)
+		var uv_ra := strip_uv(dist[i], total, 1.0)
+		var uv_lb := strip_uv(dist[i + 1], total, -1.0)
+		var uv_rb := strip_uv(dist[i + 1], total, 1.0)
+		var pts := [Vector3(-ia, a.y, a.x), Vector3(ia, a.y, a.x), Vector3(ib, b.y, b.x), Vector3(-ib, b.y, b.x)]
+		var nrm := [_n3(na, -1.0, 0.3), _n3(na, 1.0, 0.3), _n3(nb, 1.0, 0.3), _n3(nb, -1.0, 0.3)]
+		_quad_n(st, pts, nrm, [uv_la, uv_ra, uv_rb, uv_lb], _n3(seg_n[i], 0.0, 0.0))
+		for side in [-1.0, 1.0]:
+			var sa := _side_point(i, side, point_n)
+			var sb := _side_point(i + 1, side, point_n)
+			var uva := strip_uv(dist[i], total, side * 0.94)
+			var uvb := strip_uv(dist[i + 1], total, side * 0.94)
+			var inner_a := Vector3(side * ia, a.y, a.x)
+			var inner_b := Vector3(side * ib, b.y, b.x)
+			_quad_n(st, [inner_a, inner_b, sb, sa], [_n3(na, side, 0.3), _n3(nb, side, 0.3), _n3(nb, side, 1.6), _n3(na, side, 1.6)],
+				[uva, uvb, uvb, uva], _n3(seg_n[i], side, 1.0))
 
-	var first: Vector2 = PROFILE[0]
-	var last: Vector2 = PROFILE[PROFILE.size() - 1]
+	# Underside and its chamfers.
 	var under := rect_center_uv(UNDER_RECT)
-	var h0 := half_width(0)
-	var h1 := half_width(PROFILE.size() - 1)
-	_quad(st, [Vector3(-h1, last.y, last.x), Vector3(h1, last.y, last.x), Vector3(h0, first.y, first.x),
-		Vector3(-h0, first.y, first.x)], [under, under, under, under], center)
+	var last := np - 1
+	var pl: Vector2 = PROFILE[last]
+	var p0: Vector2 = PROFILE[0]
+	var i_l := half_width(last) - BEVEL
+	var i_0 := half_width(0) - BEVEL
+	var dn := Vector3.DOWN
+	_quad_n(st, [Vector3(-i_l, pl.y, pl.x), Vector3(i_l, pl.y, pl.x), Vector3(i_0, p0.y, p0.x), Vector3(-i_0, p0.y, p0.x)],
+		[dn, dn, dn, dn], [under, under, under, under], dn)
+	for side in [-1.0, 1.0]:
+		_quad_n(st, [Vector3(side * i_l, pl.y, pl.x), Vector3(side * i_0, p0.y, p0.x), _side_point(0, side, point_n),
+			_side_point(last, side, point_n)], [dn, dn, dn, dn], [under, under, under, under], Vector3(side, -1.0, 0.0))
 
+	# Sides: the profile shrunk by the chamfer, at full width (narrower for the glasshouse).
 	for side in [-1.0, 1.0]:
 		for poly_idx in [LOWER_BODY, GREENHOUSE]:
 			var poly := PackedVector2Array()
 			for k in poly_idx:
-				poly.append(PROFILE[k])
+				var sp := _side_point(k, side, point_n)
+				poly.append(Vector2(sp.z, sp.y))
 			var tris := Geometry2D.triangulate_polygon(poly)
 			for t in range(0, tris.size(), 3):
 				var verts: Array = []
 				var uvs: Array = []
+				var nrms: Array = []
 				for j in 3:
 					var k: int = poly_idx[tris[t + j]]
-					var p: Vector2 = PROFILE[k]
-					verts.append(Vector3(side * half_width(k), p.y, p.x))
-					uvs.append(side_uv(p.x, p.y))
-				_tri(st, verts[0], verts[1], verts[2], uvs[0], uvs[1], uvs[2], Vector3(side, 0.0, 0.0))
+					var sp := _side_point(k, side, point_n)
+					verts.append(sp)
+					uvs.append(side_uv(sp.z, sp.y))
+				var face: Vector3 = (verts[1] - verts[0]).cross(verts[2] - verts[0]).normalized()
+				if face.x * side < 0.0:
+					face = -face
+				for j in 3:
+					var k: int = poly_idx[tris[t + j]]
+					nrms.append((face + _n3(point_n[k], 0.0, 0.0) * 0.18).normalized())
+				_tri_n(st, verts, nrms, uvs, Vector3(side, 0.0, 0.0))
 
 	var paint := rect_center_uv(PAINT_RECT)
 	var black := rect_center_uv(BLACK_RECT)
@@ -177,6 +223,45 @@ static func build_wheel(parent: Node3D, radius: float, width: float, mat: Materi
 	mi.material_override = mat
 	parent.add_child(mi)
 	return mi
+
+
+## Normal at end `k` of profile segment `i`: shared with the neighbouring segment across gentle
+## bends (smooth shading), kept separate across sharp creases.
+static func _end_normal(seg_n: Array[Vector2], i: int, k: int) -> Vector2:
+	var other := i - 1 if k == i else i + 1
+	if other < 0 or other >= seg_n.size():
+		return seg_n[i]
+	if seg_n[i].dot(seg_n[other]) < cos(deg_to_rad(SMOOTH_ANGLE_DEG)):
+		return seg_n[i]
+	return (seg_n[i] + seg_n[other]).normalized()
+
+
+## 3D normal from a profile normal (z, y), tilted sideways by `tilt` toward `side`.
+static func _n3(n2: Vector2, side: float, tilt: float) -> Vector3:
+	return Vector3(side * tilt, n2.y, n2.x).normalized()
+
+
+## Side-panel corner for profile point k: pulled in by the chamfer, at full half-width.
+static func _side_point(k: int, side: float, point_n: Array[Vector2]) -> Vector3:
+	var p: Vector2 = PROFILE[k] - point_n[k] * BEVEL
+	return Vector3(side * half_width(k), p.y, p.x)
+
+
+static func _quad_n(st: SurfaceTool, v: Array, n: Array, uv: Array, outward: Vector3) -> void:
+	_tri_n(st, [v[0], v[1], v[2]], [n[0], n[1], n[2]], [uv[0], uv[1], uv[2]], outward)
+	_tri_n(st, [v[0], v[2], v[3]], [n[0], n[2], n[3]], [uv[0], uv[2], uv[3]], outward)
+
+
+## Smooth-shaded triangle (per-vertex normals) facing `outward`.
+static func _tri_n(st: SurfaceTool, v: Array, n: Array, uv: Array, outward: Vector3) -> void:
+	var g: Vector3 = (v[1] - v[0]).cross(v[2] - v[0])
+	if g.length_squared() < 1e-12:
+		return
+	var order := [0, 2, 1] if g.dot(outward) > 0.0 else [0, 1, 2]
+	for k in order:
+		st.set_normal(n[k])
+		st.set_uv(uv[k])
+		st.add_vertex(v[k])
 
 
 static func _quad(st: SurfaceTool, v: Array, uv: Array, center: Vector3) -> void:

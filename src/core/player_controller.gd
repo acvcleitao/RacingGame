@@ -8,10 +8,13 @@ var hud: Hud
 var tuning_panel: TuningPanel
 var track: Node3D
 var lap_timer: LapTimer
+var race: RaceManager
 
 
 func _physics_process(_delta: float) -> void:
 	if vehicle == null:
+		return
+	if race and race.player and race.player.finished:
 		return
 	vehicle.throttle_input = Input.get_action_strength("accelerate")
 	vehicle.brake_input = Input.get_action_strength("brake")
@@ -22,6 +25,9 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if vehicle == null:
 		return
+	if race and race.state == RaceManager.State.FINISHED and _is_race_again(event):
+		get_tree().reload_current_scene()
+		return
 	if event.is_action_pressed("shift_up"):
 		vehicle.automatic = false
 		vehicle.shift_up()
@@ -31,8 +37,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_transmission"):
 		vehicle.automatic = not vehicle.automatic
 	elif event.is_action_pressed("toggle_mode"):
-		vehicle.toggle_mode()
+		if race:
+			if hud:
+				hud.flash("Mode is fixed during a race")
+		else:
+			vehicle.toggle_mode()
 	elif event.is_action_pressed("reset_car"):
+		if race and race.state == RaceManager.State.COUNTDOWN:
+			return
 		vehicle.reset_to(track.reset_transform_near(vehicle.global_position, vehicle.global_transform.basis))
 		if camera:
 			camera.snap()
@@ -48,3 +60,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.toggle_help()
 	elif event.is_action_pressed("quit"):
 		get_tree().change_scene_to_file("res://scenes/menu.tscn")
+
+
+## Enter (or Start on a gamepad) — not the generic "accept" action, which includes Space (handbrake).
+func _is_race_again(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo:
+		return event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER
+	if event is InputEventJoypadButton and event.pressed:
+		return event.button_index == JOY_BUTTON_START
+	return false

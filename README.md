@@ -5,13 +5,13 @@ A low-poly 3D racing game with a retro feel and two driving experiences:
 - **Realistic Mode:** grounded handling and traditional circuits, inspired by the early Gran Turismo games.
 - **Arcade Mode:** fast, forgiving, drift-heavy racing on spectacular, unconventional tracks.
 
-**Status:** driving prototype with two tracks and lap timing (work in progress). See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+**Status:** driving prototype with two tracks, time trials and races against AI (work in progress). See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## How to run
 
 1. Download **Godot 4.8** (standard version, not .NET) from https://godotengine.org/download — it's a single program, no installation needed.
 2. Start Godot, choose **Import**, and select this folder's `project.godot`.
-3. Press **F5** (or the ▶ Play button, top right). The menu opens: pick a track and a driving mode, then **DRIVE**.
+3. Press **F5** (or the ▶ Play button, top right). The menu opens: pick a track, a driving mode and an event (**Time Trial**, or **Race** against AI opponents with your choice of opponents, laps and difficulty), then **DRIVE**. After a race, Enter races again. A subtle CRT screen filter is on by default; turn it off with the "CRT filter" button in the menu.
 
 Controls are shown on screen (press **H** to hide them). Main keys: W/S accelerate/brake, A/D steer, Space handbrake, Tab switches Realistic/Arcade, R resets the car, C changes camera, F1 shows telemetry, F2 opens the tuning panel, Esc returns to the menu.
 
@@ -20,6 +20,12 @@ Controls are shown on screen (press **H** to hide them). Main keys: W/S accelera
 ```
 godot --headless --path . --import
 godot --headless --fixed-fps 120 --path . -s res://tests/run_tests.gd
+```
+
+Regenerate the car texture after changing its painter script:
+
+```
+godot --headless --path . -s res://tools/generate_car_texture.gd
 ```
 
 ## Documentation

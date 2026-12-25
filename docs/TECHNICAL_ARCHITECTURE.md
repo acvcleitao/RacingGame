@@ -1,6 +1,6 @@
 # Technical Architecture
 
-_Last updated: 2026-12-24 (track system, tuning panel)_
+_Last updated: 2026-12-25 (AI racing, race manager, textured car model, CRT filter)_
 
 Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**. Decisions referenced as D-xxx are in [DECISIONS.md](DECISIONS.md).
 
@@ -28,20 +28,23 @@ scenes/                  Playable scenes (.tscn)
 src/                     Game code (GDScript)
   core/                  Input bindings, menu selection (GameSettings), player controls
   track/                 Track builder, track data format, surfaces
-  race/                  Lap timing
-  ai/                    Automatic driver (test driver; base for AI opponents)
-  vehicle/               Vehicle simulation (see §4)
+  race/                  Lap timing, race manager (grid, countdown, positions, results)
+  ai/                    Racing line and AI driver (opponents and automated test driver)
+  vehicle/               Vehicle simulation (see §4), textured car model and paint shader
   camera/                Cameras
   world/                 Test area and low-poly geometry helpers
-  ui/                    Menu, HUD, telemetry, tuning panel
+  ui/                    Menu, HUD, telemetry, tuning panel, CRT screen filter (autoload)
 data/                    Game data
   cars/                  Car definitions (data, not code)
   tracks/                Track definitions (control points, banking, look)
+assets/                  Art assets
+  cars/                  Car texture atlases (+ Godot import settings)
+tools/                   Asset generators run from the command line (car texture painter)
 tests/                   Automated headless tests + runner
 docs/                    Project documentation
 ```
 
-Planned additions: `assets/` (models, textures, audio).
+Planned additions: models and audio under `assets/`.
 
 ## 3. Architecture and major systems
 
@@ -55,9 +58,11 @@ Planned additions: `assets/` (models, textures, audio).
 | World / test area | Procedurally built test ground with road loop, cones, ramps | Implemented |
 | Track system | Spline-built tracks from data; surfaces; banking; barriers (D-011) | Implemented |
 | Lap timer | Time trial with checkpoints and track limits | Implemented |
-| Menu | Track and mode selection | Implemented (prototype) |
-| Race manager | Start, positions, results | Planned (M5) |
-| AI drivers | Opponent driving; current automatic test driver is the starting point (D-012) | Planned (M5) |
+| Menu | Track, mode, event (time trial / race) and race options | Implemented (prototype) |
+| Race manager | Grid, countdown, laps, live positions, finishing order, results (D-016) | Implemented (awaiting play-test) |
+| AI drivers | Racing line, braking plan, overtaking, avoidance, recovery, difficulty (D-016) | Implemented (awaiting play-test) |
+| Car visuals | Textured low-poly body (chamfered, smooth-shaded) and wheels from one atlas; paint/rim tint per car; soft environment reflection (D-015) | Implemented (awaiting approval) |
+| Screen filter | `CrtFilter` autoload: top CanvasLayer with a screen-texture shader (scanlines, mask, curvature, vignette); setting saved in `user://settings.cfg` via GameSettings (D-017) | Implemented |
 | Progression (save, currency, garage, shop, missions, story) | See ROADMAP M7–M10 | Confirmed — future |
 | Damage | HP, visual wear, detachable parts, handling penalty | Confirmed — future (M11) |
 | Environment | Time of day, weather, hazards | Confirmed — future (M13) |
@@ -91,12 +96,17 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 ## 5. AI opponent architecture
 
-**Status: Planned (M5) — Proposed design.**
+**Status: Implemented (M5), awaiting play-test (D-016).**
 
-- AI drives through the same controls interface as the player (no "physics cheats" by default).
-- Tracks provide a **racing line** (a path with target speeds). AI steers toward a look-ahead point on the line and brakes based on upcoming curvature and its car's grip.
-- Behaviour layer: overtaking (offset from line), avoidance, recovery (reverse/respawn when stuck), difficulty (line precision, braking margin, reaction).
-- Arcade may add optional catch-up (rubber-banding) — needs director decision.
+- AI drives through the same controls interface as the player; no physics cheats, no rubber-banding.
+- **Racing line** (`src/ai/racing_line.gd`, computed once per track in about 0.5 s): sideways offsets from the centre line, clamped to the road minus a safety margin. Method follows the well-known "K1999" approach from open-source racing AI: each point is moved sideways until the curvature through it equals the average of its neighbours'. This runs coarse to fine (points 32 samples apart down to 1), interpolating in between. The line runs outside → apex → outside and opens the tightest corners considerably (Hillcrest 21 → 32 m radius, Canyon 31 → 51 m). A first attempt that pulled points toward their neighbours' midpoint gave the *shortest* path instead, which hugs the inside of long corners, so it was replaced.
+- **Speed plan:** cornering speed per point from line curvature and the car's grip (scaled by difficulty "pace"), then a backward pass so braking for each corner starts in time.
+- **Driving:** steers at a look-ahead point on the line (distance grows with speed); throttle/brake track the planned speed.
+- **Traffic:** for cars ahead in its path (including ones about to cross, predicted 0.6 s ahead) the AI picks the passing side with more room, or else follows at a speed it could still brake from. It moves away from cars alongside.
+- **Recovery:** respawns on the track after 2.5 s stuck or upside down, shifted sideways if another car is on that spot.
+- **Difficulty:** Easy/Medium/Hard = 80 / 87 / 94 % of the cornering limit, ±2 % per driver, plus random start reactions.
+- **Race manager** (`src/race/race_manager.gd`): holds the cars on the brakes during the countdown, then gives each car its own lap timer (lap 1 starts from the grid behind the line). It ranks running cars by distance covered and finished cars by finishing order, and ends the race when everyone has finished or 40 s after the player finishes.
+- Risk R-05 (AI on loops/walls) still applies to future special track pieces.
 
 ## 6. Track and environment systems
 
@@ -104,6 +114,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 - A track is a data file (`data/tracks/*.tres`): control points (x, height, z), banking per point, road/kerb/run-off widths, barrier height, colours, scenery type (D-011).
 - `Track` samples a smooth centre line (every ~3 m), computes direction, banking (outside of corners raised automatically) and curvature, then builds road, kerbs, run-off shoulders, barriers and embankments as meshes with matching collision. Inside run-off narrows in tight corners so barriers never cross the road.
+- Ground clearance rules: centre-line height never overshoots between two control points (smooth curves otherwise dip below a flat section next to a hill), and where a banked corner is near ground level the road is raised so its low edge (kerb included) stays above the ground plane.
 - Surfaces are tagged on colliders (tarmac, kerb, grass, gravel) and read by each wheel; grass/gravel reduce grip and add drag. Arcade reduces the off-road penalty (`offroad_penalty`).
 - Queries: nearest point and progress, lateral offset, reset transform, grid slots — used by lap timing, reset and the automatic driver.
 - Planned: hand-built special pieces (loops, splits), props and buildings; environment system for time of day and weather (M13).
@@ -115,9 +126,10 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 ## 7. Asset management
 
-**Status: Proposed.**
+**Status: Partly implemented.**
 
-- Placeholder geometry is generated in code (boxes/cylinders) so gameplay work isn't blocked on art.
+- **Cars (D-015):** `CarModel` builds the body by extruding a side profile across the width (narrower glasshouse), plus mirrors, wing and 12-sided wheels, all UV-mapped to one 512×512 atlas. Atlas layout: side view, a wrap-around strip (nose → hood → windscreen → roof → rear glass → trunk → tail), wheel face, tread and small solid patches. `tools/generate_car_texture.gd` paints the atlas from the same layout constants, so details line up with the geometry. The alpha channel marks the material: paint, trim/rims, glass or matte. `car_paint.gdshader` tints paint and trim per car instance and adds gloss, clear coat and a stylised horizon reflection. Texture import: lossless, mipmaps, nearest filtering, no alpha-border fix (that would recolour matte texels).
+- Other placeholder geometry is generated in code (boxes/cylinders) so gameplay work isn't blocked on art.
 - Real models: low-poly `.glb` files in `assets/` (Blender proposed), one material palette shared to keep the look cohesive.
 - Car definitions and tuning are Godot resource files in `data/`, editable without code.
 - Licensing: only original or properly licensed assets; record sources for any third-party asset.
@@ -126,7 +138,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 **Status: Implemented (runner + first tests).**
 
-- **Automated headless tests** (`tests/run_tests.gd`, 17 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, and full automatic laps of both tracks. Run with:
+- **Automated headless tests** (`tests/run_tests.gd`, 20 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, and complete races with 6 cars. Run with:
   `godot --headless --path . -s tests/run_tests.gd`
 - **Director play-testing** is required for anything about *feel*. Automated tests prove the car works; only the director can confirm it feels right. Features stay "Implemented" until play-tested and approved.
 - **Telemetry overlay** (F1 in game) shows tyre loads and slip so feel issues can be described and diagnosed.

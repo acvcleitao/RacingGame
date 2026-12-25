@@ -25,6 +25,7 @@ var _bank_mag: PackedFloat32Array = PackedFloat32Array()
 var _inner_sign: PackedFloat32Array = PackedFloat32Array()
 var _inner_limit: PackedFloat32Array = PackedFloat32Array()
 var _rng := RandomNumberGenerator.new()
+var _racing_line: RacingLine
 
 
 func _ready() -> void:
@@ -45,6 +46,13 @@ func _ready() -> void:
 
 func sample_count() -> int:
 	return samples.size()
+
+
+## The AI racing line for this track (computed once, on first use).
+func racing_line() -> RacingLine:
+	if _racing_line == null:
+		_racing_line = RacingLine.compute(self)
+	return _racing_line
 
 
 func half_width_total() -> float:
@@ -107,7 +115,11 @@ func _sample() -> void:
 		var steps := maxi(2, int(p1.distance_to(p2) / SPACING))
 		for s in steps:
 			var t := float(s) / steps
-			samples.append(_catmull_rom(p0, p1, p2, p3, t))
+			var pt := _catmull_rom(p0, p1, p2, p3, t)
+			# The curve can overshoot in height next to hills, sinking flat road below the ground;
+			# keep elevation between the two control points it joins.
+			pt.y = clampf(pt.y, minf(p1.y, p2.y), maxf(p1.y, p2.y))
+			samples.append(pt)
 			_bank_mag.append(lerpf(b1, b2, t))
 	distances.resize(samples.size())
 	var acc := 0.0
@@ -149,6 +161,13 @@ func _frames() -> void:
 		_inner_limit.append(INF if kappa < 0.0001 else 0.85 / kappa)
 		var bank := _bank_mag[i] * clampf(kappa * 90.0, 0.0, 1.0)
 		bank_signed.append(deg_to_rad(bank) * (1.0 if left else -1.0))
+	# Banking tilts the road about its centre line; near ground level, raise the road so its low
+	# edge (kerb included) stays above the ground plane instead of sinking under the grass.
+	var edge := definition.road_width * 0.5 + definition.kerb_width
+	for i in n:
+		var need := edge * sin(absf(bank_signed[i])) + 0.02
+		if samples[i].y < need:
+			samples[i].y = need
 	for i in n:
 		var t := (samples[(i + 1) % n] - samples[(i - 1 + n) % n]).normalized()
 		var r0 := t.cross(Vector3.UP).normalized()

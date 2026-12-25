@@ -37,6 +37,9 @@ func _run() -> void:
 	_begin("grass slows the car (realistic)"); await _test_grass_slower(); _end()
 	_begin("lap timer counts laps and rejects shortcuts"); await _test_lap_timer(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
+	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
+	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
+	_begin("full races finish: Hillcrest (realistic), Canyon (arcade)"); await _test_races(); _end()
 	print("=== %d passed, %d failed ===" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -423,6 +426,8 @@ func _test_auto_laps() -> void:
 		ad.track = tr
 		_world.add_child(ad)
 		ad.respawned.connect(lt.reset_progress)
+		var valid := []
+		lt.lap_completed.connect(func(_lap: int, _t: float, ok: bool) -> void: valid.append(ok))
 		var max_slip := 0.0
 		var steps := 0
 		while lt.laps_completed < 1 and steps < 200 * TICK:
@@ -431,10 +436,139 @@ func _test_auto_laps() -> void:
 			if v.speed_kmh() > 30.0:
 				max_slip = maxf(max_slip, absf(v.body_slip_angle()))
 		var label := "%s / %s" % [tr.definition.display_name, v.handling.mode_name()]
-		print("    %s: lap %s, max slide %.0f°, respawns %d" % [label, LapTimer.format_time(lt.last_lap), rad_to_deg(max_slip), ad.respawns])
+		print("    %s: lap %s (%s), max slide %.0f°, respawns %d" % [label, LapTimer.format_time(lt.last_lap),
+			"valid" if valid.size() > 0 and valid[0] else "invalid", rad_to_deg(max_slip), ad.respawns])
 		_check(lt.laps_completed >= 1, label + ": completed a lap")
 		_check(ad.respawns == 0, label + ": never got stuck")
+		_check(valid.size() > 0 and valid[0], label + ": lap within track limits")
 		_check(max_slip < deg_to_rad(25.0), label + ": no spins")
+		_world.queue_free()
+		_world = null
+		await _steps(1)
+
+
+func _test_racing_line() -> void:
+	for path in TRACK_PATHS:
+		var tr := _make_track(path)
+		var line := tr.racing_line()
+		var name := tr.definition.display_name
+		var worst := 0.0
+		for o in line.offsets:
+			worst = maxf(worst, absf(o))
+		_check(worst <= tr.definition.road_width * 0.5 - 1.0, name + ": line within the road (max offset %.1f m)" % worst)
+		var line_max := 0.0
+		var centre_max := 0.0
+		var line_sum := 0.0
+		var centre_sum := 0.0
+		for i in tr.sample_count():
+			line_max = maxf(line_max, line.curvature[i])
+			centre_max = maxf(centre_max, tr.curvature[i])
+			line_sum += line.curvature[i]
+			centre_sum += tr.curvature[i]
+		print("    %s: tightest radius centre %.0f m -> line %.0f m" % [name, 1.0 / centre_max, 1.0 / line_max])
+		_check(line_max < centre_max, name + ": tightest corner opened up")
+		_check(line_sum < centre_sum, name + ": less total curvature")
+		_world.queue_free()
+		_world = null
+		await _steps(1)
+
+
+func _add_ai_car(tr: Track, xf: Transform3D, mode: Vehicle.Mode, pace: float) -> AutoDriver:
+	var v := Vehicle.new()
+	v.spec = load(CAR)
+	v.mode = mode
+	v.transform = xf
+	_world.add_child(v)
+	var ad := AutoDriver.new()
+	ad.vehicle = v
+	ad.track = tr
+	ad.pace = pace
+	_world.add_child(ad)
+	return ad
+
+
+func _test_overtake() -> void:
+	var tr := _make_track(TRACK_PATHS[0])
+	var slow := _add_ai_car(tr, tr.grid_transform(0), Vehicle.Mode.REALISTIC, 0.5)
+	var fast := _add_ai_car(tr, tr.grid_transform(3), Vehicle.Mode.REALISTIC, 0.9)
+	var cars: Array[Vehicle] = [slow.vehicle, fast.vehicle]
+	slow.opponents = cars
+	fast.opponents = cars
+	var timers: Array[LapTimer] = []
+	for ad in [slow, fast]:
+		var lt := LapTimer.new()
+		lt.track = tr
+		lt.vehicle = ad.vehicle
+		_world.add_child(lt)
+		lt.begin_race()
+		timers.append(lt)
+	var passed_at := -1.0
+	for step in 90 * TICK:
+		await physics_frame
+		if passed_at < 0.0 and timers[1].race_distance() > timers[0].race_distance() + 10.0:
+			passed_at = step / float(TICK)
+			break
+	var contacts := fast.vehicle.car_contacts
+	print("    passed after %.1f s, car contacts %d, respawns %d/%d" % [passed_at, contacts, slow.respawns, fast.respawns])
+	_check(passed_at > 0.0, "fast car got past within 90 s")
+	_check(contacts <= 2, "at most light contact while passing")
+	_check(slow.respawns == 0 and fast.respawns == 0, "neither car got stuck")
+
+
+func _test_races() -> void:
+	for c in [[TRACK_PATHS[0], Vehicle.Mode.REALISTIC, 1], [TRACK_PATHS[1], Vehicle.Mode.ARCADE, 2]]:
+		var tr := _make_track(c[0])
+		var race := RaceManager.new()
+		race.track = tr
+		race.laps = c[2]
+		_world.add_child(race)
+		var drivers: Array[AutoDriver] = []
+		for i in 5:
+			var ad := _add_ai_car(tr, tr.grid_transform(i), c[1], AutoDriver.DIFFICULTY_PACE[i % 3])
+			ad.start_delay = 0.1 + 0.07 * i
+			race.add_car(ad.vehicle, "AI %d" % (i + 1), ad)
+			drivers.append(ad)
+		# The "player" is also driven by an AutoDriver, enabled at the green light.
+		var bot := _add_ai_car(tr, tr.grid_transform(5), c[1], 0.9)
+		bot.enabled = false
+		race.add_car(bot.vehicle, "Player bot")
+		race.started.connect(func() -> void: bot.enabled = true)
+		drivers.append(bot)
+		var all := race.cars()
+		for ad in drivers:
+			ad.opponents = all
+		# Cars must stay put on the grid during the countdown.
+		await _steps(TICK)
+		var grid_pos: Array[Vector3] = []
+		for v in all:
+			grid_pos.append(v.global_position)
+		var max_creep := [0.0]
+		race.started.connect(func() -> void:
+			for k in all.size():
+				max_creep[0] = maxf(max_creep[0], all[k].global_position.distance_to(grid_pos[k])))
+		var steps := 0
+		while race.state != RaceManager.State.FINISHED and steps < (100 * c[2] + 120) * TICK:
+			await physics_frame
+			steps += 1
+		var label := "%s / %s, %d lap(s)" % [tr.definition.display_name, "Realistic" if c[1] == Vehicle.Mode.REALISTIC else "Arcade", c[2]]
+		var respawns := 0
+		var contacts := 0
+		for ad in drivers:
+			respawns += ad.respawns
+			contacts += ad.vehicle.car_contacts
+		var positions := {}
+		var line := ""
+		for r in race.results():
+			positions[r["position"]] = true
+			line += "%d.%s %s  " % [r["position"], r["name"], LapTimer.format_time(r["time"])]
+		print("    %s: %s" % [label, line])
+		print("    respawns %d, car contacts %d" % [respawns, contacts])
+		print("    cars moved %.2f m on the grid during the countdown" % max_creep[0])
+		_check(max_creep[0] < 0.3, label + ": cars held still during the countdown")
+		_check(race.state == RaceManager.State.FINISHED, label + ": race ended")
+		_check(race.finish_order.size() == all.size(), label + ": every car finished")
+		_check(positions.size() == all.size(), label + ": positions are unique")
+		_check(respawns <= 2, label + ": at most 2 respawns in the whole field")
 		_world.queue_free()
 		_world = null
 		await _steps(1)

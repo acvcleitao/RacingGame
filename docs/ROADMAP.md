@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-24 (scope additions)_
+_Last updated: 2026-12-25 (M5 built; first textured car)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -15,8 +15,8 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | M2 | Driving Prototype | Awaiting Validation |
 | M3 | Two Handling Models | In Progress |
 | M4 | Tracks and Timing | Awaiting Validation |
-| M5 | Racing and AI Opponents | Not Started |
-| M6 | Vertical Slice | Not Started |
+| M5 | Racing and AI Opponents | Awaiting Validation |
+| M6 | Vertical Slice | Not Started (first textured car built early) |
 | M7 | Progression Foundation (save, currency, garage) | Not Started |
 | M8 | Car Shop and Test Drives | Not Started |
 | M9 | Missions and Medals | Not Started |
@@ -85,7 +85,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** full race against AI on both greybox tracks.
 - **Dependencies:** M4.
 - **Completion criteria:** AI completes races reliably in both modes, provides a believable challenge, and doesn't cheat visibly (unless arcade rubber-banding is approved); director approves.
-- **Status:** Not Started.
+- **Status:** Awaiting Validation — races against 3/5/7 AI opponents on both tracks in both modes: countdown start, racing-line AI with overtaking and avoidance, three difficulty levels, live positions, results (D-016). Full races finish in automated tests; needs director play-test. Rubber-banding not built (decision open).
 
 ## M6 — Vertical Slice
 
@@ -94,7 +94,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a short playable build that looks, sounds and plays like the intended game.
 - **Dependencies:** M5; art direction decisions (D-OPEN-08); asset creation approach (risk R-02, D-OPEN-12).
 - **Completion criteria:** director approves the slice as representative of the final game's identity and quality.
-- **Status:** Not Started.
+- **Status:** Not Started (early work: first textured car built at the director's request, D-015, awaiting approval).
 
 ## M7 — Progression Foundation
 

@@ -4,6 +4,34 @@ _Last updated: 2026-12-25_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-25 — Races against AI, textured car, CRT filter
+
+### Added
+- **Races against AI opponents (M5):** choose Race in the menu with 3, 5 or 7 opponents, 1, 3 or 5 laps and Easy/Medium/Hard difficulty. Standing start with a 3-2-1-GO countdown, player at the back of the grid, live position and lap counter, results screen with times, gaps and best laps. Enter races again; after finishing, the computer drives your car on a cool-down lap.
+- **AI drivers:** follow a racing line computed for each track, brake for corners, overtake slower cars on the side with more room, keep clear of cars alongside, back off instead of ramming, and recover from crashes. No rubber-banding. Fictional driver names and car colours.
+- **First textured car (PS1-era style):** the placeholder coupe now has a proper 90s sports-coupe body (sloped windscreen, narrower cabin, mirrors, rear wing) with one painted texture: headlights, grille, intakes, plates, tail lights, exhausts, panel lines, door handles, tinted glass with reflections, 5-spoke rims, 15-bit colour with dithering. Paint and rim colours can be set per car.
+- Car-to-car contacts are counted (groundwork for damage).
+- **CRT filter:** subtle old-TV look over the whole game (scanlines, slight curvature, vignette). On by default; "CRT filter: On/Off" in the main menu, remembered between sessions (D-017).
+
+### Fixed
+- **Roads sinking under the grass:** near hills and in banked corners at ground level, parts of the road ended up below the ground, so cars drove "on grass" in the middle of the road (slower, and laps wrongly invalid). Road height now never overshoots between track points, and banked corners are raised so their low edge stays above the ground. This was the real cause of the earlier "test driver's laps are invalid" issue.
+- Cars reversed on the grid during the countdown (the automatic gearbox read "stopped + brake" as a request for reverse). This is why cars seemed to "face the wrong way" in the last demo: they were rolling backwards in reverse gear.
+- Matte parts of the car texture (grilles, tyres, trim) showed as light grey because of an import setting.
+
+### Changed
+- The automatic test driver is now the AI racing driver and follows the racing line: test laps are faster and within track limits (Hillcrest Realistic about 1:18, previously 1:26).
+- Driving mode can't be switched during a race; reset is disabled during the countdown.
+- Menu has an Event choice (Time Trial / Race) with race options.
+- **Car look closer to Gran Turismo 1** (director feedback: "looks like a toy"): rounded, smooth-shaded body edges instead of sharp ones, deep crimson default paint, and soft blurry reflections (sky above, ground below) instead of a hard shiny horizon line.
+
+### Requirements
+- Director decisions: **fictional car makers with parody names** (D-013); **track roster includes real circuits and homage tracks** (D-014). Superseded items recorded in GAME_DESIGN.
+
+### Technical
+- Racing line uses curvature-averaging smoothing (K1999-style), opening the tightest corners from 21 → 32 m radius (Hillcrest) and 31 → 51 m (Canyon) (D-016).
+- Car model built from a profile extrusion and one texture atlas painted by `tools/generate_car_texture.gd` (D-015).
+- 20 automated tests, including racing line, AI overtaking and full 6-car races in both modes (all pass; 0 car contacts in the Hillcrest race).
+
 ## 2026-12-25 — Tracks, lap timing, tuning panel, handling stability
 
 ### Added

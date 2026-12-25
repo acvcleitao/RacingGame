@@ -5,6 +5,7 @@ extends Node3D
 var track_node: Node3D
 var car: Vehicle
 var lap_timer: LapTimer
+var race: RaceManager
 
 
 func _ready() -> void:
@@ -27,6 +28,10 @@ func _ready() -> void:
 		add_child(track)
 		spawn = track.spawn_transform
 
+	var is_race := track_node is Track and GameSettings.race_type == GameSettings.RaceType.RACE
+	if is_race:
+		spawn = (track_node as Track).grid_transform(GameSettings.opponents)
+
 	car = Vehicle.new()
 	car.name = "PlayerCar"
 	car.spec = load(GameSettings.car_path)
@@ -34,7 +39,9 @@ func _ready() -> void:
 	car.transform = spawn
 	add_child(car)
 
-	if track_node is Track:
+	if is_race:
+		_setup_race()
+	elif track_node is Track:
 		lap_timer = LapTimer.new()
 		lap_timer.track = track_node
 		lap_timer.vehicle = car
@@ -52,6 +59,7 @@ func _ready() -> void:
 	hud.vehicle = car
 	hud.camera = cam
 	hud.lap_timer = lap_timer
+	hud.race = race
 	add_child(hud)
 
 	var tuning := TuningPanel.new()
@@ -65,7 +73,53 @@ func _ready() -> void:
 	controller.tuning_panel = tuning
 	controller.track = track_node
 	controller.lap_timer = lap_timer
+	controller.race = race
 	add_child(controller)
+
+
+## Race against AI: opponents fill the grid ahead of the player, who starts at the back.
+func _setup_race() -> void:
+	var track := track_node as Track
+	race = RaceManager.new()
+	race.name = "Race"
+	race.track = track
+	race.laps = GameSettings.laps
+	add_child(race)
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for i in GameSettings.opponents:
+		var d: Array = GameSettings.AI_DRIVERS[i % GameSettings.AI_DRIVERS.size()]
+		var v := Vehicle.new()
+		v.name = "AI_%d" % (i + 1)
+		v.spec = car.spec
+		v.mode = GameSettings.mode
+		v.paint_color = d[1]
+		v.trim_color = d[2]
+		v.transform = track.grid_transform(i)
+		add_child(v)
+		var ai := AutoDriver.new()
+		ai.name = "AIDriver_%d" % (i + 1)
+		ai.vehicle = v
+		ai.track = track
+		ai.set_difficulty(GameSettings.difficulty, rng.randf_range(-0.02, 0.02))
+		ai.start_delay = rng.randf_range(0.1, 0.45)
+		add_child(ai)
+		race.add_car(v, d[0], ai)
+	race.add_car(car, "You")
+	var all := race.cars()
+	for e in race.entries:
+		if e.ai:
+			e.ai.opponents = all
+	lap_timer = race.player.timer
+	race.car_finished.connect(func(e: RaceManager.Entry) -> void:
+		if e.is_player:
+			var cool := AutoDriver.new()
+			cool.name = "CoolDownDriver"
+			cool.vehicle = car
+			cool.track = track
+			cool.opponents = all
+			cool.pace = 0.6
+			add_child(cool))
 
 
 func _build_environment() -> void:

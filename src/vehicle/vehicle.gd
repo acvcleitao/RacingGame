@@ -224,7 +224,10 @@ func _gear_ratio() -> float:
 
 func _update_drivetrain(delta: float) -> float:
 	shift_timer = maxf(shift_timer - delta, 0.0)
-	if automatic:
+	if controls_locked:
+		if gear == -1:
+			gear = 1
+	elif automatic:
 		if gear >= 1 and speed_forward < 0.5 and brake_input > 0.1 and throttle_input < 0.05:
 			gear = -1
 		elif gear == -1 and speed_forward > -0.5 and throttle_input > 0.1 and brake_input < 0.05:
