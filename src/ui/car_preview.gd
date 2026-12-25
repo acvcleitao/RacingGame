@@ -37,7 +37,7 @@ func _ready() -> void:
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-45, -30, 0)
 	sun.light_energy = 1.3
-	sun.shadow_enabled = true
+	sun.shadow_enabled = false
 	_stage.add_child(sun)
 
 	var floor_body := StaticBody3D.new()

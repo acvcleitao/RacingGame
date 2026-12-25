@@ -51,6 +51,9 @@ var _since_shift: float = 0.0
 var _body_visual: Node3D
 var _visual_meshes: Array[MeshInstance3D] = []
 var _vel_history: Array[Vector3] = []
+var _shadow: MeshInstance3D
+var _shadow_size: Vector2 = Vector2(2.2, 4.8)
+static var _shadow_mesh: PlaneMesh
 var _crash_cooldown: float = 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -156,6 +159,15 @@ func speed_kmh() -> float:
 	return linear_velocity.length() * 3.6
 
 
+## Changes the velocity on behalf of a driving assist (drift, boost, landing). The crash detector
+## shifts its history by the same amount, so assists never look like an impact.
+func set_assist_velocity(vel: Vector3) -> void:
+	var d := vel - linear_velocity
+	for i in _vel_history.size():
+		_vel_history[i] += d
+	linear_velocity = vel
+
+
 func _physics_process(delta: float) -> void:
 	if controls_locked:
 		throttle_input = 0.0
@@ -205,6 +217,7 @@ func _physics_process(delta: float) -> void:
 	_apply_aero(up)
 	handling.post_step(self, delta)
 	_update_wheel_visuals(delta)
+	_update_blob_shadow()
 
 
 ## A big sudden change of horizontal speed (hitting a wall or a car hard) throws the car upwards and
@@ -468,6 +481,7 @@ func _build_visuals() -> void:
 		w.visual = holder
 		holder.set_meta("spin", spin)
 	set_colors(paint_color if paint_color.a > 0.0 else spec.body_color, trim_color if trim_color.a > 0.0 else spec.trim_color)
+	_build_blob_shadow()
 
 
 ## Repaints the car (body paint and wheel rims/trim).
@@ -478,6 +492,76 @@ func set_colors(paint: Color, trim: Color) -> void:
 		mi.set_instance_shader_parameter("paint_color", paint)
 		mi.set_instance_shader_parameter("trim_color", trim)
 
+
+
+## Old-console car shadow: a soft dark patch laid on the ground under the car instead of real-time
+## shadow maps. It follows the plane under the wheels and fades as the car leaves the ground.
+func _build_blob_shadow() -> void:
+	if _shadow == null:
+		if _shadow_mesh == null:
+			var grad := Gradient.new()
+			grad.set_color(0, Color(0, 0, 0, 0.62))
+			grad.set_color(1, Color(0, 0, 0, 0.0))
+			grad.add_point(0.55, Color(0, 0, 0, 0.5))
+			var tex := GradientTexture2D.new()
+			tex.gradient = grad
+			tex.fill = GradientTexture2D.FILL_RADIAL
+			tex.fill_from = Vector2(0.5, 0.5)
+			tex.fill_to = Vector2(1.0, 0.5)
+			tex.width = 64
+			tex.height = 64
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_texture = tex
+			mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+			mat.disable_receive_shadows = true
+			var quad := PlaneMesh.new()
+			quad.size = Vector2(1, 1)
+			quad.material = mat
+			_shadow_mesh = quad
+		_shadow = MeshInstance3D.new()
+		_shadow.mesh = _shadow_mesh
+		_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_shadow.top_level = true
+		add_child(_shadow)
+	var shape := spec.shape()
+	_shadow_size = Vector2(shape.half_width * 2.0 + 0.5, absf(shape.front_z() - shape.rear_z()) + 0.7)
+
+
+func _update_blob_shadow() -> void:
+	if _shadow == null:
+		return
+	var b := global_transform.basis
+	var point := Vector3.ZERO
+	var normal := Vector3.ZERO
+	var n := 0
+	for w in wheels:
+		if w.grounded:
+			point += w.contact_point
+			normal += w.contact_normal
+			n += 1
+	var fade := 1.0
+	if n > 0:
+		point /= n
+		normal = normal.normalized()
+	else:
+		var space := get_world_3d().direct_space_state
+		var q := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 30.0)
+		q.exclude = [get_rid()]
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			_shadow.visible = false
+			return
+		point = hit.position
+		normal = hit.normal
+		fade = clampf(1.0 - (global_position.y - point.y - 0.6) / 8.0, 0.0, 1.0)
+	_shadow.visible = fade > 0.02
+	var fwd := (-b.z - normal * (-b.z).dot(normal)).normalized()
+	var right := fwd.cross(normal).normalized()
+	var s := _shadow_size * lerpf(1.25, 1.0, fade)
+	_shadow.global_transform = Transform3D(Basis(right * s.x, normal, -fwd * s.y), point + normal * 0.05)
+	_shadow.transparency = 1.0 - fade
 
 func _update_wheel_visuals(delta: float) -> void:
 	for w in wheels:

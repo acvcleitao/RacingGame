@@ -23,6 +23,10 @@ static func build(parent: Node, def: TrackDefinition) -> void:
 	env.fog_light_color = def.fog_color
 	env.fog_density = def.fog_density
 	env.fog_sky_affect = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = def.grade_saturation
+	env.adjustment_brightness = def.grade_brightness
+	env.adjustment_contrast = def.grade_contrast
 	var we := WorldEnvironment.new()
 	we.environment = env
 	parent.add_child(we)
@@ -31,7 +35,7 @@ static func build(parent: Node, def: TrackDefinition) -> void:
 	sun.rotation_degrees = Vector3(-def.sun_elevation_deg, def.sun_azimuth_deg, 0.0)
 	sun.light_color = def.sun_color
 	sun.light_energy = def.sun_energy
-	sun.shadow_enabled = true
+	sun.shadow_enabled = false
 	sun.directional_shadow_max_distance = 150.0
 	parent.add_child(sun)
 

@@ -67,7 +67,7 @@ func _end_drift(v: Vehicle, cancelled: bool) -> void:
 	var up := v.global_transform.basis.y
 	var beta := v.body_slip_angle()
 	var vel := v.linear_velocity
-	v.linear_velocity = vel.rotated(up, beta * 0.5)
+	v.set_assist_velocity(vel.rotated(up, beta * 0.5))
 	var av := v.angular_velocity
 	v.angular_velocity = av - up * av.dot(up) * 0.7
 	var charge := clampf((drift_time - 0.6) / 1.9, 0.0, 1.0)
@@ -89,14 +89,14 @@ func post_step(v: Vehicle, delta: float) -> void:
 		var vel_up := v.linear_velocity.dot(up)
 		var limit := -tuning.landing_assist
 		if vel_up < limit:
-			v.linear_velocity -= up * (vel_up - limit)
+			v.set_assist_velocity(v.linear_velocity - up * (vel_up - limit))
 		v.angular_velocity -= basis.x * v.angular_velocity.dot(basis.x) * 0.5
 	_air_time = 0.0
 
 	if _boost_left > 0.0:
 		var dv := minf(_boost_left, 10.0 * delta)
 		_boost_left -= dv
-		v.linear_velocity += -basis.z * dv
+		v.set_assist_velocity(v.linear_velocity - basis.z * dv)
 
 	var beta := v.body_slip_angle()
 	var beta_rate := (beta - _prev_beta) / delta
@@ -130,7 +130,7 @@ func _drift_step(v: Vehicle, delta: float, up: Vector3, beta: float) -> void:
 	var push := tuning.drift_speed_retention * Vehicle.GRAVITY * 0.35 * v.eff_throttle
 	var scrub := Vehicle.GRAVITY * 0.15 * sin(absf(beta))
 	flat = flat.normalized() * maxf(spd + (push - scrub) * delta, 0.0)
-	v.linear_velocity = flat + vert
+	v.set_assist_velocity(flat + vert)
 
 	var angle := deg_to_rad(lerpf(tuning.drift_min_angle_deg, tuning.drift_max_angle_deg, k))
 	var target := -drift_dir * angle

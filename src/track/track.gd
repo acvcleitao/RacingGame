@@ -31,13 +31,13 @@ static var _materials: Dictionary = {}
 
 ## Fictional trackside sponsors: [name, board colour, text colour].
 const SPONSORS := [
-	["VELOX OIL", Color(0.85, 0.1, 0.1), Color(1, 1, 1)],
-	["KESTREL TYRES", Color(0.08, 0.08, 0.1), Color(1.0, 0.85, 0.1)],
-	["NOVA FUEL", Color(0.1, 0.3, 0.75), Color(1, 1, 1)],
-	["ZENITH BRAKES", Color(0.95, 0.95, 0.95), Color(0.8, 0.1, 0.1)],
-	["RAPIDA", Color(1.0, 0.8, 0.1), Color(0.1, 0.1, 0.1)],
-	["SUNRISE COLA", Color(0.9, 0.45, 0.1), Color(1, 1, 1)],
-	["ORBITAL SPARK", Color(0.1, 0.5, 0.3), Color(1, 1, 1)],
+	["VELOX OIL", Color(0.62, 0.12, 0.11), Color(0.85, 0.85, 0.82)],
+	["KESTREL TYRES", Color(0.08, 0.08, 0.1), Color(0.78, 0.65, 0.15)],
+	["NOVA FUEL", Color(0.12, 0.22, 0.45), Color(0.85, 0.85, 0.82)],
+	["ZENITH BRAKES", Color(0.8, 0.8, 0.78), Color(0.55, 0.12, 0.1)],
+	["RAPIDA", Color(0.75, 0.6, 0.15), Color(0.1, 0.1, 0.1)],
+	["SUNRISE COLA", Color(0.66, 0.35, 0.12), Color(0.85, 0.85, 0.82)],
+	["ORBITAL SPARK", Color(0.12, 0.35, 0.24), Color(0.85, 0.85, 0.82)],
 ]
 
 
@@ -233,14 +233,14 @@ func _build_surfaces() -> void:
 	var shoulders := _Builder.new()
 	var walls := _Builder.new()
 	var embank := _Builder.new()
-	var line_white := Color(0.92, 0.92, 0.92)
+	var line_white := Color(0.78, 0.78, 0.76)
 	for i in n:
 		var j := (i + 1) % n
 		road.quad(_point(i, -road_half), _point(j, -road_half), _point(j, road_half), _point(i, road_half), d.road_color, ups[i])
 		# Edge lines
 		road.quad(_point(i, -road_half, 0.005), _point(j, -road_half, 0.005), _point(j, -road_half + 0.25, 0.005), _point(i, -road_half + 0.25, 0.005), line_white, ups[i])
 		road.quad(_point(i, road_half - 0.25, 0.005), _point(j, road_half - 0.25, 0.005), _point(j, road_half, 0.005), _point(i, road_half, 0.005), line_white, ups[i])
-		var kc := Color(0.85, 0.1, 0.1) if (i / 2) % 2 == 0 else Color(0.95, 0.95, 0.95)
+		var kc := Color(0.6, 0.15, 0.13) if (i / 2) % 2 == 0 else Color(0.78, 0.78, 0.76)
 		kerbs.quad(_point(i, -kerb_out, 0.01), _point(j, -kerb_out, 0.01), _point(j, -road_half, 0.01), _point(i, -road_half, 0.01), kc, ups[i])
 		kerbs.quad(_point(i, road_half, 0.01), _point(j, road_half, 0.01), _point(j, kerb_out, 0.01), _point(i, kerb_out, 0.01), kc, ups[i])
 		if d.shoulder_width > 0.0:
@@ -418,8 +418,10 @@ func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Arra
 	var pine := _rng.randf() < 0.6
 	var h := _rng.randf_range(9.0, 16.0) if pine else _rng.randf_range(7.0, 12.0)
 	var xf := Transform3D(Basis.from_scale(Vector3(h * 0.5, h * 0.5, 1.0)), p)
-	var shade := _rng.randf_range(0.8, 1.1)
-	var tint := Color(shade * _rng.randf_range(0.95, 1.05), shade, shade * _rng.randf_range(0.9, 1.0))
+	# Darker trees with a spread of shades, from blue-black pines to dull olive, as on 90s circuits.
+	var shade := _rng.randf_range(0.48, 0.85)
+	var warm := _rng.randf_range(-0.08, 0.1)
+	var tint := Color(shade * (0.95 + warm), shade, shade * (0.95 - warm))
 	if pine:
 		pines.append(xf)
 		pt.append(tint)
@@ -470,7 +472,7 @@ func _build_desert() -> void:
 				p.y = 0.0
 				if _too_close(p, outer + 3.0):
 					continue
-				var shade := _rng.randf_range(0.85, 1.1)
+				var shade := _rng.randf_range(0.62, 0.92)
 				if _rng.randf() < 0.22:
 					var h := _rng.randf_range(3.0, 6.0)
 					cacti.append(Transform3D(Basis.from_scale(Vector3(h * 0.5, h * 0.5, 1.0)), p))

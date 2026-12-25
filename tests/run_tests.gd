@@ -31,6 +31,7 @@ func _run() -> void:
 	_begin("arcade accelerates harder than realistic"); await _test_arcade_faster(); _end()
 	_begin("arcade drift lasts while the button is held and ends on release"); await _test_arcade_drift(); _end()
 	_begin("automatic gearbox shifts down while drifting"); await _test_drift_downshift(); _end()
+	_begin("quick drift taps and direction switches never count as a crash"); await _test_drift_taps(); _end()
 	_begin("big crashes throw the car (both modes)"); await _test_crash_launch(); _end()
 	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
 	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
@@ -295,6 +296,26 @@ func _test_drift_downshift() -> void:
 	_check(top_gear >= 3, "reached a high gear first")
 	_check(v.gear < top_gear, "automatic gearbox shifted down during the drift")
 	_check(v.gear <= 3 or speed > 120.0, "gear suits the speed")
+
+
+func _test_drift_taps() -> void:
+	for steer in [0.6, 1.0]:
+		for hold in [8, 30, 45, 70]:
+			var v := _spawn(Vehicle.Mode.ARCADE)
+			await _steps(TICK)
+			await _drive(v, 4.0, 1.0)
+			var base_y := v.global_position.y
+			var rise := 0.0
+			for s in [[1.0, hold, steer], [0.0, 6, steer], [1.0, hold, -steer], [0.0, 2 * TICK, 0.0]]:
+				v.handbrake_input = s[0]
+				v.steer_input = s[2]
+				for i in s[1]:
+					await physics_frame
+					rise = maxf(rise, v.global_position.y - base_y)
+			_check(v.crashes == 0 and rise < 0.05, "steer %.1f, %d-tick taps: no crash launch (crashes %d, rise %.2f m)" % [steer, hold, v.crashes, rise])
+			_world.queue_free()
+			_world = null
+			await _steps(1)
 
 
 func _test_crash_launch() -> void:

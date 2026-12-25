@@ -4,6 +4,27 @@ _Last updated: 2026-12-25_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-25 — Third play-test: drift-tap jump fixed, darker look, faster game
+
+### Fixed
+- **Double-tapping the drift button no longer makes the car jump** (director report). The drift's sharp change of direction was being mistaken for hitting a wall, which triggered the crash launch. A new test checks quick taps and direction switches.
+
+### Changed
+- **Darker, more muted look** (director request, D-025):
+  - a colour grade over the whole picture (less saturation, slightly darker, more contrast);
+  - darker asphalt, olive grass, muted red/white kerbs, greyer walls and sponsor boards;
+  - hazier air on Hillcrest, dustier light in the Canyon;
+  - darker trees with a wider spread of shades.
+- **The game runs much faster** (director: "starting to get a bit slow"): a full 8-car race went from about 150 to about 430 frames per second on the dev machine. The trees were not the cause (they were already flat images). The fixes use 90s tricks (D-025):
+  - real-time shadows are replaced by a soft shadow patch under each car;
+  - car sound now plays short looped samples that are pitched and blended, instead of being calculated note by note for every car.
+
+### Requirements
+- New direction from the director: use the same shortcuts old game developers used, both to save resources and to look like the era (D-025).
+
+### Technical
+- 25 automated tests (new: quick drift taps never count as a crash).
+
 ## 2026-12-25 — Director answers: mixed AI fields, calmer drift
 
 ### Changed

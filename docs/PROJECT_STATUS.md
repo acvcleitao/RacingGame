@@ -12,7 +12,7 @@ None fully completed. M0 is Awaiting Validation. M1–M5 need the director's pla
 
 ## Current active task
 
-The director play-tests the calmer Arcade drift and the mixed-car AI fields (D-024, M6-11), plus the items still awaiting validation below.
+The director play-tests the darker look, the faster game and its new car sound and shadows (D-025, M6-12, M6-13), and confirms the drift-tap jump is gone (M6-14).
 
 ## Features already implemented
 
@@ -68,19 +68,22 @@ These are built and covered by automated tests, but **not yet verified by play-t
 - Revised car look and reflections (M6-01, M6-04), CRT filter strength (M6-02), new scenery (M6-03) and car sound (M6-05): director approval.
 - New handling: Realistic turning, hold-to-drift (calmer turn rate, D-024), gearbox, crash launch: director play-test.
 - Wrong-way warning (M6-07), new HUD (M6-08), four cars and car select (M6-09, M6-10), mixed-car AI fields (M6-11): director play-test and approval.
+- Darker palette (M6-12), blob shadows and looped car sound (M6-13): director approval.
 - Gamepad controls: not tested, because there is no controller in the dev environment.
 
 ## Known issues
 
 - AI cars still touch lightly now and then in races (about 4 light contacts per test race), never hard enough to launch a car.
-- Drift and Realistic grip were retuned after the second play-test (lighter drift, more grip); both need another play-test.
+- Buildings, boards and the start gantry no longer cast shadows (real-time shadows off, D-025).
 - Canyon jump landings still give one noticeable jolt.
-- Car sound is synthesised and needs the director's ear (tyre squeal reworked after the "siren" feedback). Music will come from the director (D-022).
-- AI cars use the same car and tuning as the player, so live tuning in F2 changes them too.
+- Car sound is now made of looped samples (D-025) and needs the director's ear; it may sound slightly different from before. Music will come from the director (D-022).
+- Live tuning in F2 changes the shared car data, so AI cars of the same model change too.
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
 
 ## Fixed this session
 
+- Double-tapping the drift button made the car jump (assist speed changes were read as a crash).
+- Game getting slow: real-time shadows and per-sample sound replaced by period tricks (about 150 → 430 fps in an 8-car race).
 - Tyre squeal sounding like a siren.
 - Automatic gearbox not shifting down while drifting.
 - AI could drift back into a car it was overtaking.
@@ -102,4 +105,4 @@ See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 ## Last documentation update
 
-2026-12-25: director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-25: third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

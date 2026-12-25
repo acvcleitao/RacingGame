@@ -43,3 +43,7 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var ambient_energy: float = 0.8
 @export var fog_color: Color = Color(0.82, 0.86, 0.9)
 @export var fog_density: float = 0.0012
+## Colour grade over the whole picture: GT-style muted, serious colours.
+@export var grade_saturation: float = 0.7
+@export var grade_brightness: float = 0.92
+@export var grade_contrast: float = 1.1

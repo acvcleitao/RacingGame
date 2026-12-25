@@ -1,6 +1,6 @@
 # Project Overview
 
-_Last updated: 2026-12-24 (scope additions)_
+_Last updated: 2026-12-25 (visual direction: D-025)_
 
 ## Game concept and vision
 
@@ -29,7 +29,7 @@ Proposed (not yet confirmed): 5. *Easy to pick up, satisfying to master* — Arc
 
 ## Visual direction
 
-Confirmed: low-poly 3D, retro racing influence, cohesive identity.
+Confirmed: low-poly 3D, retro racing influence, cohesive identity; period techniques (flat images, blob shadows, looped samples) and a darker, muted Gran Turismo-like palette (D-025).
 Confirmed — future: textured low-poly cars in the spirit of PS1-era Gran Turismo. Open: exact fidelity target (e.g. faithful PS1-era look vs modern clean low-poly), colour palette, UI style. See [GAME_DESIGN.md § Audio and visual direction](GAME_DESIGN.md#8-audio-and-visual-direction).
 
 ## Game modes

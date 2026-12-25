@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-25 (D-013 – D-024)_
+_Last updated: 2026-12-25 (D-013 – D-025)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -200,6 +200,18 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Alternatives:** a performance rating to match AI cars to the player's car (not needed while all four cars are close in pace; revisit when faster or slower cars are added).
 - **Consequences:** test drift turns 184° in 2.5 s (was 237°). The race test now runs a mixed field. AI difficulty no longer fully explains race order, because car choice adds about ±1 s per lap.
 
+
+## D-025 — Period techniques and a darker, muted palette
+- **Date:** 2026-12-25 · **Decided by:** Director (direction: "use the same kinds of shortcuts and tricks old game devs used to save resources", "darker colours, more shades, the monochromatic and serious feel of Gran Turismo"); techniques chosen by Claude
+- **Decision:**
+  - **period techniques are a design goal**, not only an optimisation: where a 90s console game would fake something with a flat image or a cheap trick, this game does the same;
+  - real-time shadow maps are off; each car gets a soft "blob" shadow patch on the ground;
+  - car sound uses short looped samples (synthesised once per engine type when a race loads) that are pitched and cross-faded, instead of being generated sample by sample while driving;
+  - a per-track colour grade (less saturation, slightly darker, more contrast) plus darker asphalt, olive grass, muted kerbs, walls and sponsor boards, hazier air and darker, more varied tree shades.
+- **Reasoning:** play-test found the game too bright and colourful and getting slower. Measurement showed the slowdown came from real-time shadows and per-sample sound synthesis, not the trees (already flat sprites, D-020). A full 8-car race went from about 150 to about 430 frames per second on the dev machine.
+- **Alternatives:** keep real shadows at lower quality (still costly, and not period-correct); recorded audio files (licensing, D-OPEN-12).
+- **Consequences:** buildings and boards no longer cast shadows. The engine sound changed character slightly and needs the director's ear. Partly resolves D-OPEN-08: the direction is period-faithful techniques; specific effects such as low-resolution rendering, texture wobble and dithering are still open. Further candidate tricks are listed as Proposals in GAME_DESIGN §8.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -213,7 +225,7 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-05 | ~~Progression~~ — partly resolved by D-009 (currency, shop, missions, story). Still open: upgrades/tuning parts? licence tests? shared or separate progress per mode? | Defines M7–M10 | Shared progress, one currency |
 | D-OPEN-06 | Content targets (number of cars, tracks, missions, story races) | Scope, schedule | None |
 | D-OPEN-07 | ~~Track authoring approach~~ | — | Resolved by D-011 |
-| D-OPEN-08 | Visual fidelity — partly resolved by D-009 (textured low-poly cars, PS1-GT spirit) and D-017 (subtle CRT filter, on by default). Still open: faithful PS1 rendering effects (low resolution, texture wobble, dithering) vs modern lighting? | Shaders, post-processing | Textured low-poly with optional retro filter |
+| D-OPEN-08 | Visual fidelity — partly resolved by D-009 (textured low-poly cars, PS1-GT spirit), D-017 (subtle CRT filter, on by default) and D-025 (period techniques, muted palette). Still open: faithful PS1 rendering effects (low resolution, texture wobble, dithering) vs modern lighting? | Shaders, post-processing | Textured low-poly with optional retro filter |
 | D-OPEN-09 | Multiplayer (split-screen, online, none)? | Architecture impact if added late | None (not planned) |
 | D-OPEN-10 | ~~Damage model~~ | — | Resolved by D-009 (HP, detachable parts, handling penalty) |
 | D-OPEN-11 | Arcade extras: boost/nitro, car combat, AI rubber-banding? | Arcade identity | None |

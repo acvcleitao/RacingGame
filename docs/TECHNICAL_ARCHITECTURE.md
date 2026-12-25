@@ -7,7 +7,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-|---|---|---|
+_Last updated: 2026-12-25 (looped-sample audio, blob shadows, colour grade, assist-safe crash detection)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -59,7 +59,7 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Tuning panel | Live sliders for all handling values (F2); save to car file, revert, copy values | Implemented |
 | World / test area | Procedurally built test ground with road loop, cones, ramps | Implemented |
 | Track system | Spline-built tracks from data; surfaces; banking; barriers (D-011); textured surfaces (world-projected), sprite scenery in MultiMesh batches (camera-facing billboard shader), catch fences, sponsor boards, start gantry (D-020) | Implemented |
-| Environment look | `EnvironmentBuilder`: per-track panorama sky, sun, fog, ambient from track data; hands the panorama to the car shader as its reflection map (D-020) | Implemented |
+| Environment look | `EnvironmentBuilder`: per-track panorama sky, sun (no shadow maps), fog, ambient and colour grade (saturation/brightness/contrast) from track data; hands the panorama to the car shader as its reflection map (D-020, D-025). Cars draw a blob shadow quad laid on the plane under their wheels (D-025) | Implemented |
 | Lap timer | Time trial with checkpoints and track limits; wrong-way detection (moving and facing against the track tangent for 2 s) | Implemented |
 | Menu | Two columns: track, mode, event and race options; car select (`GameSettings.CARS`) with `CarPreview` showroom (SubViewport with its own world, the real Vehicle on a turntable) | Implemented (prototype) |
 | Race manager | Grid, countdown, laps, live positions, finishing order, results (D-016) | Implemented (awaiting play-test) |
@@ -69,7 +69,7 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Progression (save, currency, garage, shop, missions, story) | See ROADMAP M7–M10 | Confirmed — future |
 | Damage | HP, visual wear, detachable parts, handling penalty | Confirmed — future (M11) |
 | Environment | Time of day, weather, hazards | Confirmed — future (M13) |
-| Audio | `CarAudio` per car: AudioStreamGenerator synthesis of engine (rpm/throttle), tyre squeal, wind; synthesised impact WAV; 3D positional (D-021). Music: planned, tracks from the director (D-022) | Implemented (sound effects) |
+| Audio | `CarAudio` per car: looped samples synthesised once per engine type at race load (engine low/high rpm × off/on throttle, pitched by rpm and cross-faded; tyre squeal; wind) plus an impact WAV; 3D positional (D-021, D-025). Music: planned, tracks from the director (D-022) | Implemented (sound effects) |
 | Front-end | Menus, settings, save data | Planned (M6–M7) |
 
 Principle: systems talk through small, clear interfaces (e.g. the vehicle exposes *controls in* — throttle, brake, steer, handbrake, shift — and *telemetry out*). The player and AI drive cars through the same controls interface.
@@ -85,7 +85,7 @@ The car is a single rigid body (the chassis). Four *wheel* components each cast 
 3. **Drivetrain** — engine torque curve by RPM, gearbox (ratios, final drive, automatic or manual shifting), drive layout (FF / FR / MR / 4WD), brakes with front/rear bias, handbrake on the rear wheels.
 4. **Aerodynamics** — drag, rolling resistance, optional downforce.
 
-Crash launch (D-019): the vehicle watches its horizontal velocity change over ~25 ms; above `crash_threshold` (car data) it adds upward speed, a tumble and a random spin scaled by the excess and the per-mode `crash_launch`, and sets `crash_timer`, during which upright assists are skipped. Automatic downshifts are judged on road speed, not engine rpm (D-018).
+Crash launch (D-019): the vehicle watches its horizontal velocity change over ~25 ms; above `crash_threshold` (car data) it adds upward speed, a tumble and a random spin scaled by the excess and the per-mode `crash_launch`, and sets `crash_timer`, during which upright assists are skipped. Automatic downshifts are judged on road speed, not engine rpm (D-018). Driving assists that change the velocity directly (drift arc, release slingshot, boost, landing assist) go through `Vehicle.set_assist_velocity()`, which shifts the detector's history by the same amount so an assist never reads as an impact (fix 2026-12-25: quick drift taps launched the car).
 
 Stability measures (D-010): grip-limited steering lock, engine force split evenly per axle with axle-level traction control, ABS with rear brake limiting, load-dependent tyre cornering stiffness, mild-understeer Realistic set-up. Arcade adds stability assist, drift control by target angle (D-008), landing assist and air control that lines the car up with the ground.
 
@@ -145,7 +145,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 **Status: Implemented (runner + first tests).**
 
-- **Automated headless tests** (`tests/run_tests.gd`, 24 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars in a mixed field, the wrong-way warning, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
+- **Automated headless tests** (`tests/run_tests.gd`, 25 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, quick drift taps never triggering a crash launch, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars in a mixed field, the wrong-way warning, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
   `godot --headless --path . -s tests/run_tests.gd`
 - **Director play-testing** is required for anything about *feel*. Automated tests prove the car works; only the director can confirm it feels right. Features stay "Implemented" until play-tested and approved.
 - **Telemetry overlay** (F1 in game) shows tyre loads and slip so feel issues can be described and diagnosed.

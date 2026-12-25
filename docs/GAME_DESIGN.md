@@ -1,7 +1,7 @@
 # Game Design Document
 
 _Last updated: 2026-12-25 (wrong-way warning, new HUD, car roster and car select)_
-
+_Last updated: 2026-12-25 (period techniques and darker palette D-025; drift tap fix)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -163,6 +163,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Low-poly 3D graphics.
 - Retro racing influence.
 - Cohesive visual identity across the game.
+- **Period techniques (Confirmed, director 2026-12-25, D-025):** use the same shortcuts 90s console developers used — flat images instead of models where possible, blob shadows instead of real shadows, looped sound samples — both to save resources and because it makes the game look and sound like it came from that era. Implemented: sprite trees and shrubs, painted panorama skies, blob car shadows, looped engine/tyre/wind samples.
+- **Palette (Confirmed, director 2026-12-25, D-025):** darker colours with more shades, closer to Gran Turismo's muted, serious look. Implemented: per-track colour grade, darker asphalt, olive grass, muted kerbs and boards, hazier air, darker and more varied trees. Awaiting director approval.
 
 **Confirmed — future**
 - **Better car models:** not necessarily more polygons, but **textured** low-poly models in the spirit of PS1-era Gran Turismo cars (painted texture maps for details such as lights, grilles, windows, decals).
@@ -172,7 +174,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **CRT filter (Implemented, D-017):** subtle scanlines, aperture mask, slight curvature and vignette over the whole game; on by default, can be turned off in the main menu (saved).
 - **Gran Turismo-like scenery (Implemented, D-020):** director request with PS1 reference screenshots. Flat painted sprite trees that turn to face the player (dense forest walls along the circuit), textured grass, asphalt, gravel, sand and concrete, chain-link catch fences, fictional sponsor boards, a lattice start gantry with a START banner, textured mesas, shrubs and cacti in the desert, and 360° painted skies with distant hills or mesas and clouds.
 - **Semi-realistic car reflections (Implemented, D-020):** the paint reflects the track's own sky, hills and tree line (blurred on paint, sharper on glass and chrome), replacing the single bright band.
-- **Car sound (Implemented, D-021):** synthesised engine note following rpm and throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is composed by the director (D-022).
+- **Car sound (Implemented, D-021, D-025):** synthesised engine loops pitched with rpm and cross-faded by throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is composed by the director (D-022).
 
 **Proposed**
 - Visual reference point: late-1990s console racers, with a choice between
@@ -180,6 +182,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
   (b) a *modern low-poly* look — clean flat-shaded models, modern lighting, retro colour and UI.
   (A hybrid with an optional "retro filter" is also possible.)
 - Fictional car designs evoking 90s cars (avoids licensing).
+- **More period tricks (Proposal, Claude, D-025):** tree lines drawn as long painted strips instead of single sprites; mesas and distant buildings as flat cut-outs; fog that hides scenery pop-in; lighting painted into textures and vertex colours; fewer sprites far from the road.
 - Music: composed by the director (D-022, 2026-12-25); the game will integrate the tracks once provided.
 
 ## Superseded requirements
