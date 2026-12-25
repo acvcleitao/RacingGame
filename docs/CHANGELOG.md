@@ -4,6 +4,15 @@ _Last updated: 2026-12-25_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-25 — Brighter driving-line warning, settings and volume
+
+### Changed
+- **Driving line red is vivid and glows** (director feedback): pure, bright red that gets brighter the harder you would need to brake.
+
+### Added
+- **Settings:** master, effects and music volume sliders, plus the driving line and CRT filter switches. They are in the main menu (new Settings button, replacing the two separate switches) and in the pause menu, and are saved.
+- **Gamepad Start** opens the pause menu (on the results screen it still means "race again").
+
 ## 2026-12-25 — Smooth sky, pause menu, pit building and sponsor bridge
 
 ### Changed

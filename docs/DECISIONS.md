@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-25 (D-013 – D-026)_
+_Last updated: 2026-12-25 (D-013 – D-027)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -225,6 +225,17 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Reasoning:** the director's direction (D-025) to use period techniques and flat images for depth, matched to the GT reference. Everything is drawn in a few batches: an 8-car race still runs above 500 frames per second on the dev machine.
 - **Alternatives:** a detailed painted sky (rejected by the director); individual 3D spectators (costly and not period-correct).
 - **Consequences:** two new automated tests (driving line colours, tyre marks), 27 in total. New painted textures (tree_wall, crowd, truss) come from the environment texture tool. Future tracks must be very varied (GAME_DESIGN §6).
+
+
+## D-027 — Settings screen and audio buses; brighter driving-line warning
+- **Date:** 2026-12-25 · **Decided by:** Claude (settings, as planned M6 front-end polish); Director (driving-line red "a lot brighter and colourful, brighter the more you need to brake")
+- **Decision:**
+  - sound is split into an **Effects** bus (engines, tyres, impacts, wrong-way beep) and a **Music** bus (for the director's tracks), both under Master; master/effects/music volumes are saved settings;
+  - one settings panel (volumes, driving line, CRT filter) is shared by the main menu (new Settings button) and the pause menu; the gamepad Start button opens the pause menu (except on the results screen, where it still means "race again");
+  - the driving line's red is pure and vivid and glows brighter the harder the car would need to brake (glow from 97% up to 160% of the allowed speed); it ignores haze and compensates the scene's colour grade.
+- **Reasoning:** music integration (M6-06) needs its own volume; one shared panel avoids two diverging option screens.
+- **Alternatives:** separate option screens per menu; a volume per car sound.
+- **Consequences:** the default master volume is 80%. Controls rebinding is not yet in the settings.
 
 ## Open decisions
 

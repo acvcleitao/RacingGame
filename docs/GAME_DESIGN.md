@@ -34,7 +34,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 
 **Proposed**
 - Driving assists as options (traction control, ABS, braking line) — off by default or selectable.
-- **Driving line (Confirmed, director 2026-12-25, D-026; Implemented):** a dashed guide line along the racing line, blue by default; where the car is too fast to make the corner it turns red, blending blue → red by how much too fast, and back to blue as the car slows. On/off in the menu, on by default (saved).
+- **Driving line (Confirmed, director 2026-12-25, D-026; Implemented):** a dashed guide line along the racing line, blue by default; where the car is too fast to make the corner it turns red, blending blue → red by how much too fast, the red glowing brighter and more vivid the harder you would need to brake (director, D-027), and back to blue as the car slows. On/off in the menu, on by default (saved).
 - Manual/automatic gearbox choice.
 - Car differences that matter: drivetrain (FF / FR / MR / 4WD), power, weight, tyres.
 - Structured events: championships, licence-style tests (GT1 inspiration, own design).
@@ -163,7 +163,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Main menu → mode select (Realistic / Arcade) → car select → track select → race.
 - Clear visual distinction between the two modes in the UI (colour, typography).
 - HUD: speed, gear, RPM, position, lap, lap times; arcade adds boost/drift score. **Implemented (2026-12-25):** retro rev-counter dial (red zone, needle, digital speed and gear inside; gear flashes red near the limiter) and a track map with every car as a dot; position, lap and times on the left.
-- Full controller support; rebindable controls. **Pause menu Implemented (2026-12-25):** Esc pauses the game; Resume, Restart, Driving line on/off, CRT filter on/off, Quit to menu (gamepad button not yet assigned).
+- Full controller support; rebindable controls (not yet). **Pause menu Implemented (2026-12-25):** Esc or gamepad Start pauses the game; Resume, Restart, the settings panel, Quit to menu. **Settings Implemented (D-027):** master, effects and music volume, driving line, CRT filter — the same panel in the main menu (Settings button) and the pause menu, saved between sessions.
 
 ## 8. Audio and visual direction
 
