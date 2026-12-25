@@ -34,6 +34,7 @@ var _laps: Label
 var _message: Label
 var _countdown: Label
 var _results: Label
+var _wrong_way: WrongWayIndicator
 var _flash_text: String = ""
 var _flash_time: float = 0.0
 var _go_time: float = 0.0
@@ -77,6 +78,8 @@ func _ready() -> void:
 	mono.font_names = PackedStringArray(["Consolas", "DejaVu Sans Mono", "Liberation Mono", "monospace"])
 	_results.add_theme_font_override("font", mono)
 	_results.visible = false
+	_wrong_way = WrongWayIndicator.new()
+	add_child(_wrong_way)
 
 
 ## Shows a short message in the middle of the screen.
@@ -122,6 +125,14 @@ func _process(delta: float) -> void:
 		var charge := clampf((ah.drift_time - 0.6) / 1.9, 0.0, 1.0)
 		_drift.text = "DRIFT" + "!".repeat(1 + int(charge * 2.0))
 		_drift.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1).lerp(Color(1.0, 0.35, 0.1), charge))
+	var timer := race.player.timer if race and race.player else lap_timer
+	var wrong := timer != null and timer.wrong_way
+	if race and (race.state != RaceManager.State.RACING or (race.player and race.player.finished)):
+		wrong = false
+	_wrong_way.active = wrong
+	if wrong:
+		_wrong_way.side = timer.wrong_way_side
+	_drift.visible = not wrong
 	if race:
 		_update_race(delta)
 	else:

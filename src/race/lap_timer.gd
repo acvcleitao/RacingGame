@@ -25,6 +25,13 @@ var message_time: float = 0.0
 ## checkpoints rather than completing a lap.
 var awaiting_start_cross: bool = false
 
+## Wrong-way detection: true after the car has driven against the track direction for
+## WRONG_WAY_DELAY seconds; wrong_way_side says which way to turn (-1 left, +1 right).
+const WRONG_WAY_DELAY := 2.0
+var wrong_way: bool = false
+var wrong_way_side: float = 1.0
+var _wrong_time: float = 0.0
+var _right_time: float = 0.0
 var _prev_index: int = -1
 
 
@@ -60,7 +67,25 @@ func _physics_process(delta: float) -> void:
 		if all_off:
 			lap_valid = false
 			_say("Lap invalid: track limits")
+	_update_wrong_way(idx, delta)
 	_prev_index = idx
+
+
+func _update_wrong_way(idx: int, delta: float) -> void:
+	var tangent := track.tangents[idx]
+	var heading := -vehicle.global_transform.basis.z
+	var along := vehicle.linear_velocity.dot(tangent)
+	var facing := heading.dot(tangent)
+	if along < -2.0 and facing < -0.3:
+		_wrong_time += delta
+		_right_time = 0.0
+	else:
+		_right_time += delta
+		if _right_time > 0.4:
+			_wrong_time = 0.0
+	wrong_way = _wrong_time > WRONG_WAY_DELAY
+	if wrong_way:
+		wrong_way_side = 1.0 if heading.cross(tangent).dot(track.ups[idx]) < 0.0 else -1.0
 
 
 ## Starts timing at the green light for a car on the starting grid.
@@ -81,6 +106,8 @@ func race_distance() -> float:
 
 func reset_progress() -> void:
 	_prev_index = -1
+	_wrong_time = 0.0
+	wrong_way = false
 	track_index = track.nearest_index(vehicle.global_position)
 
 

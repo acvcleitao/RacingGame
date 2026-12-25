@@ -38,6 +38,7 @@ func _run() -> void:
 	_begin("tracks build; banking raises the outside of corners"); await _test_track_build(); _end()
 	_begin("grass slows the car (realistic)"); await _test_grass_slower(); _end()
 	_begin("lap timer counts laps and rejects shortcuts"); await _test_lap_timer(); _end()
+	_begin("wrong-way warning after driving against the track direction"); await _test_wrong_way(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
@@ -477,6 +478,39 @@ func _test_lap_timer() -> void:
 		await physics_frame
 	_check(completed.size() == 1, "shortcut lap not counted")
 	_check(rejected.size() == 1, "shortcut reported as missed checkpoint")
+
+
+func _test_wrong_way() -> void:
+	var tr := _make_track(TRACK_PATHS[0])
+	var results := {}
+	for backwards in [true, false]:
+		var v := Vehicle.new()
+		v.spec = load(CAR)
+		var xf := tr.spawn_transform
+		if backwards:
+			xf.basis = xf.basis.rotated(xf.basis.y, PI)
+		v.transform = xf
+		_world.add_child(v)
+		var lt := LapTimer.new()
+		lt.track = tr
+		lt.vehicle = v
+		_world.add_child(lt)
+		await _steps(30)
+		v.throttle_input = 0.6
+		var early := false
+		for i in int(1.5 * TICK):
+			await physics_frame
+			early = early or lt.wrong_way
+		await _drive(v, 2.0, 0.6)
+		results[backwards] = lt.wrong_way
+		if backwards:
+			_check(not early, "no warning in the first 1.5 s")
+		lt.queue_free()
+		v.queue_free()
+		await physics_frame
+	print("    driving backwards: warning %s · driving forwards: warning %s" % [results[true], results[false]])
+	_check(results[true], "warning shown after driving the wrong way")
+	_check(not results[false], "no warning when driving the right way")
 
 
 func _test_auto_laps() -> void:
