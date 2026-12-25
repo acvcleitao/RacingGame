@@ -3,11 +3,12 @@ extends Node3D
 ## Realistic-mode driving guide: a dashed line painted along the racing line. Each dash compares the
 ## car's current speed with the highest speed at which it could still brake in time for that point
 ## (corner limits plus a braking pass, like the AI's speed plan). Dashes are blue where the car's
-## speed is fine and blend to red where it is too fast, turning back to blue as the car slows.
+## speed is fine and blend to red where it is too fast, glowing brighter the harder the car would
+## need to brake, and turn back to blue as the car slows.
 ## Shown only in Realistic mode and only when the option is on (GameSettings.driving_line).
 
 const DASH_LENGTH := 1.8
-const DASH_WIDTH := 0.32
+const DASH_WIDTH := 0.42
 ## Every n-th track sample gets a dash (samples are Track.SPACING apart).
 const DASH_EVERY := 2
 ## Planning assumptions for the player's car: share of the grip limit and braking deceleration.
@@ -17,13 +18,18 @@ const BRAKE_DECEL := 6.5
 const WARN_FROM := 0.97
 const WARN_FULL := 1.15
 const BLUE := Color(0.0, 0.25, 1.0)
-const RED := Color(1.0, 0.12, 0.08)
+const RED := Color(1.0, 0.04, 0.02)
+## Speed ratio where the red reaches full glow (the dash brightens from WARN_FROM up to here).
+const WARN_HOT := 1.6
+
 
 var track: Track
 var vehicle: Vehicle
 
 ## Current colour of every dash (also read by the tests).
 var colors: PackedColorArray = PackedColorArray()
+## Current glow of every dash, 0..1 (how hard the car would need to brake).
+var glow: PackedFloat32Array = PackedFloat32Array()
 var _mm: MultiMesh
 var _dash_index: PackedInt32Array = PackedInt32Array()
 var _allowed: PackedFloat32Array = PackedFloat32Array()
@@ -35,21 +41,19 @@ func _ready() -> void:
 	var n := track.sample_count()
 	var quad := PlaneMesh.new()
 	quad.size = Vector2(DASH_WIDTH, DASH_LENGTH)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.vertex_color_use_as_albedo = true
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.disable_receive_shadows = true
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://src/race/driving_line.gdshader")
 	quad.material = mat
 	_mm = MultiMesh.new()
 	_mm.transform_format = MultiMesh.TRANSFORM_3D
 	_mm.use_colors = true
+	_mm.use_custom_data = true
 	_mm.mesh = quad
 	for i in range(0, n, DASH_EVERY):
 		_dash_index.append(i)
 	_mm.instance_count = _dash_index.size()
 	colors.resize(_dash_index.size())
+	glow.resize(_dash_index.size())
 	for d in _dash_index.size():
 		var i := _dash_index[d]
 		var up := track.ups[i]
@@ -79,11 +83,15 @@ func _process(_delta: float) -> void:
 	var speed := vehicle.linear_velocity.length()
 	for d in _dash_index.size():
 		var allowed := _allowed[_dash_index[d]]
-		var k := clampf((speed / allowed - WARN_FROM) / (WARN_FULL - WARN_FROM), 0.0, 1.0)
+		var ratio := speed / allowed
+		var k := clampf((ratio - WARN_FROM) / (WARN_FULL - WARN_FROM), 0.0, 1.0)
+		var hot := clampf((ratio - WARN_FROM) / (WARN_HOT - WARN_FROM), 0.0, 1.0)
 		var c := BLUE.lerp(RED, k)
-		c.a = 0.95
+		c.a = 1.0
 		colors[d] = c
 		_mm.set_instance_color(d, c)
+		_mm.set_instance_custom_data(d, Color(hot, 0.0, 0.0, 0.0))
+		glow[d] = hot
 
 
 ## Highest speed at each sample from which the car can still slow down for every corner ahead.

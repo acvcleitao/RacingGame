@@ -648,6 +648,7 @@ func _test_driving_line() -> void:
 	_world.add_child(dl)
 	await _steps(2)
 	var counts := []
+	var glows := []
 	for kmh in [40.0, 200.0]:
 		v.linear_velocity = -v.global_transform.basis.z * kmh / 3.6
 		_check(absf(v.linear_velocity.length() * 3.6 - kmh) < 1.0, "test speed applied")
@@ -658,9 +659,11 @@ func _test_driving_line() -> void:
 			if c.r > 0.6:
 				red += 1
 		counts.append(red)
+		glows.append(Array(dl.glow).max())
 	var total := dl.colors.size()
 	print("    %d dashes; red at 40 km/h: %d, at 200 km/h: %d" % [total, counts[0], counts[1]])
 	_check(counts[0] == 0, "all blue at 40 km/h")
+	_check(glows[0] == 0.0 and glows[1] > 0.5, "red glows brighter the harder the car must brake (max glow %.2f)" % glows[1])
 	_check(counts[1] > 10 and counts[1] < total, "red before corners at 200 km/h, blue on straights")
 	v.mode = Vehicle.Mode.ARCADE
 	dl._process(0.0)
