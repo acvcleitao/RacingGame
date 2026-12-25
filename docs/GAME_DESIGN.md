@@ -144,6 +144,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - New courses must be very varied: by the beach, in the mountains, through caverns, over bridges and through tunnels, along abandoned railway lines, through old towns, and Tokyo-like city streets full of neon signs, among others.
 
 **Implemented (2026-12-25, D-026, awaiting director approval)**
+- Circuit landmarks: a pit building with a painted garage front along the main straight and a sponsor bridge across the track (both tracks).
 - Track detail in the spirit of the director's GT track-viewer reference: rubber marks painted on the asphalt (racing groove, braking streaks, sliding arcs); lasting tyre marks laid by every car when braking hard, sliding or drifting; kerbs that rise to the outside; gently bumpy grass beside the track and low-poly hills beyond; grandstands full of spectators on steel lattice; layered painted forest walls.
 
 **Implemented (prototype, awaiting play-test)**
@@ -162,7 +163,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Main menu → mode select (Realistic / Arcade) → car select → track select → race.
 - Clear visual distinction between the two modes in the UI (colour, typography).
 - HUD: speed, gear, RPM, position, lap, lap times; arcade adds boost/drift score. **Implemented (2026-12-25):** retro rev-counter dial (red zone, needle, digital speed and gear inside; gear flashes red near the limiter) and a track map with every car as a dot; position, lap and times on the left.
-- Full controller support; rebindable controls; pause menu with restart.
+- Full controller support; rebindable controls. **Pause menu Implemented (2026-12-25):** Esc pauses the game; Resume, Restart, Driving line on/off, CRT filter on/off, Quit to menu (gamepad button not yet assigned).
 
 ## 8. Audio and visual direction
 
@@ -172,7 +173,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Cohesive visual identity across the game.
 - **Period techniques (Confirmed, director 2026-12-25, D-025):** use the same shortcuts 90s console developers used — flat images instead of models where possible, blob shadows instead of real shadows, looped sound samples — both to save resources and because it makes the game look and sound like it came from that era. Implemented: sprite trees and shrubs, painted panorama skies, blob car shadows, looped engine/tyre/wind samples.
 - **Palette (Confirmed, director 2026-12-25, D-025):** darker colours with more shades, closer to Gran Turismo's muted, serious look. Implemented: per-track colour grade, darker asphalt, olive grass, muted kerbs and boards, hazier air, darker and more varied trees. Awaiting director approval.
-- **Sky (Confirmed, director 2026-12-25, D-026; Implemented):** low quality on purpose: a coarse blue-to-white gradient from the top of the sky to the horizon, with a few low-poly clouds.
+- **Sky (Confirmed, director 2026-12-25, D-026; Implemented):** a smooth, linear blue-to-white gradient from the top of the sky to the horizon (no visible steps — director correction), with a few low-poly clouds.
 - **Scan lines (director 2026-12-25):** made clearly visible (CRT filter strength raised).
 - **Painted images for depth (Confirmed, director 2026-12-25, D-026):** scenery should rely on flat images arranged to create the illusion of depth, as in the GT track viewer: forest walls, crowds and similar.
 

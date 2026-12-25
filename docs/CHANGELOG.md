@@ -4,6 +4,18 @@ _Last updated: 2026-12-25_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-25 — Smooth sky, pause menu, pit building and sponsor bridge
+
+### Changed
+- **Sky is a smooth gradient** (director feedback): blue at the top fading evenly to white at the horizon, with no visible bands.
+
+### Added
+- **Pause menu** (Esc): Resume, Restart, Driving line on/off, CRT filter on/off, Quit to menu. The game freezes while it is open (Esc used to go straight back to the main menu).
+- **Pit building** along the main straight with a painted garage front (window band, red stripe, garages with shutters up or down), and a **sponsor bridge** across the track, on both circuits.
+
+### Technical
+- 28 automated tests (new: the pause menu freezes and resumes the game).
+
 ## 2026-12-25 — Director requests: period sky, driving line, tyre marks, relief, grandstands
 
 ### Added
