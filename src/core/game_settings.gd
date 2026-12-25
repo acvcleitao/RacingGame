@@ -42,16 +42,20 @@ static var difficulty: int = 1
 
 const SETTINGS_PATH := "user://settings.cfg"
 static var crt_enabled: bool = true
+## Realistic-mode driving guide line (on by default, D-026).
+static var driving_line: bool = true
 
 
 static func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
 		crt_enabled = cfg.get_value("video", "crt_filter", true)
+		driving_line = cfg.get_value("gameplay", "driving_line", true)
 
 
 static func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)
 	cfg.set_value("video", "crt_filter", crt_enabled)
+	cfg.set_value("gameplay", "driving_line", driving_line)
 	cfg.save(SETTINGS_PATH)

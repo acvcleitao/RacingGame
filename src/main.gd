@@ -42,6 +42,13 @@ func _ready() -> void:
 	add_child(car)
 	_add_audio(car, true)
 
+	if track_node is Track:
+		var guide := DrivingLine.new()
+		guide.name = "DrivingLine"
+		guide.track = track_node
+		guide.vehicle = car
+		add_child(guide)
+
 	if is_race:
 		_setup_race()
 	elif track_node is Track:

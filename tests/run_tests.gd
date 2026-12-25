@@ -40,6 +40,7 @@ func _run() -> void:
 	_begin("grass slows the car (realistic)"); await _test_grass_slower(); _end()
 	_begin("lap timer counts laps and rejects shortcuts"); await _test_lap_timer(); _end()
 	_begin("wrong-way warning after driving against the track direction"); await _test_wrong_way(); _end()
+	_begin("realistic driving line: blue when slow, red where the car is too fast"); await _test_driving_line(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
@@ -605,6 +606,39 @@ func _test_roster() -> void:
 			_world.queue_free()
 			_world = null
 			await _steps(2)
+
+
+func _test_driving_line() -> void:
+	var tr := _make_track(TRACK_PATHS[0])
+	var v := Vehicle.new()
+	v.spec = load(CAR)
+	v.mode = Vehicle.Mode.REALISTIC
+	v.transform = tr.spawn_transform
+
+	_world.add_child(v)
+	var dl := DrivingLine.new()
+	dl.track = tr
+	dl.vehicle = v
+	_world.add_child(dl)
+	await _steps(2)
+	var counts := []
+	for kmh in [40.0, 200.0]:
+		v.linear_velocity = -v.global_transform.basis.z * kmh / 3.6
+		_check(absf(v.linear_velocity.length() * 3.6 - kmh) < 1.0, "test speed applied")
+		dl._process(0.0)
+		var red := 0
+
+		for c in dl.colors:
+			if c.r > 0.6:
+				red += 1
+		counts.append(red)
+	var total := dl.colors.size()
+	print("    %d dashes; red at 40 km/h: %d, at 200 km/h: %d" % [total, counts[0], counts[1]])
+	_check(counts[0] == 0, "all blue at 40 km/h")
+	_check(counts[1] > 10 and counts[1] < total, "red before corners at 200 km/h, blue on straights")
+	v.mode = Vehicle.Mode.ARCADE
+	dl._process(0.0)
+	_check(not dl.visible, "hidden in Arcade mode")
 
 
 func _test_auto_laps() -> void:

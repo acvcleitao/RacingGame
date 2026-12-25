@@ -129,6 +129,17 @@ func _ready() -> void:
 		CrtFilter.set_enabled(on)
 		crt.text = _crt_label(on))
 	bottom.add_child(crt)
+	var guide := Button.new()
+	guide.toggle_mode = true
+	guide.button_pressed = GameSettings.driving_line
+	guide.custom_minimum_size = Vector2(200, 0)
+	guide.text = _guide_label(guide.button_pressed)
+	guide.tooltip_text = "Realistic mode: dashed line showing where to drive, red when you are too fast"
+	guide.toggled.connect(func(on: bool) -> void:
+		GameSettings.driving_line = on
+		GameSettings.save_settings()
+		guide.text = _guide_label(on))
+	bottom.add_child(guide)
 	var quit := Button.new()
 	quit.text = "Quit"
 	quit.custom_minimum_size = Vector2(100, 0)
@@ -158,6 +169,10 @@ func _toggle(text: String) -> Button:
 	b.custom_minimum_size = Vector2(200, 44)
 	b.add_theme_font_size_override("font_size", 18)
 	return b
+
+
+func _guide_label(on: bool) -> String:
+	return "Driving line: On" if on else "Driving line: Off"
 
 
 func _crt_label(on: bool) -> String:
