@@ -25,7 +25,7 @@ godot --headless --fixed-fps 120 --path . -s res://tests/run_tests.gd
 Regenerate the car or environment textures after changing their painter scripts:
 
 ```
-godot --headless --path . -s res://tools/generate_car_texture.gd
+godot --headless --path . -s res://tools/generate_car_texture.gd          # texture atlas for every car in data/cars
 godot --headless --path . -s res://tools/generate_environment_textures.gd   # scenery textures and skies
 ```
 
