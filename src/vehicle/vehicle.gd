@@ -218,6 +218,9 @@ func _physics_process(delta: float) -> void:
 	handling.post_step(self, delta)
 	_update_wheel_visuals(delta)
 	_update_blob_shadow()
+	if SkidMarks.current:
+		for w in wheels:
+			SkidMarks.current.report(w, w.mark if w.grounded else 0.0)
 
 
 ## A big sudden change of horizontal speed (hitting a wall or a car hard) throws the car upwards and
@@ -398,6 +401,13 @@ func _apply_tyre(w: Wheel, delta: float, drive_force: float, com: Vector3, up: V
 	w.sliding = w.spinning or absf(alpha) > peak * 1.5
 	w.long_force = fx
 	w.lat_force = fy
+	var mark := clampf((absf(alpha) / peak - 1.1) / 1.0, 0.0, 1.0)
+	if brake > 0.0 and absf(vx) > 6.0:
+		mark = maxf(mark, clampf((ratio - 0.75) / 0.25, 0.0, 1.0) * 0.8)
+	mark = maxf(mark, w.spin_excess)
+	if handling.is_drifting and not w.is_front:
+		mark = maxf(mark, 0.8)
+	w.mark = mark if (w.surface == Surface.TARMAC or w.surface == Surface.KERB) else 0.0
 
 	var height := (com - w.contact_point).dot(up)
 	var app := w.contact_point + up * height * tuning.roll_reduction

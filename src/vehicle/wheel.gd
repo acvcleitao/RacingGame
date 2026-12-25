@@ -25,6 +25,8 @@ var spin_excess: float = 0.0
 var surface: String = "tarmac"
 var sliding: bool = false
 var spin_angle: float = 0.0
+## How hard the tyre is marking the road this step (0..1), for skid marks.
+var mark: float = 0.0
 var visual: Node3D
 
 

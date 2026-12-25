@@ -48,6 +48,7 @@ func _ready() -> void:
 	_frames()
 	_build_ground()
 	_build_surfaces()
+	_build_rubber()
 	_build_start_line()
 	_build_scenery()
 	for k in definition.checkpoints:
@@ -213,6 +214,91 @@ func _build_ground() -> void:
 
 
 ## Point on the banked cross-section. On the inside of tight corners, offsets are capped so run-off
+
+
+## Rubber laid down by earlier races, painted once onto the asphalt: a darker groove along the
+## racing line, heavy braking streaks before corners and a few sliding arcs at corner exits.
+func _build_rubber() -> void:
+	var line := racing_line()
+	var n := samples.size()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var half_road := definition.road_width * 0.5 - 0.3
+	var noise := FastNoiseLite.new()
+	noise.seed = _rng.randi()
+	noise.frequency = 0.02
+	# Groove: two wheel tracks plus a wide faint band, darker where the noise says so.
+	for band in [[-0.8, 0.55, 0.16], [0.8, 0.55, 0.16], [0.0, 2.6, 0.07]]:
+		for i in n:
+			var j := (i + 1) % n
+			var a0: float = clampf(0.5 + noise.get_noise_1d(i * 3.0 + band[0] * 50.0) * 0.9, 0.0, 1.0) * band[2]
+			var a1: float = clampf(0.5 + noise.get_noise_1d(j * 3.0 + band[0] * 50.0) * 0.9, 0.0, 1.0) * band[2]
+			var o0: float = clampf(line.offsets[i] + band[0], -half_road, half_road)
+			var o1: float = clampf(line.offsets[j] + band[0], -half_road, half_road)
+			_rubber_quad(st, i, j, o0, o1, band[1], a0, a1)
+	# Braking zones: where a grip-limited speed plan has to slow down for the corner ahead.
+	var grip := 1.3 * Vehicle.GRAVITY
+	var plan := PackedFloat32Array()
+	plan.resize(n)
+	for i in n:
+		plan[i] = minf(sqrt(grip / maxf(line.curvature[i], 0.0005)), 90.0)
+	var corner := plan.duplicate()
+	for _round in 2:
+		for k in range(n - 1, -1, -1):
+			plan[k] = minf(plan[k], sqrt(plan[(k + 1) % n] * plan[(k + 1) % n] + 2.0 * 8.0 * line.step[k]))
+	for i in n:
+		var braking := plan[i] < corner[i] - 1.0 and plan[(i + 1) % n] < plan[i]
+		if not braking or _rng.randf() > 0.12:
+			continue
+		var length := _rng.randi_range(4, 14)
+		for s in _rng.randi_range(2, 4):
+			var off := line.offsets[i] + _rng.randf_range(-1.1, 1.1)
+			var alpha := _rng.randf_range(0.18, 0.38)
+			var drift := _rng.randf_range(-0.04, 0.04)
+			for k in length:
+				var a := (i + k) % n
+				var b := (a + 1) % n
+				var fade0 := alpha * sin(PI * float(k) / length)
+				var fade1 := alpha * sin(PI * float(k + 1) / length)
+				_rubber_quad(st, a, b, clampf(off + drift * k, -half_road, half_road), clampf(off + drift * (k + 1), -half_road, half_road), 0.26, fade0, fade1)
+	# Sliding arcs after the tightest corners.
+	for i in n:
+		if line.curvature[i] < 0.02 or _rng.randf() > 0.05:
+			continue
+		var length := _rng.randi_range(5, 10)
+		var start := line.offsets[i]
+		var sweep := _rng.randf_range(1.5, 3.5) * (-1.0 if line.offsets[i] > 0.0 else 1.0)
+		for w in [-0.75, 0.75]:
+			for k in length:
+				var a := (i + k) % n
+				var b := (a + 1) % n
+				var t0 := float(k) / length
+				var t1 := float(k + 1) / length
+				var o0 := clampf(start + w + sweep * t0 * t0, -half_road, half_road)
+				var o1 := clampf(start + w + sweep * t1 * t1, -half_road, half_road)
+				_rubber_quad(st, a, b, o0, o1, 0.24, 0.3 * sin(PI * t0), 0.3 * sin(PI * t1))
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.vertex_color_use_as_albedo = true
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.disable_receive_shadows = true
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.name = "Rubber"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+func _rubber_quad(st: SurfaceTool, i: int, j: int, o0: float, o1: float, width: float, a0: float, a1: float) -> void:
+	var h := width * 0.5
+	var c0 := Color(0.03, 0.03, 0.035, a0)
+	var c1 := Color(0.03, 0.03, 0.035, a1)
+	var p := [_point(i, o0 - h, 0.012), _point(i, o0 + h, 0.012), _point(j, o1 + h, 0.012), _point(j, o1 - h, 0.012)]
+	for idx in [0, 2, 1, 0, 3, 2]:
+		st.set_color(c0 if idx < 2 else c1)
+		st.add_vertex(p[idx])
 ## and barriers never fold back across the road.
 func _point(i: int, offset: float, height: float = 0.0) -> Vector3:
 	if signf(offset) == _inner_sign[i] and absf(offset) > _inner_limit[i]:

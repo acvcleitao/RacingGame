@@ -32,6 +32,7 @@ func _run() -> void:
 	_begin("arcade drift lasts while the button is held and ends on release"); await _test_arcade_drift(); _end()
 	_begin("automatic gearbox shifts down while drifting"); await _test_drift_downshift(); _end()
 	_begin("quick drift taps and direction switches never count as a crash"); await _test_drift_taps(); _end()
+	_begin("tyre marks: none when cruising, laid by drifting and hard braking"); await _test_skid_marks(); _end()
 	_begin("big crashes throw the car (both modes)"); await _test_crash_launch(); _end()
 	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
 	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
@@ -317,6 +318,30 @@ func _test_drift_taps() -> void:
 			_world.queue_free()
 			_world = null
 			await _steps(1)
+
+
+func _test_skid_marks() -> void:
+	var v := _spawn(Vehicle.Mode.ARCADE)
+	var marks := SkidMarks.new()
+	_world.add_child(marks)
+	await _steps(TICK)
+	await _drive(v, 4.0, 0.7)
+	var cruise := marks.laid
+	await _drive(v, 2.0, 1.0, 0.0, 0.8, 1.0)
+	var drift := marks.laid - cruise
+	await _drive(v, 1.5, 0.0, 0.0, 0.0, 0.0)
+	await _drive(v, 2.0, 1.0)
+	var before_brake := marks.laid
+	await _drive(v, 1.5, 0.0, 1.0)
+	var brake := marks.laid - before_brake
+	print("    marks: cruising %d, drifting %d, hard braking %d" % [cruise, drift, brake])
+	_check(cruise == 0, "no marks while cruising")
+	_check(drift > 10, "drifting lays marks")
+	_check(brake > 4, "hard braking lays marks")
+	_world.queue_free()
+	_world = null
+	await _steps(1)
+	_check(SkidMarks.current == null, "marks layer unregisters when the scene ends")
 
 
 func _test_crash_launch() -> void:

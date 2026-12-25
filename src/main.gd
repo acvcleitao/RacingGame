@@ -48,6 +48,9 @@ func _ready() -> void:
 		guide.track = track_node
 		guide.vehicle = car
 		add_child(guide)
+		var marks := SkidMarks.new()
+		marks.name = "SkidMarks"
+		add_child(marks)
 
 	if is_race:
 		_setup_race()
