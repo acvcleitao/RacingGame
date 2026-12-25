@@ -8,6 +8,10 @@ const SPACING := 3.0
 const EMBANK_SLOPE := 1.6
 const LIFT := 0.03
 const WALL_THICKNESS := 0.6
+## Kerbs rise this much towards their outer edge.
+const KERB_RISE := 0.07
+const SHOULDER_STRIPS := 4
+const TERRAIN_CELL := 24.0
 
 var definition: TrackDefinition
 var samples: PackedVector3Array = PackedVector3Array()
@@ -25,6 +29,10 @@ var _bank_mag: PackedFloat32Array = PackedFloat32Array()
 var _inner_sign: PackedFloat32Array = PackedFloat32Array()
 var _inner_limit: PackedFloat32Array = PackedFloat32Array()
 var _rng := RandomNumberGenerator.new()
+var _relief := FastNoiseLite.new()
+var _terrain_origin := Vector2.ZERO
+var _terrain_size := Vector2i.ZERO
+var _terrain_h := PackedFloat32Array()
 var _racing_line: RacingLine
 
 static var _materials: Dictionary = {}
@@ -44,6 +52,8 @@ const SPONSORS := [
 func _ready() -> void:
 	assert(definition != null, "Track needs a definition")
 	_rng.seed = hash(definition.display_name)
+	_relief.seed = _rng.seed
+	_relief.frequency = 0.035
 	_sample()
 	_frames()
 	_build_ground()
@@ -211,6 +221,7 @@ func _build_ground() -> void:
 	mi.material_override = surface_material(definition.ground_texture, 8.0, false, definition.ground_color)
 	body.add_child(mi)
 	add_child(body)
+	_build_terrain()
 
 
 ## Point on the banked cross-section. On the inside of tight corners, offsets are capped so run-off
@@ -327,12 +338,27 @@ func _build_surfaces() -> void:
 		road.quad(_point(i, -road_half, 0.005), _point(j, -road_half, 0.005), _point(j, -road_half + 0.25, 0.005), _point(i, -road_half + 0.25, 0.005), line_white, ups[i])
 		road.quad(_point(i, road_half - 0.25, 0.005), _point(j, road_half - 0.25, 0.005), _point(j, road_half, 0.005), _point(i, road_half, 0.005), line_white, ups[i])
 		var kc := Color(0.6, 0.15, 0.13) if (i / 2) % 2 == 0 else Color(0.78, 0.78, 0.76)
-		kerbs.quad(_point(i, -kerb_out, 0.01), _point(j, -kerb_out, 0.01), _point(j, -road_half, 0.01), _point(i, -road_half, 0.01), kc, ups[i])
-		kerbs.quad(_point(i, road_half, 0.01), _point(j, road_half, 0.01), _point(j, kerb_out, 0.01), _point(i, kerb_out, 0.01), kc, ups[i])
+		kerbs.quad(_point(i, -kerb_out, 0.01 + KERB_RISE), _point(j, -kerb_out, 0.01 + KERB_RISE), _point(j, -road_half, 0.01), _point(i, -road_half, 0.01), kc, ups[i])
+		kerbs.quad(_point(i, road_half, 0.01), _point(j, road_half, 0.01), _point(j, kerb_out, 0.01 + KERB_RISE), _point(i, kerb_out, 0.01 + KERB_RISE), kc, ups[i])
 		if d.shoulder_width > 0.0:
 			var sc := d.shoulder_color
-			shoulders.quad(_point(i, -sh_out), _point(j, -sh_out), _point(j, -kerb_out), _point(i, -kerb_out), sc, ups[i])
-			shoulders.quad(_point(i, kerb_out), _point(j, kerb_out), _point(j, sh_out), _point(i, sh_out), sc, ups[i])
+			for side in [-1.0, 1.0]:
+				for k in SHOULDER_STRIPS:
+					var t0 := float(k) / SHOULDER_STRIPS
+					var t1 := float(k + 1) / SHOULDER_STRIPS
+					var o0: float = side * (kerb_out + t0 * d.shoulder_width)
+					var o1: float = side * (kerb_out + t1 * d.shoulder_width)
+					var a := _point(i, o0, _shoulder_h(i, t0, side))
+					var b := _point(j, o0, _shoulder_h(j, t0, side))
+					var c := _point(j, o1, _shoulder_h(j, t1, side))
+					var e := _point(i, o1, _shoulder_h(i, t1, side))
+					var nrm: Vector3 = (b - a).cross(e - a).normalized()
+					if nrm.dot(ups[i]) < 0.0:
+						nrm = -nrm
+					if side < 0.0:
+						shoulders.quad(e, c, b, a, sc, nrm)
+					else:
+						shoulders.quad(a, b, c, e, sc, nrm)
 		var outer := sh_out
 		if d.walls:
 			for side in [-1.0, 1.0]:
@@ -364,6 +390,103 @@ func _build_surfaces() -> void:
 	if d.walls and d.catch_fence:
 		_build_fence(sh_out + WALL_THICKNESS, d.wall_height)
 
+
+
+## Height of the grass beside the track at sample i, t = 0 at the kerb .. 1 at the outer edge:
+## continues the kerb's raised edge, then a low mound that varies along the track.
+func _shoulder_h(i: int, t: float, side: float) -> float:
+	var amp := definition.shoulder_bump * clampf(0.5 + _relief.get_noise_2d(i * 1.0, side * 90.0) * 0.9, 0.1, 1.0)
+	return KERB_RISE * (1.0 - t) * (1.0 - t) + amp * sin(PI * t)
+
+
+## Low-poly rolling terrain beyond the track: flat near the circuit (and its embankments), rising
+## into gentle hills further out, back to flat at the edge of the grid. Coarse cells, period style.
+func _build_terrain() -> void:
+	if definition.terrain_height <= 0.0:
+		return
+	var bounds := _bounds(360.0)
+	_terrain_origin = bounds.position
+	_terrain_size = Vector2i(int(ceil(bounds.size.x / TERRAIN_CELL)) + 1, int(ceil(bounds.size.y / TERRAIN_CELL)) + 1)
+	var hills := FastNoiseLite.new()
+	hills.seed = _rng.randi()
+	hills.frequency = 0.004
+	hills.fractal_octaves = 3
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var pts := PackedVector2Array()
+	var reach := PackedFloat32Array()
+	for i in range(0, samples.size(), 3):
+		pts.append(Vector2(samples[i].x, samples[i].z))
+		reach.append(outer + maxf(samples[i].y, 0.0) * EMBANK_SLOPE + 18.0)
+	_terrain_h.resize(_terrain_size.x * _terrain_size.y)
+	for gz in _terrain_size.y:
+		for gx in _terrain_size.x:
+			var p := _terrain_origin + Vector2(gx, gz) * TERRAIN_CELL
+			var d := INF
+			for k in pts.size():
+				d = minf(d, p.distance_to(pts[k]) - reach[k])
+			var edge := minf(minf(gx, _terrain_size.x - 1 - gx), minf(gz, _terrain_size.y - 1 - gz)) * TERRAIN_CELL
+			var h := 0.0
+			if d > 0.0:
+				h = smoothstep(0.0, 70.0, d) * smoothstep(0.0, 90.0, edge) * (0.55 + 0.45 * hills.get_noise_2dv(p)) * definition.terrain_height
+			_terrain_h[gz * _terrain_size.x + gx] = h
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var faces := PackedVector3Array()
+	for gz in _terrain_size.y - 1:
+		for gx in _terrain_size.x - 1:
+			var a := _terrain_vertex(gx, gz)
+			var b := _terrain_vertex(gx + 1, gz)
+			var c := _terrain_vertex(gx + 1, gz + 1)
+			var e := _terrain_vertex(gx, gz + 1)
+			if a.y + b.y + c.y + e.y <= 0.0:
+				continue
+			for v in [a, c, b, a, e, c]:
+				st.add_vertex(v)
+				faces.append(v)
+	if faces.is_empty():
+		return
+	st.generate_normals()
+	var body := StaticBody3D.new()
+	body.name = "Terrain"
+	body.set_meta("surface", Surface.GRASS)
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = surface_material(definition.ground_texture, 8.0, false, definition.ground_color)
+	body.add_child(mi)
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(faces)
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	add_child(body)
+
+
+func _terrain_vertex(gx: int, gz: int) -> Vector3:
+	var p := _terrain_origin + Vector2(gx, gz) * TERRAIN_CELL
+	return Vector3(p.x, _terrain_h[gz * _terrain_size.x + gx], p.y)
+
+
+## Ground height of the terrain at a world position (0 where there is no relief).
+func ground_height(x: float, z: float) -> float:
+	if _terrain_h.is_empty():
+		return 0.0
+	var g := (Vector2(x, z) - _terrain_origin) / TERRAIN_CELL
+	var gx := int(floor(g.x))
+	var gz := int(floor(g.y))
+	if gx < 0 or gz < 0 or gx >= _terrain_size.x - 1 or gz >= _terrain_size.y - 1:
+		return 0.0
+	var fx := g.x - gx
+	var fz := g.y - gz
+	var w := _terrain_size.x
+	# Same triangle split as the mesh (diagonal from (0,0) to (1,1)).
+	var h00 := _terrain_h[gz * w + gx]
+	var h11 := _terrain_h[(gz + 1) * w + gx + 1]
+	if fx >= fz:
+		var h10 := _terrain_h[gz * w + gx + 1]
+		return h00 + (h10 - h00) * fx + (h11 - h10) * fz
+	var h01 := _terrain_h[(gz + 1) * w + gx]
+	return h00 + (h11 - h01) * fx + (h01 - h00) * fz
 
 func _flat_out(i: int, side: float) -> Vector3:
 	var r := rights[i]
@@ -499,6 +622,7 @@ func _build_forest() -> void:
 
 
 func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Array[Transform3D], pt: PackedColorArray, bt: PackedColorArray) -> bool:
+	p.y = ground_height(p.x, p.z) - 0.2
 	if _too_close(p, clear):
 		return false
 	var pine := _rng.randf() < 0.6
@@ -540,7 +664,7 @@ func _build_desert() -> void:
 		cm.rings = 1
 		mi.mesh = cm
 		mi.material_override = rock
-		mi.position = p + Vector3(0, h * 0.5, 0)
+		mi.position = p + Vector3(0, h * 0.5 + ground_height(p.x, p.z) - 1.5, 0)
 		mi.rotation.y = _rng.randf() * TAU
 		mi.scale = Vector3(1.0, 1.0, _rng.randf_range(0.6, 1.4))
 		add_child(mi)
@@ -555,7 +679,7 @@ func _build_desert() -> void:
 			for c in _rng.randi_range(0, 3):
 				var d := outer + 3.0 + _rng.randf_range(0.0, 45.0)
 				var p := samples[i] + _flat_out(i, side) * (d + samples[i].y * EMBANK_SLOPE) + tangents[i] * _rng.randf_range(-3.0, 3.0)
-				p.y = 0.0
+				p.y = ground_height(p.x, p.z) - 0.1
 				if _too_close(p, outer + 3.0):
 					continue
 				var shade := _rng.randf_range(0.62, 0.92)

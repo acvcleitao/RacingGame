@@ -52,3 +52,6 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var grade_saturation: float = 0.7
 @export var grade_brightness: float = 0.92
 @export var grade_contrast: float = 1.1
+## Gentle relief off the road (D-026): bumps on the grass beside the track and low hills beyond it.
+@export var shoulder_bump: float = 0.45
+@export var terrain_height: float = 5.0
