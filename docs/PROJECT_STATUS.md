@@ -14,7 +14,7 @@ _Last updated: 2026-12-26_
 
 ## Current active task
 
-Planning M7 (progression foundation): agreeing the approach and the open progression questions (D-OPEN-05) with the director before building.
+M7 (progression foundation) is planned: the director decided the progression rules (D-030) and the tasks are in TASK_TRACKER (M7-01 to M7-08). Building starts next session with the save system; the starter cars, starting money and display of money are Proposals awaiting the director (GAME_DESIGN §5).
 
 
 ## Features already implemented
@@ -92,7 +92,7 @@ These are built and covered by automated tests. The M6 items among them were app
 
 ## Next planned task
 
-1. M7 progression foundation: save/load, player profile, money, garage of owned cars (approach to be agreed first).
+1. M7 progression foundation, in task order: save system → career data → new-career flow → prizes → garage → menu → results (TASK_TRACKER M7-01…08).
 2. Backlog: the director's music when ready (X-04); gamepad button remapping; a performance rating for AI cars once faster or slower cars are added.
 3. Later (M13 and new tracks): very varied courses — beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon city (X-03).
 

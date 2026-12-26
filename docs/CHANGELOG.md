@@ -7,6 +7,7 @@ Newest first. Categories: Added · Changed · Removed · Technical · Fixed · R
 ## 2026-12-26 — Vertical slice (M6) completed
 
 ### Requirements
+- **Progression decisions (D-030):** separate careers for Realistic and Arcade; a new career starts with a free starter car of your choice; races pay prize money and time trials pay a best-lap bonus; Quick Race (free play with every car) stays. M7 tasks added to the task tracker.
 - The director closed M6: the slice is approved, the revised Canyon background is approved, the car sound closes as it is, and the music moves to the backlog until the director's tracks are ready (D-029).
 - Next milestone: M7, progression foundation (save/load, profile, money, garage).
 

@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-26 (D-013 – D-029)_
+_Last updated: 2026-12-26 (D-013 – D-030)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -257,6 +257,17 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Alternatives:** wait for the music before closing M6; build new tracks (M13) first.
 - **Consequences:** ROADMAP M6 Completed, M7 In Progress. The Music bus and volume setting already exist, so adding the music later is a small task.
 
+## D-030 — Progression foundation: separate careers, starter car, early earning, Quick Race kept
+- **Date:** 2026-12-26 · **Decided by:** Director (answers to the M7 questions)
+- **Decision:**
+  - **separate careers per mode:** Realistic and Arcade each have their own money, garage and records (the director chose this over the recommended shared progress);
+  - a new career starts by **picking one of the cheaper cars for free**, plus a little money;
+  - **earning before missions:** races pay prize money by finishing position, and time trials pay a small bonus for beating your best lap;
+  - **Quick Race stays:** free play with any car and track, no money; careers are separate entries that use only owned cars.
+- **Reasoning:** two careers give each mode its own identity and more replay value; free play keeps the game easy to pick up and lets players try every car.
+- **Alternatives:** shared wallet and garage (simpler, recommended by Claude); fixed starter car; money-only start; no earning until missions; garage-only driving.
+- **Consequences:** the save file holds two independent careers; the shop (M8), missions (M9) and story (M10) must say which career they belong to, and prices and rewards may need balancing per mode. Partly resolves D-OPEN-05 (shared vs separate: separate) and D-OPEN-19 (how money is earned early on). Starter cars, starting money and prize amounts are Proposals until approved.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -267,7 +278,7 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-02 | Target platforms (Windows only? Linux/macOS? consoles? web?) | Controls, performance budget, builds | Windows PC first |
 | D-OPEN-03 | Input devices: keyboard, gamepad, steering wheel? | Handling tuning, UI navigation | Keyboard + gamepad |
 | D-OPEN-04 | ~~Car makers: real or fictional?~~ | — | Resolved by D-013 (fictional, parody names) |
-| D-OPEN-05 | ~~Progression~~ — partly resolved by D-009 (currency, shop, missions, story). Still open: upgrades/tuning parts? licence tests? shared or separate progress per mode? | Defines M7–M10 | Shared progress, one currency |
+| D-OPEN-05 | ~~Progression~~ — partly resolved by D-009 (currency, shop, missions, story) and D-030 (separate careers per mode). Still open: upgrades/tuning parts? licence tests? | Defines M8–M10 | None |
 | D-OPEN-06 | Content targets (number of cars, tracks, missions, story races) | Scope, schedule | None |
 | D-OPEN-07 | ~~Track authoring approach~~ | — | Resolved by D-011 |
 | D-OPEN-08 | Visual fidelity — partly resolved by D-009 (textured low-poly cars, PS1-GT spirit), D-017 (subtle CRT filter, on by default) and D-025 (period techniques, muted palette). Still open: faithful PS1 rendering effects (low resolution, texture wobble, dithering) vs modern lighting? | Shaders, post-processing | Textured low-poly with optional retro filter |
@@ -281,4 +292,4 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Damage in both; repairs cost money in story/career |
 | D-OPEN-17 | Story mode design: setting, characters/narrative or pure race sequence, world locations, structure | Defines M10 | None |
 | D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Arcade and special events only |
-| D-OPEN-19 | Economy: how money is earned and car prices | Balance of shop/missions/story | To be designed in M7 |
+| D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | Amounts tuned in M7, prices with M8 |

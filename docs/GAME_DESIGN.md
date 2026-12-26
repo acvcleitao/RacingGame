@@ -1,7 +1,7 @@
 # Game Design Document
 
 _Last updated: 2026-12-25 (wrong-way warning, new HUD, car roster and car select)_
-_Last updated: 2026-12-26 (approvals; start lights; Canyon tunnel and cliffs)_
+_Last updated: 2026-12-26 (M6 closed; progression decisions D-030)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -116,12 +116,19 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 
 **Confirmed (2026-12-25, D-013):** car makers are **fictional, with made-up names clearly inspired by real ones** (e.g. "Fjord" for Ford). Own logos; no real logos or model names.
 
-**Open (future):** story structure, setting and narrative (D-OPEN-17); economy balance (D-OPEN-19).
+**Confirmed (director, 2026-12-26, D-030) — M7 progression foundation**
+- **Separate careers per mode:** Realistic and Arcade each have their own money, garage and records, like two careers in one game.
+- **New career:** choose one of the cheaper cars as a free starter car, plus a little money.
+- **Earning (until missions exist):** races pay prize money by finishing position; time trials pay a small bonus for beating your best lap.
+- **Quick Race stays:** the current free-play menu remains (any car, any track, no money); careers are separate menu entries where only owned cars can be used and prizes are paid.
+
+**Proposed (M7, awaiting the director):** starter choice between the two cheapest cars (Hondo Civvy SR, Toyoda Celibra GT) and 2,000 in starting money; one save profile per player with automatic saving after every event; amounts shown with a plain "$"-style money symbol (no real currency, no Gran Turismo terms). Prize and bonus amounts are tuned during M7 and revisited with the shop (M8).
+
+**Open (future):** story structure, setting and narrative (D-OPEN-17); full economy balance and car prices (D-OPEN-19, with M8).
 
 **Proposed**
 - Realistic: career with money, buying cars, upgrades/tuning, licence tests gating events (GT1-inspired structure, original content).
 - Arcade: unlock tracks/cars through challenges and medals.
-- Decide whether progression is shared between modes or separate.
 
 ## 6. Tracks and environments
 
