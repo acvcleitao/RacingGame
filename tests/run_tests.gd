@@ -476,6 +476,16 @@ func _test_track_build() -> void:
 		_check((right_rise > 0.0) == left_turn, name + ": outside edge raised at most-banked corner")
 		var sp := tr.spawn_transform.origin
 		_check(absf(tr.lateral_offset(sp, tr.nearest_index(sp))) < tr.definition.road_width * 0.5, name + ": spawn on the road")
+		var boards := 0
+		for child in tr.get_children():
+			for l in child.get_children():
+				if l is Label3D and l.text in ["150", "100", "50"]:
+					boards += 1
+					var off := absf(tr.lateral_offset(child.global_position, tr.nearest_index(child.global_position)))
+					_check(off > tr.definition.road_width * 0.5 + 1.0, name + ": braking board %s stands off the road (%.1f m)" % [l.text, off])
+		var stacks: MultiMeshInstance3D = tr.get_node_or_null("TyreStacks")
+		_check(boards >= 4, name + ": braking boards before the big corners (%d)" % boards)
+		_check(stacks != null and stacks.multimesh.instance_count > 40, name + ": tyre stacks on corner outsides")
 		_world.queue_free()
 		_world = null
 		await _steps(1)

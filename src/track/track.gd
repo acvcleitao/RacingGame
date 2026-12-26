@@ -599,6 +599,7 @@ func _build_scenery() -> void:
 		_build_pits()
 	if definition.sponsor_bridge:
 		_build_bridge()
+	_build_corner_furniture()
 	if definition.scenery == "trees" and definition.tree_walls:
 		_build_tree_walls()
 
@@ -1065,6 +1066,102 @@ func _build_bridge() -> void:
 		label.position = Vector3(0, 7.4, 0.91 * face)
 		label.rotation.y = 0.0 if face > 0.0 else PI
 		holder.add_child(label)
+
+
+## Corner furniture for the big braking zones: 150 / 100 / 50 m countdown boards on the approach
+## and a wall of tyre stacks along the outside of the corner.
+func _build_corner_furniture() -> void:
+	var n := samples.size()
+	var line := racing_line()
+	var grip := 1.3 * Vehicle.GRAVITY
+	var corner := PackedFloat32Array()
+	corner.resize(n)
+	for i in n:
+		corner[i] = minf(sqrt(grip / maxf(line.curvature[i], 0.0005)), 90.0)
+	var plan := corner.duplicate()
+	for _round in 2:
+		for k in range(n - 1, -1, -1):
+			plan[k] = minf(plan[k], sqrt(plan[(k + 1) % n] * plan[(k + 1) % n] + 2.0 * 8.0 * line.step[k]))
+	var edge := half_width_total() - 1.2
+	var tyre_xf: Array[Transform3D] = []
+	var tyre_col := PackedColorArray()
+	var last_anchor := -1000
+	for b in n:
+		var prev := posmod(b - 1, n)
+		if not (plan[b] < corner[b] - 1.0 and plan[prev] >= corner[prev] - 1.0):
+			continue
+		var a := b
+		while plan[(a + 1) % n] < plan[a] and posmod(a - b, n) < 80:
+			a = (a + 1) % n
+		if plan[b] - plan[a] < 12.0 or posmod(a - last_anchor, n) < 40:
+			continue
+		last_anchor = a
+		var turn := tangents[a].cross(tangents[(a + 6) % n]).dot(ups[a])
+		var side := 1.0 if turn > 0.0 else -1.0
+		for d in [150.0, 100.0, 50.0]:
+			var i := a
+			var back := 0.0
+			while back < d and posmod(a - i, n) < n / 3:
+				i = posmod(i - 1, n)
+				back += line.step[i]
+			if curvature[i] > 0.012 or _in_stand(i, side):
+				continue
+			_distance_board(i, side, edge, int(d))
+		for k in range(0, 16):
+			var i := (a + k) % n
+			if _in_stand(i, side):
+				continue
+			var base := _point(i, side * (half_width_total() - 0.55))
+			for level in 4:
+				var xf := Transform3D(Basis(), base + Vector3.UP * (0.15 + level * 0.29))
+				tyre_xf.append(xf)
+				tyre_col.append(Color(0.86, 0.86, 0.84) if k % 2 == 0 else Color(0.1, 0.1, 0.11))
+	if tyre_xf.is_empty():
+		return
+	var tyre := CylinderMesh.new()
+	tyre.top_radius = 0.42
+	tyre.bottom_radius = 0.42
+	tyre.height = 0.28
+	tyre.radial_segments = 8
+	tyre.rings = 1
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	mat.roughness = 1.0
+	tyre.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = tyre
+	mm.instance_count = tyre_xf.size()
+	for k in tyre_xf.size():
+		mm.set_instance_transform(k, tyre_xf[k])
+		mm.set_instance_color(k, tyre_col[k])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = "TyreStacks"
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+
+
+func _distance_board(i: int, side: float, offset: float, metres: int) -> void:
+	var holder := Node3D.new()
+	var base := _point(i, side * offset)
+	var face := -tangents[i]
+	face.y = 0.0
+	holder.transform = Transform3D(Basis.looking_at(-face.normalized(), Vector3.UP), base)
+	add_child(holder)
+	LowPoly.box(holder, Vector3(0.12, 1.6, 0.12), Vector3(0, 0.8, 0), LowPoly.material(Color(0.4, 0.4, 0.42)))
+	LowPoly.box(holder, Vector3(1.8, 1.2, 0.08), Vector3(0, 2.1, 0), LowPoly.material(Color(0.9, 0.9, 0.88)))
+	var label := Label3D.new()
+	label.text = str(metres)
+	label.font_size = 128
+	label.pixel_size = 0.009
+	label.outline_size = 0
+	label.modulate = Color(0.08, 0.08, 0.1)
+	label.shaded = true
+	label.double_sided = false
+	label.position = Vector3(0, 2.1, 0.05)
+	holder.add_child(label)
 
 func _uv_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2, color: Color) -> void:
 	var nrm := (b - a).cross(d - a).normalized()
