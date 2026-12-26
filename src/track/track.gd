@@ -721,6 +721,8 @@ func _build_scenery() -> void:
 			_build_city()
 		"town":
 			_build_town()
+		"deep_forest":
+			_build_deep_forest()
 		_:
 			_build_forest()
 	if definition.hoardings:
@@ -740,7 +742,9 @@ func _build_scenery() -> void:
 		_build_backdrop_ring("res://assets/env/mountain_wall.png", ring_h, ring_h * 2.2)
 	elif definition.scenery == "city":
 		_build_backdrop_ring("res://assets/env/skyline.png", 110.0, 320.0, true)
-	if definition.scenery in ["trees", "coast", "alpine"] and definition.tree_walls:
+	if definition.scenery == "deep_forest":
+		_build_painted_walls("TreeWalls", "res://assets/env/tree_wall.png", [[7.0, 24.0, 0.8, 22.0, true, false], [20.0, 36.0, 0.62, 30.0, false, false]])
+	elif definition.scenery in ["trees", "coast", "alpine"] and definition.tree_walls:
 		_build_painted_walls("TreeWalls", "res://assets/env/tree_wall.png", [[10.0, 10.0, 1.0, 16.0, true, false], [30.0, 17.0, 0.78, 24.0, false, false]])
 	elif definition.scenery == "rocks" and definition.cliff_walls:
 		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, false, 0.4]])
@@ -749,9 +753,9 @@ func _build_scenery() -> void:
 
 ## Rows of sprite trees close to the track (a forest wall, as on classic circuits) plus a scattered
 ## outer belt.
-func _build_forest() -> void:
+func _build_forest(density := 1.0, gap := 5.0) -> void:
 	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
-	var clear := outer + 5.0
+	var clear := outer + gap
 	var pines: Array[Transform3D] = []
 	var broads: Array[Transform3D] = []
 	var pine_tints := PackedColorArray()
@@ -759,7 +763,7 @@ func _build_forest() -> void:
 	var n := samples.size()
 	for i in range(0, n, 2):
 		for side in [-1.0, 1.0]:
-			var count := _rng.randi_range(0, 2)
+			var count := _rng.randi_range(int(density) - 1, int(2.0 * density)) if density > 1.0 else _rng.randi_range(0, 2)
 			for c in count:
 				var d := clear + _rng.randf_range(0.0, 34.0)
 				var p := samples[i] + _flat_out(i, side) * (d + _embank_reach(samples[i].y)) + tangents[i] * _rng.randf_range(-3.0, 3.0)
@@ -768,7 +772,7 @@ func _build_forest() -> void:
 	var bounds := _bounds(220.0)
 	var placed := 0
 	var attempts := 0
-	while placed < 400 and attempts < 8000:
+	while placed < int(400 * density) and attempts < int(8000 * density):
 		attempts += 1
 		var p := Vector3(_rng.randf_range(bounds.position.x, bounds.end.x), 0.0, _rng.randf_range(bounds.position.y, bounds.end.y))
 		if _add_tree(p, clear + 30.0, pines, broads, pine_tints, broad_tints):
@@ -788,7 +792,7 @@ func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Arra
 	if _too_close(p, clear):
 		return false
 	var pine := _rng.randf() < _pine_share
-	var h := _rng.randf_range(9.0, 16.0) if pine else _rng.randf_range(7.0, 12.0)
+	var h := (_rng.randf_range(9.0, 16.0) if pine else _rng.randf_range(7.0, 12.0)) * _tree_scale
 	var xf := Transform3D(Basis.from_scale(Vector3(h * 0.5, h * 0.5, 1.0)), p)
 	# Darker trees with a spread of shades, from blue-black pines to dull olive, as on 90s circuits.
 	var shade := _rng.randf_range(0.48, 0.85)
@@ -801,6 +805,103 @@ func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Arra
 		broads.append(xf)
 		bt.append(tint)
 	return true
+
+
+## Deep forest (claustrophobic): very dense, very tall trees right up to the barriers, ferns under
+## them, mossy boulders, low banks of mist and flocks of birds over the canopy.
+func _build_deep_forest() -> void:
+	_pine_share = 0.7
+	_tree_scale = 2.0
+	_build_forest(3.0, 1.5)
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var n := samples.size()
+	var ferns: Array[Transform3D] = []
+	var fern_tints := PackedColorArray()
+	var rocks := SurfaceTool.new()
+	rocks.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var moss := Color(0.36, 0.5, 0.26)
+	var mist_x: Array[Transform3D] = []
+	for i in range(0, n, 2):
+		for side in [-1.0, 1.0]:
+			for c in _rng.randi_range(1, 3):
+				var p := samples[i] + _flat_out(i, side) * (outer + _rng.randf_range(0.6, 9.0) + _embank_reach(samples[i].y)) + tangents[i] * _rng.randf_range(-3.0, 3.0)
+				p.y = ground_height(p.x, p.z) - 0.1
+				if _too_close(p, outer + 0.5) or _near_stand(p):
+					continue
+				var s := _rng.randf_range(0.8, 1.7)
+				ferns.append(Transform3D(Basis.from_scale(Vector3(s, s, 1.0)), p))
+				var g := _rng.randf_range(0.55, 0.85)
+				fern_tints.append(Color(g * 0.8, g, g * 0.7))
+			if _rng.randf() < 0.07:
+				var p := samples[i] + _flat_out(i, side) * (outer + _rng.randf_range(2.0, 7.0) + _embank_reach(samples[i].y))
+				var gy := ground_height(p.x, p.z)
+				if not _too_close(p, outer + 1.5):
+					var r := _rng.randf_range(0.8, 2.4)
+					var shape := PackedFloat32Array()
+					for k in 6:
+						shape.append(_rng.randf_range(0.7, 1.1))
+					_prism(rocks, Vector3(p.x, gy, p.z), shape, r, gy - 0.4, gy + r * _rng.randf_range(0.7, 1.2), 0.55, moss * _rng.randf_range(0.8, 1.1))
+		if i % 24 == 0:
+			for side in [-1.0, 1.0]:
+				var p := samples[i] + _flat_out(i, side) * (outer + _rng.randf_range(4.0, 30.0))
+				p.y = ground_height(p.x, p.z) + _rng.randf_range(0.5, 3.0)
+				var w := _rng.randf_range(26.0, 48.0)
+				mist_x.append(Transform3D(Basis.from_scale(Vector3(w, w * 0.22, 1.0)), p))
+	_sprites("Ferns", "res://assets/env/shrub.png", Vector2(1.0, 1.0), ferns, fern_tints)
+	var rm := MeshInstance3D.new()
+	rm.name = "MossyRocks"
+	rm.mesh = rocks.commit()
+	rm.material_override = surface_material("res://assets/env/rock.png", 3.0, true)
+	rm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(rm)
+	_build_mist(mist_x)
+	var flocks := PackedVector3Array()
+	for k in 6:
+		var i := (n * k) / 6 + _rng.randi_range(0, n / 12)
+		var c := samples[i % n] + _flat_out(i % n, 1.0 if k % 2 == 0 else -1.0) * _rng.randf_range(30.0, 70.0)
+		c.y = ground_height(c.x, c.z) + _tree_scale * 16.0 + _rng.randf_range(4.0, 14.0)
+		flocks.append(c)
+	var birds := Birds.new()
+	birds.name = "Birds"
+	birds.centres = flocks
+	add_child(birds)
+
+
+## Banks of mist (mist.gdshader) from per-bank transforms: position and width/height in the scale.
+func _build_mist(xforms: Array[Transform3D]) -> void:
+	if xforms.is_empty():
+		return
+	var img := Image.create(64, 32, false, Image.FORMAT_RGB8)
+	var noise := FastNoiseLite.new()
+	noise.seed = 77
+	noise.frequency = 0.12
+	for y in 32:
+		for x in 64:
+			var dx := (x + 0.5) / 32.0 - 1.0
+			var dy := (y + 0.5) / 16.0 - 1.0
+			var v := clampf(1.0 - (dx * dx + dy * dy), 0.0, 1.0)
+			v = v * v * (0.7 + 0.3 * noise.get_noise_2d(x, y))
+			img.set_pixel(x, y, Color(v, v, v))
+	var quad := QuadMesh.new()
+	quad.size = Vector2.ONE
+	quad.center_offset = Vector3(0.0, 0.5, 0.0)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://src/track/mist.gdshader")
+	mat.set_shader_parameter("puff", ImageTexture.create_from_image(img))
+	mat.set_shader_parameter("color", definition.fog_color.lightened(0.25))
+	quad.material = mat
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = quad
+	mm.instance_count = xforms.size()
+	for k in xforms.size():
+		mm.set_instance_transform(k, xforms[k])
+	var mi := MultiMeshInstance3D.new()
+	mi.name = "Mist"
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.extra_cull_margin = 30.0
+	add_child(mi)
 
 
 ## Desert: textured mesas and buttes, with sprite shrubs and cacti near the road.
@@ -1742,6 +1843,7 @@ const ALPINE_KINDS := [
 const SNOW := Color(0.93, 0.95, 0.99)
 
 var _pine_share := 0.6
+var _tree_scale := 1.0
 
 
 func _build_landforms(outer: float, kinds: Array = DESERT_KINDS, snow := false) -> void:
