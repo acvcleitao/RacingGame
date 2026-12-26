@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Neon Boulevard"
+description = "Night street circuit: wide avenues between glowing towers, right-angle corners at every block and a long boulevard under the neon."
+intended_mode = 0
+points = PackedVector3Array(0, 0, 0, 0, 0, -200, 0, 0, -330, 40, 0, -370, 180, 0, -370, 220, 0, -330, 220, 0, -240, 260, 0, -200, 380, 0, -200, 420, 0, -160, 420, 0, -40, 380, 0, 0, 300, 0, 0, 260, 0, 40, 260, 0, 120, 220, 0, 160, 40, 0, 160, 0, 0, 120)
+banking_deg = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+road_width = 13.0
+kerb_width = 1.0
+shoulder_width = 1.5
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.2
+checkpoints = 8
+road_color = Color(0.2, 0.2, 0.23, 1)
+shoulder_color = Color(0.35, 0.35, 0.37, 1)
+wall_color = Color(0.7, 0.7, 0.72, 1)
+ground_color = Color(0.18, 0.18, 0.2, 1)
+scenery = "city"
+scenery_color = Color(0.3, 0.3, 0.35, 1)
+sky_texture = "res://assets/env/sky_city.png"
+ground_texture = "res://assets/env/concrete.png"
+shoulder_texture = "res://assets/env/concrete.png"
+catch_fence = true
+sky_top_color = Color(0.01, 0.01, 0.05, 1)
+sky_horizon_color = Color(0.2, 0.08, 0.24, 1)
+cloud_count = 0
+sun_elevation_deg = 40.0
+sun_azimuth_deg = 60.0
+sun_color = Color(0.55, 0.62, 0.9, 1)
+sun_energy = 0.35
+ambient_energy = 0.55
+fog_color = Color(0.1, 0.05, 0.14, 1)
+fog_density = 0.0018
+grade_saturation = 1.0
+grade_brightness = 1.0
+grade_contrast = 1.1
+terrain_height = 0.0
+shoulder_bump = 0.0
+grandstands = 2
+tree_walls = false
+pit_building = false
+sponsor_bridge = true
+street_lights = true

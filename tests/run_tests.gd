@@ -48,6 +48,7 @@ func _run() -> void:
 	_begin("car shop: prices, makers, buying, test drive"); await _test_shop(); _end()
 	_begin("missions: catalogue, medals, rewards, saving, menu start and return"); await _test_missions(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
+	_begin("new tracks: build, no self-crossing, AI lap (Seaside, Alpine, Neon)"); await _test_new_tracks(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
 	_begin("full races finish: Hillcrest (realistic), Canyon (arcade)"); await _test_races(); _end()
@@ -993,6 +994,49 @@ func _test_auto_laps() -> void:
 		_check(ad.respawns == 0, label + ": never got stuck")
 		_check(valid.size() > 0 and valid[0], label + ": lap within track limits")
 		_check(max_slip < deg_to_rad(25.0), label + ": no spins")
+		_world.queue_free()
+		_world = null
+		await _steps(1)
+
+
+func _test_new_tracks() -> void:
+	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC]]:
+		var tr := _make_track(GameSettings.TRACKS[c[0]]["path"])
+		var name := tr.definition.display_name
+		_check(tr.length > 1200.0 and tr.length < 5000.0, name + ": length plausible (%.0f m)" % tr.length)
+		var n := tr.sample_count()
+		var closest := INF
+		for i in range(0, n, 2):
+			for j in range(i + 40, n - (40 - i if i < 40 else 0), 2):
+				var a: Vector3 = tr.samples[i]
+				var b: Vector3 = tr.samples[j]
+				if absf(a.y - b.y) < 7.0:
+					closest = minf(closest, Vector2(a.x - b.x, a.z - b.z).length())
+		_check(closest > tr.definition.road_width + 10.0, name + ": never crosses or touches itself (closest %.0f m)" % closest)
+		var v := Vehicle.new()
+		v.spec = load(CAR)
+		v.mode = c[1]
+		v.transform = tr.spawn_transform
+		_world.add_child(v)
+		var lt := LapTimer.new()
+		lt.track = tr
+		lt.vehicle = v
+		_world.add_child(lt)
+		var ad := AutoDriver.new()
+		ad.vehicle = v
+		ad.track = tr
+		_world.add_child(ad)
+		ad.respawned.connect(lt.reset_progress)
+		var valid := []
+		lt.lap_completed.connect(func(_lap: int, _t: float, ok: bool) -> void: valid.append(ok))
+		var steps := 0
+		while lt.laps_completed < 1 and steps < 240 * TICK:
+			await physics_frame
+			steps += 1
+		print("    %s: lap %s, respawns %d" % [name, LapTimer.format_time(lt.last_lap), ad.respawns])
+		_check(lt.laps_completed >= 1, name + ": AI completed a lap")
+		_check(ad.respawns == 0, name + ": AI never got stuck")
+		_check(valid.size() > 0 and valid[0], name + ": lap within track limits")
 		_world.queue_free()
 		_world = null
 		await _steps(1)

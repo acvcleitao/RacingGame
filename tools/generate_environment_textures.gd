@@ -6,6 +6,8 @@ extends SceneTree
 ##   scenery strips: tree_wall (forest band), crowd (spectators on stands), truss (steel lattice)
 ##   building front: pit_facade (pit garages with a window band above)
 ##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
+##   new locations: palm (sprite), mountain_wall (snowy peaks strip), facade (lit office windows),
+##   skyline (night city strip). Each has its own random stream so older textures never change.
 ## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
 
 const DIR := "res://assets/env/"
@@ -35,6 +37,12 @@ func _initialize() -> void:
 	_save(_cliff_wall(), "cliff_wall")
 	_save(_panorama(false), "sky_hillcrest")
 	_save(_panorama(true), "sky_canyon")
+	_save(_palm(), "palm")
+	_save(_mountain_wall(), "mountain_wall")
+	_save(_facade(), "facade")
+	_save(_skyline(), "skyline")
+	_save(_night_panorama(), "sky_city")
+	_save(_granite(), "granite")
 	print("environment textures written to ", DIR)
 	quit()
 
@@ -639,6 +647,209 @@ func _cliff_wall() -> Image:
 			var foot := float(h - y) / 22.0 + (_ring(jag, u, 11.0, 6.0) - 0.5) * 0.6
 			if foot < 1.0:
 				c = c.lerp(scree * (0.9 + _ring(fine, u, float(y), 30.0) * 0.2), clampf(1.0 - foot, 0.0, 1.0))
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+# --- new locations (coast, alpine, city) -----------------------------------------------------------
+
+## A palm tree sprite: a gently curved, ringed trunk and a crown of drooping fronds.
+func _palm() -> Image:
+	var img := Image.create(128, 256, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var bark := _noise(201, 0.3, 1)
+	for y in range(70, 256):
+		var t := (256.0 - y) / 186.0
+		var cx := 64.0 + sin(t * 1.6) * 16.0
+		var hw := 5.0 - t * 1.5
+		for x in 128:
+			var dx := float(x) - cx
+			if absf(dx) > hw:
+				continue
+			var ring := 0.85 + 0.15 * float(int(y / 5) % 2)
+			var c := Color(0.5, 0.38, 0.24) * (ring * (0.85 - dx / hw * 0.2) + bark.get_noise_2d(x, y) * 0.1)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	var top := Vector2(64.0 + sin(1.6) * 16.0, 70.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 202
+	for f in 9:
+		var ang := -PI * 0.5 + (f - 4) * 0.42 + rng.randf_range(-0.1, 0.1)
+		var length := rng.randf_range(44.0, 60.0)
+		var droop := rng.randf_range(0.9, 1.5)
+		var steps := 60
+		for k in steps:
+			var t := float(k) / steps
+			var dir := Vector2(cos(ang), sin(ang))
+			var p := top + dir * length * t + Vector2(0, droop * 40.0 * t * t)
+			var width := (1.0 - t) * 7.0 + 1.0
+			var shade := 0.7 + 0.3 * (1.0 - t) - (0.15 if f % 2 == 0 else 0.0)
+			for o in range(-int(width), int(width) + 1):
+				var q := p + Vector2(-dir.y, dir.x) * o
+				var qx := int(q.x)
+				var qy := int(q.y)
+				if qx < 0 or qx >= 128 or qy < 0 or qy >= 256:
+					continue
+				var leaf := 0.85 if absi(o) % 3 == 0 else 1.0
+				var c := Color(0.16, 0.42, 0.16).lerp(Color(0.32, 0.56, 0.22), shade - 0.5) * leaf
+				c.a = 1.0
+				img.set_pixel(qx, qy, c)
+	return img
+
+
+## Snowy mountain peaks, tileable left to right: big faceted triangles in two rock tones with
+## white caps, distant blue-grey ones behind; transparent sky.
+func _mountain_wall() -> Image:
+	var w := 256
+	var h := 128
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 211
+	var fine := _noise(212, 0.5, 2)
+	for layer in 2:
+		var far := layer == 0
+		var x0 := rng.randf_range(0.0, 40.0)
+		var peaks: Array = []
+		var x := x0
+		while x < w + x0:
+			var half := rng.randf_range(34.0, 60.0) if far else rng.randf_range(26.0, 46.0)
+			var top := rng.randf_range(6.0, 28.0) if far else rng.randf_range(26.0, 52.0)
+			peaks.append([x, half, top])
+			x += half * rng.randf_range(1.0, 1.5)
+		for y in h:
+			for px in w:
+				var best := INF
+				var lean := 0.0
+				var peak_top := 0.0
+				for pk in peaks:
+					for wrap in [-w, 0, w]:
+						var dx: float = float(px) - (pk[0] + wrap)
+						if absf(dx) > pk[1]:
+							continue
+						var surface: float = pk[2] + absf(dx) / pk[1] * (h - pk[2])
+						if surface < best:
+							best = surface
+							lean = signf(dx)
+							peak_top = pk[2]
+				if y < best:
+					continue
+				var depth := (float(y) - peak_top) / maxf(h - peak_top, 1.0)
+				var c: Color
+				if far:
+					c = Color(0.52, 0.58, 0.7) if lean < 0.0 else Color(0.44, 0.5, 0.62)
+					if depth < 0.22:
+						c = Color(0.86, 0.9, 0.96) if lean < 0.0 else Color(0.74, 0.8, 0.9)
+				else:
+					c = Color(0.44, 0.44, 0.46) if lean < 0.0 else Color(0.32, 0.32, 0.35)
+					c *= 0.92 + fine.get_noise_2d(px, y) * 0.12
+					var snow := 0.3 + fine.get_noise_2d(px * 0.7, 40.0) * 0.08
+					if depth < snow:
+						c = Color(0.95, 0.96, 0.98) if lean < 0.0 else Color(0.8, 0.84, 0.9)
+					elif depth > 0.8:
+						c = c.lerp(Color(0.2, 0.3, 0.18), (depth - 0.8) * 4.0)
+				c.a = 1.0
+				img.set_pixel(px, y, c)
+	return img
+
+
+## Office tower facade tile at night: dark concrete, a grid of windows, most lit warm or cool.
+func _facade() -> Image:
+	var w := 64
+	var h := 64
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 221
+	img.fill(Color(0.1, 0.1, 0.13))
+	for row in 8:
+		for col in 8:
+			var r := rng.randf()
+			var c := Color(0.04, 0.05, 0.08)
+			if r < 0.42:
+				c = Color(1.0, 0.82, 0.5) * rng.randf_range(0.75, 1.0)
+			elif r < 0.62:
+				c = Color(0.72, 0.86, 1.0) * rng.randf_range(0.7, 0.95)
+			for y in range(row * 8 + 2, row * 8 + 7):
+				for x in range(col * 8 + 2, col * 8 + 7):
+					var cc := c
+					if y == row * 8 + 2:
+						cc = c.darkened(0.25)
+					cc.a = 1.0
+					img.set_pixel(x, y, cc)
+	return img
+
+
+## Night skyline strip, tileable: towers of varied height and width with lit windows and a few
+## red aircraft lights, transparent sky above.
+func _skyline() -> Image:
+	var w := 512
+	var h := 128
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 231
+	for layer in 2:
+		var x := 0
+		while x < w:
+			var bw := rng.randi_range(14, 40)
+			if w - (x + bw) < 14:
+				bw = w - x
+			var top := rng.randi_range(10, 70) if layer == 0 else rng.randi_range(50, 100)
+			var body := Color(0.08, 0.08, 0.14) if layer == 0 else Color(0.05, 0.05, 0.09)
+			for y in range(top, h):
+				for px in range(x, mini(x + bw, w)):
+					var c := body
+					var lx := (px - x) % 4
+					var ly := (y - top) % 5
+					if px > x and px < x + bw - 1 and lx == 1 and ly == 2 and rng.randf() < 0.5:
+						c = Color(1.0, 0.85, 0.55) if rng.randf() < 0.7 else Color(0.7, 0.85, 1.0)
+						c *= 0.65 if layer == 0 else 0.9
+					c.a = 1.0
+					img.set_pixel(px, y, c)
+			if layer == 0 and top < 30 and bw > 4:
+				var lamp := Color(1.0, 0.2, 0.15)
+				img.set_pixel(x + bw / 2, top - 1, lamp)
+			x += bw
+	return img
+
+
+## Grey mountain rock (alpine and coast landforms and tunnels): blotchy granite with cracks.
+func _granite() -> Image:
+	var s := Vector2i(128, 128)
+	var blotch := _tile(251, s, 0.06, 3)
+	var fine := _tile(252, s, 0.4, 2)
+	var crack := _tile(253, s, 0.12, 1)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
+	for y in s.y:
+		for x in s.x:
+			var c := Color(0.62, 0.62, 0.64).lerp(Color(0.85, 0.85, 0.86), _v(blotch, x, y))
+			c *= 0.85 + _v(fine, x, y) * 0.25
+			if absf(_v(crack, x, y) - 0.5) < 0.025:
+				c = c.darkened(0.35)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+## Night panorama for the city's car reflections: dark sky, a glowing horizon and bands of lit
+## windows.
+func _night_panorama() -> Image:
+	var w := 1024
+	var h := 512
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 241
+	for y in h:
+		var e := (0.5 - (float(y) + 0.5) / h) * 180.0
+		for x in w:
+			var c: Color
+			if e < 0.0:
+				c = Color(0.05, 0.05, 0.08)
+			else:
+				c = Color(0.28, 0.12, 0.3).lerp(Color(0.02, 0.02, 0.07), clampf(e / 30.0, 0.0, 1.0))
+				if e < 9.0 and rng.randf() < 0.06:
+					c = Color(1.0, 0.8, 0.5) if rng.randf() < 0.6 else Color(0.5, 0.9, 1.0)
 			c.a = 1.0
 			img.set_pixel(x, y, c)
 	return img

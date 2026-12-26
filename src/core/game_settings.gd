@@ -9,6 +9,9 @@ const TRACKS := {
 	TEST_AREA: {"name": "Test Area", "path": ""},
 	"hillcrest_circuit": {"name": "Hillcrest Circuit", "path": "res://data/tracks/hillcrest_circuit.tres"},
 	"sunset_canyon_rush": {"name": "Sunset Canyon Rush", "path": "res://data/tracks/sunset_canyon_rush.tres"},
+	"seaside_highway": {"name": "Seaside Highway", "path": "res://data/tracks/seaside_highway.tres"},
+	"alpine_pass": {"name": "Alpine Pass", "path": "res://data/tracks/alpine_pass.tres"},
+	"neon_boulevard": {"name": "Neon Boulevard", "path": "res://data/tracks/neon_boulevard.tres"},
 }
 ## Selectable cars (fictional parody makers, D-013).
 const CARS := [

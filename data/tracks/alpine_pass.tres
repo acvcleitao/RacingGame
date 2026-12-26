@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Alpine Pass"
+description = "Arcade mountain road: a long climb through banked switchbacks among pines and snowy peaks, a rock tunnel and a flat-out descent back to the valley."
+intended_mode = 1
+points = PackedVector3Array(0, 0, 0, 0, 2, -150, 15, 6, -280, 70, 12, -370, 150, 18, -400, 230, 24, -380, 280, 30, -320, 270, 34, -250, 220, 36, -210, 230, 38, -150, 290, 40, -110, 330, 42, -40, 310, 40, 40, 250, 34, 90, 180, 26, 100, 100, 18, 110, 40, 10, 110, 0, 4, 75)
+banking_deg = PackedFloat32Array(0, 0, 4, 12, 14, 14, 14, 12, 10, 10, 12, 14, 16, 14, 6, 0, 8, 10)
+road_width = 15.0
+kerb_width = 1.4
+shoulder_width = 2.0
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.3
+checkpoints = 8
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.6, 0.6, 0.6, 1)
+wall_color = Color(0.75, 0.75, 0.72, 1)
+ground_color = Color(0.36, 0.48, 0.3, 1)
+scenery = "alpine"
+scenery_color = Color(0.4, 0.4, 0.43, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+ground_texture = "res://assets/env/grass.png"
+shoulder_texture = "res://assets/env/gravel.png"
+sky_top_color = Color(0.1, 0.25, 0.75, 1)
+sky_horizon_color = Color(0.86, 0.9, 0.98, 1)
+cloud_count = 10
+sun_elevation_deg = 35.0
+sun_azimuth_deg = 30.0
+sun_color = Color(1, 0.97, 0.92, 1)
+sun_energy = 1.2
+ambient_energy = 0.8
+fog_color = Color(0.8, 0.85, 0.92, 1)
+fog_density = 0.0011
+terrain_height = 30.0
+shoulder_bump = 0.3
+grandstands = 1
+hoardings = true
+pit_building = false
+sponsor_bridge = true
+tunnel = true
+terrain_follows_road = true

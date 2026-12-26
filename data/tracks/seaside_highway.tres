@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Seaside Highway"
+description = "Coast road: a long seafront straight past the beach and lighthouse, then a climb into the hills through fast sweepers and a tight hairpin before the run back down."
+intended_mode = 0
+points = PackedVector3Array(0, 0, 0, 0, 0, -150, 5, 0, -300, 0, 1, -450, -20, 2, -560, -75, 5, -620, -140, 10, -625, -200, 15, -590, -232, 19, -525, -215, 22, -455, -250, 24, -385, -305, 22, -330, -290, 20, -265, -225, 16, -245, -175, 12, -200, -190, 9, -130, -160, 7, -65, -115, 5, -20, -95, 3, 60, -65, 1, 125, -25, 0, 120, 0, 0, 65)
+banking_deg = PackedFloat32Array(0, 0, 0, 0, 0, 4, 6, 6, 4, 4, 6, 8, 6, 4, 4, 4, 4, 4, 4, 6, 6, 2)
+road_width = 12.0
+kerb_width = 1.2
+shoulder_width = 6.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.0
+checkpoints = 8
+road_color = Color(0.27, 0.27, 0.29, 1)
+shoulder_color = Color(0.4, 0.55, 0.26, 1)
+wall_color = Color(0.9, 0.9, 0.9, 1)
+ground_color = Color(0.44, 0.58, 0.28, 1)
+scenery = "coast"
+scenery_color = Color(0.2, 0.45, 0.2, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.05, 0.3, 0.85, 1)
+sky_horizon_color = Color(0.85, 0.93, 1, 1)
+cloud_count = 7
+sun_elevation_deg = 50.0
+sun_azimuth_deg = -60.0
+sun_color = Color(1, 0.98, 0.9, 1)
+sun_energy = 1.25
+ambient_energy = 0.85
+fog_color = Color(0.8, 0.88, 0.95, 1)
+fog_density = 0.0009
+grade_saturation = 0.8
+terrain_height = 22.0
+shoulder_bump = 0.35
+grandstands = 2
+pit_building = true
+sponsor_bridge = true
+terrain_follows_road = true
+sea = true
+sea_shore_x = 62.0

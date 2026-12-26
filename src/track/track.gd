@@ -426,12 +426,24 @@ func _build_terrain() -> void:
 		for gx in _terrain_size.x:
 			var p := _terrain_origin + Vector2(gx, gz) * TERRAIN_CELL
 			var d := INF
+			var near_k := 0
 			for k in pts.size():
-				d = minf(d, p.distance_to(pts[k]) - reach[k])
+				var dk := p.distance_to(pts[k]) - reach[k]
+				if dk < d:
+					d = dk
+					near_k = k
 			var edge := minf(minf(gx, _terrain_size.x - 1 - gx), minf(gz, _terrain_size.y - 1 - gz)) * TERRAIN_CELL
 			var h := 0.0
-			if d > 0.0:
+			if definition.terrain_follows_road:
+				# Ground just below the nearest road height, rising into hills further out.
+				var road_y := maxf(samples[near_k * 3].y - 2.5, 0.0)
+				var flat_d := p.distance_to(pts[near_k]) - (outer + 18.0)
+				h = road_y + smoothstep(0.0, 90.0, maxf(flat_d, 0.0)) * (0.55 + 0.45 * hills.get_noise_2dv(p)) * definition.terrain_height
+				h *= smoothstep(0.0, 120.0, edge)
+			elif d > 0.0:
 				h = smoothstep(0.0, 70.0, d) * smoothstep(0.0, 90.0, edge) * (0.55 + 0.45 * hills.get_noise_2dv(p)) * definition.terrain_height
+			if definition.sea:
+				h *= smoothstep(definition.sea_shore_x - 25.0, definition.sea_shore_x - 90.0, p.x)
 			_terrain_h[gz * _terrain_size.x + gx] = h
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -592,10 +604,20 @@ func _build_start_line() -> void:
 
 func _build_scenery() -> void:
 	_plan_stands()
-	if definition.scenery == "rocks":
-		_build_desert()
-	else:
-		_build_forest()
+	match definition.scenery:
+		"rocks":
+			_build_desert()
+		"coast":
+			_build_coast()
+		"alpine":
+			_pine_share = 1.0
+			_build_forest()
+			_plan_backdrop(170.0)
+			_build_landforms(half_width_total() + WALL_THICKNESS, ALPINE_KINDS, true)
+		"city":
+			_build_city()
+		_:
+			_build_forest()
 	if definition.hoardings:
 		_build_hoardings()
 	_build_stands()
@@ -606,7 +628,13 @@ func _build_scenery() -> void:
 	_build_corner_furniture()
 	if tunnel_length > 0:
 		_build_tunnel()
-	if definition.scenery == "trees" and definition.tree_walls:
+	if definition.street_lights:
+		_build_street_lights()
+	if definition.scenery == "alpine":
+		_build_backdrop_ring("res://assets/env/mountain_wall.png", 120.0, 260.0)
+	elif definition.scenery == "city":
+		_build_backdrop_ring("res://assets/env/skyline.png", 110.0, 320.0, true)
+	if definition.scenery in ["trees", "coast", "alpine"] and definition.tree_walls:
 		_build_painted_walls("TreeWalls", "res://assets/env/tree_wall.png", [[10.0, 10.0, 1.0, 16.0, true, false], [30.0, 17.0, 0.78, 24.0, false, false]])
 	elif definition.scenery == "rocks" and definition.cliff_walls:
 		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, false, 0.4]])
@@ -645,11 +673,13 @@ func _build_forest() -> void:
 
 func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Array[Transform3D], pt: PackedColorArray, bt: PackedColorArray) -> bool:
 	p.y = ground_height(p.x, p.z) - 0.2
+	if _in_sea(p, 30.0):
+		return false
 	if _near_stand(p):
 		return false
 	if _too_close(p, clear):
 		return false
-	var pine := _rng.randf() < 0.6
+	var pine := _rng.randf() < _pine_share
 	var h := _rng.randf_range(9.0, 16.0) if pine else _rng.randf_range(7.0, 12.0)
 	var xf := Transform3D(Basis.from_scale(Vector3(h * 0.5, h * 0.5, 1.0)), p)
 	# Darker trees with a spread of shades, from blue-black pines to dull olive, as on 90s circuits.
@@ -945,7 +975,7 @@ func _build_painted_walls(node_name: String, tex_path: String, layers: Array) ->
 				var ok: bool = not _too_close(p, outer + extra - 3.0) and not (layer[4] and _in_stand(idx, side))
 				if layer[5] and _relief.get_noise_2d(idx * 0.5, side * 77.0 + extra) < -0.3:
 					ok = false
-				if in_tunnel(idx, 14):
+				if in_tunnel(idx, 14) or _in_sea(p, 90.0):
 					ok = false
 				if not ok:
 					prev = Vector3.INF
@@ -1337,7 +1367,7 @@ func _build_tunnel() -> void:
 	var holder := Node3D.new()
 	holder.name = "Tunnel"
 	add_child(holder)
-	var inside_mat := _strip_material("res://assets/env/rock.png", false)
+	var inside_mat := _strip_material(_rock_texture(), false)
 	inside_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	inside_mat.vertex_color_is_srgb = true
 	var inside_mi := MeshInstance3D.new()
@@ -1349,7 +1379,7 @@ func _build_tunnel() -> void:
 	var outside_mi := MeshInstance3D.new()
 	outside_mi.name = "Mountain"
 	outside_mi.mesh = outside.commit()
-	outside_mi.material_override = surface_material("res://assets/env/rock.png", 14.0, true)
+	outside_mi.material_override = surface_material(_rock_texture(), 14.0, true)
 	outside_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(outside_mi)
 	var shade_mat := StandardMaterial3D.new()
@@ -1453,18 +1483,28 @@ func _backdrop_limit(p: Vector3) -> float:
 
 ## Background landforms in the blocky low-poly style: distant mountains, stepped plateaus, tall
 ## buttes, long canyon ridges and boulders, all faceted prisms in one mesh with a coarse rock texture.
-func _build_landforms(outer: float) -> void:
+## [count, min clear from track, radius range, height range, kind]
+const DESERT_KINDS := [
+	[9, 140.0, Vector2(55, 95), Vector2(45, 85), "mountain"],
+	[16, 70.0, Vector2(22, 42), Vector2(12, 22), "plateau"],
+	[14, 40.0, Vector2(6, 12), Vector2(22, 44), "butte"],
+	[8, 60.0, Vector2(14, 22), Vector2(14, 26), "ridge"],
+	[45, 14.0, Vector2(2.5, 7), Vector2(2.5, 7), "boulder"],
+]
+const ALPINE_KINDS := [
+	[12, 150.0, Vector2(60, 110), Vector2(80, 140), "mountain"],
+	[10, 70.0, Vector2(16, 26), Vector2(18, 34), "ridge"],
+	[40, 16.0, Vector2(2.5, 6), Vector2(2.5, 6), "boulder"],
+]
+const SNOW := Color(0.93, 0.95, 0.99)
+
+var _pine_share := 0.6
+
+
+func _build_landforms(outer: float, kinds: Array = DESERT_KINDS, snow := false) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var tint := definition.scenery_color.lightened(0.45)
-	var kinds := [
-		# [count, min clear from track, radius range, height range, kind]
-		[9, 140.0, Vector2(55, 95), Vector2(45, 85), "mountain"],
-		[16, 70.0, Vector2(22, 42), Vector2(12, 22), "plateau"],
-		[14, 40.0, Vector2(6, 12), Vector2(22, 44), "butte"],
-		[8, 60.0, Vector2(14, 22), Vector2(14, 26), "ridge"],
-		[45, 14.0, Vector2(2.5, 7), Vector2(2.5, 7), "boulder"],
-	]
 	var placed: Array[Vector3] = []
 	for kind in kinds:
 		var count: int = kind[0]
@@ -1491,6 +1531,8 @@ func _build_landforms(outer: float) -> void:
 				continue
 			placed.append(Vector3(p.x, radius * 0.8, p.z))
 			var h := _rng.randf_range(hr.x, hr.y)
+			if _in_sea(p, radius + 20.0):
+				continue
 			var y0 := ground_height(p.x, p.z) - 2.0
 			var c := tint * _rng.randf_range(0.82, 1.06)
 			c.a = 1.0
@@ -1499,7 +1541,11 @@ func _build_landforms(outer: float) -> void:
 					var sides := _rng.randi_range(6, 7)
 					var shape := _jagged(sides, 0.25)
 					_prism(st, p, shape, radius, y0, y0 + h * 0.45, 0.55, c)
-					_prism(st, p, shape, radius * 0.55, y0 + h * 0.36, y0 + h, 0.12, c.darkened(0.05))
+					if snow:
+						_prism(st, p, shape, radius * 0.55, y0 + h * 0.36, y0 + h * 0.72, 0.5, c.darkened(0.05))
+						_prism(st, p, shape, radius * 0.3, y0 + h * 0.68, y0 + h, 0.12, SNOW)
+					else:
+						_prism(st, p, shape, radius * 0.55, y0 + h * 0.36, y0 + h, 0.12, c.darkened(0.05))
 				"plateau":
 					var shape := _jagged(_rng.randi_range(5, 7), 0.3)
 					var tiers := _rng.randi_range(1, 3)
@@ -1526,7 +1572,7 @@ func _build_landforms(outer: float) -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "Landforms"
 	mi.mesh = st.commit()
-	mi.material_override = surface_material("res://assets/env/rock.png", 26.0, true)
+	mi.material_override = surface_material(_rock_texture(), 26.0, true)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
@@ -1571,7 +1617,7 @@ func _prism(st: SurfaceTool, center: Vector3, shape: PackedFloat32Array, radius:
 
 ## A continuous ring of painted cliffs around the whole circuit, so no view looks out onto an empty
 ## horizon (each direction sits a fixed distance beyond the farthest piece of track).
-func _build_backdrop_ring(tex_path: String, height: float, tile: float) -> void:
+func _build_backdrop_ring(tex_path: String, height: float, tile: float, glow := false) -> void:
 	if _backdrop_radius.is_empty():
 		_plan_backdrop(170.0)
 	var center := _backdrop_center
@@ -1596,6 +1642,11 @@ func _build_backdrop_ring(tex_path: String, height: float, tile: float) -> void:
 	mi.name = "BackdropRing"
 	mi.mesh = st.commit()
 	mi.material_override = _strip_material(tex_path, true)
+	if glow:
+		var m := _strip_material(tex_path, true)
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.disable_fog = true
+		mi.material_override = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
@@ -1636,6 +1687,286 @@ func _too_close(p: Vector3, clear: float) -> bool:
 		if Vector2(s.x - p.x, s.z - p.z).length_squared() < maxf(c2, lim * lim):
 			return true
 	return false
+
+
+# --- New locations: coast, city (and helpers) -----------------------------------------------------
+
+## True where p lies over the sea (or within `margin` of the shore) on a coast track.
+func _rock_texture() -> String:
+	return "res://assets/env/granite.png" if definition.scenery in ["alpine", "coast", "city"] else "res://assets/env/rock.png"
+
+
+func _in_sea(p: Vector3, margin: float = 0.0) -> bool:
+	return definition.sea and p.x > definition.sea_shore_x - margin
+
+
+## Coast: palms along the shore side and the beach, broadleaf and pine trees inland, the sea with a
+## sandy beach and a lighthouse on the shore.
+func _build_coast() -> void:
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var clear := outer + 4.0
+	var palms: Array[Transform3D] = []
+	var palm_tints := PackedColorArray()
+	var pines: Array[Transform3D] = []
+	var broads: Array[Transform3D] = []
+	var pt := PackedColorArray()
+	var bt := PackedColorArray()
+	_pine_share = 0.3
+	var n := samples.size()
+	for i in range(0, n, 2):
+		for side in [-1.0, 1.0]:
+			for c in _rng.randi_range(0, 2):
+				var d := clear + _rng.randf_range(0.0, 32.0)
+				var p := samples[i] + _flat_out(i, side) * (d + samples[i].y * EMBANK_SLOPE) + tangents[i] * _rng.randf_range(-3.0, 3.0)
+				p.y = ground_height(p.x, p.z) - 0.2
+				if _too_close(p, clear) or _near_stand(p) or _in_sea(p, 6.0):
+					continue
+				if p.x > definition.sea_shore_x - 150.0:
+					_add_palm(p, palms, palm_tints)
+				else:
+					_add_tree(p, clear, pines, broads, pt, bt)
+	var bounds := _bounds(220.0)
+	for k in 900:
+		var p := Vector3(_rng.randf_range(bounds.position.x, bounds.end.x), 0.0, _rng.randf_range(bounds.position.y, bounds.end.y))
+		if p.x > definition.sea_shore_x - 45.0 and p.x < definition.sea_shore_x - 6.0:
+			p.y = 0.0
+			if not _too_close(p, clear + 6.0):
+				_add_palm(p, palms, palm_tints)
+		elif k % 3 == 0:
+			_add_tree(p, clear + 30.0, pines, broads, pt, bt)
+	_sprites("Palms", "res://assets/env/palm.png", Vector2(1.0, 2.0), palms, palm_tints)
+	_sprites("Pines", "res://assets/env/tree_pine.png", Vector2(1.0, 2.0), pines, pt)
+	_sprites("Broadleaves", "res://assets/env/tree_broad.png", Vector2(1.0, 2.0), broads, bt)
+	_build_sea()
+	_build_lighthouse()
+
+
+func _add_palm(p: Vector3, palms: Array[Transform3D], tints: PackedColorArray) -> void:
+	var h := _rng.randf_range(8.0, 13.0)
+	var xf := Transform3D(Basis.from_scale(Vector3(h * 0.5 * (1.0 if _rng.randf() < 0.5 else -1.0), h * 0.5, 1.0)), p)
+	palms.append(xf)
+	var shade := _rng.randf_range(0.75, 1.0)
+	tints.append(Color(shade, shade, shade * 0.95))
+
+
+## The sea: an animated water plane from the shore out to the horizon, over a sandy beach band.
+func _build_sea() -> void:
+	var b := _bounds(2500.0)
+	var shore := definition.sea_shore_x
+	var sand := MeshInstance3D.new()
+	sand.name = "Beach"
+	var sp := PlaneMesh.new()
+	sp.size = Vector2(46.0, b.size.y)
+	sand.mesh = sp
+	sand.position = Vector3(shore - 13.0, 0.06, b.get_center().y)
+	sand.material_override = surface_material("res://assets/env/sand.png", 6.0, false, Color(0.95, 0.88, 0.7))
+	add_child(sand)
+	var water := MeshInstance3D.new()
+	water.name = "Sea"
+	var wp := PlaneMesh.new()
+	wp.size = Vector2(3000.0, b.size.y)
+	water.mesh = wp
+	water.position = Vector3(shore + 1500.0, 0.25, b.get_center().y)
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://src/track/water.gdshader")
+	mat.set_shader_parameter("shore_x", shore)
+	mat.set_shader_parameter("sky", definition.sky_horizon_color)
+	water.material_override = mat
+	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(water)
+
+
+## A striped lighthouse on the beach near the end of the coastal straight.
+func _build_lighthouse() -> void:
+	var b := _bounds(0.0)
+	var holder := Node3D.new()
+	holder.name = "Lighthouse"
+	holder.position = Vector3(definition.sea_shore_x - 14.0, 0.0, b.position.y + 40.0)
+	add_child(holder)
+	var white := LowPoly.material(Color(0.92, 0.92, 0.9))
+	var red := LowPoly.material(Color(0.72, 0.1, 0.1))
+	var stone := LowPoly.material(Color(0.55, 0.53, 0.5))
+	LowPoly.box(holder, Vector3(9.0, 2.0, 9.0), Vector3(0, 1.0, 0), stone)
+	for k in 8:
+		var w := 5.2 - k * 0.35
+		LowPoly.box(holder, Vector3(w, 3.0, w), Vector3(0, 3.5 + k * 3.0, 0), red if k % 2 == 0 else white)
+	LowPoly.box(holder, Vector3(3.6, 0.5, 3.6), Vector3(0, 26.2, 0), stone)
+	LowPoly.box(holder, Vector3(2.4, 2.4, 2.4), Vector3(0, 27.6, 0), LowPoly.material(Color(1.0, 0.92, 0.55), true))
+	LowPoly.box(holder, Vector3(2.8, 1.0, 2.8), Vector3(0, 29.3, 0), red)
+
+
+## A box (8 corners from centre, half-size and orientation) into a SurfaceTool, flat-lit.
+func _box_st(st: SurfaceTool, c: Vector3, half: Vector3, basis: Basis, color: Color, top := true) -> void:
+	var x := basis.x * half.x
+	var y := basis.y * half.y
+	var z := basis.z * half.z
+	var p := [c - x - y - z, c + x - y - z, c + x - y + z, c - x - y + z, c - x + y - z, c + x + y - z, c + x + y + z, c - x + y + z]
+	_lit_quad(st, p[0], p[1], p[5], p[4], color, -basis.z)
+	_lit_quad(st, p[1], p[2], p[6], p[5], color, basis.x)
+	_lit_quad(st, p[2], p[3], p[7], p[6], color, basis.z)
+	_lit_quad(st, p[3], p[0], p[4], p[7], color, -basis.x)
+	if top:
+		_lit_quad(st, p[4], p[5], p[6], p[7], color.darkened(0.5), basis.y)
+
+
+const NEON_WORDS := ["RAMEN", "HOTEL", "KARAOKE", "24H", "GARAGE", "CAFE", "NOODLE", "ARCADE", "NEON", "SUSHI", "BAR", "TUNING", "PARTS", "OPEN", "MOTEL", "DINER"]
+const NEON_COLORS := [Color(1.0, 0.2, 0.6), Color(0.2, 0.9, 1.0), Color(1.0, 0.85, 0.2), Color(0.4, 1.0, 0.4), Color(1.0, 0.3, 0.2), Color(0.75, 0.4, 1.0)]
+
+
+## Night city: tower blocks with lit windows lining the circuit, more towers filling the blocks
+## beyond, neon signs facing the road.
+func _build_city() -> void:
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var placed: Array[Vector4] = []
+	var n := samples.size()
+	var signs := 0
+	var i := 0
+	while i < n:
+		for side in [-1.0, 1.0]:
+			var half := Vector3(_rng.randf_range(7.0, 13.0), 0.0, _rng.randf_range(7.0, 13.0))
+			half.y = _rng.randf_range(8.0, 34.0)
+			var set_back := outer + 7.0 + half.z + _rng.randf_range(0.0, 6.0)
+			var c := samples[i] + _flat_out(i, side) * set_back
+			c.y = 0.0
+			if _city_free(c, half, outer + 5.0, placed):
+				var basis := Basis.looking_at(-_flat_out(i, side), Vector3.UP)
+				_city_tower(st, c, half, basis)
+				placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
+				if signs < 120 and _rng.randf() < 0.85:
+					signs += 1
+					_neon_sign(c - _flat_out(i, side) * (half.z + 0.3), basis, half)
+		i += _rng.randi_range(6, 9)
+	var b := _bounds(260.0)
+	for k in 700:
+		var c := Vector3(_rng.randf_range(b.position.x, b.end.x), 0.0, _rng.randf_range(b.position.y, b.end.y))
+		var half := Vector3(_rng.randf_range(9.0, 20.0), _rng.randf_range(15.0, 70.0), _rng.randf_range(9.0, 20.0))
+		if _city_free(c, half, outer + 40.0, placed):
+			_city_tower(st, c, half, Basis(Vector3.UP, _rng.randf_range(-0.2, 0.2)))
+			placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
+	var mat := surface_material("res://assets/env/facade.png", 16.0, true).duplicate() as StandardMaterial3D
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var mi := MeshInstance3D.new()
+	mi.name = "City"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+func _city_free(c: Vector3, half: Vector3, clear: float, placed: Array[Vector4]) -> bool:
+	var r := maxf(half.x, half.z) * 1.42
+	if _too_close(c, clear + r):
+		return false
+	for q in placed:
+		if Vector2(c.x - q.x, c.z - q.y).length() < r + q.z * 1.2:
+			return false
+	return true
+
+
+func _city_tower(st: SurfaceTool, c: Vector3, half: Vector3, basis: Basis) -> void:
+	var tint := Color(1, 1, 1) * _rng.randf_range(0.6, 1.0)
+	tint.a = 1.0
+	_box_st(st, c + Vector3.UP * (half.y - 1.0), half, basis, tint)
+	if half.y > 25.0 and _rng.randf() < 0.5:
+		var top := Vector3(half.x * 0.6, _rng.randf_range(4.0, 10.0), half.z * 0.6)
+		_box_st(st, c + Vector3.UP * (half.y * 2.0 - 1.0 + top.y), top, basis, tint * 0.8)
+
+
+## A neon sign on a tower face: glowing text with a halo of the same colour, horizontal across the
+## face or vertical down its edge.
+func _neon_sign(face_center: Vector3, basis: Basis, half: Vector3) -> void:
+	var word: String = NEON_WORDS[_rng.randi() % NEON_WORDS.size()]
+	var col: Color = NEON_COLORS[_rng.randi() % NEON_COLORS.size()]
+	var label := Label3D.new()
+	var vertical := _rng.randf() < 0.45
+	label.text = "\n".join(word.split("")) if vertical else word
+	label.font_size = 96
+	label.pixel_size = 0.03 if vertical else 0.035
+	label.line_spacing = -18.0
+	label.modulate = col.lightened(0.35)
+	label.outline_modulate = Color(col.r, col.g, col.b, 0.85)
+	label.outline_size = 24
+	label.shaded = false
+	label.double_sided = false
+	label.no_depth_test = false
+	label.fixed_size = false
+	var h := _rng.randf_range(6.0, minf(half.y * 1.6, 22.0))
+	var x := _rng.randf_range(-half.x * 0.5, half.x * 0.5) if not vertical else (half.x - 2.0) * (1.0 if _rng.randf() < 0.5 else -1.0)
+	label.transform = Transform3D(basis.rotated(Vector3.UP, PI), face_center + basis.x * x + Vector3.UP * h)
+	label.name = "Neon"
+	add_child(label)
+
+
+## Street lights along both sides: grey posts with an arm over the road and a glowing lamp, and a
+## soft pool of light on the asphalt beneath each one (additive, period trick instead of lights).
+func _build_street_lights() -> void:
+	var n := samples.size()
+	var edge := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0) + 0.6
+	var posts := SurfaceTool.new()
+	posts.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lamps := SurfaceTool.new()
+	lamps.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var pools := SurfaceTool.new()
+	pools.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lamp_col := Color(1.0, 0.78, 0.45)
+	var k := 0
+	for i in range(0, n, 12):
+		if in_tunnel(i, 4):
+			continue
+		var side := 1.0 if k % 2 == 0 else -1.0
+		k += 1
+		var out := _flat_out(i, side)
+		var base := samples[i] + out * edge
+		base.y = samples[i].y - 0.5
+		var basis := Basis.looking_at(-out, Vector3.UP)
+		_box_st(posts, base + Vector3.UP * 4.5, Vector3(0.15, 5.0, 0.15), basis, Color(0.3, 0.31, 0.34))
+		var arm_end := base - out * 3.2 + Vector3.UP * 9.3
+		_box_st(posts, (base + Vector3.UP * 9.3 + arm_end) * 0.5, Vector3(0.1, 0.1, 1.7), basis, Color(0.3, 0.31, 0.34))
+		_box_st(lamps, arm_end + Vector3.DOWN * 0.15, Vector3(0.5, 0.12, 0.3), basis, lamp_col)
+		var centre := samples[i] - out * maxf(definition.road_width * 0.5 - 3.5, 0.0) + ups[i] * (LIFT + 0.08)
+		var segs := 10
+		var radius := 9.0
+		for sgi in segs:
+			var a0 := TAU * sgi / segs
+			var a1 := TAU * (sgi + 1) / segs
+			var p0 := centre + (tangents[i] * cos(a0) + rights[i] * sin(a0)) * radius
+			var p1 := centre + (tangents[i] * cos(a1) + rights[i] * sin(a1)) * radius
+			for v in [[centre, 0.24], [p1, 0.0], [p0, 0.0]]:
+				pools.set_color(Color(lamp_col.r, lamp_col.g, lamp_col.b, v[1]))
+				pools.add_vertex(v[0])
+	var pm := MeshInstance3D.new()
+	pm.name = "LampPosts"
+	pm.mesh = posts.commit()
+	pm.material_override = LowPoly.material(Color(1, 1, 1))
+	var post_mat := StandardMaterial3D.new()
+	post_mat.vertex_color_use_as_albedo = true
+	post_mat.vertex_color_is_srgb = true
+	pm.material_override = post_mat
+	add_child(pm)
+	var lm := MeshInstance3D.new()
+	lm.name = "Lamps"
+	lm.mesh = lamps.commit()
+	var lamp_mat := StandardMaterial3D.new()
+	lamp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lamp_mat.albedo_color = lamp_col.lightened(0.3)
+	lamp_mat.disable_fog = true
+	lm.material_override = lamp_mat
+	add_child(lm)
+	var pool := MeshInstance3D.new()
+	pool.name = "LightPools"
+	pool.mesh = pools.commit()
+	var pool_mat := StandardMaterial3D.new()
+	pool_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pool_mat.vertex_color_use_as_albedo = true
+	pool_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	pool_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pool_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	pool_mat.disable_fog = true
+	pool.material_override = pool_mat
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(pool)
 
 
 class _Builder:
