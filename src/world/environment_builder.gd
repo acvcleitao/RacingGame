@@ -106,6 +106,7 @@ static func _build_clouds(parent: Node, def: TrackDefinition) -> void:
 	for q in def.points:
 		reach = maxf(reach, Vector2(q.x, q.z).distance_to(mid))
 	var ring := maxf(750.0, reach + 350.0)
+	top_y = maxf(top_y, def.crater_rim_height - 60.0)
 	for c in def.cloud_count:
 		var ang := TAU * (c + rng.randf_range(-0.3, 0.3)) / def.cloud_count
 		var dist := rng.randf_range(ring, ring + 500.0)

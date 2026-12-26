@@ -452,6 +452,10 @@ func _build_terrain() -> void:
 		var pk := definition.mountain_peak
 		var reach_r := definition.mountain_radius * 0.75
 		bounds = bounds.merge(Rect2(pk.x - reach_r, pk.z - reach_r, reach_r * 2.0, reach_r * 2.0))
+	if crater:
+		var cr := definition.crater_radius * 1.12
+		var cc := definition.crater_center
+		bounds = bounds.merge(Rect2(cc.x - cr, cc.y - cr, cr * 2.0, cr * 2.0))
 	_terrain_origin = bounds.position
 	_terrain_size = Vector2i(int(ceil(bounds.size.x / TERRAIN_CELL)) + 1, int(ceil(bounds.size.y / TERRAIN_CELL)) + 1)
 	var hills := FastNoiseLite.new()
@@ -551,20 +555,18 @@ func _crater_ground(p: Vector2, pts: PackedVector2Array, outer: float, hills: Fa
 	for l in definition.lakes:
 		var dl := p.distance_to(Vector2(l.x, l.y))
 		base = minf(base, lerpf(-7.0, base, smoothstep(l.z - 15.0, l.z + 25.0, dl)))
-	var near_k := 0
+	var near_i := -1
 	var d := INF
-	for k in pts.size():
-		var dk := p.distance_squared_to(pts[k])
+	for i in _samples_near(Vector3(p.x, 0.0, p.y), outer + 100.0):
+		var dk := p.distance_squared_to(Vector2(samples[i].x, samples[i].z))
 		if dk < d:
 			d = dk
-			near_k = k
+			near_i = i
+	if near_i < 0 or _on_bridge(near_i):
+		return base
 	var flat_d := sqrt(d) - (outer + 16.0)
-	var road_y := samples[near_k * 3].y - 2.5
-	var h := lerpf(road_y, base, smoothstep(0.0, 70.0, flat_d))
-	if definition.bridge_half_length > 0.0:
-		var db := p.distance_to(definition.bridge_at)
-		h = lerpf(-7.0, h, smoothstep(definition.bridge_half_length * 0.7, definition.bridge_half_length * 1.15, db))
-	return h
+	var road_y := samples[near_i].y - 2.5
+	return lerpf(road_y, base, smoothstep(0.0, 70.0, flat_d))
 
 
 func _in_lake(p: Vector3, margin: float = 0.0) -> bool:
@@ -575,7 +577,10 @@ func _in_lake(p: Vector3, margin: float = 0.0) -> bool:
 
 
 func _on_bridge(i: int) -> bool:
-	return definition.bridge_half_length > 0.0 and Vector2(samples[i].x, samples[i].z).distance_to(definition.bridge_at) < definition.bridge_half_length * 1.1
+	if definition.bridge_half_length <= 0.0:
+		return false
+	var p := samples[i]
+	return _in_lake(p, 6.0) or Vector2(p.x, p.z).distance_to(definition.bridge_at) < definition.bridge_half_length
 
 
 ## Mountain ground at p: near the road the ground sits just below it on a shelf, then climbs
@@ -1013,21 +1018,40 @@ func _build_azores() -> void:
 	roofs.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var placed: Array[Vector4] = []
 	if definition.village_radius > 0.0:
+		# Houses line the road through the village, closer together towards the centre.
+		var vr := definition.village_radius
 		for side in [-1.0, 1.0]:
-			for row in 2:
-				var i := 0
-				while i < n:
-					var s2 := Vector2(samples[i].x, samples[i].z)
-					var half := Vector3(_rng.randf_range(4.0, 6.5), 0.0, _rng.randf_range(4.0, 6.0))
-					half.y = _rng.randi_range(1, 2) * 1.8 + 0.4
-					if s2.distance_to(definition.village_at) < definition.village_radius:
-						var c := samples[i] + _flat_out(i, side) * (outer + 3.0 + half.z + row * _rng.randf_range(14.0, 18.0))
-						var basis := Basis.looking_at(-_flat_out(i, side), Vector3.UP)
-						if not _in_lake(c, half.z + 6.0) and _house_free(c, half, basis, outer + 1.5, placed):
-							c.y = ground_height(c.x, c.z) - 0.6
-							_azores_house(walls, roofs, c, half, basis, basalt)
-							placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
-					i += int(half.x * 2.0 / SPACING) + 2
+			var i := 0
+			while i < n:
+				var s2 := Vector2(samples[i].x, samples[i].z)
+				var dv := s2.distance_to(definition.village_at) / vr
+				var half := Vector3(_rng.randf_range(4.0, 6.5), 0.0, _rng.randf_range(4.0, 6.0))
+				half.y = (2 if dv < 0.45 and _rng.randf() < 0.7 else 1) * 1.8 + 0.4
+				if dv < 1.25 and _rng.randf() < 1.1 - dv * 0.8:
+					var c := samples[i] + _flat_out(i, side) * (outer * _wscale[i] + 2.0 + half.z)
+					var basis := Basis.looking_at(-_flat_out(i, side), Vector3.UP)
+					if not _in_lake(c, half.z + 6.0) and _house_free(c, half, basis, outer + 1.2, placed):
+						c.y = ground_height(c.x, c.z) - 0.6
+						_azores_house(walls, roofs, c, half, basis, basalt)
+						placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
+				i += int(half.x * 2.0 / SPACING) + (1 if dv < 0.6 else 3)
+		# Back streets: blocks of houses on a street grid, dense in the centre and thinning out.
+		var step := 15.0
+		var cells := int(vr * 1.3 / step)
+		for gz in range(-cells, cells + 1):
+			for gx in range(-cells, cells + 1):
+				var c := Vector3(definition.village_at.x + gx * step + _rng.randf_range(-2.0, 2.0), 0.0, definition.village_at.y + gz * step + _rng.randf_range(-2.0, 2.0))
+				var dv := Vector2(c.x, c.z).distance_to(definition.village_at) / vr
+				if dv > 1.3 or _rng.randf() > pow(maxf(1.0 - dv * 0.8, 0.0), 1.6) * 0.95:
+					continue
+				var half := Vector3(_rng.randf_range(4.0, 6.2), 0.0, _rng.randf_range(4.0, 6.0))
+				half.y = (2 if dv < 0.4 and _rng.randf() < 0.6 else 1) * 1.8 + 0.4
+				var basis := Basis(Vector3.UP, (PI * 0.5) * (_rng.randi() % 4) + _rng.randf_range(-0.05, 0.05))
+				if _in_lake(c, half.z + 8.0) or not _house_free(c, half, basis, outer + 3.0, placed):
+					continue
+				c.y = ground_height(c.x, c.z) - 0.6
+				_azores_house(walls, roofs, c, half, basis, basalt)
+				placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
 		_azores_church(walls, roofs, outer, placed, basalt)
 	var wm := MeshInstance3D.new()
 	wm.name = "Village"
@@ -1048,15 +1072,16 @@ func _build_azores() -> void:
 	var broads: Array[Transform3D] = []
 	var pt := PackedColorArray()
 	var bt := PackedColorArray()
-	var b := _bounds(300.0)
+	var cr := definition.crater_radius
+	var b := Rect2(definition.crater_center - Vector2(cr, cr), Vector2(cr, cr) * 2.0)
 	var made := 0
 	var tries := 0
 	var cc := definition.crater_center
-	while made < 2600 and tries < 30000:
+	while made < 6500 and tries < 60000:
 		tries += 1
 		var p := Vector3(_rng.randf_range(b.position.x, b.end.x), 0.0, _rng.randf_range(b.position.y, b.end.y))
 		var r := Vector2(p.x, p.z).distance_to(cc)
-		var on_wall := r > definition.crater_floor_radius + 15.0 and r < definition.crater_radius - 15.0
+		var on_wall := r > definition.crater_floor_radius + 120.0 and r < definition.crater_radius - 60.0
 		if not on_wall and _rng.randf() > 0.06:
 			continue
 		var crowded := false
@@ -1075,11 +1100,11 @@ func _build_azores() -> void:
 	stone.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var segs := 0
 	tries = 0
-	while segs < 140 and tries < 4000:
+	while segs < 420 and tries < 9000:
 		tries += 1
 		var p := Vector3(_rng.randf_range(b.position.x, b.end.x), 0.0, _rng.randf_range(b.position.y, b.end.y))
 		var r := Vector2(p.x, p.z).distance_to(cc)
-		if r > definition.crater_floor_radius - 10.0 and r < definition.crater_radius + 20.0:
+		if r > definition.crater_floor_radius + 180.0 or Vector2(p.x, p.z).distance_to(definition.village_at) < definition.village_radius * 1.1:
 			continue
 		var dir := Vector3.RIGHT.rotated(Vector3.UP, _rng.randi_range(0, 3) * PI * 0.5 + _rng.randf_range(-0.2, 0.2))
 		var length := _rng.randf_range(30.0, 80.0)
@@ -1102,6 +1127,7 @@ func _build_azores() -> void:
 			mid.y = ground_height(mid.x, mid.z) + 0.45
 			_box_st(stone, mid, Vector3(0.35, 0.65, q0.distance_to(q1) * 0.5 + 0.1), Basis.looking_at(dir, Vector3.UP), basalt.lightened(_rng.randf_range(0.0, 0.15)))
 		segs += 1
+	_build_farmland(outer, basalt)
 	var sm := MeshInstance3D.new()
 	sm.name = "StoneWalls"
 	sm.mesh = stone.commit()
@@ -1114,7 +1140,7 @@ func _build_azores() -> void:
 	for i in n:
 		if samples[i].y > samples[top_i].y:
 			top_i = i
-		if i % 18 == 0 and samples[i].y > definition.crater_rim_height * 0.8:
+		if i % 14 == 0 and samples[i].y > 55.0:
 			var side := 1.0 if _rng.randf() < 0.5 else -1.0
 			var p := samples[i] + _flat_out(i, side) * (outer + _rng.randf_range(6.0, 40.0))
 			p.y = ground_height(p.x, p.z) + _rng.randf_range(1.0, 6.0)
@@ -1135,7 +1161,7 @@ func _build_azores() -> void:
 		LowPoly.box(holder, Vector3(0.12, 2.2, 0.12), Vector3(x, 1.1, 0.0), post)
 	LowPoly.box(holder, Vector3(3.4, 0.8, 0.1), Vector3(0, 1.9, 0), LowPoly.material(Color(0.45, 0.3, 0.18)))
 	var label := Label3D.new()
-	label.text = "MIRADOURO\nVISTA DO REI"
+	label.text = "MIRADOURO\nDA CALDEIRA"
 	label.font_size = 64
 	label.pixel_size = 0.0085
 	label.modulate = Color(0.95, 0.92, 0.82)
@@ -1144,6 +1170,92 @@ func _build_azores() -> void:
 	label.rotation.y = PI
 	label.double_sided = true
 	holder.add_child(label)
+
+
+## Farmland on the crater floor: scattered farmhouses and herds of black-and-white cows on the
+## pastures.
+func _build_farmland(outer: float, basalt: Color) -> void:
+	var cr := definition.crater_floor_radius + 150.0
+	var cc := definition.crater_center
+	var walls := SurfaceTool.new()
+	walls.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var roofs := SurfaceTool.new()
+	roofs.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var placed: Array[Vector4] = []
+	var farms := 0
+	for attempt in 600:
+		if farms >= 28:
+			break
+		var a := _rng.randf() * TAU
+		var r := sqrt(_rng.randf()) * cr
+		var c := Vector3(cc.x + cos(a) * r, 0.0, cc.y + sin(a) * r)
+		if Vector2(c.x, c.z).distance_to(definition.village_at) < definition.village_radius * 1.3 or _in_lake(c, 25.0):
+			continue
+		var half := Vector3(_rng.randf_range(5.0, 7.0), 2.2, _rng.randf_range(4.0, 5.0))
+		var basis := Basis(Vector3.UP, _rng.randf() * TAU)
+		if not _house_free(c, half, basis, outer + 14.0, placed):
+			continue
+		c.y = ground_height(c.x, c.z) - 0.6
+		_azores_house(walls, roofs, c, half, basis, basalt)
+		_box_st(walls, c + basis.x * (half.x + 3.5) + Vector3.UP * 1.0, Vector3(3.0, 2.0, half.z * 0.8), basis, Color(0.55, 0.52, 0.48))
+		placed.append(Vector4(c.x, c.z, half.x + 6.0, 0))
+		farms += 1
+	var fm := MeshInstance3D.new()
+	fm.name = "Farms"
+	fm.mesh = walls.commit()
+	fm.material_override = surface_material("res://assets/env/town_facade.png", 3.4, true)
+	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(fm)
+	var fr := MeshInstance3D.new()
+	fr.name = "FarmRoofs"
+	fr.mesh = roofs.commit()
+	fr.material_override = surface_material("res://assets/env/roof_tiles.png", 2.0, true)
+	fr.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(fr)
+	# Cows: a few herds of small low-poly cows grazing.
+	var cows := SurfaceTool.new()
+	cows.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var herds := 0
+	for attempt in 300:
+		if herds >= 16:
+			break
+		var a := _rng.randf() * TAU
+		var r := sqrt(_rng.randf()) * cr
+		var hc := Vector3(cc.x + cos(a) * r, 0.0, cc.y + sin(a) * r)
+		if _in_lake(hc, 30.0) or _too_close(hc, outer + 25.0) or Vector2(hc.x, hc.z).distance_to(definition.village_at) < definition.village_radius * 1.2:
+			continue
+		herds += 1
+		for k in _rng.randi_range(5, 12):
+			var p := hc + Vector3(_rng.randf_range(-22.0, 22.0), 0.0, _rng.randf_range(-22.0, 22.0))
+			if _too_close(p, outer + 12.0) or _in_lake(p, 8.0):
+				continue
+			p.y = ground_height(p.x, p.z)
+			_cow(cows, p, Basis(Vector3.UP, _rng.randf() * TAU))
+	var cm := MeshInstance3D.new()
+	cm.name = "Cows"
+	cm.mesh = cows.commit()
+	var cmat := StandardMaterial3D.new()
+	cmat.vertex_color_use_as_albedo = true
+	cmat.roughness = 1.0
+	cm.material_override = cmat
+	cm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(cm)
+
+
+## A small black-and-white cow (Azorean dairy herd), about 2.3 m long.
+func _cow(st: SurfaceTool, p: Vector3, basis: Basis) -> void:
+	var white := Color(0.92, 0.9, 0.86)
+	var black := Color(0.08, 0.08, 0.09)
+	var body := white if _rng.randf() < 0.5 else black
+	var patch := black if body == white else white
+	_box_st(st, p + Vector3.UP * 1.05, Vector3(0.5, 0.42, 1.05), basis, body, true)
+	_box_st(st, p + Vector3.UP * 1.12 + basis.z * (_rng.randf_range(-0.4, 0.4)) + basis.x * 0.5, Vector3(0.02, 0.3, 0.35), basis, patch)
+	_box_st(st, p + Vector3.UP * 1.12 + basis.z * (_rng.randf_range(-0.4, 0.4)) - basis.x * 0.5, Vector3(0.02, 0.3, 0.35), basis, patch)
+	var head := p + Vector3.UP * (1.1 if _rng.randf() < 0.5 else 0.55) - basis.z * 1.25
+	_box_st(st, head, Vector3(0.24, 0.24, 0.32), basis, black, true)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_box_st(st, p + basis.x * (sx * 0.32) + basis.z * (sz * 0.75) + Vector3.UP * 0.33, Vector3(0.08, 0.33, 0.08), basis, body.darkened(0.2))
 
 
 ## White Azorean house: whitewashed walls, dark basalt corner pilasters, plinth and window band,
@@ -1208,52 +1320,108 @@ func _build_lakes() -> void:
 		add_child(mi)
 
 
-## Old stone bridge where the road crosses the water: a basalt deck under the road with arched
-## spans between piers standing in the lake.
+## Old stone bridge where the road crosses between the lakes: a tall, gently curving viaduct of dark
+## basalt with a row of round arches springing from the water, solid spandrels up to the road, moss
+## along the top and a cutwater at every pier.
 func _build_stone_bridge(outer: float) -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var moss_st := SurfaceTool.new()
+	moss_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := samples.size()
-	var idx: Array[int] = []
+	var first := -1
 	for i in n:
-		if Vector2(samples[i].x, samples[i].z).distance_to(definition.bridge_at) < definition.bridge_half_length * 1.15:
-			idx.append(i)
-	if idx.size() < 3:
+		if _on_bridge(i) and not _on_bridge((i - 1 + n) % n):
+			first = i
+			break
+	if first < 0:
 		return
-	var stone := Color(0.32, 0.31, 0.3)
-	var water := -1.2
-	var span := 4
-	for k in idx.size() - 1:
-		var i := idx[k]
-		var j := idx[k + 1]
-		var u0 := float(k % span) / span
-		var u1 := float(k % span + 1) / span
+	# Points every metre along the bridge, from shore to shore (plus a few metres of abutment).
+	var pts: Array[Vector3] = []
+	var outs: Array[Vector3] = []
+	var start := (first - 4 + n) % n
+	var k := 0
+	while k < n:
+		var i := (start + k) % n
+		var j := (i + 1) % n
+		for sub in 3:
+			var t := sub / 3.0
+			pts.append(samples[i].lerp(samples[j], t))
+			outs.append(_flat_out(i, 1.0).lerp(_flat_out(j, 1.0), t).normalized())
+		k += 1
+		if k > 8 and not _on_bridge(i) and not _on_bridge((i + 4) % n):
+			break
+	var stone := Color(0.3, 0.3, 0.31)
+	var moss := Color(0.3, 0.42, 0.22)
+	var bed := -7.5
+	var water := -1.0
+	var period := 17.0
+	var pier := 3.4
+	var half_w := outer + 0.6
+	var along := 0.0
+	var prev_soffit := INF
+	for q in pts.size() - 1:
+		var p0 := pts[q]
+		var p1 := pts[q + 1]
+		var seg := p0.distance_to(p1)
+		var u0 := fmod(along, period)
+		var u1 := fmod(along + seg, period)
+		along += seg
+		var soffit0 := _arch_y(u0, period, pier, water, p0.y)
+		var soffit1 := _arch_y(u1 if u1 > u0 else period, period, pier, water, p1.y)
+		var deck0 := p0.y - 0.35
+		var deck1 := p1.y - 0.35
 		for side in [-1.0, 1.0]:
-			var e_i := samples[i] + _flat_out(i, side) * outer
-			var e_j := samples[j] + _flat_out(j, side) * outer
-			var deck_i := samples[i].y - 1.0
-			var deck_j := samples[j].y - 1.0
-			var arch_i := water + (deck_i - water - 0.8) * sin(PI * u0)
-			var arch_j := water + (deck_j - water - 0.8) * sin(PI * u1)
-			# Spandrel face from the arch curve up to the road edge.
-			_lit_quad(st, Vector3(e_i.x, arch_i, e_i.z), Vector3(e_j.x, arch_j, e_j.z), Vector3(e_j.x, samples[j].y + 0.1, e_j.z), Vector3(e_i.x, samples[i].y + 0.1, e_i.z), stone, _flat_out(i, side))
-		# Arch soffit under the road.
-		var l_i := samples[i] - _flat_out(i, 1.0) * outer
-		var r_i := samples[i] + _flat_out(i, 1.0) * outer
-		var l_j := samples[j] - _flat_out(j, 1.0) * outer
-		var r_j := samples[j] + _flat_out(j, 1.0) * outer
-		var ai := water + (samples[i].y - 1.0 - water - 0.8) * sin(PI * u0)
-		var aj := water + (samples[j].y - 1.0 - water - 0.8) * sin(PI * u1)
-		_lit_quad(st, Vector3(l_i.x, ai, l_i.z), Vector3(r_i.x, ai, r_i.z), Vector3(r_j.x, aj, r_j.z), Vector3(l_j.x, aj, l_j.z), stone.darkened(0.3), Vector3.DOWN)
-		if k % span == 0:
-			# Pier with a cutwater down into the lake.
-			_box_st(st, (l_i + r_i) * 0.5 + Vector3.UP * (water - 3.0 - samples[i].y + 1.0), Vector3(outer + 0.6, 3.0, 1.0), Basis.looking_at(tangents[i] * Vector3(1, 0, 1), Vector3.UP), stone.darkened(0.1))
+			var o0: Vector3 = outs[q] * (side * half_w)
+			var o1: Vector3 = outs[q + 1] * (side * half_w)
+			var a0 := Vector3(p0.x + o0.x, soffit0, p0.z + o0.z)
+			var a1 := Vector3(p1.x + o1.x, soffit1, p1.z + o1.z)
+			_lit_quad(st, a0, a1, Vector3(a1.x, deck1, a1.z), Vector3(a0.x, deck0, a0.z), stone * (0.92 + 0.08 * sin(along * 0.7)), outs[q] * side)
+			# Moss creeping over the top course and dripping from the cornice.
+			_lit_quad(moss_st, Vector3(a0.x, deck0 - 0.9, a0.z), Vector3(a1.x, deck1 - 0.9, a1.z), Vector3(a1.x, deck1 + 0.02, a1.z), Vector3(a0.x, deck0 + 0.02, a0.z), moss, outs[q] * side)
+		var l0 := Vector3(p0.x - outs[q].x * half_w, soffit0, p0.z - outs[q].z * half_w)
+		var r0 := Vector3(p0.x + outs[q].x * half_w, soffit0, p0.z + outs[q].z * half_w)
+		var l1 := Vector3(p1.x - outs[q + 1].x * half_w, soffit1, p1.z - outs[q + 1].z * half_w)
+		var r1 := Vector3(p1.x + outs[q + 1].x * half_w, soffit1, p1.z + outs[q + 1].z * half_w)
+		_lit_quad(st, l0, r0, r1, l1, stone.darkened(0.35), Vector3.DOWN)
+		if u1 < u0 or q == 0:
+			# A pier: cutwater on both faces, down to the lake bed.
+			var fwd := (p1 - p0)
+			fwd.y = 0.0
+			var basis := Basis.looking_at(fwd.normalized(), Vector3.UP)
+			var pc := Vector3(p1.x, (water + 1.5 + bed) * 0.5, p1.z)
+			for side in [-1.0, 1.0]:
+				var tip: Vector3 = pc + outs[q] * (side * (half_w + 1.6))
+				var base_l: Vector3 = pc + outs[q] * (side * half_w) - basis.z * (pier * 0.5)
+				var base_r: Vector3 = pc + outs[q] * (side * half_w) + basis.z * (pier * 0.5)
+				var top_y := water + 1.6
+				_lit_quad(st, Vector3(base_l.x, bed, base_l.z), Vector3(tip.x, bed, tip.z), Vector3(tip.x, top_y, tip.z), Vector3(base_l.x, top_y + 0.8, base_l.z), stone.darkened(0.1), basis.z * -1.0 + outs[q] * side)
+				_lit_quad(st, Vector3(tip.x, bed, tip.z), Vector3(base_r.x, bed, base_r.z), Vector3(base_r.x, top_y + 0.8, base_r.z), Vector3(tip.x, top_y, tip.z), stone.darkened(0.1), basis.z + outs[q] * side)
+		prev_soffit = soffit1
 	var mi := MeshInstance3D.new()
 	mi.name = "StoneBridge"
 	mi.mesh = st.commit()
 	mi.material_override = surface_material("res://assets/env/rock.png", 2.5, true)
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	var mm := MeshInstance3D.new()
+	mm.name = "BridgeMoss"
+	mm.mesh = moss_st.commit()
+	mm.material_override = surface_material("res://assets/env/grass.png", 3.0, true)
+	mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mm)
+
+
+## Underside of the bridge at position u within one arch period: the lake bed under a pier, a round
+## arch (springing from just above the water) elsewhere, never higher than 3 m under the deck.
+func _arch_y(u: float, period: float, pier: float, water: float, deck: float) -> float:
+	if u < pier * 0.5 or u > period - pier * 0.5:
+		return -7.5
+	var span := period - pier
+	var x := (u - pier * 0.5) / span * 2.0 - 1.0
+	var spring := maxf(water + 1.6, deck - 5.0 - span * 0.5)
+	var rise := minf(span * 0.5, deck - 3.0 - spring)
+	return spring + rise * sqrt(maxf(1.0 - x * x, 0.0))
 
 
 ## Desert: textured mesas and buttes, with sprite shrubs and cacti near the road.
@@ -2408,9 +2576,45 @@ func _embank_reach(y: float) -> float:
 	return 0.0 if definition.terrain_follows_road else maxf(y, 0.0) * EMBANK_SLOPE
 
 
+const NEAR_CELL := 40.0
+var _near_hash: Dictionary = {}
+var _near_extra := -1.0
+
+
+## Buckets of every other sample by 40 m cell, so nearness queries only look at samples close by.
+func _near_buckets() -> void:
+	_near_hash.clear()
+	_near_extra = 0.0
+	for i in range(0, samples.size(), 2):
+		var key := Vector2i(floori(samples[i].x / NEAR_CELL), floori(samples[i].z / NEAR_CELL))
+		if not _near_hash.has(key):
+			_near_hash[key] = PackedInt32Array()
+		var arr: PackedInt32Array = _near_hash[key]
+		arr.append(i)
+		_near_hash[key] = arr
+		_near_extra = maxf(_near_extra, half_width_total() * (_wscale[i] - 1.0) + _embank_reach(samples[i].y))
+
+
+## Sample indices (every other one) within `r` metres (plus the widest road widening) of p.
+func _samples_near(p: Vector3, r: float) -> PackedInt32Array:
+	if _near_extra < 0.0:
+		_near_buckets()
+	var out := PackedInt32Array()
+	var reach := r + _near_extra
+	var c0 := Vector2i(floori((p.x - reach) / NEAR_CELL), floori((p.z - reach) / NEAR_CELL))
+	var c1 := Vector2i(floori((p.x + reach) / NEAR_CELL), floori((p.z + reach) / NEAR_CELL))
+	for cz in range(c0.y, c1.y + 1):
+		for cx in range(c0.x, c1.x + 1):
+			var key := Vector2i(cx, cz)
+			if _near_hash.has(key):
+				out.append_array(_near_hash[key])
+	return out
+
+
 func _too_close(p: Vector3, clear: float) -> bool:
 	var c2 := clear * clear
-	for i in range(0, samples.size(), 2):
+	var candidates := _samples_near(p, clear) if clear < 300.0 else PackedInt32Array(range(0, samples.size(), 2))
+	for i in candidates:
 		var s := samples[i]
 		var lim := clear + half_width_total() * (_wscale[i] - 1.0) + _embank_reach(s.y)
 		if Vector2(s.x - p.x, s.z - p.z).length_squared() < maxf(c2, lim * lim):

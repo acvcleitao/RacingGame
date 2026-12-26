@@ -211,10 +211,16 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 | FB-20 | Neon Boulevard exaggerated: parody neon, no roof squares, higher walls with collision, board spotlights, flares, navy mood | In Progress | D-036 | Brand list Proposal |
 | FB-21 | Corkscrew Hills in the rain, a bit slippery | In Progress | D-036 | Grip 85% (Proposal) |
 | FB-22 | Pine Ridge: canyon tunnel removed | In Progress | D-036 | |
-| FB-23 | Old-town variant with buildings as edges and stone road (Castello Borgo) | In Progress | D-036 | Name Proposal |
+| FB-23 | Old-town variant with buildings as edges and stone road (Castello Borgo) | In Progress | D-036 | Name approved (D-037) |
 | FB-24 | Ardennes: dense tall forest, damp mist, moss, birds | In Progress | D-036 | |
 | FB-25 | New track: Azores (Sete Cidades) | In Progress | D-036 | Original layout in a real place |
-| FB-26 | Cars stay straight more easily on straights | In Progress | D-036 | Assist 4 (Proposal), tuning slider |
+| FB-26 | Cars stay straight more easily on straights | In Progress | D-036 | Assist 4 (approved D-037), tuning slider |
+| FB-27 | Alpine Pass: more interesting, tunnel blended into the hillside, cloud off the road, no grass over the road | In Progress | D-037 | Layout Proposal |
+| FB-28 | Neon Boulevard: no overlapping signs, louder imagery, Portuguese parody brands with logos and slogans, blimp, video screens | In Progress | D-037 | Brand list Proposal |
+| FB-29 | Ardennes: no clipping, no over-white assets | In Progress | D-037 | |
+| FB-30 | Castello Borgo: continuous stone road, medieval buildings as edges, street arches | In Progress | D-037 | |
+| FB-31 | Road width that changes over the lap (first on Castello Borgo) | In Progress | D-037 | Widths Proposal |
+| FB-32 | Azores v2: gentle corners, 7.7 km, bigger denser village, tall stone bridge, farms, taller crater walls | In Progress | D-037 | Layout Proposal |
 
 ## Menu look (director request 2026-12-26)
 

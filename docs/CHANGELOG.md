@@ -4,6 +4,22 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Second track feedback round (D-037)
+
+### Changed
+- Alpine Pass: new 4.9 km layout with a downhill loop; the gallery roof is covered by the hillside; the ground never rises over the road; clouds are kept away from the circuit.
+- Neon Boulevard: every sign has its own space (no overlaps); 32 Portuguese parody brands with emblems and slogans on posters with chasing bulbs, animated video screens, branded shop awnings, logo boards, corner chevrons, light strings and a blimp with screens.
+- Ardennes: big trees no longer cut into the road area, painted tree walls removed, kerbs, tyre stacks and lines toned down, mist fades softly where it meets the ground.
+- Castello Borgo: continuous worn stone road; medieval houses (jettied upper floors, timber beams), tower houses and street arches; the road widens and narrows over the lap.
+- Azores: new 7.7 km layout with gentle corners; a crater about 3.5 km across with taller walls; a tall arched stone viaduct between the lakes; a larger village denser towards its centre; farms, cows and dry-stone walls; thousands of cedars on the crater walls.
+
+### Technical
+- Variable road width per track (racing line, AI and lap rules follow it); faster nearby-road lookup for scenery; animated neon shader; soft mist edges; new stone paving and old facade textures.
+- Tests: track length limit raised to 10 km, AI lap time limit raised; new checks for street arches, changing width and the stone bridge.
+
+### Requirements
+- Director feedback recorded as D-037; D-036 Proposals and the Castello Borgo name approved.
+
 ## 2026-12-27 — Director feedback: sections, rain, track reworks, Azores (D-036)
 
 ### Added

@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-27 (D-036: sectors, assist, rain, flares, crater terrain)_
+_Last updated: 2026-12-27 (D-037: variable width, medieval town, viaduct, neon signs)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -75,6 +75,13 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Deep forest scenery (D-036) | `scenery = "deep_forest"`: dense, 2× scale trees (`_build_forest`), ferns, mossy rocks, `mist.gdshader` puffs, `Birds` (MultiMesh flocks + synthesised song) | Implemented |
 | Town edge / road texture (D-036) | `TrackDefinition.town_edge` puts house fronts flush with the barrier; `road_texture`/`road_tile` swap the asphalt (cobbles for Castello Borgo) | Implemented |
 | Crater scenery (D-036) | `scenery = "azores"`: `crater_*` fields shape a crater in the terrain (floor below zero, ground plane lowered); `lakes`/`lake_colors` (`lake.gdshader`), `_build_stone_bridge`, village houses and church, hydrangea and cedar sprites, basalt walls, rim mist | Implemented |
+| Variable road width (D-037) | `TrackDefinition.width_scale` (one value per control point, smoothed per sample); `Track.width_scale_at(i)` scales road, kerbs, walls and start line; `RacingLine` limits, `AutoDriver` road limit and `LapTimer` off-track test follow it | Implemented |
+| Nearby-road lookup (D-037) | `Track._samples_near(p, r)`: 40 m spatial hash of samples, used by `_too_close` and crater ground | Implemented |
+| Alpine gallery slope (D-037) | `_gallery_slope_point` covers the gallery roof with hillside; `_mountain_ground` capped under the road | Implemented |
+| Neon signage (D-037) | `CITY_BRANDS` (parody name, emblem, slogan, colour); face-slot allocator `_face_take` prevents overlaps; `_poster`, `_big_screen`, logo boards, awnings; `neon_blink.gdshader` (chase / pulse / video screen) via `_blink` mesh; `_build_blimp` | Implemented |
+| Medieval town (D-037) | `TrackDefinition.medieval`: `_old_house`, `_tower_house`, `_street_arches` (`arch_samples`), `old_facade.png`, `stone_paving.png` | Implemented |
+| Crater v2 (D-037) | `_build_stone_bridge`: arched viaduct where the road crosses a lake or lies within `bridge_half_length` of `bridge_at`; `_build_farmland` (farms, cows); village density falls with distance from `village_at`; clouds kept above the crater rim | Implemented |
+
 | Gallery | `tunnel_windows`: `Track._build_gallery` builds a concrete gallery with a solid mountain wall, flat roof, pillars and window openings on the valley side (`gallery_valley_side`), cliff and mountain above; road light stripes and `tunnel_shade` alternate pillar/window. `tunnel_samples` / `tunnel_at` set length and position | Implemented |
 | Night lighting | `Vehicle.headlights_on` (set by main from `street_lights`): head/tail lamp boxes and a SpotLight3D per car; `_sign_mat` makes gantry, bridge, boards and hoardings unshaded at night; city neon in one unshaded vertex-colour mesh (`CityNeon`) plus Label3D signs | Implemented |
 | Car styles | `CarSpec.headlight_style/taillight_style/rim_style/livery/livery_color` painted by tools/generate_car_texture.gd; `BodyShape.wing_style/hood_scoop` built by `CarModel.build_body` | Implemented |

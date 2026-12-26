@@ -1185,7 +1185,18 @@ func _test_new_tracks() -> void:
 	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC], ["corkscrew_hills", Vehicle.Mode.REALISTIC], ["velocity_speedway", Vehicle.Mode.REALISTIC], ["pine_ridge", Vehicle.Mode.REALISTIC], ["castello_old_town", Vehicle.Mode.ARCADE], ["royal_parkland", Vehicle.Mode.REALISTIC], ["ardennes_forest", Vehicle.Mode.REALISTIC], ["castello_borgo", Vehicle.Mode.ARCADE], ["azores", Vehicle.Mode.REALISTIC]]:
 		var tr := _make_track(GameSettings.TRACKS[c[0]]["path"])
 		var name := tr.definition.display_name
-		_check(tr.length > 1200.0 and tr.length < 7000.0, name + ": length plausible (%.0f m)" % tr.length)
+		_check(tr.length > 1200.0 and tr.length < 10000.0, name + ": length plausible (%.0f m)" % tr.length)
+		if tr.definition.medieval:
+			_check(tr.arch_samples.size() > 0, name + ": street arches span the old-town road (%d)" % tr.arch_samples.size())
+		if tr.definition.width_scale.size() > 0:
+			var wmin := INF
+			var wmax := 0.0
+			for i in tr.sample_count():
+				wmin = minf(wmin, tr.width_scale_at(i))
+				wmax = maxf(wmax, tr.width_scale_at(i))
+			_check(wmax - wmin > 0.3 and wmin > 0.6, name + ": road width changes over the lap (%.2f..%.2f)" % [wmin, wmax])
+		if tr.definition.bridge_half_length > 0.0:
+			_check(tr.find_child("StoneBridge", true, false) != null, name + ": stone bridge built")
 		var n := tr.sample_count()
 		var closest := INF
 		var stacked := INF
@@ -1237,7 +1248,7 @@ func _test_new_tracks() -> void:
 		var valid := []
 		lt.lap_completed.connect(func(_lap: int, _t: float, ok: bool) -> void: valid.append(ok))
 		var steps := 0
-		while lt.laps_completed < 1 and steps < 240 * TICK:
+		while lt.laps_completed < 1 and steps < 420 * TICK:
 			await physics_frame
 			steps += 1
 		print("    %s: lap %s, respawns %d" % [name, LapTimer.format_time(lt.last_lap), ad.respawns])
