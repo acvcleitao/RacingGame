@@ -41,6 +41,8 @@ static func build(parent: Node, def: TrackDefinition) -> void:
 	sun.directional_shadow_max_distance = 150.0
 	parent.add_child(sun)
 
+	if def.sun_disc:
+		_build_sun_disc(parent, sun.global_transform.basis if sun.is_inside_tree() else sun.transform.basis, def.sun_color)
 	CarModel.set_environment(panorama)
 	_build_clouds(parent, def)
 
@@ -102,3 +104,35 @@ static func _build_clouds(parent: Node, def: TrackDefinition) -> void:
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.custom_aabb = AABB(Vector3(-2000, 0, -2000), Vector3(4000, 600, 4000))
 	parent.add_child(mmi)
+
+
+## A glowing sun disc far away, opposite the light direction, with a soft halo; unaffected by fog.
+static func _build_sun_disc(parent: Node, light_basis: Basis, color: Color) -> void:
+	var to_sun := light_basis.z.normalized()
+	for layer in [[90.0, Color(1.0, 0.95, 0.8, 1.0)], [260.0, Color(color.r, color.g * 0.8, color.b * 0.5, 0.28)]]:
+		var quad := QuadMesh.new()
+		quad.size = Vector2(layer[0], layer[0])
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mat.disable_fog = true
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = layer[1]
+		var tex := GradientTexture2D.new()
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5, 0.5)
+		tex.fill_to = Vector2(1.0, 0.5)
+		var grad := Gradient.new()
+		grad.set_color(0, Color(1, 1, 1, 1))
+		grad.set_color(1, Color(1, 1, 1, 0))
+		grad.add_point(0.6 if layer[0] < 100.0 else 0.1, Color(1, 1, 1, 1.0 if layer[0] < 100.0 else 0.6))
+		tex.gradient = grad
+		mat.albedo_texture = tex
+		quad.material = mat
+		var mi := MeshInstance3D.new()
+		mi.name = "SunDisc"
+		mi.mesh = quad
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = to_sun * 1800.0
+		mi.custom_aabb = AABB(Vector3(-200, -200, -200), Vector3(400, 400, 400))
+		parent.add_child(mi)

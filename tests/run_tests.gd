@@ -40,6 +40,8 @@ func _run() -> void:
 	_begin("tracks build; banking raises the outside of corners"); await _test_track_build(); _end()
 	_begin("grass slows the car (realistic)"); await _test_grass_slower(); _end()
 	_begin("lap timer counts laps and rejects shortcuts"); await _test_lap_timer(); _end()
+	_begin("slipstream cuts drag"); await _test_slipstream(); _end()
+	_begin("tyre stacks get knocked over"); await _test_tyre_physics(); _end()
 	_begin("wrong-way warning after driving against the track direction"); await _test_wrong_way(); _end()
 	_begin("realistic driving line: blue when slow, red where the car is too fast"); await _test_driving_line(); _end()
 	_begin("pause menu freezes the car and resumes; volume settings apply"); await _test_pause(); _end()
@@ -489,9 +491,9 @@ func _test_track_build() -> void:
 					boards += 1
 					var off := absf(tr.lateral_offset(child.global_position, tr.nearest_index(child.global_position)))
 					_check(off > tr.definition.road_width * 0.5 + 1.0, name + ": braking board %s stands off the road (%.1f m)" % [l.text, off])
-		var stacks: MultiMeshInstance3D = tr.get_node_or_null("TyreStacks")
+		var stacks: TyreStacks = tr.get_node_or_null("TyreStacks")
 		_check(boards >= 4, name + ": braking boards before the big corners (%d)" % boards)
-		_check(stacks != null and stacks.multimesh.instance_count > 40, name + ": tyre stacks on corner outsides")
+		_check(stacks != null and stacks.tyre_count() > 40, name + ": tyre stacks on corner outsides")
 		var lights: StartLights = tr.get_node_or_null("StartLine/StartLights")
 		_check(lights != null, name + ": start lights on the gantry")
 		if lights:
@@ -524,7 +526,7 @@ func _test_grass_slower() -> void:
 		_world = null
 		await _steps(1)
 	print("    6 s full throttle: tarmac %.0f km/h, grass %.0f km/h" % [speeds[0] * 3.6, speeds[1] * 3.6])
-	_check(speeds[1] < speeds[0] * 0.9, "grass at least 10% slower")
+	_check(speeds[1] < speeds[0] * 0.75, "grass at least 25% slower")
 
 
 func _test_lap_timer() -> void:
@@ -536,7 +538,6 @@ func _test_lap_timer() -> void:
 	var lt := LapTimer.new()
 	lt.track = tr
 	lt.vehicle = v
-	lt.enforce_track_limits = false
 	_world.add_child(lt)
 	var n := tr.sample_count()
 	var completed := []
@@ -549,6 +550,17 @@ func _test_lap_timer() -> void:
 		await physics_frame
 	_check(lt.running, "timer started at the line")
 	_check(completed.size() == 1, "full lap counted (%d)" % completed.size())
+	_check(lt.best_splits.size() == tr.checkpoint_indices.size(), "split time at every section (%d)" % lt.best_splits.size())
+	_check(lt.split_label.begins_with("LAP") and not lt.split_has_delta, "first lap split has no comparison yet")
+	v.global_position = tr.samples[0] + Vector3.UP
+	for k in range(2, int(n * 0.4), 2):
+		v.global_position = tr.samples[k] + Vector3.UP
+		await physics_frame
+	_check(lt.split_label.begins_with("SECTOR") and lt.split_has_delta, "later split compared with the best lap: " + lt.split_text())
+	for k in range(int(n * 0.4), n + 3, 2):
+		v.global_position = tr.samples[k % n] + Vector3.UP
+		await physics_frame
+	_check(completed.size() == 2, "second lap counted")
 	# Shortcut: jump from 20% of the lap straight to 95%, then cross the line.
 	for k in range(2, int(n * 0.2), 2):
 		v.global_position = tr.samples[k] + Vector3.UP
@@ -556,8 +568,41 @@ func _test_lap_timer() -> void:
 	for k in range(int(n * 0.95), n + 3, 2):
 		v.global_position = tr.samples[k % n] + Vector3.UP
 		await physics_frame
-	_check(completed.size() == 1, "shortcut lap not counted")
+	_check(completed.size() == 2, "shortcut lap not counted")
 	_check(rejected.size() == 1, "shortcut reported as missed checkpoint")
+
+
+func _test_tyre_physics() -> void:
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	var xf: Array[Transform3D] = []
+	var col := PackedColorArray()
+	for level in 4:
+		xf.append(Transform3D(Basis(), Vector3(0, 0.15 + level * 0.29, -40)))
+		col.append(Color.WHITE)
+	var stacks := TyreStacks.new()
+	_world.add_child(stacks)
+	stacks.setup(xf, col)
+	await _steps(TICK)
+	_check(stacks.moved_count() == 0, "tyres rest in place before contact")
+	await _drive(v, 5.0, 0.7)
+	print("    tyres moved by the car: %d / 4, car speed %.0f km/h" % [stacks.moved_count(), v.speed_forward * 3.6])
+	_check(stacks.moved_count() >= 2, "car knocks the stack over")
+	_check(_finite(v) and v.speed_forward > 5.0, "car drives on through the tyres")
+
+
+func _test_slipstream() -> void:
+	var speeds := []
+	for slip in [0.0, 1.0]:
+		var v := _spawn(Vehicle.Mode.REALISTIC)
+		await _steps(TICK)
+		v.slipstream = slip
+		await _drive(v, 16.0, 1.0)
+		speeds.append(v.speed_forward)
+		_world.queue_free()
+		_world = null
+		await _steps(1)
+	print("    16 s full throttle: clean air %.0f km/h, slipstream %.0f km/h" % [speeds[0] * 3.6, speeds[1] * 3.6])
+	_check(speeds[1] > speeds[0] + 1.5, "faster in the slipstream")
 
 
 func _test_wrong_way() -> void:

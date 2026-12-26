@@ -44,6 +44,8 @@ var _telemetry: Label
 var _help: Label
 var _laps: Label
 var _message: Label
+var _split: Label
+var _split_delta: Label
 var _countdown: Label
 var _results: Label
 var _wrong_way: WrongWayIndicator
@@ -76,6 +78,16 @@ func _ready() -> void:
 	_message = _label(30, Vector2(-250, 110), Control.PRESET_CENTER_TOP)
 	_message.size = Vector2(500, 40)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_split = _label(26, Vector2(-260, 156), Control.PRESET_CENTER_TOP)
+	_split.size = Vector2(340, 40)
+	_split.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.03, 0.04, 0.1, 0.72)
+	sb.set_content_margin_all(6)
+	_split.add_theme_stylebox_override("normal", sb)
+	_split_delta = _label(26, Vector2(84, 156), Control.PRESET_CENTER_TOP)
+	_split_delta.size = Vector2(150, 40)
+	_split_delta.add_theme_stylebox_override("normal", sb)
 	_countdown = _label(110, Vector2(-200, -120), Control.PRESET_CENTER)
 	_countdown.size = Vector2(400, 160)
 	_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -141,17 +153,38 @@ func _process(delta: float) -> void:
 	_wrong_way.active = wrong
 	if wrong:
 		_wrong_way.side = timer.wrong_way_side
+	if _drift.text == "" and race and v.slipstream > 0.35:
+		_drift.text = "SLIPSTREAM"
+		_drift.add_theme_color_override("font_color", Color(0.5, 0.85, 1.0))
 	_drift.visible = not wrong
 	if race:
 		_update_race(delta)
 	else:
 		_update_laps()
+	_update_split(timer)
 	if mission_text != "":
 		_laps.text += "\n\n" + mission_text
 	if _flash_time > 0.0:
 		_message.text = _flash_text
 	if _telemetry.visible:
 		_telemetry.text = _telemetry_text(v)
+
+
+## GT-style split panel: time at the section marker and the gap to the best lap's split
+## (green when faster, red when slower).
+func _update_split(timer: LapTimer) -> void:
+	var show := timer != null and timer.split_show_time > 0.0
+	if race and race.player and race.player.finished:
+		show = false
+	_split.visible = show
+	_split_delta.visible = show and timer.split_has_delta
+	if not show:
+		return
+	_split.text = "%s   %s" % [timer.split_label, LapTimer.format_time(timer.split_value)]
+	if timer.split_has_delta:
+		var d := timer.split_delta
+		_split_delta.text = "%s%.3f" % ["+" if d >= 0.0 else "-", absf(d)]
+		_split_delta.add_theme_color_override("font_color", Color(1.0, 0.35, 0.3) if d > 0.0 else Color(0.35, 1.0, 0.45))
 
 
 func _telemetry_text(v: Vehicle) -> String:

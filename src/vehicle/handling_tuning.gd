@@ -24,11 +24,15 @@ extends Resource
 @export var final_drive_mult: float = 1.0
 @export var drag_mult: float = 1.0
 @export_range(0.0, 1.0) var offroad_penalty: float = 1.0
+## Extra drag on grass and gravel, per off-road wheel, proportional to speed (1/s at four wheels).
+@export var grass_drag: float = 0.0
 @export var downforce: float = 0.0
 @export var extra_gravity: float = 0.0
 
 @export_group("Body")
 @export var spring_mult: float = 1.0
+## Scales the body's rotational inertia: above 1 the car turns in and settles more slowly (feels heavier).
+@export var inertia_mult: float = 1.0
 @export_range(0.0, 1.0) var roll_reduction: float = 0.0
 @export var stability_assist: float = 0.0
 ## Big impacts throw the car: 0 = off, 1 = full (arcade).

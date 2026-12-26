@@ -35,6 +35,17 @@ var finish_order: Array[Entry] = []
 var player: Entry
 
 var _grace: float = -1.0
+## Difficulty 0..2: rubber banding helps the player less on harder settings.
+var difficulty: int = 1
+var rubber_banding: bool = true
+## Rubber band strength: how much an AI ahead of the player eases off, and how much one behind
+## pushes, at full effect (RUBBER_RANGE metres or more of gap), by difficulty.
+const RUBBER_HELP := [0.1, 0.06, 0.02]
+const RUBBER_CATCH := [0.03, 0.04, 0.05]
+const RUBBER_RANGE := 150.0
+const SLIP_MIN := 3.0
+const SLIP_MAX := 30.0
+const SLIP_WIDTH := 2.4
 
 
 func add_car(vehicle: Vehicle, driver_name: String, ai: AutoDriver = null) -> Entry:
@@ -46,7 +57,6 @@ func add_car(vehicle: Vehicle, driver_name: String, ai: AutoDriver = null) -> En
 	e.timer = LapTimer.new()
 	e.timer.track = track
 	e.timer.vehicle = vehicle
-	e.timer.enforce_track_limits = e.is_player and vehicle.mode == Vehicle.Mode.REALISTIC
 	add_child(e.timer)
 	entries.append(e)
 	if e.is_player:
@@ -83,6 +93,8 @@ func _physics_process(delta: float) -> void:
 				if not e.finished and e.timer.laps_completed >= laps:
 					_finish(e)
 			_update_positions()
+			_update_slipstream(delta)
+			_update_rubber_band()
 			if _grace >= 0.0:
 				_grace -= delta
 			if finish_order.size() == entries.size() or (_grace < 0.0 and player and player.finished):
@@ -106,6 +118,48 @@ func _finish(e: Entry) -> void:
 	if e.is_player:
 		_grace = FINISH_GRACE
 	car_finished.emit(e)
+
+
+## Each car gets a slipstream value from the closest car straight ahead of it (within SLIP_MAX
+## metres and roughly in line), easing in and out.
+func _update_slipstream(delta: float) -> void:
+	for e in entries:
+		var v := e.vehicle
+		var target := 0.0
+		var fwd := -v.global_transform.basis.z
+		if v.linear_velocity.length() > 15.0:
+			for o in entries:
+				if o == e:
+					continue
+				var rel := o.vehicle.global_position - v.global_position
+				var along := rel.dot(fwd)
+				if along < SLIP_MIN or along > SLIP_MAX:
+					continue
+				if (rel - fwd * along).length() > SLIP_WIDTH:
+					continue
+				target = maxf(target, 1.0 - (along - SLIP_MIN) / (SLIP_MAX - SLIP_MIN))
+		v.slipstream = move_toward(v.slipstream, target, delta * 2.0)
+
+
+## AI cars ahead of the player ease off and cars behind push, scaled by the gap; the help to the
+## player shrinks with difficulty.
+func _update_rubber_band() -> void:
+	if not rubber_banding or player == null or player.finished:
+		for e in entries:
+			if e.ai:
+				e.ai.rubber = 1.0
+				e.vehicle.power_scale = 1.0
+		return
+	var d := clampi(difficulty, 0, 2)
+	var pd := player.timer.race_distance()
+	for e in entries:
+		if e.ai == null:
+			continue
+		var gap := e.timer.race_distance() - pd
+		var f := clampf(absf(gap) / RUBBER_RANGE, 0.0, 1.0)
+		var k: float = -RUBBER_HELP[d] * f if gap > 0.0 else RUBBER_CATCH[d] * f
+		e.ai.rubber = 1.0 + k
+		e.vehicle.power_scale = 1.0 + k * 2.0
 
 
 func _update_positions() -> void:

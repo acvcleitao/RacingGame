@@ -18,11 +18,11 @@ var _player: AudioStreamPlayer
 
 func _ready() -> void:
 	if _ready_beep == null:
-		_ready_beep = _tone(660.0, 0.22, 0.0)
-		_go_beep = _tone(1320.0, 0.75, 2.2)
+		_ready_beep = _tone(440.0, 0.2, 0.0)
+		_go_beep = _tone(880.0, 0.7, 2.6)
 	_player = AudioStreamPlayer.new()
 	_player.bus = "SFX"
-	_player.volume_db = -4.0
+	_player.volume_db = -13.0
 	add_child(_player)
 
 

@@ -7,7 +7,7 @@ extends SceneTree
 ##   building front: pit_facade (pit garages with a window band above)
 ##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
 ##   new locations: palm (sprite), mountain_wall (snowy peaks strip), facade (lit office windows),
-##   skyline (night city strip). Each has its own random stream so older textures never change.
+##   skyline (night city strip), sky_sunset (evening coast panorama). Each has its own random stream so older textures never change.
 ## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
 
 const DIR := "res://assets/env/"
@@ -43,6 +43,7 @@ func _initialize() -> void:
 	_save(_skyline(), "skyline")
 	_save(_night_panorama(), "sky_city")
 	_save(_granite(), "granite")
+	_save(_sunset_panorama(), "sky_sunset")
 	print("environment textures written to ", DIR)
 	quit()
 
@@ -852,4 +853,41 @@ func _night_panorama() -> Image:
 					c = Color(1.0, 0.8, 0.5) if rng.randf() < 0.6 else Color(0.5, 0.9, 1.0)
 			c.a = 1.0
 			img.set_pixel(x, y, c)
+	return img
+
+
+## Evening panorama: an orange-to-violet sky with a low sun glow at u = 0.75, dark headlands on the
+## horizon and a sea that catches a streak of sunlight.
+func _sunset_panorama() -> Image:
+	var w := 1024
+	var h := 512
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var hills := _noise(733, 3.0, 3)
+	var waves := _noise(734, 40.0, 2)
+	var sun_u := 0.75
+	for y in h:
+		var e := (0.5 - (float(y) + 0.5) / h) * 180.0
+		for x in w:
+			var u := float(x) / w
+			var du := absf(u - sun_u)
+			du = minf(du, 1.0 - du)
+			var c: Color
+			var ridge := 1.5 + maxf(_ring(hills, u, 0.0, 1.0), 0.0) * 9.0 * (1.0 if du > 0.12 else du / 0.12)
+			if e >= 0.0:
+				c = Color(1.0, 0.56, 0.26).lerp(Color(0.85, 0.36, 0.42), clampf(e / 14.0, 0.0, 1.0))
+				c = c.lerp(Color(0.2, 0.17, 0.42), clampf((e - 12.0) / 50.0, 0.0, 1.0))
+				var glow := exp(-pow(du * 9.0, 2.0) - pow(e / 18.0, 2.0))
+				c = c.lerp(Color(1.0, 0.9, 0.6), glow * 0.8)
+				if du * 360.0 < 4.0 and absf(e - 4.0) < 4.0:
+					c = Color(1.0, 0.95, 0.75)
+				if e < ridge:
+					c = Color(0.16, 0.1, 0.16).lerp(Color(0.3, 0.16, 0.18), clampf(1.0 - du * 3.0, 0.0, 1.0))
+			else:
+				var depth := clampf(-e / 40.0, 0.0, 1.0)
+				c = Color(0.36, 0.24, 0.32).lerp(Color(0.1, 0.1, 0.22), depth)
+				var streak := exp(-pow(du * 30.0 / (0.3 + depth), 2.0)) * (0.6 + 0.4 * waves.get_noise_2d(x, y))
+				c = c.lerp(Color(1.0, 0.7, 0.35), clampf(streak, 0.0, 1.0) * 0.8)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	_dither(img)
 	return img

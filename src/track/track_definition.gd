@@ -45,6 +45,8 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var sun_azimuth_deg: float = -35.0
 @export var sun_color: Color = Color(1.0, 0.97, 0.9)
 @export var sun_energy: float = 1.2
+## Draws a low sun disc in the sky (sunset and sunrise tracks).
+@export var sun_disc: bool = false
 @export var ambient_energy: float = 0.8
 @export var fog_color: Color = Color(0.82, 0.86, 0.9)
 @export var fog_density: float = 0.0012

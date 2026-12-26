@@ -21,6 +21,8 @@ var pace: float = 0.85
 var brake_decel: float = 7.0
 ## Seconds to wait after being enabled before driving off (reaction time at the start).
 var start_delay: float = 0.0
+## Rubber banding from the race: scales target speeds (below 1 = ease off, above 1 = push).
+var rubber: float = 1.0
 
 signal respawned
 
@@ -77,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	var angle := atan2(local.x, -local.z)
 	vehicle.steer_input = clampf(angle * 3.0, -1.0, 1.0)
 
-	target_speed = minf(_profile[(_index + 1) % n], follow_speed)
+	target_speed = minf(_profile[(_index + 1) % n] * rubber, follow_speed)
 	if speed < target_speed - 0.5:
 		vehicle.throttle_input = 1.0
 		vehicle.brake_input = 0.0

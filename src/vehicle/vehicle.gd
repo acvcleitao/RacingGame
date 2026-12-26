@@ -46,6 +46,14 @@ var eff_brake: float = 0.0
 var speed_forward: float = 0.0
 var grounded_count: int = 0
 var yaw_inertia: float = 2000.0
+## Set by the race each frame: 0..1, how deep this car sits in another car's slipstream.
+var slipstream: float = 0.0
+## Set by the race for AI rubber banding: multiplies engine torque.
+var power_scale: float = 1.0
+## Share of aerodynamic drag removed when fully in a slipstream.
+const SLIPSTREAM_DRAG_CUT := 0.55
+## Night tracks switch this on before cars are built: glowing head and tail lamps and a headlight beam.
+static var headlights_on: bool = false
 
 var wheels: Array[Wheel] = []
 var _steer_angle: float = 0.0
@@ -97,6 +105,12 @@ func _apply_mass_properties() -> void:
 	center_of_mass = Vector3(0.0, spec.cg_height, com_z)
 	var size := spec.body_size
 	yaw_inertia = spec.mass / 12.0 * (size.x * size.x + size.z * size.z)
+	var k := tuning.inertia_mult if tuning else 1.0
+	if is_equal_approx(k, 1.0):
+		inertia = Vector3.ZERO
+	else:
+		inertia = spec.mass / 12.0 * k * Vector3(size.y * size.y + size.z * size.z,
+			size.x * size.x + size.z * size.z, size.x * size.x + size.y * size.y)
 
 
 func set_mode(m: Mode) -> void:
@@ -334,7 +348,7 @@ func _update_drivetrain(delta: float) -> float:
 		return 0.0
 	var force := 0.0
 	if eff_throttle > 0.02:
-		var torque := spec.torque_at(rpm) * eff_throttle * tuning.power_mult
+		var torque := spec.torque_at(rpm) * eff_throttle * tuning.power_mult * power_scale
 		if rpm >= spec.redline_rpm:
 			torque = 0.0
 		force = torque * total_ratio * spec.drivetrain_efficiency / spec.wheel_radius
@@ -429,7 +443,14 @@ func _apply_aero(up: Vector3) -> void:
 	var spd := v.length()
 	if spd < 0.01:
 		return
-	apply_central_force(-v * spd * spec.drag * tuning.drag_mult)
+	apply_central_force(-v * spd * spec.drag * tuning.drag_mult * (1.0 - SLIPSTREAM_DRAG_CUT * slipstream))
+	if tuning.grass_drag > 0.0:
+		var off := 0
+		for w in wheels:
+			if w.grounded and Surface.is_offroad(w.surface):
+				off += 1
+		if off > 0:
+			apply_central_force(-v * mass * tuning.grass_drag * off * 0.25)
 	if tuning.downforce > 0.0 and grounded_count > 0:
 		apply_central_force(-up * spd * spd * tuning.downforce)
 
@@ -494,6 +515,41 @@ func _build_visuals() -> void:
 		holder.set_meta("spin", spin)
 	set_colors(paint_color if paint_color.a > 0.0 else spec.body_color, trim_color if trim_color.a > 0.0 else spec.trim_color)
 	_build_blob_shadow()
+	if headlights_on:
+		_build_lamps()
+
+
+## Head and tail lamps for night racing: glowing lenses on the nose and tail and a spotlight beam.
+func _build_lamps() -> void:
+	var shape := spec.shape()
+	var front := shape.profile[2]
+	var low := shape.profile[1]
+	var rear := shape.profile[9]
+	var y := (front.y + low.y) * 0.5 + 0.06
+	var hw := shape.half_width * 0.7
+	var head := StandardMaterial3D.new()
+	head.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	head.albedo_color = Color(1.0, 0.97, 0.85)
+	var tail := StandardMaterial3D.new()
+	tail.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tail.albedo_color = Color(1.0, 0.12, 0.08)
+	var lamps := Node3D.new()
+	lamps.name = "Lamps"
+	_body_visual.add_child(lamps)
+	for side in [-1.0, 1.0]:
+		LowPoly.box(lamps, Vector3(0.32, 0.1, 0.04), Vector3(side * hw, y, front.x - 0.01), head)
+		LowPoly.box(lamps, Vector3(0.3, 0.08, 0.04), Vector3(side * hw, rear.y - 0.12, rear.x + 0.01), tail)
+	var beam := SpotLight3D.new()
+	beam.name = "Headlights"
+	beam.position = Vector3(0, y + 0.1, front.x - 0.2)
+	beam.rotation_degrees = Vector3(-6.0, 0.0, 0.0)
+	beam.light_color = Color(1.0, 0.95, 0.82)
+	beam.light_energy = 4.0
+	beam.spot_range = 55.0
+	beam.spot_angle = 28.0
+	beam.spot_attenuation = 0.8
+	beam.shadow_enabled = false
+	lamps.add_child(beam)
 
 
 ## Repaints the car (body paint and wheel rims/trim).

@@ -1,15 +1,15 @@
 class_name LapTimer
 extends Node
-## Time trial lap timing for one vehicle on a Track. A lap counts only if every checkpoint was
-## passed in order. With track limits enforced, putting all four wheels off-road invalidates the
-## lap (it is timed, but can't become the best lap).
+## Lap timing for one vehicle on a Track. A lap counts only if every checkpoint was passed in
+## order (so cutting the course is caught). Running wide onto the grass does not invalidate a lap.
+## Each checkpoint records a split time, compared with the same split of the best lap.
 
 signal lap_completed(lap_number: int, time: float, valid: bool)
 signal lap_rejected(reason: String)
+signal split_passed(index: int, time: float, delta: float, has_delta: bool)
 
 var track: Track
 var vehicle: Vehicle
-var enforce_track_limits: bool = true
 
 var running: bool = false
 var laps_completed: int = 0
@@ -21,6 +21,16 @@ var next_checkpoint: int = 1
 var track_index: int = 0
 var message: String = ""
 var message_time: float = 0.0
+## Split times of the lap in progress and of the best lap, by checkpoint number (1..n-1, then n
+## for the full lap). split_* describe the last split shown on screen.
+var current_splits: Dictionary = {}
+var best_splits: Dictionary = {}
+var split_label: String = ""
+var split_value: float = 0.0
+var split_delta: float = 0.0
+var split_has_delta: bool = false
+var split_show_time: float = 0.0
+const SPLIT_SHOW := 3.0
 ## Race start: the car begins on the grid behind the line, so its first crossing starts lap 1's
 ## checkpoints rather than completing a lap.
 var awaiting_start_cross: bool = false
@@ -44,6 +54,7 @@ func _physics_process(delta: float) -> void:
 	if running:
 		current_time += delta
 	message_time = maxf(message_time - delta, 0.0)
+	split_show_time = maxf(split_show_time - delta, 0.0)
 
 	if _prev_index >= 0:
 		var crossed := _prev_index > n * 0.9 and idx < n * 0.1
@@ -56,17 +67,8 @@ func _physics_process(delta: float) -> void:
 		var window := int(n * 0.06)
 		var near_line := absf(track.lateral_offset(vehicle.global_position, idx)) < track.half_width_total() + 3.0
 		if idx >= cp and idx < cp + window and near_line:
+			_record_split(next_checkpoint, "SECTOR %d" % next_checkpoint)
 			next_checkpoint += 1
-
-	if running and enforce_track_limits and lap_valid and vehicle.grounded_count == 4:
-		var all_off := true
-		for w in vehicle.wheels:
-			if not Surface.is_offroad(w.surface):
-				all_off = false
-				break
-		if all_off:
-			lap_valid = false
-			_say("Lap invalid: track limits")
 	_update_wrong_way(idx, delta)
 	_prev_index = idx
 
@@ -123,8 +125,10 @@ func _on_cross_line() -> void:
 	if next_checkpoint >= track.checkpoint_indices.size():
 		laps_completed += 1
 		last_lap = current_time
+		_record_split(track.checkpoint_indices.size(), "LAP %d" % laps_completed)
 		if lap_valid and (best_lap < 0.0 or current_time < best_lap):
 			best_lap = current_time
+			best_splits = current_splits.duplicate()
 		_say("Lap %d: %s%s" % [laps_completed, format_time(current_time), "" if lap_valid else " (invalid)"])
 		lap_completed.emit(laps_completed, current_time, lap_valid)
 	else:
@@ -133,8 +137,27 @@ func _on_cross_line() -> void:
 	_start_lap()
 
 
+func _record_split(index: int, label: String) -> void:
+	current_splits[index] = current_time
+	split_label = label
+	split_value = current_time
+	split_has_delta = best_splits.has(index)
+	split_delta = current_time - float(best_splits.get(index, current_time))
+	split_show_time = SPLIT_SHOW
+	split_passed.emit(index, current_time, split_delta, split_has_delta)
+
+
+## Short text for the split on screen, e.g. "SECTOR 2   0:41.230   -0.412".
+func split_text() -> String:
+	var d := ""
+	if split_has_delta:
+		d = "   %s%.3f" % ["+" if split_delta >= 0.0 else "-", absf(split_delta)]
+	return "%s   %s%s" % [split_label, format_time(split_value), d]
+
+
 func _start_lap() -> void:
 	current_time = 0.0
+	current_splits = {}
 	lap_valid = true
 	next_checkpoint = 1
 

@@ -14,6 +14,7 @@ func _ready() -> void:
 	# The test area borrows Hillcrest's sky and lighting.
 	var look: TrackDefinition = load(path if path != "" else "res://data/tracks/hillcrest_circuit.tres")
 	EnvironmentBuilder.build(self, look)
+	Vehicle.headlights_on = path != "" and look.street_lights
 
 	var spawn: Transform3D
 	if path == "":
@@ -58,9 +59,6 @@ func _ready() -> void:
 		lap_timer = LapTimer.new()
 		lap_timer.track = track_node
 		lap_timer.vehicle = car
-		lap_timer.enforce_track_limits = car.mode == Vehicle.Mode.REALISTIC
-		car.mode_changed.connect(func(m: Vehicle.Mode) -> void:
-			lap_timer.enforce_track_limits = m == Vehicle.Mode.REALISTIC)
 		add_child(lap_timer)
 
 	var cam := ChaseCamera.new()
@@ -144,6 +142,7 @@ func _setup_race() -> void:
 		add_child(ai)
 		race.add_car(v, d[0], ai)
 	race.add_car(car, "You")
+	race.difficulty = GameSettings.difficulty
 	var all := race.cars()
 	for e in race.entries:
 		if e.ai:
