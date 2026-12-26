@@ -54,9 +54,12 @@ var power_scale: float = 1.0
 const SLIPSTREAM_DRAG_CUT := 0.55
 ## Night tracks switch this on before cars are built: glowing head and tail lamps and a headlight beam.
 static var headlights_on: bool = false
+## Tyre grip multiplier for the weather (wet tracks set it below 1 before the race).
+static var weather_grip: float = 1.0
 
 var wheels: Array[Wheel] = []
 var _steer_angle: float = 0.0
+var _centred_time: float = 0.0
 var _since_shift: float = 0.0
 var _body_visual: Node3D
 var _visual_meshes: Array[MeshInstance3D] = []
@@ -195,6 +198,7 @@ func _physics_process(delta: float) -> void:
 	speed_forward = linear_velocity.dot(-b.z)
 	handling.pre_step(self, delta)
 	_update_steering(delta)
+	_straight_assist(delta, up)
 
 	var space := get_world_3d().direct_space_state
 	var exclude: Array[RID] = [get_rid()]
@@ -270,9 +274,27 @@ func _detect_crash(delta: float) -> void:
 func _update_steering(delta: float) -> void:
 	var target := -steer_input * handling.steer_limit(self, linear_velocity.length())
 	var rate := deg_to_rad(tuning.steer_rate_deg) * delta
+	if absf(target) < absf(_steer_angle) and signf(target) != -signf(_steer_angle):
+		rate *= 2.0
 	_steer_angle = move_toward(_steer_angle, target, rate)
 	wheels[0].steer_angle = _steer_angle
 	wheels[1].steer_angle = _steer_angle
+
+
+## Straight-line help (HandlingTuning.straight_assist): once the wheel has been centred for a
+## moment and the car is gripping, the body's leftover yaw is damped so the car tracks straight.
+func _straight_assist(delta: float, up: Vector3) -> void:
+	if absf(steer_input) > 0.05:
+		_centred_time = 0.0
+		return
+	_centred_time += delta
+	if tuning.straight_assist <= 0.0 or _centred_time < 0.25 or handling.is_drifting or crash_timer > 0.0:
+		return
+	if absf(speed_forward) < 8.0 or grounded_count < 3 or absf(body_slip_angle()) > deg_to_rad(6.0):
+		return
+	var ramp := minf((_centred_time - 0.25) / 0.25, 1.0)
+	var yaw_rate := angular_velocity.dot(up)
+	apply_torque(-up * yaw_rate * tuning.straight_assist * ramp * yaw_inertia * tuning.inertia_mult)
 
 
 func _anti_roll(left: Wheel, right: Wheel, stiffness: float) -> void:
@@ -661,7 +683,7 @@ func _max_grip(w: Wheel) -> float:
 	var nominal := spec.mass * GRAVITY * 0.25
 	var load_factor := clampf(1.0 - tuning.load_sensitivity * (w.load / nominal - 1.0), 0.6, 1.3)
 	var surface_grip := 1.0 - (1.0 - Surface.grip(w.surface)) * tuning.offroad_penalty
-	return w.load * tuning.grip * load_factor * surface_grip
+	return w.load * tuning.grip * load_factor * surface_grip * weather_grip
 
 
 ## Traction-control drive limit for a wheel: leaves room for the cornering force it is using.

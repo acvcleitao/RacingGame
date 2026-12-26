@@ -52,7 +52,7 @@ func _physics_process(delta: float) -> void:
 		vehicle.throttle_input = 0.0
 		vehicle.brake_input = 0.0
 		return
-	var key := "%d_%.3f_%.3f_%s" % [vehicle.mode, vehicle.tuning.grip, pace, use_racing_line]
+	var key := "%d_%.3f_%.3f_%s_%.2f" % [vehicle.mode, vehicle.tuning.grip, pace, use_racing_line, Vehicle.weather_grip]
 	if key != _profile_key:
 		_build_profile()
 		_profile_key = key
@@ -101,7 +101,7 @@ func _build_profile() -> void:
 	var n := track.sample_count()
 	var line := track.racing_line()
 	var realistic := vehicle.mode == Vehicle.Mode.REALISTIC
-	var grip := vehicle.tuning.grip * Vehicle.GRAVITY * (0.82 if realistic else 1.0) * pace
+	var grip := vehicle.tuning.grip * Vehicle.GRAVITY * (0.82 if realistic else 1.0) * pace * Vehicle.weather_grip
 	var decel := brake_decel * (0.7 if realistic else 1.0)
 	_profile.resize(n)
 	for i in n:

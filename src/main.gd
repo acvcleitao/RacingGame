@@ -14,7 +14,8 @@ func _ready() -> void:
 	# The test area borrows Hillcrest's sky and lighting.
 	var look: TrackDefinition = load(path if path != "" else "res://data/tracks/hillcrest_circuit.tres")
 	EnvironmentBuilder.build(self, look)
-	Vehicle.headlights_on = path != "" and look.street_lights
+	Vehicle.headlights_on = path != "" and (look.street_lights or look.rain)
+	Vehicle.weather_grip = look.wet_grip if path != "" and look.rain else 1.0
 
 	var spawn: Transform3D
 	if path == "":

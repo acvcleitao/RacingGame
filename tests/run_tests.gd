@@ -41,6 +41,7 @@ func _run() -> void:
 	_begin("grass slows the car (realistic)"); await _test_grass_slower(); _end()
 	_begin("lap timer counts laps and rejects shortcuts"); await _test_lap_timer(); _end()
 	_begin("slipstream cuts drag"); await _test_slipstream(); _end()
+	_begin("car settles straight with the wheel centred; wet roads have less grip"); await _test_straight_and_wet(); _end()
 	_begin("tyre stacks get knocked over"); await _test_tyre_physics(); _end()
 	_begin("wrong-way warning after driving against the track direction"); await _test_wrong_way(); _end()
 	_begin("realistic driving line: blue when slow, red where the car is too fast"); await _test_driving_line(); _end()
@@ -51,7 +52,7 @@ func _run() -> void:
 	_begin("missions: catalogue, medals, rewards, saving, menu start and return"); await _test_missions(); _end()
 	_begin("story mode: chapters, unlocks, prizes, separate save, menu flow, rival"); await _test_story(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
-	_begin("new tracks: build, no self-crossing, AI lap (Seaside, Alpine, Neon, Corkscrew)"); await _test_new_tracks(); _end()
+	_begin("new tracks: build, no self-crossing, AI lap (all themed and real-circuit tracks)"); await _test_new_tracks(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
 	_begin("full races finish: Hillcrest (realistic), Canyon (arcade)"); await _test_races(); _end()
@@ -560,14 +561,14 @@ func _test_lap_timer() -> void:
 		await physics_frame
 	_check(lt.running, "timer started at the line")
 	_check(completed.size() == 1, "full lap counted (%d)" % completed.size())
-	_check(lt.best_splits.size() == tr.checkpoint_indices.size(), "split time at every section (%d)" % lt.best_splits.size())
+	_check(lt.best_splits.size() == tr.sector_checkpoints.size() + 1 and lt.best_splits.size() in [2, 3], "split time at each of 2-3 sectors (%d)" % lt.best_splits.size())
 	_check(lt.split_label.begins_with("LAP") and not lt.split_has_delta, "first lap split has no comparison yet")
 	v.global_position = tr.samples[0] + Vector3.UP
-	for k in range(2, int(n * 0.4), 2):
+	for k in range(2, int(n * 0.7), 2):
 		v.global_position = tr.samples[k] + Vector3.UP
 		await physics_frame
 	_check(lt.split_label.begins_with("SECTOR") and lt.split_has_delta, "later split compared with the best lap: " + lt.split_text())
-	for k in range(int(n * 0.4), n + 3, 2):
+	for k in range(int(n * 0.7), n + 3, 2):
 		v.global_position = tr.samples[k % n] + Vector3.UP
 		await physics_frame
 	_check(completed.size() == 2, "second lap counted")
@@ -598,6 +599,34 @@ func _test_tyre_physics() -> void:
 	print("    tyres moved by the car: %d / 4, car speed %.0f km/h" % [stacks.moved_count(), v.speed_forward * 3.6])
 	_check(stacks.moved_count() >= 2, "car knocks the stack over")
 	_check(_finite(v) and v.speed_forward > 5.0, "car drives on through the tyres")
+
+
+func _test_straight_and_wet() -> void:
+	var drift := []
+	for assist in [0.0, -1.0]:
+		var v := _spawn(Vehicle.Mode.REALISTIC)
+		var saved := v.tuning.straight_assist
+		if assist == 0.0:
+			v.tuning.straight_assist = 0.0
+		await _steps(TICK)
+		await _drive(v, 5.0, 1.0)
+		var h0 := v.global_transform.basis.z
+		v.angular_velocity = Vector3.UP * 0.35
+		await _drive(v, 1.5, 1.0)
+		drift.append(rad_to_deg(h0.signed_angle_to(v.global_transform.basis.z, Vector3.UP)))
+		if assist == 0.0:
+			v.tuning.straight_assist = saved
+		else:
+			var dry := v._max_grip(v.wheels[0])
+			Vehicle.weather_grip = 0.85
+			var wet := v._max_grip(v.wheels[0])
+			Vehicle.weather_grip = 1.0
+			_check(dry > 0.0 and absf(wet / dry - 0.85) < 0.01, "wet road: 85%% grip (%.0f N -> %.0f N)" % [dry, wet])
+		_world.queue_free()
+		_world = null
+		await _steps(1)
+	print("    heading change after a yaw nudge: assist off %.1f deg, on %.1f deg" % [drift[0], drift[1]])
+	_check(absf(drift[1]) < absf(drift[0]) * 0.7, "straight-line assist stops the car wandering")
 
 
 func _test_slipstream() -> void:
@@ -1186,6 +1215,7 @@ func _test_new_tracks() -> void:
 			var valley := tr.ground_height(mid.x + away.x * 250.0, mid.z + away.z * 250.0)
 			var slope := tr.ground_height(mid.x - away.x * 150.0, mid.z - away.z * 150.0)
 			_check(valley < mid.y - 60.0 and slope > mid.y + 40.0, name + ": road sits on a mountainside (valley %.0f m, road %.0f m, slope above %.0f m)" % [valley, mid.y, slope])
+		Vehicle.weather_grip = tr.definition.wet_grip if tr.definition.rain else 1.0
 		var v := Vehicle.new()
 		v.spec = load(CAR)
 		v.mode = c[1]
@@ -1210,6 +1240,7 @@ func _test_new_tracks() -> void:
 		_check(lt.laps_completed >= 1, name + ": AI completed a lap")
 		_check(ad.respawns == 0, name + ": AI never got stuck")
 		_check(valid.size() > 0 and valid[0], name + ": lap within track limits")
+		Vehicle.weather_grip = 1.0
 		_world.queue_free()
 		_world = null
 		await _steps(1)

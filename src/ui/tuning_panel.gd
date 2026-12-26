@@ -30,6 +30,7 @@ const MODE_PARAMS := [
 	["spring_mult", "Suspension stiffness", 0.5, 2.5, 0.05],
 	["roll_reduction", "Body roll reduction", 0.0, 1.0, 0.05],
 	["stability_assist", "Stability assist", 0.0, 40.0, 0.5],
+	["straight_assist", "Straight-line assist", 0.0, 10.0, 0.25],
 	["crash_launch", "Crash launch (big impacts)", 0.0, 2.0, 0.05],
 	["air_control", "Air control", 0.0, 10.0, 0.1],
 	["landing_assist", "Landing assist (0 = off)", 0.0, 10.0, 0.5],

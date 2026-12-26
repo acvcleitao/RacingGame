@@ -22,6 +22,8 @@ var bank_signed: PackedFloat32Array = PackedFloat32Array()
 var curvature: PackedFloat32Array = PackedFloat32Array()
 var distances: PackedFloat32Array = PackedFloat32Array()
 var checkpoint_indices: PackedInt32Array = PackedInt32Array()
+## Checkpoint numbers that end a timed sector (2 or 3 sectors a lap; the line ends the last one).
+var sector_checkpoints: PackedInt32Array = PackedInt32Array()
 var length: float = 0.0
 var spawn_transform: Transform3D
 
@@ -67,6 +69,11 @@ func _ready() -> void:
 	_build_scenery()
 	for k in definition.checkpoints:
 		checkpoint_indices.append(int(float(k) * samples.size() / definition.checkpoints))
+	var sectors := 3 if length >= 2500.0 else 2
+	for j in range(1, sectors):
+		var k := clampi(roundi(float(definition.checkpoints) * j / sectors), 1, definition.checkpoints - 1)
+		if not sector_checkpoints.has(k):
+			sector_checkpoints.append(k)
 	spawn_transform = grid_transform(0)
 
 
@@ -388,6 +395,11 @@ func _build_surfaces() -> void:
 			embank.quad(ei, ej, gj, gi, d.ground_color.darkened(0.1), Vector3.UP)
 
 	var asphalt := surface_material("res://assets/env/asphalt.png", 6.0)
+	if d.rain:
+		asphalt = asphalt.duplicate()
+		asphalt.albedo_color = Color(0.72, 0.74, 0.78)
+		asphalt.roughness = 0.22
+		asphalt.metallic_specular = 0.85
 	_finish(road, "Road", Surface.TARMAC, true, asphalt)
 	_finish(kerbs, "Kerbs", Surface.KERB, true, asphalt)
 	_finish(shoulders, "Shoulders", d.shoulder_surface, true, surface_material(d.shoulder_texture, 6.0))

@@ -35,6 +35,9 @@ extends Resource
 @export var inertia_mult: float = 1.0
 @export_range(0.0, 1.0) var roll_reduction: float = 0.0
 @export var stability_assist: float = 0.0
+## Straight-line help: with the wheel centred for a moment and no slide, leftover yaw dies away at
+## this rate (1/s), so the car runs straight. 0 = off.
+@export var straight_assist: float = 4.0
 ## Big impacts throw the car: 0 = off, 1 = full (arcade).
 @export var crash_launch: float = 1.0
 

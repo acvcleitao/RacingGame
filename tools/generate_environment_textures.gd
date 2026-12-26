@@ -7,7 +7,8 @@ extends SceneTree
 ##   building front: pit_facade (pit garages with a window band above)
 ##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
 ##   new locations: palm (sprite), mountain_wall (snowy peaks strip), facade (lit office windows),
-##   skyline (night city strip), sky_sunset (evening coast panorama), town_facade and roof_tiles
+##   skyline (night city strip), sky_sunset (evening coast panorama), sky_canyon_sunset (desert
+##   sunset with mesa silhouettes), sky_overcast (rain), town_facade and roof_tiles
 ##   (old-town houses, tinted per house). Each has its own random stream so older textures never change.
 ## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
 
@@ -44,7 +45,9 @@ func _initialize() -> void:
 	_save(_skyline(), "skyline")
 	_save(_night_panorama(), "sky_city")
 	_save(_granite(), "granite")
-	_save(_sunset_panorama(), "sky_sunset")
+	_save(_sunset_panorama(12.0, false), "sky_sunset")
+	_save(_sunset_panorama(5.0, true), "sky_canyon_sunset")
+	_save(_overcast_panorama(), "sky_overcast")
 	_save(_town_facade(), "town_facade")
 	_save(_roof_tiles(), "roof_tiles")
 	print("environment textures written to ", DIR)
@@ -861,13 +864,16 @@ func _night_panorama() -> Image:
 
 ## Evening panorama: an orange-to-violet sky with a low sun glow at u = 0.75, dark headlands on the
 ## horizon and a sea that catches a streak of sunlight.
-func _sunset_panorama() -> Image:
+## Sunset panorama with the sun `sun_e` degrees up at u = 0.75 (azimuth 95° in track data).
+## canyon = desert version: flat-topped mesa silhouettes and dusty ground below the horizon.
+func _sunset_panorama(sun_e: float, canyon: bool) -> Image:
 	var w := 1024
 	var h := 512
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var hills := _noise(733, 3.0, 3)
+	var hills := _noise(735 if canyon else 733, 3.0, 3)
 	var waves := _noise(734, 40.0, 2)
 	var sun_u := 0.75
+	var lift := clampf((sun_e - 4.0) / 16.0, 0.0, 1.0)
 	for y in h:
 		var e := (0.5 - (float(y) + 0.5) / h) * 180.0
 		for x in w:
@@ -876,15 +882,26 @@ func _sunset_panorama() -> Image:
 			du = minf(du, 1.0 - du)
 			var c: Color
 			var ridge := 1.5 + maxf(_ring(hills, u, 0.0, 1.0), 0.0) * 9.0 * (1.0 if du > 0.12 else du / 0.12)
+			if canyon:
+				var n := maxf(_ring(hills, u, 0.0, 1.0) - 0.42, 0.0)
+				ridge = 1.0 + snappedf(n, 0.05) * 50.0
 			if e >= 0.0:
 				c = Color(1.0, 0.56, 0.26).lerp(Color(0.85, 0.36, 0.42), clampf(e / 14.0, 0.0, 1.0))
 				c = c.lerp(Color(0.2, 0.17, 0.42), clampf((e - 12.0) / 50.0, 0.0, 1.0))
-				var glow := exp(-pow(du * 9.0, 2.0) - pow(e / 18.0, 2.0))
+				if canyon:
+					c = c.lerp(Color(0.95, 0.3, 0.2), 0.25 * clampf(1.0 - e / 30.0, 0.0, 1.0))
+				c = c.lerp(Color(0.98, 0.78, 0.6) if e < 20.0 else Color(0.38, 0.4, 0.68), lift * 0.35)
+				var glow := exp(-pow(du * 9.0, 2.0) - pow((e - sun_e * 0.6) / 18.0, 2.0))
 				c = c.lerp(Color(1.0, 0.9, 0.6), glow * 0.8)
-				if du * 360.0 < 4.0 and absf(e - 4.0) < 4.0:
+				if du * 360.0 < 4.0 and absf(e - sun_e) < 4.0:
 					c = Color(1.0, 0.95, 0.75)
 				if e < ridge:
 					c = Color(0.16, 0.1, 0.16).lerp(Color(0.3, 0.16, 0.18), clampf(1.0 - du * 3.0, 0.0, 1.0))
+					if canyon:
+						c = Color(0.28, 0.12, 0.12).lerp(Color(0.5, 0.22, 0.16), clampf(1.0 - du * 3.0, 0.0, 1.0))
+			elif canyon:
+				var depth := clampf(-e / 40.0, 0.0, 1.0)
+				c = Color(0.56, 0.3, 0.22).lerp(Color(0.24, 0.14, 0.14), depth)
 			else:
 				var depth := clampf(-e / 40.0, 0.0, 1.0)
 				c = Color(0.36, 0.24, 0.32).lerp(Color(0.1, 0.1, 0.22), depth)
@@ -893,6 +910,33 @@ func _sunset_panorama() -> Image:
 			c.a = 1.0
 			img.set_pixel(x, y, c)
 	_dither(img)
+	return img
+
+
+## Rainy-day panorama: low grey cloud deck with darker rolls, misty wooded hills, wet dark ground.
+func _overcast_panorama() -> Image:
+	var w := 1024
+	var h := 512
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var clouds := _noise(811, 2.2, 4)
+	var hills := _noise(812, 3.0, 3)
+	for y in h:
+		var e := (0.5 - (float(y) + 0.5) / h) * 180.0
+		for x in w:
+			var u := float(x) / w
+			var c: Color
+			var ridge := 1.0 + _ring(hills, u, 0.0, 1.0) * 7.0
+			if e >= 0.0:
+				var roll := _ring(clouds, u, e * 0.05, 1.4)
+				c = Color(0.62, 0.64, 0.67).lerp(Color(0.42, 0.44, 0.48), clampf(e / 50.0, 0.0, 1.0))
+				c = c.lerp(Color(0.32, 0.34, 0.37), clampf((roll - 0.5) * 2.2, 0.0, 1.0) * 0.7)
+				if e < ridge:
+					c = Color(0.28, 0.33, 0.3).lerp(Color(0.5, 0.53, 0.55), clampf(1.0 - (ridge - e) / 6.0, 0.0, 1.0) * 0.6)
+			else:
+				var depth := clampf(-e / 40.0, 0.0, 1.0)
+				c = Color(0.3, 0.33, 0.32).lerp(Color(0.14, 0.16, 0.16), depth)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
 	return img
 
 

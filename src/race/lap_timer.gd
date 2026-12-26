@@ -2,7 +2,8 @@ class_name LapTimer
 extends Node
 ## Lap timing for one vehicle on a Track. A lap counts only if every checkpoint was passed in
 ## order (so cutting the course is caught). Running wide onto the grass does not invalidate a lap.
-## Each checkpoint records a split time, compared with the same split of the best lap.
+## Each sector end (Track.sector_checkpoints, then the line) records a split time, compared with
+## the same split of the best lap.
 
 signal lap_completed(lap_number: int, time: float, valid: bool)
 signal lap_rejected(reason: String)
@@ -67,7 +68,9 @@ func _physics_process(delta: float) -> void:
 		var window := int(n * 0.06)
 		var near_line := absf(track.lateral_offset(vehicle.global_position, idx)) < track.half_width_total() + 3.0
 		if idx >= cp and idx < cp + window and near_line:
-			_record_split(next_checkpoint, "SECTOR %d" % next_checkpoint)
+			var sector := track.sector_checkpoints.find(next_checkpoint)
+			if sector >= 0:
+				_record_split(next_checkpoint, "SECTOR %d" % (sector + 1))
 			next_checkpoint += 1
 	_update_wrong_way(idx, delta)
 	_prev_index = idx

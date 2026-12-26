@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_def")
 display_name = "Pine Ridge Circuit"
-description = "Forest mountain circuit: a climb through wooded hills, a fast right-hand sweeper, a crest into a rock tunnel and a long winding descent back to the valley floor."
+description = "Forest mountain circuit: a climb through wooded hills, a fast right-hand sweeper, a crest through the pines and a long winding descent back to the valley floor."
 intended_mode = 0
 points = PackedVector3Array(0, 2, -252, 0, 4, -476, 42, 6, -588, 126, 8, -623, 203, 9, -581, 280, 12, -532, 364, 16, -585, 462, 20, -560, 546, 24, -504, 602, 28, -392, 619, 31, -252, 595, 33, -126, 539, 36, -28, 462, 40, 56, 371, 45, 126, 280, 46, 179, 210, 40, 287, 119, 35, 367, 0, 30, 399, -119, 25, 378, -203, 20, 315, -231, 15, 210, -210, 10, 133, -140, 5, 84, -49, 2, 56, 0, 0, 0)
 banking_deg = PackedFloat32Array(2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)
@@ -38,6 +38,4 @@ terrain_height = 40.0
 grandstands = 2
 pit_building = true
 sponsor_bridge = true
-tunnel = true
-tunnel_samples = 34
 terrain_follows_road = true

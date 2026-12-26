@@ -91,3 +91,6 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var sea_shore_x: float = 60.0
 ## Night: street lights along the road with pools of light (city scenery).
 @export var street_lights: bool = false
+## Wet weather: falling rain, a shiny wet road, headlights on and less tyre grip (wet_grip x).
+@export var rain: bool = false
+@export var wet_grip: float = 0.85

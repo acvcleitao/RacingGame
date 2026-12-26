@@ -45,6 +45,10 @@ static func build(parent: Node, def: TrackDefinition) -> void:
 		_build_sun_disc(parent, sun.global_transform.basis if sun.is_inside_tree() else sun.transform.basis, def.sun_color)
 	CarModel.set_environment(panorama)
 	_build_clouds(parent, def)
+	if def.rain:
+		var rain := Rain.new()
+		rain.name = "Rain"
+		parent.add_child(rain)
 
 
 ## A smooth gradient panorama: blue at the top, fading linearly to near-white at the horizon.
@@ -77,8 +81,9 @@ static func _build_clouds(parent: Node, def: TrackDefinition) -> void:
 	puff.rings = 3
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://src/world/cloud.gdshader")
-	mat.set_shader_parameter("top_color", Color(1, 1, 1).lerp(def.sky_horizon_color, 0.25))
-	mat.set_shader_parameter("under_color", def.sky_horizon_color.lerp(def.sky_top_color, 0.25).darkened(0.12))
+	var top := Color(0.6, 0.62, 0.65) if def.rain else Color(1, 1, 1).lerp(def.sky_horizon_color, 0.25)
+	mat.set_shader_parameter("top_color", top)
+	mat.set_shader_parameter("under_color", def.sky_horizon_color.lerp(def.sky_top_color, 0.25).darkened(0.3 if def.rain else 0.12))
 	puff.material = mat
 	var xforms: Array[Transform3D] = []
 	for c in def.cloud_count:
