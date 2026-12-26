@@ -128,7 +128,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 
 ## M7–M15
 
-M6 and M7 are Completed (D-029, D-031); M8 shop approved (D-032). M10–M15: objectives in [ROADMAP.md](ROADMAP.md), broken down when each approaches.
+M6, M7 and M9 are Completed (D-029, D-031, D-033); M8 shop approved (D-032). M11–M15: objectives in [ROADMAP.md](ROADMAP.md), broken down when each approaches.
 
 ## M7 — Progression Foundation
 
@@ -156,7 +156,7 @@ Started 2026-12-26 (D-031). Balancing of prices and prizes is deferred by the di
 | M8-03 | Buying: needs enough money; a second press confirms; the car goes to the garage, becomes the active car, saved at once | Completed | M8-02 | |
 | M8-04 | Free test drive of any car: time trial on the selected track, nothing paid or recorded, Esc returns to the shop | Completed | M8-02 | |
 | M8-05 | Automated tests: prices, makers, buying rules, saved purchase, test drive returns to the shop without giving the car | Completed | M8-01…04 | |
-| M8-06 | More cars per maker for a fuller catalogue | Not Started | M8-02 | Needs new car models; how many is an open question (D-OPEN-06). M8 stays open only for this |
+| M8-06 | More cars per maker for a fuller catalogue | In Progress | M8-02 | Needs new car models; how many is an open question (D-OPEN-06). M8 stays open only for this |
 
 ## M9 — Missions and Medals
 
@@ -164,17 +164,32 @@ Started 2026-12-26 (D-032). Medal targets and rewards are a first **Proposal**, 
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M9-01 | Mission framework: time attack (best valid lap) and race (start last, finish high); lent car; targets per medal | In Progress | M7 | Catalogue in `Missions` |
-| M9-02 | Medals and rewards: bronze/silver/gold, each paid once; a better medal pays the difference; best result kept; saved per career | In Progress | M9-01 | |
-| M9-03 | First missions: 4 per career on the two tracks | In Progress | M9-01 | Targets from AI reference laps (gold about 2% faster than the AI, silver 3% slower, bronze 9% slower) |
-| M9-04 | Missions screen: list with medals, brief, car, track, targets and rewards, best result; HUD shows targets; result message; Esc returns to the missions | In Progress | M9-02 | |
-| M9-05 | Automated tests: catalogue, medal rules, rewards, saving, separate careers, menu return | In Progress | M9-01…04 | |
+| M9-01 | Mission framework: time attack (best valid lap) and race (start last, finish high); lent car; targets per medal | Completed | M7 | Catalogue in `Missions` |
+| M9-02 | Medals and rewards: bronze/silver/gold, each paid once; a better medal pays the difference; best result kept; saved per career | Completed | M9-01 | |
+| M9-03 | First missions: 4 per career on the two tracks | Completed | M9-01 | Targets from AI reference laps (gold about 2% faster than the AI, silver 3% slower, bronze 9% slower) |
+| M9-04 | Missions screen: list with medals, brief, car, track, targets and rewards, best result; HUD shows targets; result message; Esc returns to the missions | Completed | M9-02 | |
+| M9-05 | Automated tests: catalogue, medal rules, rewards, saving, separate careers, menu return | Completed | M9-01…04 | |
+
+## M10 — Story Mode
+
+Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separate story save, first content push of 3 tracks and 6 cars.
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M10-01 | Story data: chapters (one per location) of 3 events mixing Realistic and Arcade; goals (finishing place or lap time); prizes; intro and closing texts | In Progress | M7 | `Story`; 5 chapters, 15 events (Proposal content) |
+| M10-02 | Story save: own money, garage and results, starter car pick, shop access | In Progress | M10-01 | Kept with the careers in the save file |
+| M10-03 | Progression: events open one after another; finishing a chapter opens the next; replays pay a share of the prize | In Progress | M10-01 | |
+| M10-04 | Rival: Dario Vance races in each chapter's final event in a faster car and above the field's pace | In Progress | M10-01 | Name is a Proposal |
+| M10-05 | Story screen: world map with the tour route, chapter story text, events with status, goal and prize, car choice; HUD goal; result message | In Progress | M10-02 | |
+| M10-06 | Automated tests: chapter data, unlocks, prizes, separate save, menu flow, rival on the grid | In Progress | M10-01…05 | |
+| M10-07 | New cars: three makers (Nissun, Mazdo, Chevrolay), six cars | In Progress | M8 | Names, prices and specs are Proposals |
+| M10-08 | New tracks: Seaside Highway (coast), Alpine Pass (mountains, tunnel), Neon Boulevard (night city) | In Progress | M6 | Covers part of X-03 |
 
 ## Menu look (director request 2026-12-26)
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| UI-01 | Shared menu theme: slanted racing buttons, yellow selected state, dark panels, moving grid background, footer with control hints and career money; applied to main, pause and settings menus | In Progress | — | Director: "Improve the Menu UI"; style is a **Proposal** |
+| UI-01 | Shared menu theme: slanted racing buttons, yellow selected state, dark panels, moving grid background, footer with control hints and career money; applied to main, pause and settings menus | Completed | — | Director: "Improve the Menu UI"; style is a **Proposal** |
 
 ## Outstanding / cross-cutting
 
@@ -183,4 +198,4 @@ Started 2026-12-26 (D-032). Medal targets and rewards are a first **Proposal**, 
 | X-01 | Resolve open decisions D-OPEN-02…19 | In Progress | D-OPEN-04 and D-OPEN-15 resolved 2026-12-25 (D-013, D-014). See [DECISIONS.md](DECISIONS.md#open-decisions) |
 | X-02 | Art/asset sourcing approach (R-02) | Not Started | Needed before M6 |
 | X-04 | Music: integrate the director's tracks into the Music bus (player, playlists) | Blocked | Waiting for the director's music (D-022); moved out of M6 (D-029). The Music volume control already exists |
-| X-03 | Varied future courses: beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon-lit city | Not Started | Director requirement 2026-12-25 (GAME_DESIGN §6); applies to every new track (M13 track diversity) |
+| X-03 | Varied future courses: beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon-lit city | In Progress | Director requirement 2026-12-25 (GAME_DESIGN §6); applies to every new track (M13 track diversity) |

@@ -1,10 +1,10 @@
 # Project Status
 
-_Last updated: 2026-12-26_
+_Last updated: 2026-12-27_
 
 ## Current development phase
 
-**Early development: vertical slice (M6) completed; progression foundation (M7) completed; car shop (M8) approved; missions (M9) built, awaiting play-test.** M1–M5 are built and were play-tested by the director on 2026-12-25. The director approved and closed M6 on 2026-12-26 (D-029): cars, scenery, HUD, menus, settings, driving line, tyre marks, controls and both slice tracks (Hillcrest Circuit for Realistic, Sunset Canyon Rush for Arcade). The director's music moves to the backlog (X-04). M7 (careers, money, garage) was approved the same day (D-031) and M8, the car shop, is built.
+**Early development: vertical slice (M6) completed; progression (M7–M9) approved; story mode (M10) with new cars and tracks built, awaiting play-test.** M1–M5 are built and were play-tested by the director on 2026-12-25. The director approved and closed M6 on 2026-12-26 (D-029): cars, scenery, HUD, menus, settings, driving line, tyre marks, controls and both slice tracks (Hillcrest Circuit for Realistic, Sunset Canyon Rush for Arcade). The director's music moves to the backlog (X-04). M7 (careers, money, garage) was approved the same day (D-031) and M8, the car shop, is built.
 
 
 ## Most recently completed milestone
@@ -14,7 +14,7 @@ _Last updated: 2026-12-26_
 
 ## Current active task
 
-M9 (missions and medals) and the new menu look are built and awaiting the director's play-test: four missions per career (time attacks and races from the back), bronze/silver/gold medals with rewards, a missions screen (TASK_TRACKER M9-01 to M9-05, UI-01). Targets and rewards are first values; balancing is deferred (D-031).
+M10 (story mode) is built and awaiting the director's play-test: five chapters on a world map, a rival, a separate story save; plus six new cars from three makers and three new tracks (Seaside Highway, Alpine Pass, Neon Boulevard) (TASK_TRACKER M10-01 to M10-08, D-033). Goals, prizes and prices are first values; balancing is deferred (D-031).
 
 
 ## Features already implemented
@@ -27,8 +27,10 @@ These are built and covered by automated tests. The M6 items among them were app
 - **Cars:** four cars to choose from in the menu, each with its own shape and character (names approved, D-024): Toyoda Celibra GT (rear-drive coupe), Hondo Civvy SR (front-drive hatch), Mitsubashi Lancet GSX (4WD turbo saloon), Fjord Mustanger GT (V8 muscle car). AI opponents drive a mix of these cars (D-024).
 - **HUD:** rev-counter dial with speed and gear, track map with all cars, position/lap/times; wrong-way warning (arrow + beep after 2 s going the wrong way).
 - **Crashes:** big impacts throw the car into the air and a tumble (both modes).
-- **Missions (M9, awaiting play-test):** four per career, medals with rewards, lent cars, missions screen.
-- **New menu look (awaiting play-test):** slanted buttons, dark panels, moving background, footer hints.
+- **Story mode (M10, awaiting play-test):** five chapters, 15 events, rival Dario Vance, world map, own save and garage.
+- **New content (awaiting play-test):** 10 cars from 7 makers; 5 tracks including Seaside Highway, Alpine Pass and the night city Neon Boulevard.
+- **Missions (M9, approved):** four per career, medals with rewards, lent cars, missions screen.
+- **New menu look (approved):** slanted buttons, dark panels, moving background, footer hints.
 - **Car shop (M8, approved):** browse by maker, buy with confirmation, free test drives; first prices are a proposal.
 - **Careers (M7, approved):** title screen with Quick Race and one career per mode; starter car, money, race prizes, time-trial bonuses, garage, automatic saving with backup.
 - **Main menu:**
@@ -96,7 +98,7 @@ These are built and covered by automated tests. The M6 items among them were app
 
 ## Next planned task
 
-1. Director play-test of the missions (M9) and the menu look; then more missions and cars, or M10 story mode, as the director prefers.
+1. Director play-test of story mode and the new cars and tracks; then more chapters and tracks (caverns, bridges, railway, old towns), car damage (M11) or balancing, as the director prefers.
 2. Backlog: the director's music when ready (X-04); gamepad button remapping; a performance rating for AI cars once faster or slower cars are added.
 3. Later (M13 and new tracks): very varied courses — beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon city (X-03).
 
@@ -111,4 +113,4 @@ See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 ## Last documentation update
 
-2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-27: story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

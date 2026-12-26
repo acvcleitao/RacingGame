@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-26 (M8 approved; M9 missions implemented)_
+_Last updated: 2026-12-27 (M9 approved; story mode, new cars and tracks implemented)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -73,6 +73,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
   - Mitsubashi Lancet GSX: turbo four-wheel-drive rally saloon;
   - Fjord Mustanger GT: heavy V8 rear-drive muscle car.
 
+  **Added 2026-12-27 (Implemented, D-033; names, specs and prices are Proposals):** three new makers with two cars each: Nissun Skyrider RS (twin-turbo 4WD coupe) and Sylva K (light turbo rear-drive coupe); Mazdo Rotora RS (rotary rear-drive coupe, 9,000 rpm) and Breeze MX (small roadster); Chevrolay Stingrey (V8 sports car) and Nomado (classic V8 wagon). Ten cars in all.
+
   The AI drives a Hillcrest lap within about 1.5 s with each of them, so they are roughly equal in pace. Names approved by the director. AI opponents drive a mix of cars: the roster is shuffled and dealt out each race (D-024).
 
 **Proposed**
@@ -129,7 +131,11 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 
 **Implemented (2026-12-26, M9, awaiting play-test; all Proposal, D-032):** missions per career, each lending its car. *Time attack:* best valid lap against gold/silver/bronze times (from AI reference laps: gold about 2% faster than the AI, silver 3% slower, bronze 9% slower). *Race:* start last of six, 2 laps; gold 1st, silver 2nd, bronze 3rd. Rewards: time attack $600 / $1,200 / $2,500, race $1,000 / $2,000 / $4,000 (bronze / silver / gold total); a better medal pays the difference. Realistic: First Steps (Hondo, Hillcrest), Rear-Drive Balance (Toyoda), Taming the V8 (Fjord), From the Back (Mitsubashi race). Arcade: Canyon Run (Hondo), Turbo Through the Tunnel (Mitsubashi), Hillcrest Sideways (Toyoda), Canyon Comeback (Fjord race, Hard AI). Mission races do not count in the career race record.
 
-**Open (future):** story structure, setting and narrative (D-OPEN-17); full economy balance and car prices (D-OPEN-19, with M8).
+**Confirmed (director, 2026-12-27, D-033) — story mode:** a world tour of chapters, one per location, each with 3–4 events mixing Realistic and Arcade; finishing a chapter opens the next on a world map; a light story with a recurring rival and short intro and closing texts; its own save (money, garage) separate from the careers.
+
+**Implemented (2026-12-27, awaiting play-test; content is Proposal):** five chapters of three events: Hillcrest (Where It Starts), Seaside Highway (The Coast Road), Sunset Canyon (Desert Heat), Alpine Pass (Into the Clouds), Neon Boulevard (Neon Nights, the final). Each chapter ends in a race against the rival Dario Vance, who drives a Nissun Skyrider RS a little above the field's pace. Events open one after another; goals are a finishing place or a lap time; prizes from $1,200 to $10,000, and replays pay 20%. A new story starts with a free starter car and $2,000; the story has its own car shop access and garage.
+
+**Open (future):** full economy balance and car prices (D-OPEN-19, with M8).
 
 **Proposed**
 - Realistic: career with money, buying cars, upgrades/tuning, licence tests gating events (GT1-inspired structure, original content).
@@ -154,6 +160,11 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 
 **Confirmed — future (track variety, director 2026-12-25)**
 - New courses must be very varied: by the beach, in the mountains, through caverns, over bridges and through tunnels, along abandoned railway lines, through old towns, and Tokyo-like city streets full of neon signs, among others.
+
+**Implemented (2026-12-27, D-033, awaiting play-test) — first themed tracks (from the variety list):**
+- **Seaside Highway** (Realistic): a seafront straight beside an animated sea, a beach with palms and a lighthouse, then a climb into wooded hills with a hairpin.
+- **Alpine Pass** (Arcade): banked switchbacks climbing through pines, blocky snow-capped mountains and a painted range behind, a rock tunnel, a fast descent.
+- **Neon Boulevard** (Realistic, night): a street circuit of right-angle corners between lit tower blocks, neon signs (made-up words, no brands), street lamps with pools of light and a glowing skyline.
 
 **Verified (approved by the director 2026-12-26, D-026 – D-028)**
 - Circuit landmarks: a pit building with a painted garage front along the main straight and a sponsor bridge across the track (both tracks).

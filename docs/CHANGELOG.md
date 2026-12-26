@@ -4,6 +4,21 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Story mode (M10), new cars and tracks
+
+### Added
+- **Story mode** (first button on the title screen): a racing tour in five chapters across a world map: Hillcrest, the coast, the desert, the mountains and a night city for the final. Each chapter has three events mixing Realistic and Arcade, with a short story text before and after.
+- **A rival, Dario Vance**, waits at the end of every chapter in a fast black-and-gold coupe.
+- Story mode has its own save: pick a free starter car, earn prize money by meeting each event's goal, buy cars in the shop and choose which one to drive. Won events can be replayed for a smaller prize.
+- **Six new cars from three new makers:** Nissun Skyrider RS and Sylva K, Mazdo Rotora RS and Breeze MX, Chevrolay Stingrey and Nomado.
+- **Three new tracks:** Seaside Highway (sea, beach, palms, lighthouse, hill climb), Alpine Pass (switchbacks, pines, snowy peaks, tunnel) and Neon Boulevard (night streets, towers, neon signs, street lamps).
+
+### Changed
+- Quick Race shows the cars and tracks in compact grids so the bigger roster fits.
+
+### Requirements
+- The director approved the missions and the menu look and chose the story design (D-033).
+
 ## 2026-12-26 — Missions (M9) and new menu look
 
 ### Added

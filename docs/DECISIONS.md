@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-26 (D-013 – D-032)_
+_Last updated: 2026-12-27 (D-013 – D-033)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -279,6 +279,17 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Claude's choices (Proposal, open to change):** two mission kinds to start, time attack and race-from-the-back; missions lend their car; four missions per career; each medal paid once, upgrades pay the difference; mission races do not count towards the career race record. Menu style: slanted buttons, yellow highlight, dark panels, moving grid background.
 - **Consequences:** M8 stays open only for more cars (M8-06). Medal targets and rewards are unbalanced first values (D-031).
 
+## D-033 — Missions and menu approved; story mode design; first content push
+- **Date:** 2026-12-27 · **Decided by:** Director ("Missions and menu approved, start M10 story mode. Make more makers, cars and tracks…", then answers to four questions)
+- **Decision:**
+  - M9 missions and the menu look are approved;
+  - story mode is a **world tour of chapters**: each location is a chapter of 3–4 events mixing Realistic and Arcade, and finishing a chapter opens the next on a world map;
+  - **light narrative**: a recurring rival and short intro and closing texts per chapter;
+  - **separate story save** with its own money and garage, because a chapter mixes both modes;
+  - first content push: **3 new tracks and 6 new cars** from three new makers, from the director's track ideas (X-03).
+- **Claude's choices (Proposal):** 5 chapters of 3 events (Hillcrest, coast, desert, mountains, city), the final event of each against the rival "Dario Vance" in a faster car; replays pay 20% of the prize; makers Nissun, Mazdo, Chevrolay; tracks Seaside Highway, Alpine Pass, Neon Boulevard; all texts, names, prices and goals.
+- **Consequences:** resolves D-OPEN-17 (story structure) for now; partly answers D-OPEN-06 (content targets). Prices, prizes and goals stay unbalanced (D-031).
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -301,6 +312,6 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-14 | ~~Music direction~~ | — | Resolved by D-022 (the director composes the music) |
 | D-OPEN-15 | ~~How close may real/game/pop-culture tracks be?~~ | — | Resolved by D-014 (homage tracks + real circuits) |
 | D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Damage in both; repairs cost money in story/career |
-| D-OPEN-17 | Story mode design: setting, characters/narrative or pure race sequence, world locations, structure | Defines M10 | None |
+| D-OPEN-17 | ~~Story mode design~~ | — | Resolved by D-033 (world tour chapters, light narrative with a rival, separate save) |
 | D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Arcade and special events only |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

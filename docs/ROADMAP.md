@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-26 (M8 shop approved; M9 started)_
+_Last updated: 2026-12-27 (M9 completed; M10 started; first themed tracks)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -19,11 +19,11 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | M6 | Vertical Slice | In Progress |
 | M7 | Progression Foundation (save, currency, garage) | Completed |
 | M8 | Car Shop and Test Drives | In Progress |
-| M9 | Missions and Medals | In Progress |
-| M10 | Story Mode | Not Started |
+| M9 | Missions and Medals | Completed |
+| M10 | Story Mode | In Progress |
 | M11 | Car Damage | Not Started |
 | M12 | Wonky Cars | Not Started |
-| M13 | Track Diversity (time of day, weather, hazards, themes) | Not Started |
+| M13 | Track Diversity (time of day, weather, hazards, themes) | In Progress |
 | M14 | Content Expansion | Not Started |
 | M15 | Polish and Release Preparation | Not Started |
 
@@ -121,16 +121,16 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a first set of missions on existing tracks.
 - **Dependencies:** M7; M4 timing; M5 (missions involving opponents).
 - **Completion criteria:** medals and rewards work and persist; director approves difficulty curve.
-- **Status:** In Progress — started 2026-12-26 (D-032). Framework, medals, rewards, missions screen and 4 missions per career built (M9-01…05), awaiting the director's play-test.
+- **Status:** Completed — approved by the director 2026-12-27 (D-033).
 
 ## M10 — Story Mode
 
 - **Purpose:** one of the main aspects of the game — a journey of races around the world (confirmed, D-009).
 - **Objectives:** story structure and progression; locations around the world; each race has a specific mode (initially Realistic or Arcade; more race modes later); presentation (map, intros, rewards).
 - **Deliverables:** a playable first chapter.
-- **Dependencies:** M5, M7; story design (D-OPEN-17); tracks from M13/M14.
-- **Completion criteria:** to be defined with the story design.
-- **Status:** Not Started.
+- **Dependencies:** M5, M7; story design (D-033); tracks from M13/M14.
+- **Completion criteria:** the tour can be played from the first chapter to the final; progress, prizes and the rival work; director approves.
+- **Status:** In Progress — started 2026-12-27 (D-033). Five chapters, the rival, the story save and the world map built, with 3 new tracks and 6 new cars (M10-01…08), awaiting the director's play-test.
 
 ## M11 — Car Damage
 
@@ -157,7 +157,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** environment/weather system and a set of themed tracks.
 - **Dependencies:** M6 visual pipeline; IP constraint for track origins (D-OPEN-15).
 - **Completion criteria:** to be defined per feature; director approves.
-- **Status:** Not Started.
+- **Status:** In Progress — first themed tracks built for M10 (2026-12-27): a coast road, a mountain pass with a tunnel, and a night city street circuit. Weather and hazards not started.
 
 ## M14 — Content Expansion
 
