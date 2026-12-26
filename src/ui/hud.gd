@@ -3,20 +3,28 @@ extends CanvasLayer
 ## Driving HUD (speed, gear, RPM, mode), telemetry overlay (F1) and controls help (H).
 
 const HELP_TEXT := """CONTROLS            Keyboard / Gamepad
-Accelerate          W / Up  ·  RT
-Brake / Reverse     S / Down  ·  LT
-Steer               A D / Left Right  ·  Left stick
-Handbrake / Drift   Space  ·  A   (Arcade: hold while steering to drift)
-Shift up / down     E / Q  ·  RB / LB  (switches to manual)
+Accelerate          {accelerate} / Up  ·  RT
+Brake / Reverse     {brake} / Down  ·  LT
+Steer               {steer_left} {steer_right} / Left Right  ·  Left stick
+Handbrake / Drift   {handbrake}  ·  A   (Arcade: hold while steering to drift)
+Shift up / down     {shift_up} / {shift_down}  ·  RB / LB  (switches to manual)
 Auto / Manual       T  ·  L3
 Realistic / Arcade  Tab  ·  Back  (not during races)
-Reset car           R  ·  Y
-Camera              C  ·  X
+Reset car           {reset_car}  ·  Y
+Camera              {change_camera}  ·  X
 Telemetry           F1
 Tuning panel        F2
 Hide this help      H
 Race again          Enter (after a race)
-Pause menu          Esc  ·  Start"""
+Pause menu          Esc  ·  Start  (change keys in Settings)"""
+
+
+## The controls help with the player's current keys filled in.
+static func help_text() -> String:
+	var keys := {}
+	for pair in InputSetup.REBINDABLE:
+		keys[pair[0]] = InputSetup.key_name(InputSetup.key_for(pair[0]))
+	return HELP_TEXT.format(keys)
 
 var vehicle: Vehicle
 var camera: ChaseCamera
@@ -58,7 +66,7 @@ func _ready() -> void:
 	_telemetry = _label(15, Vector2(-430, 16), Control.PRESET_TOP_RIGHT)
 	_telemetry.visible = false
 	_help = _label(14, Vector2(20, -310), Control.PRESET_BOTTOM_LEFT)
-	_help.text = HELP_TEXT
+	_help.text = help_text()
 	_laps = _label(22, Vector2(20, 80), Control.PRESET_TOP_LEFT)
 	_message = _label(30, Vector2(-250, 110), Control.PRESET_CENTER_TOP)
 	_message.size = Vector2(500, 40)
@@ -92,6 +100,7 @@ func toggle_telemetry() -> void:
 
 
 func toggle_help() -> void:
+	_help.text = help_text()
 	_help.visible = not _help.visible
 
 

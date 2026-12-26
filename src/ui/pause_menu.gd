@@ -5,6 +5,7 @@ extends CanvasLayer
 
 var _panel: Control
 var _first: Button
+var _settings: SettingsPanel
 ## The race, if any: on the results screen the gamepad Start button means "race again", not pause.
 var race: RaceManager
 
@@ -35,15 +36,19 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", Color(0.95, 0.8, 0.2))
 	box.add_child(title)
 	_first = _button(box, "Resume", resume)
-	_button(box, "Restart", func() -> void:
+	var restart := _button(box, "Restart", func() -> void:
 		get_tree().paused = false
 		get_tree().reload_current_scene())
 	var opts := SettingsPanel.new()
+	_settings = opts
 	opts.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(opts)
-	_button(box, "Quit to menu", func() -> void:
+	var quit := _button(box, "Quit to menu", func() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://scenes/menu.tscn"))
+	opts.controls_toggled.connect(func(controls_open: bool) -> void:
+		for b in [_first, restart, quit]:
+			b.visible = not controls_open)
 	visible = false
 
 
@@ -72,6 +77,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func open() -> void:
+	_settings.show_options()
 	visible = true
 	get_tree().paused = true
 	_first.grab_focus()

@@ -1,7 +1,16 @@
 class_name SettingsPanel
 extends VBoxContainer
 ## Game options, shared by the main menu and the pause menu: volume sliders (master, effects,
-## music) and the driving-line and CRT-filter switches. Every change applies at once and is saved.
+## music), the driving-line and CRT-filter switches, and a Controls page to change the main key of
+## each driving action. Every change applies at once and is saved.
+
+signal controls_toggled(controls_open: bool)
+
+var _options: Array[Control] = []
+var _controls: VBoxContainer
+var _key_buttons := {}
+var _waiting := ""
+var _note: Label
 
 
 func _ready() -> void:
@@ -24,6 +33,113 @@ func _ready() -> void:
 		else:
 			GameSettings.crt_enabled = not GameSettings.crt_enabled
 		crt.text = _crt_text())
+	var controls := _switch()
+	controls.text = "Controls..."
+	controls.pressed.connect(show_controls)
+	for c in get_children():
+		_options.append(c)
+	_build_controls()
+
+
+func _build_controls() -> void:
+	_controls = VBoxContainer.new()
+	_controls.add_theme_constant_override("separation", 4)
+	_controls.visible = false
+	add_child(_controls)
+	for pair in InputSetup.REBINDABLE:
+		var action_name: String = pair[0]
+		var row := HBoxContainer.new()
+		var label := Label.new()
+		label.text = pair[1]
+		label.custom_minimum_size = Vector2(210, 0)
+		label.add_theme_font_size_override("font_size", 17)
+		row.add_child(label)
+		var key := Button.new()
+		key.custom_minimum_size = Vector2(170, 32)
+		key.add_theme_font_size_override("font_size", 17)
+		key.pressed.connect(func() -> void: _listen(action_name))
+		row.add_child(key)
+		_key_buttons[action_name] = key
+		_controls.add_child(row)
+	_note = Label.new()
+	_note.add_theme_font_size_override("font_size", 15)
+	_note.modulate = Color(0.8, 0.8, 0.8)
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.custom_minimum_size = Vector2(380, 0)
+	_controls.add_child(_note)
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 10)
+	var reset := Button.new()
+	reset.text = "Reset to defaults"
+	reset.custom_minimum_size = Vector2(185, 38)
+	reset.pressed.connect(func() -> void:
+		_waiting = ""
+		InputSetup.reset_bindings()
+		_refresh_keys())
+	bottom.add_child(reset)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(185, 38)
+	back.pressed.connect(show_options)
+	bottom.add_child(back)
+	_controls.add_child(bottom)
+	_refresh_keys()
+
+
+func show_controls() -> void:
+	for c in _options:
+		c.visible = false
+	_controls.visible = true
+	controls_toggled.emit(true)
+	_refresh_keys()
+
+
+func show_options() -> void:
+	_waiting = ""
+	_controls.visible = false
+	for c in _options:
+		c.visible = true
+	controls_toggled.emit(false)
+
+
+func is_listening() -> bool:
+	return _waiting != ""
+
+
+func _listen(action_name: String) -> void:
+	_waiting = action_name
+	_refresh_keys()
+	_key_buttons[action_name].text = "Press a key..."
+	_note.text = "Press the new key, or Esc to cancel."
+
+
+## Handles the key press while waiting for a new binding (before the pause menu sees Esc).
+func capture_key(code: int) -> void:
+	var action_name := _waiting
+	_waiting = ""
+	if code == KEY_ESCAPE:
+		_refresh_keys()
+		return
+	if InputSetup.rebind(action_name, code):
+		_refresh_keys()
+	else:
+		_refresh_keys()
+		_note.text = "%s is kept for another control. Pick a different key." % InputSetup.key_name(code)
+
+
+func _input(event: InputEvent) -> void:
+	if _waiting == "" or not is_visible_in_tree():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		get_viewport().set_input_as_handled()
+		capture_key(event.physical_keycode)
+
+
+func _refresh_keys() -> void:
+	for action_name in _key_buttons:
+		_key_buttons[action_name].text = InputSetup.key_name(InputSetup.key_for(action_name))
+	if _note:
+		_note.text = "Click a control, then press its new key. Arrow keys and gamepad always work too."
 
 
 func _slider(title: String, value: float, store: Callable) -> void:

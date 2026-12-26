@@ -43,6 +43,7 @@ func _run() -> void:
 	_begin("wrong-way warning after driving against the track direction"); await _test_wrong_way(); _end()
 	_begin("realistic driving line: blue when slow, red where the car is too fast"); await _test_driving_line(); _end()
 	_begin("pause menu freezes the car and resumes; volume settings apply"); await _test_pause(); _end()
+	_begin("controls can be remapped in Settings; swaps, refusals and reset"); await _test_rebinding(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
@@ -702,6 +703,43 @@ func _test_pause() -> void:
 	_check(absf(db - linear_to_db(0.5)) < 0.1, "effects volume setting drives the effects bus (%.1f dB)" % db)
 	GameSettings.sfx_volume = old
 	GameSettings.apply_audio()
+
+
+func _test_rebinding() -> void:
+	var saved := GameSettings.key_bindings.duplicate()
+	_world = Node3D.new()
+	root.add_child(_world)
+	InputSetup.reset_bindings()
+	_check(InputSetup.rebind("accelerate", KEY_I), "accelerate rebound to I")
+	_check(_has_key("accelerate", KEY_I) and not _has_key("accelerate", KEY_W), "accelerate uses I instead of W")
+	_check(_has_key("accelerate", KEY_UP), "arrow key still accelerates")
+	InputSetup.rebind("brake", KEY_I)
+	_check(InputSetup.key_for("brake") == KEY_I and InputSetup.key_for("accelerate") == KEY_S, "taking a used key swaps the two controls")
+	_check(not InputSetup.rebind("handbrake", KEY_UP) and InputSetup.key_for("handbrake") == KEY_SPACE, "fixed keys are refused")
+	var panel := SettingsPanel.new()
+	_world.add_child(panel)
+	panel.show_controls()
+	panel._listen("shift_up")
+	_check(panel.is_listening(), "settings panel waits for a key")
+	panel.capture_key(KEY_P)
+	_check(InputSetup.key_for("shift_up") == KEY_P and not panel.is_listening(), "settings panel binds the pressed key")
+	_check(Hud.help_text().contains("P / Q"), "controls help shows the new key")
+	panel._listen("reset_car")
+	panel.capture_key(KEY_ESCAPE)
+	_check(InputSetup.key_for("reset_car") == KEY_R, "Esc cancels a rebind")
+	InputSetup.reset_bindings()
+	_check(InputSetup.key_for("accelerate") == KEY_W and _has_key("brake", KEY_S), "reset restores the default keys")
+	panel.queue_free()
+	GameSettings.key_bindings = saved
+	InputSetup.setup()
+	GameSettings.save_settings()
+
+
+func _has_key(action_name: String, code: int) -> bool:
+	for ev in InputMap.action_get_events(action_name):
+		if ev is InputEventKey and ev.physical_keycode == code:
+			return true
+	return false
 
 
 func _test_auto_laps() -> void:
