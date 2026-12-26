@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-26_
+_Last updated: 2026-12-27_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -183,7 +183,26 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 | M10-05 | Story screen: world map with the tour route, chapter story text, events with status, goal and prize, car choice; HUD goal; result message | In Progress | M10-02 | |
 | M10-06 | Automated tests: chapter data, unlocks, prizes, separate save, menu flow, rival on the grid | In Progress | M10-01…05 | |
 | M10-07 | New cars: three makers (Nissun, Mazdo, Chevrolay), six cars | In Progress | M8 | Names, prices and specs are Proposals |
-| M10-08 | New tracks: Seaside Highway (coast), Alpine Pass (mountains, tunnel), Neon Boulevard (night city) | In Progress | M6 | Covers part of X-03 |
+| M10-08 | New tracks: Seaside Highway (coast), Alpine Pass (mountains, tunnel), Neon Boulevard (night city) | In Progress | M6 | Covers part of X-03; reworked after feedback (FB-02…04) |
+
+## Director feedback 2026-12-27 (D-034)
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| FB-01 | Countdown beeps quieter and lower | In Progress | — | Awaiting play-test |
+| FB-02 | Seaside Highway at sunset | In Progress | — | Sunset sky panorama, sun disc |
+| FB-03 | Alpine Pass rebuilt on a mountainside, bigger, real climbs; tunnel with windows facing the sun and valley | In Progress | — | 3.7 km, gallery 180 m; layout is a Proposal |
+| FB-04 | Neon Boulevard: lamps both sides, more varied neon and logos, varied buildings, lit section markers | In Progress | — | Brand names Proposal |
+| FB-05 | Car headlights and tail lights on night tracks | In Progress | — | |
+| FB-06 | Realistic: heavier cars; grass slows the car | In Progress | — | Values Proposal |
+| FB-07 | Slipstream | In Progress | — | |
+| FB-08 | AI rubber banding weaker for the player on higher difficulty | In Progress | — | Values Proposal |
+| FB-09 | GT-style split times at the section markers vs best lap | In Progress | — | |
+| FB-10 | Laps not invalidated for grass | In Progress | — | |
+| FB-11 | Tyre stacks with physics | In Progress | — | |
+| FB-12 | Cars look less alike (original lights, rims, liveries, wings) | In Progress | — | Copying GT cars declined (D-034) |
+| FB-13 | Real-circuit track: Corkscrew Hills Raceway | In Progress | — | Approximation; check against a real map |
+| FB-14 | GT homage track list | Blocked | D-OPEN-20 | Copying GT layouts conflicts with the IP rule; waiting for the director's choice |
 
 ## Menu look (director request 2026-12-26)
 

@@ -163,14 +163,30 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape) -> MeshI
 	for side in [-1.0, 1.0]:
 		_box(st, Vector3(side * (hw + 0.04), my, mz), Vector3(0.1, 0.08, 0.13), paint)
 		_box(st, Vector3(side * (hw - 0.02), my - 0.04, mz), Vector3(0.08, 0.03, 0.05), black)
+	if shape.hood_scoop:
+		var hood_a: Vector2 = prof[3]
+		var sz := lerpf(hood_a.x, cowl.x, 0.55)
+		var sy := lerpf(hood_a.y, cowl.y, 0.55)
+		_box(st, Vector3(0.0, sy + 0.05, sz), Vector3(0.5, 0.07, 0.42), paint)
+		_box(st, Vector3(0.0, sy + 0.05, sz - 0.215), Vector3(0.38, 0.045, 0.02), black)
 	if shape.rear_wing:
 		var tail: Vector2 = prof[8]
 		var wz := tail.x - 0.1
-		for side in [-1.0, 1.0]:
-			_box(st, Vector3(side * hw * 0.61, tail.y + 0.11, wz - 0.02), Vector3(0.05, 0.16, 0.12), black)
-		_box(st, Vector3(0.0, tail.y + 0.2, wz), Vector3(hw * 1.84, 0.04, 0.26), paint)
-		for side in [-1.0, 1.0]:
-			_box(st, Vector3(side * (hw - 0.06), tail.y + 0.17, wz), Vector3(0.03, 0.12, 0.3), paint)
+		match shape.wing_style:
+			1:
+				for side in [-1.0, 1.0]:
+					_box(st, Vector3(side * hw * 0.55, tail.y + 0.2, wz + 0.02), Vector3(0.05, 0.34, 0.14), black)
+				_box(st, Vector3(0.0, tail.y + 0.38, wz + 0.04), Vector3(hw * 2.02, 0.045, 0.34), paint)
+				for side in [-1.0, 1.0]:
+					_box(st, Vector3(side * (hw + 0.02), tail.y + 0.34, wz + 0.04), Vector3(0.03, 0.16, 0.4), black)
+			2:
+				_box(st, Vector3(0.0, tail.y + 0.045, tail.x - 0.06), Vector3(hw * 1.8, 0.06, 0.16), paint)
+			_:
+				for side in [-1.0, 1.0]:
+					_box(st, Vector3(side * hw * 0.61, tail.y + 0.11, wz - 0.02), Vector3(0.05, 0.16, 0.12), black)
+				_box(st, Vector3(0.0, tail.y + 0.2, wz), Vector3(hw * 1.84, 0.04, 0.26), paint)
+				for side in [-1.0, 1.0]:
+					_box(st, Vector3(side * (hw - 0.06), tail.y + 0.17, wz), Vector3(0.03, 0.12, 0.3), paint)
 
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()

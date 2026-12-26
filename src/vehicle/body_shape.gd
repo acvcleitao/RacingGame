@@ -19,6 +19,9 @@ const POINTS := 12
 @export var half_width: float = 0.85
 @export var roof_half_width: float = 0.66
 @export var rear_wing: bool = true
+## Rear wing type when rear_wing is on: 0 pedestal wing · 1 tall GT wing · 2 low ducktail lip.
+@export var wing_style: int = 0
+@export var hood_scoop: bool = false
 
 
 func half_width_at(i: int) -> float:

@@ -379,10 +379,12 @@ func _build_surfaces() -> void:
 			var ej := _point(j, side * outer)
 			if ei.y < 0.1 and ej.y < 0.1:
 				continue
-			var fi := _flat_out(i, side) * (ei.y * EMBANK_SLOPE)
-			var fj := _flat_out(j, side) * (ej.y * EMBANK_SLOPE)
-			var gi := Vector3(ei.x + fi.x, 0.0, ei.z + fi.z)
-			var gj := Vector3(ej.x + fj.x, 0.0, ej.z + fj.z)
+			var drop_i := minf(ei.y, 9.0) if d.terrain_follows_road else ei.y
+			var drop_j := minf(ej.y, 9.0) if d.terrain_follows_road else ej.y
+			var fi := _flat_out(i, side) * (drop_i * EMBANK_SLOPE)
+			var fj := _flat_out(j, side) * (drop_j * EMBANK_SLOPE)
+			var gi := Vector3(ei.x + fi.x, ei.y - drop_i, ei.z + fi.z)
+			var gj := Vector3(ej.x + fj.x, ej.y - drop_j, ej.z + fj.z)
 			embank.quad(ei, ej, gj, gi, d.ground_color.darkened(0.1), Vector3.UP)
 
 	var asphalt := surface_material("res://assets/env/asphalt.png", 6.0)
@@ -409,6 +411,11 @@ func _build_terrain() -> void:
 	if definition.terrain_height <= 0.0:
 		return
 	var bounds := _bounds(360.0)
+	var mountain := definition.mountain_radius > 0.0
+	if mountain:
+		var pk := definition.mountain_peak
+		var reach_r := definition.mountain_radius * 0.75
+		bounds = bounds.merge(Rect2(pk.x - reach_r, pk.z - reach_r, reach_r * 2.0, reach_r * 2.0))
 	_terrain_origin = bounds.position
 	_terrain_size = Vector2i(int(ceil(bounds.size.x / TERRAIN_CELL)) + 1, int(ceil(bounds.size.y / TERRAIN_CELL)) + 1)
 	var hills := FastNoiseLite.new()
@@ -422,9 +429,14 @@ func _build_terrain() -> void:
 		pts.append(Vector2(samples[i].x, samples[i].z))
 		reach.append(outer + maxf(samples[i].y, 0.0) * EMBANK_SLOPE + 18.0)
 	_terrain_h.resize(_terrain_size.x * _terrain_size.y)
+	var track_box := _bounds(500.0)
 	for gz in _terrain_size.y:
 		for gx in _terrain_size.x:
 			var p := _terrain_origin + Vector2(gx, gz) * TERRAIN_CELL
+			if mountain:
+				var edge_m := minf(minf(gx, _terrain_size.x - 1 - gx), minf(gz, _terrain_size.y - 1 - gz)) * TERRAIN_CELL
+				_terrain_h[gz * _terrain_size.x + gx] = _mountain_ground(p, pts, outer, hills, track_box) * smoothstep(0.0, 120.0, edge_m)
+				continue
 			var d := INF
 			var near_k := 0
 			for k in pts.size():
@@ -448,6 +460,7 @@ func _build_terrain() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var faces := PackedVector3Array()
+	var snow_line := definition.mountain_peak.y * 0.62
 	for gz in _terrain_size.y - 1:
 		for gx in _terrain_size.x - 1:
 			var a := _terrain_vertex(gx, gz)
@@ -456,9 +469,12 @@ func _build_terrain() -> void:
 			var e := _terrain_vertex(gx, gz + 1)
 			if a.y + b.y + c.y + e.y <= 0.0:
 				continue
-			for v in [a, c, b, a, e, c]:
-				st.add_vertex(v)
-				faces.append(v)
+			for tri in [[a, c, b], [a, e, c]]:
+				if mountain:
+					st.set_color(_mountain_color(tri, snow_line))
+				for v in tri:
+					st.add_vertex(v)
+					faces.append(v)
 	if faces.is_empty():
 		return
 	st.generate_normals()
@@ -468,6 +484,8 @@ func _build_terrain() -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = surface_material(definition.ground_texture, 8.0, false, definition.ground_color)
+	if mountain:
+		mi.material_override = surface_material(_rock_texture(), 10.0, true)
 	body.add_child(mi)
 	var shape := ConcavePolygonShape3D.new()
 	shape.backface_collision = true
@@ -476,6 +494,75 @@ func _build_terrain() -> void:
 	cs.shape = shape
 	body.add_child(cs)
 	add_child(body)
+
+
+## Mountain ground at p: near the road the ground sits just below it on a shelf, then climbs
+## towards the summit on one side and drops towards the valley on the other at the mountain's
+## slope (blending the two nearest stretches of road, so switchbacks share one hillside); far from
+## the road it is the mountain itself, a rugged cone from the summit down to the valley floor (0).
+func _mountain_ground(p: Vector2, pts: PackedVector2Array, outer: float, hills: FastNoiseLite, track_box: Rect2) -> float:
+	var pk := definition.mountain_peak
+	var peak := Vector2(pk.x, pk.z)
+	var dp := p.distance_to(peak)
+	var massif := pk.y * (1.0 - dp / definition.mountain_radius) * (0.9 + 0.1 * hills.get_noise_2dv(p * 1.7))
+	if not track_box.has_point(p):
+		return maxf(massif, 0.0)
+	var k1 := -1
+	var d1 := INF
+	for k in pts.size():
+		var dk := p.distance_squared_to(pts[k])
+		if dk < d1:
+			d1 = dk
+			k1 = k
+	d1 = sqrt(d1)
+	var k2 := -1
+	var d2 := INF
+	var nk := pts.size()
+	for k in nk:
+		if absi(posmod(k - k1 + nk / 2, nk) - nk / 2) < 25:
+			continue
+		var dk := p.distance_squared_to(pts[k])
+		if dk < d2:
+			d2 = dk
+			k2 = k
+	d2 = sqrt(d2)
+	var h1 := _slope_from_road(p, k1, d1, pts, outer, hills, peak)
+	var h := h1
+	if k2 >= 0 and d2 < d1 + 90.0:
+		var h2 := _slope_from_road(p, k2, d2, pts, outer, hills, peak)
+		var w := clampf((d2 - d1) / 90.0, 0.0, 1.0)
+		w = 0.5 + 0.5 * w
+		h = lerpf(h2, h1, w)
+	var far := smoothstep(170.0, 420.0, d1)
+	return maxf(lerpf(h, massif, far), 0.0)
+
+
+func _slope_from_road(p: Vector2, k: int, d: float, pts: PackedVector2Array, outer: float, hills: FastNoiseLite, peak: Vector2) -> float:
+	var road_y := samples[k * 3].y - 2.5
+	var flat_d := maxf(d - (outer + 9.0), 0.0)
+	var uphill := pts[k].distance_to(peak) - p.distance_to(peak)
+	var shelf := smoothstep(0.0, 40.0, flat_d)
+	var rise := uphill * definition.mountain_peak.y / definition.mountain_radius
+	var rugged := hills.get_noise_2dv(p * 3.0) * minf(flat_d, 120.0) * 0.06
+	return road_y + shelf * (rise + rugged)
+
+
+## Flat colour per terrain triangle: snow above the snow line, bare rock on steep faces, alpine
+## grass elsewhere.
+func _mountain_color(tri: Array, snow_line: float) -> Color:
+	var a: Vector3 = tri[0]
+	var b: Vector3 = tri[1]
+	var c: Vector3 = tri[2]
+	var nrm := (b - a).cross(c - a).normalized()
+	var y := (a.y + b.y + c.y) / 3.0
+	var steep := 1.0 - absf(nrm.y)
+	var grass := definition.ground_color * 1.45
+	var rock := Color(0.78, 0.77, 0.8)
+	var snow := Color(1.7, 1.72, 1.8)
+	var col := grass.lerp(rock, smoothstep(0.34, 0.48, steep))
+	col = col.lerp(snow, smoothstep(snow_line - 25.0, snow_line + 25.0, y + _relief.get_noise_2d(a.x * 0.2, a.z * 0.2) * 30.0) * (1.0 - smoothstep(0.45, 0.6, steep) * 0.5))
+	col.a = 1.0
+	return col
 
 
 func _terrain_vertex(gx: int, gz: int) -> Vector3:
@@ -614,7 +701,7 @@ func _build_scenery() -> void:
 		"alpine":
 			_pine_share = 1.0
 			_build_forest()
-			_plan_backdrop(170.0)
+			_plan_backdrop(760.0 if definition.mountain_radius > 0.0 else 170.0)
 			_build_landforms(half_width_total() + WALL_THICKNESS, ALPINE_KINDS, true)
 		"city":
 			_build_city()
@@ -633,7 +720,8 @@ func _build_scenery() -> void:
 	if definition.street_lights:
 		_build_street_lights()
 	if definition.scenery == "alpine":
-		_build_backdrop_ring("res://assets/env/mountain_wall.png", 120.0, 260.0)
+		var ring_h := 430.0 if definition.mountain_radius > 0.0 else 120.0
+		_build_backdrop_ring("res://assets/env/mountain_wall.png", ring_h, ring_h * 2.2)
 	elif definition.scenery == "city":
 		_build_backdrop_ring("res://assets/env/skyline.png", 110.0, 320.0, true)
 	if definition.scenery in ["trees", "coast", "alpine"] and definition.tree_walls:
@@ -658,7 +746,7 @@ func _build_forest() -> void:
 			var count := _rng.randi_range(0, 2)
 			for c in count:
 				var d := clear + _rng.randf_range(0.0, 34.0)
-				var p := samples[i] + _flat_out(i, side) * (d + samples[i].y * EMBANK_SLOPE) + tangents[i] * _rng.randf_range(-3.0, 3.0)
+				var p := samples[i] + _flat_out(i, side) * (d + _embank_reach(samples[i].y)) + tangents[i] * _rng.randf_range(-3.0, 3.0)
 				p.y = 0.0
 				_add_tree(p, clear, pines, broads, pine_tints, broad_tints)
 	var bounds := _bounds(220.0)
@@ -675,6 +763,8 @@ func _build_forest() -> void:
 
 func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Array[Transform3D], pt: PackedColorArray, bt: PackedColorArray) -> bool:
 	p.y = ground_height(p.x, p.z) - 0.2
+	if definition.mountain_radius > 0.0 and p.y > definition.mountain_peak.y * 0.55:
+		return false
 	if _in_sea(p, 30.0):
 		return false
 	if _near_stand(p):
@@ -711,7 +801,7 @@ func _build_desert() -> void:
 		for side in [-1.0, 1.0]:
 			for c in _rng.randi_range(0, 3):
 				var d := outer + 3.0 + _rng.randf_range(0.0, 45.0)
-				var p := samples[i] + _flat_out(i, side) * (d + samples[i].y * EMBANK_SLOPE) + tangents[i] * _rng.randf_range(-3.0, 3.0)
+				var p := samples[i] + _flat_out(i, side) * (d + _embank_reach(samples[i].y)) + tangents[i] * _rng.randf_range(-3.0, 3.0)
 				p.y = ground_height(p.x, p.z) - 0.1
 				if _too_close(p, outer + 3.0):
 					continue
@@ -974,7 +1064,7 @@ func _build_painted_walls(node_name: String, tex_path: String, layers: Array) ->
 			var u := _rng.randf() * 4.0
 			for i in range(0, n + 2, 2):
 				var idx := i % n
-				var p: Vector3 = samples[idx] + _flat_out(idx, side) * (outer + extra + maxf(samples[idx].y, 0.0) * EMBANK_SLOPE)
+				var p: Vector3 = samples[idx] + _flat_out(idx, side) * (outer + extra + _embank_reach(samples[idx].y))
 				var ok: bool = not _too_close(p, outer + extra - 3.0) and not (layer[4] and _in_stand(idx, side))
 				if layer[5] and _relief.get_noise_2d(idx * 0.5, side * 77.0 + extra) < -0.3:
 					ok = false
@@ -1111,7 +1201,8 @@ func _build_bridge() -> void:
 	var half := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0) + 1.0
 	var steel := LowPoly.material(Color(0.42, 0.43, 0.46))
 	for x in [-half, half]:
-		var bottom := -maxf(samples[best].y, 0.0) - 1.0
+		var foot: Vector3 = holder.transform * Vector3(x, 0, 0)
+		var bottom := ground_height(foot.x, foot.z) - samples[best].y - 1.0 if definition.terrain_follows_road else -maxf(samples[best].y, 0.0) - 1.0
 		LowPoly.box(holder, Vector3(1.2, 7.0 - bottom, 1.2), Vector3(x, (7.0 + bottom) * 0.5, 0), steel)
 	LowPoly.box(holder, Vector3(half * 2.0 + 1.2, 1.6, 1.8), Vector3(0, 7.4, 0), _sign_mat(sponsor[1]))
 	if _night():
@@ -1231,6 +1322,8 @@ func tunnel_shade(i: int) -> float:
 	if k > tunnel_length:
 		k -= samples.size()
 	var depth := clampf(minf(k + 2, tunnel_length + 2 - k) / 6.0, 0.0, 1.0)
+	if definition.tunnel_windows:
+		return lerpf(1.0, GALLERY_PILLAR_SHADE if _gallery_pillar(k) else GALLERY_WINDOW_SHADE, depth)
 	return lerpf(1.0, TUNNEL_SHADE, depth)
 
 
@@ -1248,12 +1341,19 @@ func _plan_tunnel() -> void:
 	if not definition.tunnel:
 		return
 	var n := samples.size()
+	var span := definition.tunnel_samples
+	if definition.tunnel_at >= 0.0:
+		tunnel_start = int(definition.tunnel_at * n) % n
+		tunnel_length = span
+		for side in [-1.0, 1.0]:
+			_blocked.append([posmod(tunnel_start - 4, n), span + 8, side])
+		return
 	var best := -1
 	var best_score := INF
 	for i0 in range(int(n * 0.15), int(n * 0.85)):
 		var score := 0.0
 		var ok := true
-		for k in range(-30, TUNNEL_LENGTH + 5):
+		for k in range(-30, span + 5):
 			var i := posmod(i0 + k, n)
 			var crest := samples[posmod(i - 6, n)].y - 2.0 * samples[i].y + samples[(i + 6) % n].y
 			if crest < -0.5:
@@ -1272,15 +1372,18 @@ func _plan_tunnel() -> void:
 	if best < 0:
 		return
 	tunnel_start = best
-	tunnel_length = TUNNEL_LENGTH
+	tunnel_length = span
 	for side in [-1.0, 1.0]:
-		_blocked.append([posmod(best - 4, n), TUNNEL_LENGTH + 8, side])
+		_blocked.append([posmod(best - 4, n), span + 8, side])
 
 
 ## A rounded rock tunnel through a rugged plateau: dark unshaded walls and arch inside (the period
 ## trick instead of real lighting), a low-poly mountain outside that slopes down into the desert,
 ## and a painted shadow over the road and barriers.
 func _build_tunnel() -> void:
+	if definition.tunnel_windows:
+		_build_gallery()
+		return
 	var n := samples.size()
 	var inner := half_width_total() + WALL_THICKNESS + 0.4
 	var rock_tint := definition.scenery_color.lightened(0.45)
@@ -1300,10 +1403,10 @@ func _build_tunnel() -> void:
 	profile.append(Vector2(inner, TUNNEL_SPRING))
 	profile.append(Vector2(inner, -1.0))
 	var rows := []
-	for k in TUNNEL_LENGTH + 1:
+	for k in tunnel_length + 1:
 		var i := (tunnel_start + k) % n
 		rows.append({"i": i, "c": samples[i], "r": _flat_out(i, 1.0), "d": distances[i], "k": k})
-	for k in TUNNEL_LENGTH:
+	for k in tunnel_length:
 		var a: Dictionary = rows[k]
 		var b: Dictionary = rows[k + 1]
 		var u0: float = a["d"] / 8.0
@@ -1317,8 +1420,8 @@ func _build_tunnel() -> void:
 			_uv_quad(inside, _bore(a, p0), _bore(b, p0), _bore(b, p1), _bore(a, p1),
 				Vector2(u0, arc / 8.0), Vector2(u1, arc / 8.0), Vector2(u1, (arc + seg) / 8.0), Vector2(u0, (arc + seg) / 8.0), col)
 			arc += seg
-		var fa := clampf(minf(k, TUNNEL_LENGTH - k) / 3.0, 0.0, 1.0) * 0.62
-		var fb := clampf(minf(k + 1, TUNNEL_LENGTH - k - 1) / 3.0, 0.0, 1.0) * 0.62
+		var fa := clampf(minf(k, tunnel_length - k) / 3.0, 0.0, 1.0) * 0.62
+		var fb := clampf(minf(k + 1, tunnel_length - k - 1) / 3.0, 0.0, 1.0) * 0.62
 		var lift_a: Vector3 = ups[int(a["i"])] * (LIFT + 0.05)
 		var lift_b: Vector3 = ups[int(b["i"])] * (LIFT + 0.05)
 		var ra2: Vector3 = rights[int(a["i"])] * (inner - 0.2)
@@ -1338,12 +1441,12 @@ func _build_tunnel() -> void:
 		xs.append(x)
 		x += MOUNTAIN_CELL
 	var grid := []
-	for k in TUNNEL_LENGTH + 1:
+	for k in tunnel_length + 1:
 		var line: Array[Vector3] = []
 		for xv in xs:
 			line.append(_mountain_point(rows[k], xv, inner))
 		grid.append(line)
-	for k in TUNNEL_LENGTH:
+	for k in tunnel_length:
 		for j in xs.size() - 1:
 			var a: Vector3 = grid[k][j]
 			var b: Vector3 = grid[k + 1][j]
@@ -1352,7 +1455,7 @@ func _build_tunnel() -> void:
 			var tone := 0.86 + _relief.get_noise_2d(k * 9.0, j * 9.0) * 0.18
 			_lit_quad(outside, a, b, c, d, rock_tint * tone, Vector3.UP)
 	# Portal faces: rock from the arch (or the ground beside it) up to the mountain's silhouette.
-	for end in [0, TUNNEL_LENGTH]:
+	for end in [0, tunnel_length]:
 		var row: Dictionary = rows[end]
 		var out_dir: Vector3 = -tangents[int(row["i"])] if end == 0 else tangents[int(row["i"])]
 		var cols: Array[float] = xs.duplicate()
@@ -1424,7 +1527,7 @@ func _mountain_point(row: Dictionary, x: float, inner: float) -> Vector3:
 	var rugged := _relief.get_noise_2d(k * 7.0 + 300.0, x * 2.0) * 4.0 * t * (1.0 - t) * 4.0
 	var base := lerpf(c.y, ground_height(p.x, p.z), t)
 	var y := base + top * fall + rugged - 3.0 * t
-	var edge := k == 0 or k == TUNNEL_LENGTH
+	var edge := k == 0 or k == tunnel_length
 	if edge and absf(x) > inner + 2.0:
 		var jag := _relief.get_noise_1d(x * 3.0 + k) * 2.0
 		p += (tangents[int(row["i"])] * (-1.0 if k == 0 else 1.0)) * jag
@@ -1528,11 +1631,17 @@ func _build_landforms(outer: float, kinds: Array = DESERT_KINDS, snow := false) 
 		var tries := 0
 		while made < count and tries < 4000:
 			tries += 1
-			var b := _bounds(260.0)
+			var b := _bounds(900.0 if definition.mountain_radius > 0.0 else 260.0)
 			var p := Vector3(_rng.randf_range(b.position.x, b.end.x), 0.0, _rng.randf_range(b.position.y, b.end.y))
 			var radius := _rng.randf_range(rr.x, rr.y)
 			if _too_close(p, outer + clear + radius):
 				continue
+			if definition.mountain_radius > 0.0 and kind[4] != "boulder":
+				# On a mountain the big landforms stand across the valley, leaving the view open.
+				var pk := Vector2(definition.mountain_peak.x, definition.mountain_peak.z)
+				if Vector2(p.x, p.z).distance_to(pk) < definition.mountain_radius + radius or _too_close(p, 420.0 + radius):
+					continue
+				radius *= 2.2
 			if Vector2(p.x, p.z).distance_to(_backdrop_center) + radius > _backdrop_limit(p) - 15.0:
 				continue
 			var crowded := false
@@ -1691,12 +1800,17 @@ func _bounds(margin: float) -> Rect2:
 	return Rect2(lo - Vector2(margin, margin), hi - lo + Vector2(margin, margin) * 2.0)
 
 
+## How far an embankment spreads from the road edge at road height y (none where the ground
+## follows the road).
+func _embank_reach(y: float) -> float:
+	return 0.0 if definition.terrain_follows_road else maxf(y, 0.0) * EMBANK_SLOPE
+
+
 func _too_close(p: Vector3, clear: float) -> bool:
 	var c2 := clear * clear
 	for i in range(0, samples.size(), 2):
 		var s := samples[i]
-		var outer := s.y * EMBANK_SLOPE
-		var lim := clear + outer
+		var lim := clear + _embank_reach(s.y)
 		if Vector2(s.x - p.x, s.z - p.z).length_squared() < maxf(c2, lim * lim):
 			return true
 	return false
@@ -1730,7 +1844,7 @@ func _build_coast() -> void:
 		for side in [-1.0, 1.0]:
 			for c in _rng.randi_range(0, 2):
 				var d := clear + _rng.randf_range(0.0, 32.0)
-				var p := samples[i] + _flat_out(i, side) * (d + samples[i].y * EMBANK_SLOPE) + tangents[i] * _rng.randf_range(-3.0, 3.0)
+				var p := samples[i] + _flat_out(i, side) * (d + _embank_reach(samples[i].y)) + tangents[i] * _rng.randf_range(-3.0, 3.0)
 				p.y = ground_height(p.x, p.z) - 0.2
 				if _too_close(p, clear) or _near_stand(p) or _in_sea(p, 6.0):
 					continue
@@ -2215,3 +2329,168 @@ class _Builder:
 			verts.append(v)
 			normals.append(normal)
 			colors.append(color)
+
+
+# --- Gallery: a tunnel cut into the cliff with windows on the valley side ---------------------------
+
+const GALLERY_HEIGHT := 7.0
+const GALLERY_SILL := 1.1
+const GALLERY_LINTEL := 1.2
+const GALLERY_WALL := 0.9
+const GALLERY_PILLAR_SHADE := 0.55
+const GALLERY_WINDOW_SHADE := 0.85
+
+
+## Every third row of the gallery is a pillar; the two between are open windows.
+func _gallery_pillar(k: int) -> bool:
+	return posmod(k, 3) == 0 or k <= 1 or k >= tunnel_length - 1
+
+
+## Which side (+1 right, -1 left) of the gallery faces away from the mountain, towards the valley.
+func gallery_valley_side() -> float:
+	var mid := (tunnel_start + tunnel_length / 2) % samples.size()
+	var away := samples[mid] - definition.mountain_peak
+	away.y = 0.0
+	return 1.0 if rights[mid].dot(away) > 0.0 else -1.0
+
+
+## A concrete gallery built into the cliff: solid wall and flat roof on the mountain side, a row of
+## pillars with big open windows on the valley side (sunlight falls through them in stripes), the
+## rock face rising above the roof, and the mountain beyond.
+func _build_gallery() -> void:
+	var n := samples.size()
+	var inner := half_width_total() + WALL_THICKNESS + 0.4
+	var vs := gallery_valley_side()
+	var inside := SurfaceTool.new()
+	inside.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var outside := SurfaceTool.new()
+	outside.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var concrete_out := SurfaceTool.new()
+	concrete_out.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var shade := SurfaceTool.new()
+	shade.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wall_in := Color(0.55, 0.54, 0.5)
+	var ceiling := Color(0.36, 0.35, 0.34)
+	var reveal := Color(0.92, 0.86, 0.72)
+	var concrete := Color(0.82, 0.8, 0.76)
+	var rock_tint := definition.scenery_color.lightened(0.45)
+	var h := GALLERY_HEIGHT
+	var top := h + 0.8
+	var outer_x := inner + GALLERY_WALL
+	var rows := []
+	for k in tunnel_length + 1:
+		var i := (tunnel_start + k) % n
+		rows.append({"i": i, "c": samples[i], "r": _flat_out(i, vs), "d": distances[i], "k": k})
+	for k in tunnel_length:
+		var a: Dictionary = rows[k]
+		var b: Dictionary = rows[k + 1]
+		var pillar := _gallery_pillar(k)
+		# Mountain-side wall and ceiling (x negative = towards the mountain in row space).
+		_lit_quad(inside, _bore(a, Vector2(-inner, -1.0)), _bore(b, Vector2(-inner, -1.0)), _bore(b, Vector2(-inner, h)), _bore(a, Vector2(-inner, h)), wall_in, a["r"])
+		_lit_quad(inside, _bore(a, Vector2(-inner, h)), _bore(b, Vector2(-inner, h)), _bore(b, Vector2(outer_x, h)), _bore(a, Vector2(outer_x, h)), ceiling, Vector3.DOWN)
+		# Valley side: sill and lintel always, the middle only at pillars.
+		var spans := [Vector2(-1.0, GALLERY_SILL), Vector2(h - GALLERY_LINTEL, h)]
+		if pillar:
+			spans = [Vector2(-1.0, h)]
+		for sp in spans:
+			_lit_quad(inside, _bore(a, Vector2(inner, sp.x)), _bore(b, Vector2(inner, sp.x)), _bore(b, Vector2(inner, sp.y)), _bore(a, Vector2(inner, sp.y)), wall_in, -a["r"])
+			_lit_quad(concrete_out, _bore(a, Vector2(outer_x, sp.x - 2.0)), _bore(b, Vector2(outer_x, sp.x - 2.0)), _bore(b, Vector2(outer_x, sp.y)), _bore(a, Vector2(outer_x, sp.y)), concrete, a["r"])
+		_lit_quad(concrete_out, _bore(a, Vector2(outer_x, h)), _bore(b, Vector2(outer_x, h)), _bore(b, Vector2(outer_x, top)), _bore(a, Vector2(outer_x, top)), concrete, a["r"])
+		if not pillar:
+			# Window reveals: sill top and lintel underside catch the sun.
+			_lit_quad(inside, _bore(a, Vector2(inner, GALLERY_SILL)), _bore(b, Vector2(inner, GALLERY_SILL)), _bore(b, Vector2(outer_x, GALLERY_SILL)), _bore(a, Vector2(outer_x, GALLERY_SILL)), reveal, Vector3.UP)
+			_lit_quad(inside, _bore(a, Vector2(inner, h - GALLERY_LINTEL)), _bore(b, Vector2(inner, h - GALLERY_LINTEL)), _bore(b, Vector2(outer_x, h - GALLERY_LINTEL)), _bore(a, Vector2(outer_x, h - GALLERY_LINTEL)), ceiling.lightened(0.2), Vector3.DOWN)
+			if _gallery_pillar(k - 1):
+				_lit_quad(inside, _bore(a, Vector2(inner, GALLERY_SILL)), _bore(a, Vector2(outer_x, GALLERY_SILL)), _bore(a, Vector2(outer_x, h - GALLERY_LINTEL)), _bore(a, Vector2(inner, h - GALLERY_LINTEL)), reveal, tangents[int(a["i"])])
+			if _gallery_pillar(k + 1):
+				_lit_quad(inside, _bore(b, Vector2(inner, GALLERY_SILL)), _bore(b, Vector2(outer_x, GALLERY_SILL)), _bore(b, Vector2(outer_x, h - GALLERY_LINTEL)), _bore(b, Vector2(inner, h - GALLERY_LINTEL)), wall_in, -tangents[int(b["i"])])
+		# Roof slab top.
+		_lit_quad(concrete_out, _bore(a, Vector2(-inner - 0.5, top)), _bore(b, Vector2(-inner - 0.5, top)), _bore(b, Vector2(outer_x, top)), _bore(a, Vector2(outer_x, top)), concrete.darkened(0.15), Vector3.UP)
+		# Light on the road: dark under the pillars, bright stripes under the windows.
+		var fa := _gallery_alpha(k)
+		var fb := _gallery_alpha(k + 1)
+		var lift_a: Vector3 = ups[int(a["i"])] * (LIFT + 0.05)
+		var lift_b: Vector3 = ups[int(b["i"])] * (LIFT + 0.05)
+		var ra2: Vector3 = a["r"] * (inner - 0.2)
+		var rb2: Vector3 = b["r"] * (inner - 0.2)
+		_shadow_quad(shade, a["c"] + lift_a - ra2, b["c"] + lift_b - rb2, b["c"] + lift_b + rb2, a["c"] + lift_a + ra2, fa, fb)
+	# The cliff above the roof and the mountain behind (row space: only the mountain side).
+	var xs: Array[float] = []
+	var x := -MOUNTAIN_HALF
+	while x <= -inner - 0.5 + 0.01:
+		xs.append(x)
+		x += MOUNTAIN_CELL
+	if xs[xs.size() - 1] < -inner - 0.51:
+		xs.append(-inner - 0.5)
+	var grid := []
+	for k in tunnel_length + 1:
+		var line: Array[Vector3] = []
+		for xv in xs:
+			line.append(_mountain_point(rows[k], xv, inner))
+		grid.append(line)
+	for k in tunnel_length:
+		for j in xs.size() - 1:
+			var tone := 0.86 + _relief.get_noise_2d(k * 9.0, j * 9.0) * 0.18
+			_lit_quad(outside, grid[k][j], grid[k + 1][j], grid[k + 1][j + 1], grid[k][j + 1], rock_tint * tone, Vector3.UP)
+		var last := xs.size() - 1
+		var ra := _bore(rows[k], Vector2(-inner - 0.5, top))
+		var rb := _bore(rows[k + 1], Vector2(-inner - 0.5, top))
+		_lit_quad(outside, ra, rb, grid[k + 1][last], grid[k][last], rock_tint * 0.9, rows[k]["r"])
+	# Portal faces at both ends: concrete frame around the opening and rock up to the cliff line.
+	for end in [0, tunnel_length]:
+		var row: Dictionary = rows[end]
+		var out_dir: Vector3 = -tangents[int(row["i"])] if end == 0 else tangents[int(row["i"])]
+		_lit_quad(concrete_out, _bore(row, Vector2(-inner - 0.5, h)), _bore(row, Vector2(outer_x, h)), _bore(row, Vector2(outer_x, top)), _bore(row, Vector2(-inner - 0.5, top)), concrete.darkened(0.05), out_dir)
+		var prev := Vector3.INF
+		var prev_low := Vector3.INF
+		for xv in xs:
+			var hi := _mountain_point(row, xv, inner)
+			var low: Vector3 = row["c"] + row["r"] * xv
+			low.y = minf(low.y - 3.0, hi.y)
+			if xv >= -inner - 0.51:
+				low = _bore(row, Vector2(-inner - 0.5, top))
+			if prev != Vector3.INF:
+				_lit_quad(outside, prev_low, low, hi, prev, rock_tint.darkened(0.06), out_dir)
+			prev = hi
+			prev_low = low
+	var holder := Node3D.new()
+	holder.name = "Tunnel"
+	add_child(holder)
+	var inside_mat := _strip_material("res://assets/env/concrete.png", false)
+	inside_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	inside_mat.vertex_color_is_srgb = true
+	inside_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var inside_mi := MeshInstance3D.new()
+	inside_mi.name = "Inside"
+	inside_mi.mesh = inside.commit()
+	inside_mi.material_override = inside_mat
+	inside_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(inside_mi)
+	var conc := MeshInstance3D.new()
+	conc.name = "GalleryConcrete"
+	conc.mesh = concrete_out.commit()
+	conc.material_override = surface_material("res://assets/env/concrete.png", 4.0, true)
+	conc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(conc)
+	var outside_mi := MeshInstance3D.new()
+	outside_mi.name = "Mountain"
+	outside_mi.mesh = outside.commit()
+	outside_mi.material_override = surface_material(_rock_texture(), 14.0, true)
+	outside_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(outside_mi)
+	var shade_mat := StandardMaterial3D.new()
+	shade_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	shade_mat.vertex_color_use_as_albedo = true
+	shade_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	shade_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var shade_mi := MeshInstance3D.new()
+	shade_mi.name = "RoadShade"
+	shade_mi.mesh = shade.commit()
+	shade_mi.material_override = shade_mat
+	shade_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(shade_mi)
+
+
+func _gallery_alpha(k: int) -> float:
+	var fade := clampf(minf(k, tunnel_length - k) / 3.0, 0.0, 1.0)
+	return fade * (0.5 if _gallery_pillar(k) else 0.12)

@@ -76,7 +76,8 @@ profile = PackedVector2Array(-2.16, -0.04, -2.2, 0.06, -2.2, 0.3, -2.12, 0.44, -
 width_factor = PackedFloat32Array(0.93, 0.95, 0.97, 0.98, 1, 1, 1, 1, 0.99, 0.97, 0.95, 0.93)
 half_width = 0.92
 roof_half_width = 0.64
-rear_wing = false
+rear_wing = true
+wing_style = 2
 
 [resource]
 script = ExtResource("1_spec")
@@ -94,6 +95,11 @@ body_size = Vector3(1.86, 0.55, 4.5)
 body_color = Color(0.38, 0.08, 0.45, 1)
 texture_path = "res://assets/cars/chevrolay_stingrey_atlas.png"
 trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 2
+taillight_style = 2
+rim_style = 2
+livery = 1
+livery_color = Color(0.85, 0.86, 0.9, 1)
 spring_front = 32000.0
 spring_rear = 29000.0
 damper = 2600.0

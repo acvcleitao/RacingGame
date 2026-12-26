@@ -1,7 +1,8 @@
 extends SceneTree
 ## Paints each car's 512×512 texture atlas (CarSpec.texture_path) in a PS1-era style: baked shading,
 ## panel lines, glass reflections, lights, plates and multi-spoke rims, reduced to 15-bit colour with
-## ordered dithering. Uses CarModel's layout and the car's BodyShape so details match the geometry.
+## ordered dithering. Each car's style settings (lights, rims, livery) give it its own face.
+## Uses CarModel's layout and the car's BodyShape so details match the geometry.
 ## Run: godot --headless --path . -s res://tools/generate_car_texture.gd
 
 const CARS_DIR := "res://data/cars"
@@ -18,6 +19,7 @@ var lower_poly := PackedVector2Array()
 var green_poly := PackedVector2Array()
 var profile: PackedVector2Array
 var shape: BodyShape
+var cur: CarSpec
 ## Detail positions along the car (z), derived from the shape and wheelbase.
 var wheel_z: float
 var nose: float
@@ -40,6 +42,7 @@ func _initialize() -> void:
 
 
 func _paint_car(spec: CarSpec) -> void:
+	cur = spec
 	shape = spec.shape()
 	profile = shape.profile
 	wheel_z = spec.wheelbase * 0.5
@@ -162,6 +165,38 @@ func _side(z: float, y: float) -> Color:
 		return _matte(Color(1.0, 0.55, 0.1))
 	if z > tail - 0.24 and z < tail - 0.12 and y > 0.3 and y < 0.345:
 		return _matte(Color(0.8, 0.06, 0.05))
+	return _livery_side(z, y, g)
+
+
+## Livery colour with the body's baked shading (matte texels keep their own colour).
+func _livery(g: float) -> Color:
+	var c := cur.livery_color * clampf(g / 0.78, 0.0, 1.25)
+	return _matte(Color(clampf(c.r, 0.0, 1.0), clampf(c.g, 0.0, 1.0), clampf(c.b, 0.0, 1.0)))
+
+
+func _livery_side(z: float, y: float, g: float) -> Color:
+	match cur.livery:
+		2:
+			if absf(y - 0.24) < 0.035 or absf(y - 0.185) < 0.008:
+				return _livery(g)
+		3:
+			if y < 0.215:
+				return _livery(g)
+			if absf(y - 0.222) < 0.006:
+				return _matte(Color(0.06, 0.06, 0.07))
+		4:
+			var door := (door_front + door_rear) * 0.5
+			var d := Vector2(z - door, y - 0.3).length()
+			if d < 0.13:
+				return _matte(Color(0.95, 0.95, 0.93)) if d < 0.105 else _matte(Color(0.05, 0.05, 0.06))
+			if d < 0.14:
+				return _livery(g)
+		5:
+			var u := z + y * 1.4
+			if y > 0.1 and absf(u - (nose + 1.1)) < 0.07 + (y - 0.1) * 0.2:
+				return _livery(g)
+			if y > 0.12 and y < 0.2 and z > nose + 1.1:
+				return _livery(g)
 	return _paint(g)
 
 
@@ -226,6 +261,25 @@ func _plate(xn: float, t: float, x0: float, t0: float, t1: float, hw: float, seg
 
 
 func _strip(k: int, t: float, xn: float, seg_len: float, hw: float) -> Color:
+	var c := _strip_base(k, t, xn, seg_len, hw)
+	if c.a < 0.99:
+		return c
+	var ax := absf(xn)
+	var on_top := k in [CarModel.Seg.BUMPER_F, CarModel.Seg.LIGHTS_F, CarModel.Seg.HOOD, CarModel.Seg.ROOF, CarModel.Seg.TRUNK, CarModel.Seg.LIP_R, CarModel.Seg.TAIL]
+	match cur.livery:
+		1:
+			if on_top and ax > 0.1 and ax < 0.3:
+				return _livery(c.r)
+		4:
+			if on_top and ax < 0.2:
+				return _livery(c.r)
+		3:
+			if k in [CarModel.Seg.BUMPER_F, CarModel.Seg.TAIL]:
+				return _livery(c.r)
+	return c
+
+
+func _strip_base(k: int, t: float, xn: float, seg_len: float, hw: float) -> Color:
 	var ax := absf(xn)
 	var m := t * seg_len
 	var x := xn * hw
@@ -246,6 +300,8 @@ func _strip(k: int, t: float, xn: float, seg_len: float, hw: float) -> Color:
 		CarModel.Seg.LIGHTS_F:
 			if ax > 0.93 and t > 0.15 and t < 0.85:
 				return _matte(Color(1.0, 0.6, 0.12))
+			if cur.headlight_style != 0 and ax > 0.46:
+				return _headlight(ax, t, hw, seg_len)
 			if ax > 0.5 and t > 0.1 and t < 0.9:
 				for cx in [0.62, 0.8]:
 					var d := Vector2((ax - cx) * hw, (t - 0.5) * seg_len).length()
@@ -303,6 +359,8 @@ func _strip(k: int, t: float, xn: float, seg_len: float, hw: float) -> Color:
 		CarModel.Seg.LIP_R:
 			return _paint(0.7)
 		CarModel.Seg.TAIL:
+			if cur.taillight_style != 0 and t > 0.06 and t < 0.4 and ax < 0.97:
+				return _taillight(ax, t, hw, seg_len)
 			if t > 0.06 and t < 0.4 and ax < 0.97:
 				if ax > 0.93:
 					return _matte(Color(1.0, 0.55, 0.1))
@@ -333,6 +391,61 @@ func _strip(k: int, t: float, xn: float, seg_len: float, hw: float) -> Color:
 	return _paint(0.78)
 
 
+## Headlight styles 1-3 on the outer part of the light panel.
+func _headlight(ax: float, t: float, hw: float, seg_len: float) -> Color:
+	match cur.headlight_style:
+		1:
+			if ax > 0.52 and ax < 0.9 and t > 0.18 and t < 0.82:
+				var edge := minf(minf(ax - 0.52, 0.9 - ax) * hw, minf(t - 0.18, 0.82 - t) * seg_len)
+				if edge < 0.012:
+					return _matte(Color(0.5, 0.52, 0.56))
+				var hot := ax < 0.7 and absf(t - 0.5) < 0.18
+				return _matte(Color(1.0, 1.0, 0.96) if hot else Color(0.84, 0.89, 0.95))
+		2:
+			if (absf(ax - 0.5) < 0.012 or absf(ax - 0.9) < 0.012) and t > 0.2 and t < 0.8:
+				return _matte(Color(0.05, 0.05, 0.06))
+			if ax > 0.5 and ax < 0.9 and (absf(t - 0.2) < 0.03 or absf(t - 0.8) < 0.03):
+				return _matte(Color(0.05, 0.05, 0.06))
+			if ax > 0.52 and ax < 0.88 and t > 0.62 and t < 0.76:
+				return _matte(Color(0.95, 0.75, 0.3))
+		3:
+			if ax > 0.5 and ax < 0.92 and t > 0.36 and t < 0.64:
+				return _matte(Color(1.0, 1.0, 0.97) if t > 0.44 and t < 0.56 else Color(0.7, 0.78, 0.88))
+			if ax > 0.48 and ax < 0.94 and t > 0.3 and t < 0.7:
+				return _matte(Color(0.08, 0.08, 0.1))
+	return _paint(0.82)
+
+
+## Tail light styles 1-3.
+func _taillight(ax: float, t: float, hw: float, seg_len: float) -> Color:
+	var red := Color(0.85, 0.08, 0.06)
+	var hot := Color(1.0, 0.3, 0.22)
+	var dark := Color(0.25, 0.02, 0.02)
+	match cur.taillight_style:
+		1:
+			if t > 0.12 and t < 0.34:
+				if absf(t - 0.23) < 0.04 and fposmod(ax * 9.0, 1.0) < 0.85:
+					return _matte(hot)
+				if ax > 0.42 and ax < 0.5:
+					return _matte(Color(0.92, 0.92, 0.9))
+				return _matte(red if ax > 0.22 else dark)
+		2:
+			for cx in [0.38, 0.58, 0.78]:
+				if absf(ax - cx) < 0.075 and t > 0.12 and t < 0.34:
+					var edge := minf(absf(absf(ax - cx) - 0.075) * hw, minf(t - 0.12, 0.34 - t) * seg_len)
+					if edge < 0.01:
+						return _matte(Color(0.2, 0.02, 0.02))
+					return _matte(Color(1.0, 0.55, 0.1) if cx > 0.7 and t > 0.26 else (hot if cx < 0.45 else red))
+		3:
+			if ax > 0.68 and ax < 0.95 and t > 0.08 and t < 0.38:
+				if t < 0.18:
+					return _matte(Color(1.0, 0.55, 0.1))
+				return _matte(hot if absf(ax - 0.81) < 0.05 else red)
+			if ax > 0.66 and ax < 0.97 and t > 0.06 and t < 0.4:
+				return _matte(Color(0.1, 0.1, 0.11))
+	return _paint(0.74)
+
+
 # --- Wheels --------------------------------------------------------------------------------------
 
 func _paint_wheel_face() -> void:
@@ -357,6 +470,36 @@ func _wheel_face(p: Vector2) -> Color:
 		return _matte(Color(0.09, 0.09, 0.095).lerp(Color(0.14, 0.14, 0.15), (rr - 0.72) / 0.25))
 	if rr > 0.66:
 		return _trim(0.95)
+	match cur.rim_style:
+		1:
+			if rr > 0.18:
+				var u := p.x + p.y
+				var v := p.x - p.y
+				if fposmod(u * 7.0, 1.0) < 0.22 or fposmod(v * 7.0, 1.0) < 0.22:
+					return _trim(0.88)
+				return _matte(Color(0.12, 0.12, 0.13))
+			return _trim(0.97 if rr < 0.07 else 0.8)
+		2:
+			if rr > 0.24 and rr < 0.6:
+				var swirl := fposmod((a + rr * 2.2) * 8.0 / TAU, 1.0)
+				if swirl < 0.28:
+					return _matte(Color(0.08, 0.08, 0.09))
+			return _trim(0.9 - rr * 0.25)
+		3:
+			if rr > 0.34:
+				for i in 6:
+					var la := TAU * i / 6.0
+					if p.distance_to(Vector2(cos(la), sin(la)) * 0.5) < 0.06:
+						return _matte(Color(0.05, 0.05, 0.05))
+				return _matte(Color(0.22, 0.22, 0.24).lerp(Color(0.3, 0.3, 0.32), rr))
+			return _trim(0.98 if rr < 0.12 else 0.86)
+		4:
+			if rr > 0.16:
+				var local := fposmod(a * 10.0 / TAU, 1.0) - 0.5
+				if absf(local) < 0.13:
+					return _trim(0.86 + 0.1 * signf(local))
+				return _matte(Color(0.15, 0.15, 0.17))
+			return _trim(0.95 if rr < 0.06 else 0.82)
 	if rr > 0.2:
 		var local := fposmod(a * 5.0 / TAU, 1.0) - 0.5
 		var half := 0.1 + 0.1 * (0.66 - rr)

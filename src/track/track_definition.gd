@@ -65,6 +65,12 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var cliff_walls: bool = true
 ## A rock tunnel through a mesa on the calmest straight.
 @export var tunnel: bool = false
+## Tunnel length in samples (3 m each) and where it starts as a fraction of the lap (-1 = pick the
+## calmest stretch automatically).
+@export var tunnel_samples: int = 26
+@export var tunnel_at: float = -1.0
+## A gallery instead of a bored tunnel: the valley-side wall is a row of pillars with open windows.
+@export var tunnel_windows: bool = false
 ## Circuit landmarks: pit building along the main straight (side -1 left, +1 right) and a sponsor
 ## bridge across the track.
 @export var pit_building: bool = true
@@ -75,6 +81,11 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 ## The ground rises to meet the road instead of embankments standing on a flat plain (mountain and
 ## hill roads).
 @export var terrain_follows_road: bool = false
+## A mountain the road is built on: summit position (x, z) and height (y), and how far its slopes
+## reach. Ground beside the road rises towards the summit and falls away to a valley floor on the
+## other side. mountain_radius 0 = no mountain.
+@export var mountain_peak: Vector3 = Vector3.ZERO
+@export var mountain_radius: float = 0.0
 ## A sea beyond a beach on the +x side, from this x coordinate (coast scenery).
 @export var sea: bool = false
 @export var sea_shore_x: float = 60.0

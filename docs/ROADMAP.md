@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-27 (M9 completed; M10 started; first themed tracks)_
+_Last updated: 2026-12-27 (M13: sunset coast, mountainside Alpine Pass, first real-circuit track; GT homage list awaiting D-OPEN-20)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -157,7 +157,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** environment/weather system and a set of themed tracks.
 - **Dependencies:** M6 visual pipeline; IP constraint for track origins (D-OPEN-15).
 - **Completion criteria:** to be defined per feature; director approves.
-- **Status:** In Progress — first themed tracks built for M10 (2026-12-27): a coast road, a mountain pass with a tunnel, and a night city street circuit. Weather and hazards not started.
+- **Status:** In Progress — first themed tracks built for M10 (2026-12-27): a coast road (now at sunset), a mountain pass high on a mountainside with a windowed gallery, and a night city street circuit; first real-circuit-based track (Corkscrew Hills Raceway, D-034). Homage tracks wait for D-OPEN-20 (copying another game's layouts is not allowed). Weather and hazards not started.
 
 ## M14 — Content Expansion
 

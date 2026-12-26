@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (M9 approved; story mode, new cars and tracks implemented)_
+_Last updated: 2026-12-27 (director feedback D-034: slipstream, rubber banding, splits, new Alpine Pass, Corkscrew Hills)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -102,7 +102,10 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 **Implemented (prototype, awaiting play-test)** — see D-016
 - Single race against AI opponents (3, 5 or 7) over 1, 3 or 5 laps, on any track with lap timing, in either mode.
 - Standing start: cars held on the grid during a countdown (3-2-1-GO); the player starts at the back.
-- AI drivers follow a racing line, brake for corners, overtake slower cars, avoid cars alongside and recover from crashes. Three difficulty levels (Easy, Medium, Hard); no rubber-banding.
+- AI drivers follow a racing line, brake for corners, overtake slower cars, avoid cars alongside and recover from crashes. Three difficulty levels (Easy, Medium, Hard). **Rubber banding (D-034, Implemented):** AI cars ahead of the player ease off and cars behind push, scaled by the gap; the help to the player shrinks with difficulty.
+- **Slipstream (D-034, Implemented):** a car close behind another has less drag and gains speed; applies to every car.
+- **Realistic feel (D-034, Implemented):** cars feel heavier (more body inertia, slower steering) and grass slows the car strongly.
+- **Tyre stacks (D-034, Implemented):** physics objects that scatter when hit.
 - Live position and lap counter; results screen with finishing times, gaps and best laps; Enter restarts the race. After finishing, the computer drives the player's car on a cool-down lap.
 - Car-to-car collisions (physical contact between all cars).
 - The driving mode is fixed for the whole race.
@@ -181,7 +184,9 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 **Implemented (prototype, awaiting play-test)**
 - Track system with spline-built road, kerbs, run-off, barriers, banking and elevation; surfaces (tarmac, kerb, grass, gravel) with grip and drag; Arcade softens the off-road penalty.
 - Two greybox tracks: Hillcrest Circuit (traditional) and Sunset Canyon Rush (arcade: crest jump, 30° banked turns).
-- Time trial: lap timing with checkpoints (shortcuts don't count); Realistic enforces track limits (four wheels off = lap invalid).
+- Time trial: lap timing with checkpoints (shortcuts don't count). Running onto the grass does not invalidate a lap (D-034).
+- **Split times (D-034, Implemented):** at each section marker the HUD shows the sector time and the gap to the best lap's split, GT-style.
+- **Track looks (D-034, Implemented):** Seaside Highway at sunset; Neon Boulevard lit (lamps both sides, headlights, varied neon and buildings, lit markers); Alpine Pass on a mountainside (3.7 km, windowed gallery facing the valley and the sun); Corkscrew Hills Raceway (real-circuit approximation under D-014). Homage tracks copying another game's layouts are not built (D-034, D-OPEN-20).
 
 ## 7. Menus and user experience
 
@@ -230,6 +235,9 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 ## Superseded requirements
 
 When a requirement changes, the old version is kept here with date and reason.
+
+- **2026-12-27 — "Realistic enforces track limits (four wheels off = lap invalid)"** (§6). Superseded by the director: laps are not invalidated for touching grass (D-034). Checkpoints still stop shortcuts.
+- **2026-12-27 — "AI: no rubber-banding"** (§4). Superseded by the director's request for rubber banding that weakens with difficulty (D-034).
 
 - **2026-12-25 — Proposal "Realistic circuits: original fictional circuits (not real-world replicas, avoiding licensing)"** (§6). Superseded by the director's decision to include real-world circuits (D-014).
 - **2026-12-25 — Working assumption "fictional makers evoking real-world styles"** (D-OPEN-04). Replaced by the director's decision: fictional makers with parody names clearly inspired by real ones (D-013).

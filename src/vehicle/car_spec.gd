@@ -19,6 +19,16 @@ enum Drivetrain { FF, FR, MR, AWD }
 @export_group("Appearance")
 @export_file("*.png") var texture_path: String = "res://assets/cars/coupe_atlas.png"
 @export var trim_color: Color = Color(0.85, 0.85, 0.88)
+## Painted details that give each car its own face (see tools/generate_car_texture.gd):
+## headlights 0 twin round · 1 rectangular · 2 pop-up (closed) · 3 slim slit;
+## tail lights 0 twin round · 1 full-width bar · 2 quad blocks · 3 tall split blocks;
+## rims 0 five-spoke · 1 mesh · 2 dish · 3 steel with hubcap · 4 ten-spoke;
+## livery 0 plain · 1 twin stripes · 2 side stripe · 3 two-tone · 4 roundel · 5 side flash.
+@export var headlight_style: int = 0
+@export var taillight_style: int = 0
+@export var rim_style: int = 0
+@export var livery: int = 0
+@export var livery_color: Color = Color(0.95, 0.95, 0.95)
 ## Body silhouette; empty means the default coupe shape.
 @export var body_shape: BodyShape
 @export var maker: String = ""

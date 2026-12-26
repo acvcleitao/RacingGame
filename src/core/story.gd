@@ -47,9 +47,9 @@ const CHAPTERS := [
 		"intro": "Thin air, cold tyres and a road that climbs into the clouds. The Alpine Pass punishes every mistake, and Vance has been practising.",
 		"outro": "Snow on the peaks and the tour's last ticket in your pocket: the night race in the city.",
 		"events": [
-			{"id": "alpine_valley", "title": "Valley Run", "track": "alpine_pass", "mode": R, "kind": "race", "laps": 2, "opponents": 5, "difficulty": 1, "goal": 3, "prize": 3000},
-			{"id": "alpine_summit", "title": "Summit Sprint", "track": "alpine_pass", "mode": A, "kind": "race", "laps": 2, "opponents": 7, "difficulty": 2, "goal": 2, "prize": 3500},
-			{"id": "alpine_rival", "title": "King of the Mountain", "track": "alpine_pass", "mode": A, "kind": "race", "laps": 3, "opponents": 5, "difficulty": 2, "goal": 1, "prize": 6000, "rival": true},
+			{"id": "alpine_valley", "title": "Valley Run", "track": "alpine_pass", "mode": R, "kind": "race", "laps": 1, "opponents": 5, "difficulty": 1, "goal": 3, "prize": 3000},
+			{"id": "alpine_summit", "title": "Summit Sprint", "track": "alpine_pass", "mode": A, "kind": "race", "laps": 1, "opponents": 7, "difficulty": 2, "goal": 2, "prize": 3500},
+			{"id": "alpine_rival", "title": "King of the Mountain", "track": "alpine_pass", "mode": A, "kind": "race", "laps": 2, "opponents": 5, "difficulty": 2, "goal": 1, "prize": 6000, "rival": true},
 		]},
 	{"id": "city", "title": "Neon Nights", "location": "Neon Boulevard, the city", "map": Vector2(0.83, 0.46),
 		"intro": "The final round runs at night through the streets, between glowing towers and neon signs. Everything comes down to this.",

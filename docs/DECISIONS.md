@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-27 (D-013 – D-033)_
+_Last updated: 2026-12-27_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -290,6 +290,21 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Claude's choices (Proposal):** 5 chapters of 3 events (Hillcrest, coast, desert, mountains, city), the final event of each against the rival "Dario Vance" in a faster car; replays pay 20% of the prize; makers Nissun, Mazdo, Chevrolay; tracks Seaside Highway, Alpine Pass, Neon Boulevard; all texts, names, prices and goals.
 - **Consequences:** resolves D-OPEN-17 (story structure) for now; partly answers D-OPEN-06 (content targets). Prices, prizes and goals stay unbalanced (D-031).
 
+## D-034 — Director feedback: driving feel, track looks, rubber banding; GT copying declined
+- **Date:** 2026-12-27 · **Decided by:** Director (feedback message after the M10 build)
+- **Decision (director requirements):**
+  - countdown sound quieter and lower; Seaside Highway at sunset;
+  - Alpine Pass much bigger and *on* a mountain: visibly high up, real climbs and descents, a tunnel with windows on the side facing the sun and the valley;
+  - Neon Boulevard: lamps on both sides, car headlights at night, more neon in varied places with logos and varied buildings, lit section markers;
+  - Realistic: heavier cars, grass slows the car; laps are **not** invalidated for touching grass;
+  - slipstream (faster behind another car); **AI rubber banding that helps the player less on higher difficulty** (resolves D-OPEN-11 for rubber banding);
+  - GT-style split times at the section markers compared with the best lap;
+  - tyre stacks with physics; cars should look less alike.
+- **Not carried out (conflict, explained to the director):** "copy the model, textures and style" of Gran Turismo cars, and copying GT's own track layouts and settings (Mid-Field, Seattle, Trial Mountain, SSR11, Grand Valley, etc.). These conflict with CLAUDE.md ("must not copy its name, branding, assets, music, track layouts or UI") and D-014 ("our own names and designs; no copies of another game's tracks"). Cars were made distinct with original designs instead. The director chooses how to proceed in D-OPEN-20.
+- **Built under D-014:** Corkscrew Hills Raceway, a track based on a real Californian circuit's corner sequence and elevation, under a descriptive name. It is an approximation from public descriptions, not surveyed data (**Proposal**).
+- **Claude's choices (Proposal):** rubber band strength (AI ahead eases off up to 10% / 6% / 2% on Easy / Medium / Hard; AI behind pushes up to 3–5%); slipstream removes up to 55% of drag within 30 m; Realistic body inertia ×1.45 and steering 25% slower; grass drag; new Alpine Pass layout (3.7 km) with a 180 m windowed gallery; brand names and emblems on the city signs; each car's light, rim and livery style.
+- **Supersedes:** "Realistic enforces track limits (four wheels off = lap invalid)" and "AI: no rubber-banding" (see GAME_DESIGN superseded list).
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -306,7 +321,7 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-08 | Visual fidelity — partly resolved by D-009 (textured low-poly cars, PS1-GT spirit), D-017 (subtle CRT filter, on by default) and D-025 (period techniques, muted palette). Still open: faithful PS1 rendering effects (low resolution, texture wobble, dithering) vs modern lighting? | Shaders, post-processing | Textured low-poly with optional retro filter |
 | D-OPEN-09 | Multiplayer (split-screen, online, none)? | Architecture impact if added late | None (not planned) |
 | D-OPEN-10 | ~~Damage model~~ | — | Resolved by D-009 (HP, detachable parts, handling penalty) |
-| D-OPEN-11 | Arcade extras: boost/nitro, car combat, AI rubber-banding? | Arcade identity | None |
+| D-OPEN-11 | Arcade extras: boost/nitro, car combat? (rubber banding resolved by D-034) | Arcade identity | None |
 | D-OPEN-12 | Who creates 3D art/audio (Claude procedural, asset packs, artist)? | Visual quality; textured cars need painted textures | Procedural placeholders |
 | D-OPEN-13 | Distribution/commercial intent (personal, free release, commercial)? | Licensing — especially for real circuits and pop-culture-inspired tracks | None |
 | D-OPEN-14 | ~~Music direction~~ | — | Resolved by D-022 (the director composes the music) |
@@ -314,4 +329,5 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Damage in both; repairs cost money in story/career |
 | D-OPEN-17 | ~~Story mode design~~ | — | Resolved by D-033 (world tour chapters, light narrative with a rival, separate save) |
 | D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Arcade and special events only |
+| D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | (a) + (b), awaiting the director |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

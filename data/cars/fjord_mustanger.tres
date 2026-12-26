@@ -77,6 +77,7 @@ width_factor = PackedFloat32Array(0.93, 0.95, 0.97, 0.98, 1, 1, 1, 1, 0.99, 0.97
 half_width = 0.9
 roof_half_width = 0.66
 rear_wing = false
+hood_scoop = true
 
 [resource]
 script = ExtResource("1_spec")
@@ -94,6 +95,11 @@ body_size = Vector3(1.8, 0.62, 4.4)
 body_color = Color(0.95, 0.62, 0.08, 1)
 texture_path = "res://assets/cars/fjord_mustanger_atlas.png"
 trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 0
+taillight_style = 3
+rim_style = 2
+livery = 1
+livery_color = Color(0.06, 0.06, 0.07, 1)
 spring_front = 32000.0
 spring_rear = 29000.0
 damper = 2600.0

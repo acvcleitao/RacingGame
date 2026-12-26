@@ -1,8 +1,31 @@
 # Changelog
 
-_Last updated: 2026-12-26_
+_Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-27 — Director feedback: driving, tracks and cars
+
+### Added
+- **Split times (GT-style):** passing each section marker shows the sector time and the gap to the same point on your best lap (green faster, red slower); the lap line shows the lap time and gap.
+- **Slipstream:** close behind another car you have less drag and gain speed ("SLIPSTREAM" shows on the HUD). Works for AI cars too.
+- **AI rubber banding:** AI cars ahead of you ease off and cars behind push harder, scaled by the gap; the help you get shrinks on Medium and is small on Hard (D-034).
+- **Tyre stacks have physics:** each tyre flies when a car hits the stack.
+- **Night racing:** cars on Neon Boulevard have headlights (glowing lamps and a beam on the road) and red tail lights.
+- **Neon Boulevard:** street lamps on both sides; buildings of many shapes (stepped towers, round towers, twin slabs, low shops, towers on podiums); neon in many places: words on walls, blade signs over the pavement, rooftop logo billboards for made-up brands with glowing emblems, shopfront strips, neon tubes up building corners and logo signs hung across the road. The start gantry, sponsor bridge, boards and distance markers are lit and readable at night.
+- **Alpine Pass rebuilt (3.7 km, was 1.5 km):** the road now runs high on the side of a snow-capped mountain, 200–285 m above the valley: a long climb with a hairpin, a high balcony and a fast descent past a second hairpin, with real 6–9% climbs and drops. The tunnel is now a **gallery cut into the cliff with windows on the valley side**, facing the sun: sunlight falls through in stripes. Mountains stand across the valley, clouds float below the road.
+- **New track: Corkscrew Hills Raceway (3.3 km, Realistic):** a hill circuit following the corner sequence of a famous Californian circuit (allowed under D-014, descriptive name): downhill kink into a tight hairpin, square infield corners, a long climb and a plunging left-right corkscrew, a sweeping downhill curve and the final hairpin. The layout is an approximation (see D-034).
+- **Car looks:** each car now has its own headlights (round, rectangular, pop-up, slim), tail lights (round, full-width bar, quad blocks, tall split blocks), rims (five-spoke, mesh, dish, steel with hubcap, ten-spoke) and livery (twin stripes, side stripe, two-tone, roundel, side flash); some cars gained a hood scoop, a tall GT wing or a ducktail. All designs are our own.
+
+### Changed
+- **Start countdown** beeps are quieter and lower.
+- **Seaside Highway is now a sunset track:** low orange sun over the sea, warm sky and haze, a sunset sky reflected in the cars.
+- **Realistic mode:** cars feel heavier (slower to turn in and settle, slower steering) and grass slows the car much more.
+- **Laps are no longer invalid for running onto the grass**; cutting the course is still caught by the checkpoints.
+- Story mode's mountain chapter races are shorter (1, 1 and 2 laps) because the new Alpine Pass is much longer.
+
+### Requirements
+- Director feedback recorded as D-034. Requests to copy Gran Turismo car models, textures and fictional track layouts were not carried out: they conflict with the project's IP rule and D-014; alternatives are proposed (D-OPEN-20).
 
 ## 2026-12-27 — Story mode (M10), new cars and tracks
 

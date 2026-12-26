@@ -77,6 +77,8 @@ width_factor = PackedFloat32Array(0.9, 0.93, 0.95, 0.96, 1, 1, 1, 1, 0.97, 0.95,
 half_width = 0.84
 roof_half_width = 0.68
 rear_wing = true
+wing_style = 0
+hood_scoop = true
 
 [resource]
 script = ExtResource("1_spec")
@@ -94,6 +96,11 @@ body_size = Vector3(1.68, 0.65, 4.35)
 body_color = Color(0.08, 0.2, 0.55, 1)
 texture_path = "res://assets/cars/mitsubashi_lancet_atlas.png"
 trim_color = Color(0.9, 0.88, 0.8, 1)
+headlight_style = 1
+taillight_style = 1
+rim_style = 1
+livery = 5
+livery_color = Color(0.95, 0.95, 0.95, 1)
 spring_front = 31000.0
 spring_rear = 29000.0
 damper = 2500.0

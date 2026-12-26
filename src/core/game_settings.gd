@@ -12,6 +12,7 @@ const TRACKS := {
 	"seaside_highway": {"name": "Seaside Highway", "path": "res://data/tracks/seaside_highway.tres"},
 	"alpine_pass": {"name": "Alpine Pass", "path": "res://data/tracks/alpine_pass.tres"},
 	"neon_boulevard": {"name": "Neon Boulevard", "path": "res://data/tracks/neon_boulevard.tres"},
+	"corkscrew_hills": {"name": "Corkscrew Hills Raceway", "path": "res://data/tracks/corkscrew_hills.tres"},
 }
 ## Selectable cars (fictional parody makers, D-013).
 const CARS := [

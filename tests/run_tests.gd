@@ -51,7 +51,7 @@ func _run() -> void:
 	_begin("missions: catalogue, medals, rewards, saving, menu start and return"); await _test_missions(); _end()
 	_begin("story mode: chapters, unlocks, prizes, separate save, menu flow, rival"); await _test_story(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
-	_begin("new tracks: build, no self-crossing, AI lap (Seaside, Alpine, Neon)"); await _test_new_tracks(); _end()
+	_begin("new tracks: build, no self-crossing, AI lap (Seaside, Alpine, Neon, Corkscrew)"); await _test_new_tracks(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
 	_begin("full races finish: Hillcrest (realistic), Canyon (arcade)"); await _test_races(); _end()
@@ -507,7 +507,17 @@ func _test_track_build() -> void:
 			_check(steepest < 0.012, name + ": tunnel sits on a gentle stretch (max curvature %.4f)" % steepest)
 			var mid := (tr.tunnel_start + tr.tunnel_length / 2) % tr.sample_count()
 			var before := (tr.tunnel_start - 12 + tr.sample_count()) % tr.sample_count()
-			_check(absf(tr.tunnel_shade(mid) - Track.TUNNEL_SHADE) < 0.01 and tr.tunnel_shade(before) == 1.0, name + ": cars are darkened inside the tunnel only")
+			if tr.definition.tunnel_windows:
+				var lows := 0
+				var highs := 0
+				for k in range(6, tr.tunnel_length - 6):
+					var sh := tr.tunnel_shade((tr.tunnel_start + k) % tr.sample_count())
+					lows += 1 if sh < 0.6 else 0
+					highs += 1 if sh > 0.8 else 0
+				_check(lows > 3 and highs > 3 and tr.tunnel_shade(before) == 1.0, name + ": gallery throws light stripes through its windows (%d dark, %d bright)" % [lows, highs])
+				_check(tr.get_node_or_null("Tunnel/GalleryConcrete") != null, name + ": gallery has its pillared valley wall")
+			else:
+				_check(absf(tr.tunnel_shade(mid) - Track.TUNNEL_SHADE) < 0.01 and tr.tunnel_shade(before) == 1.0, name + ": cars are darkened inside the tunnel only")
 			_check(tr.get_node_or_null("BackdropRing") != null, name + ": cliff backdrop closes the horizon")
 		_world.queue_free()
 		_world = null
@@ -1143,7 +1153,7 @@ func _test_auto_laps() -> void:
 
 
 func _test_new_tracks() -> void:
-	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC]]:
+	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC], ["corkscrew_hills", Vehicle.Mode.REALISTIC]]:
 		var tr := _make_track(GameSettings.TRACKS[c[0]]["path"])
 		var name := tr.definition.display_name
 		_check(tr.length > 1200.0 and tr.length < 5000.0, name + ": length plausible (%.0f m)" % tr.length)
@@ -1156,6 +1166,23 @@ func _test_new_tracks() -> void:
 				if absf(a.y - b.y) < 7.0:
 					closest = minf(closest, Vector2(a.x - b.x, a.z - b.z).length())
 		_check(closest > tr.definition.road_width + 10.0, name + ": never crosses or touches itself (closest %.0f m)" % closest)
+		if tr.definition.tunnel_windows:
+			var lows := 0
+			var highs := 0
+			for k in range(6, tr.tunnel_length - 6):
+				var sh := tr.tunnel_shade((tr.tunnel_start + k) % n)
+				lows += 1 if sh < 0.6 else 0
+				highs += 1 if sh > 0.8 else 0
+			_check(lows > 3 and highs > 3, name + ": gallery throws light stripes through its windows (%d dark, %d bright)" % [lows, highs])
+			_check(tr.get_node_or_null("Tunnel/GalleryConcrete") != null, name + ": gallery has its pillared valley wall")
+		if tr.definition.mountain_radius > 0.0:
+			var mid := tr.samples[n / 2]
+			var away := mid - tr.definition.mountain_peak
+			away.y = 0.0
+			away = away.normalized()
+			var valley := tr.ground_height(mid.x + away.x * 250.0, mid.z + away.z * 250.0)
+			var slope := tr.ground_height(mid.x - away.x * 150.0, mid.z - away.z * 150.0)
+			_check(valley < mid.y - 60.0 and slope > mid.y + 40.0, name + ": road sits on a mountainside (valley %.0f m, road %.0f m, slope above %.0f m)" % [valley, mid.y, slope])
 		var v := Vehicle.new()
 		v.spec = load(CAR)
 		v.mode = c[1]

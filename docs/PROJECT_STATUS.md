@@ -14,7 +14,7 @@ _Last updated: 2026-12-27_
 
 ## Current active task
 
-M10 (story mode) is built and awaiting the director's play-test: five chapters on a world map, a rival, a separate story save; plus six new cars from three makers and three new tracks (Seaside Highway, Alpine Pass, Neon Boulevard) (TASK_TRACKER M10-01 to M10-08, D-033). Goals, prizes and prices are first values; balancing is deferred (D-031).
+The director's feedback batch (D-034, TASK_TRACKER FB-01…14) is built and awaiting play-test: split times, slipstream, rubber banding, heavier Realistic cars, grass slow-down, physics tyre stacks, sunset Seaside, lit Neon Boulevard with headlights, a rebuilt mountain Alpine Pass with a windowed gallery, the new Corkscrew Hills Raceway and distinct car looks. M10 (story mode) is also awaiting play-test: five chapters on a world map, a rival, a separate story save; plus six new cars from three makers and three new tracks (Seaside Highway, Alpine Pass, Neon Boulevard) (TASK_TRACKER M10-01 to M10-08, D-033). Goals, prizes and prices are first values; balancing is deferred (D-031).
 
 
 ## Features already implemented
@@ -28,7 +28,7 @@ These are built and covered by automated tests. The M6 items among them were app
 - **HUD:** rev-counter dial with speed and gear, track map with all cars, position/lap/times; wrong-way warning (arrow + beep after 2 s going the wrong way).
 - **Crashes:** big impacts throw the car into the air and a tumble (both modes).
 - **Story mode (M10, awaiting play-test):** five chapters, 15 events, rival Dario Vance, world map, own save and garage.
-- **New content (awaiting play-test):** 10 cars from 7 makers; 5 tracks including Seaside Highway, Alpine Pass and the night city Neon Boulevard.
+- **New content (awaiting play-test):** 10 cars from 7 makers, each with its own lights, rims and livery; 6 tracks including Seaside Highway (sunset), Alpine Pass (mountainside, windowed gallery), Neon Boulevard (night city) and Corkscrew Hills Raceway.
 - **Missions (M9, approved):** four per career, medals with rewards, lent cars, missions screen.
 - **New menu look (approved):** slanted buttons, dark panels, moving background, footer hints.
 - **Car shop (M8, approved):** browse by maker, buy with confirmation, free test drives; first prices are a proposal.
@@ -47,9 +47,9 @@ These are built and covered by automated tests. The M6 items among them were app
   - follow a racing line and brake for corners;
   - overtake on the side with more room and avoid cars alongside;
   - recover after an incident;
-  - no rubber-banding.
+  - rubber banding that helps the player less on harder levels (D-034); slipstream for every car.
 - **Tracks:** three driving locations: Test Area, Hillcrest Circuit and Sunset Canyon Rush. They are built from data, with kerbs, run-off, walls, scenery and surfaces that grip differently.
-- **Lap timing:** checkpoints stop shortcuts, and track limits apply in Realistic mode.
+- **Lap timing:** checkpoints stop shortcuts; grass no longer invalidates a lap; GT-style split times at every section marker (D-034).
 - **Car:**
   - a textured PS1-era-style coupe, with paint and rim colours that can change per car;
   - since the "looks like a toy" feedback: rounded edges, smooth shading and deep crimson paint;
@@ -85,6 +85,8 @@ These are built and covered by automated tests. The M6 items among them were app
 - Canyon jump landings still give one noticeable jolt.
 - Car sound is now made of looped samples (D-025) and needs the director's ear; it may sound slightly different from before. Music will come from the director (D-022).
 - Live tuning in F2 changes the shared car data, so AI cars of the same model change too.
+- Corkscrew Hills Raceway follows a real circuit's corner sequence from public descriptions only; it should be checked against a real map.
+- Mission medal times were measured before the heavier Realistic feel and new grass drag; Realistic targets may now be a little harder (balancing deferred, D-031).
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
 
 ## Fixed this session
@@ -106,11 +108,10 @@ These are built and covered by automated tests. The M6 items among them were app
 
 See [DECISIONS.md](DECISIONS.md#open-decisions):
 
-- D-OPEN-11: rubber-banding in Arcade races;
+- D-OPEN-20: GT homage tracks/cars (copying is not allowed by the IP rule; choose original tracks in similar settings and/or more real circuits);
 - D-OPEN-08: how far to push PS1-style effects beyond the CRT filter;
-- D-OPEN-17: story structure;
 - D-OPEN-18: where wonky cars can be used.
 
 ## Last documentation update
 
-2026-12-27: story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-27: director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
