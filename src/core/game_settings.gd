@@ -16,6 +16,7 @@ const TRACKS := {
 	"velocity_speedway": {"name": "Velocity Speedway", "path": "res://data/tracks/velocity_speedway.tres"},
 	"pine_ridge": {"name": "Pine Ridge Circuit", "path": "res://data/tracks/pine_ridge.tres"},
 	"castello_old_town": {"name": "Castello Old Town", "path": "res://data/tracks/castello_old_town.tres"},
+	"castello_borgo": {"name": "Castello Borgo", "path": "res://data/tracks/castello_borgo.tres"},
 	"royal_parkland": {"name": "Royal Parkland Autodrome", "path": "res://data/tracks/royal_parkland.tres"},
 	"ardennes_forest": {"name": "Ardennes Forest Circuit", "path": "res://data/tracks/ardennes_forest.tres"},
 }

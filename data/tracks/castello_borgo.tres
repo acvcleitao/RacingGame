@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Castello Borgo"
+description = "The old town's back streets: a narrow cobbled circuit walled in by tall houses on both sides, square corners, a climb past the castle walls and a fast run down the hill to the main street."
+intended_mode = 2
+points = PackedVector3Array(0, 0, 0, 92, 0, 0, 184, 0, 0, 218, 0, 12, 232, 0.85, 46, 232, 1.7, 103, 233, 3.4, 161, 241, 4.25, 207, 267, 5.1, 228, 310, 5.95, 232, 368, 7.65, 230, 420, 9.35, 239, 454, 11.9, 270, 458, 14.45, 313, 431, 17, 343, 385, 18.7, 351, 328, 20.4, 347, 276, 22.95, 351, 244, 23.8, 366, 225, 24.65, 393, 207, 25.5, 428, 172, 25.5, 446, 121, 23.8, 446, 69, 21.25, 435, 23, 17.85, 412, -14, 14.45, 374, -34, 11.05, 322, -40, 7.65, 253, -41, 5.1, 172, -40, 2.55, 92, -32, 0.85, 32)
+banking_deg = PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1)
+road_width = 9.0
+kerb_width = 0.5
+shoulder_width = 1.2
+shoulder_surface = "tarmac"
+walls = true
+wall_height = 3.0
+checkpoints = 6
+road_color = Color(0.86, 0.82, 0.76, 1)
+shoulder_color = Color(0.72, 0.7, 0.66, 1)
+wall_color = Color(1, 0.86, 0.66, 1)
+ground_color = Color(0.56, 0.58, 0.38, 1)
+scenery = "town"
+scenery_color = Color(0.3, 0.42, 0.2, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+shoulder_texture = "res://assets/env/concrete.png"
+wall_texture = "res://assets/env/town_facade.png"
+road_texture = "res://assets/env/cobbles.png"
+road_tile = 1.5
+hoardings = false
+catch_fence = false
+sky_top_color = Color(0.08, 0.32, 0.86, 1)
+sky_horizon_color = Color(0.9, 0.93, 0.98, 1)
+cloud_count = 5
+sun_elevation_deg = 50.0
+sun_azimuth_deg = 35.0
+sun_color = Color(1, 0.95, 0.85, 1)
+sun_energy = 1.35
+ambient_energy = 0.75
+fog_color = Color(0.86, 0.86, 0.84, 1)
+fog_density = 0.0007
+terrain_height = 22.0
+grandstands = 0
+tree_walls = false
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true
+town_edge = true

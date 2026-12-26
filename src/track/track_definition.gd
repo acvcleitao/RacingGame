@@ -37,6 +37,12 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export_file("*.png") var ground_texture: String = "res://assets/env/grass.png"
 @export_file("*.png") var shoulder_texture: String = "res://assets/env/grass.png"
 @export_file("*.png") var wall_texture: String = "res://assets/env/concrete.png"
+## Road surface image and its tile size in metres (asphalt by default; cobbles for old streets).
+@export_file("*.png") var road_texture: String = "res://assets/env/asphalt.png"
+@export var road_tile: float = 6.0
+## Old-town streets: a continuous row of houses stands right behind the barrier on both sides (the
+## barrier is their ground floor), with stone kerbs and no painted edge lines (town scenery).
+@export var town_edge: bool = false
 ## Chain-link catch fence on top of the barriers.
 @export var catch_fence: bool = false
 ## Advertising boards along the straights.

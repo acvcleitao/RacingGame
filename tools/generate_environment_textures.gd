@@ -8,7 +8,7 @@ extends SceneTree
 ##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
 ##   new locations: palm (sprite), mountain_wall (snowy peaks strip), facade (lit office windows),
 ##   skyline (night city strip), sky_sunset (evening coast panorama), sky_canyon_sunset (desert
-##   sunset with mesa silhouettes), sky_overcast (rain), town_facade and roof_tiles
+##   sunset with mesa silhouettes), sky_overcast (rain), town_facade, roof_tiles and cobbles
 ##   (old-town houses, tinted per house). Each has its own random stream so older textures never change.
 ## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
 
@@ -49,6 +49,7 @@ func _initialize() -> void:
 	_save(_sunset_panorama(5.0, true), "sky_canyon_sunset")
 	_save(_overcast_panorama(), "sky_overcast")
 	_save(_town_facade(), "town_facade")
+	_save(_cobbles(), "cobbles")
 	_save(_roof_tiles(), "roof_tiles")
 	print("environment textures written to ", DIR)
 	quit()
@@ -935,6 +936,39 @@ func _overcast_panorama() -> Image:
 			else:
 				var depth := clampf(-e / 40.0, 0.0, 1.0)
 				c = Color(0.3, 0.33, 0.32).lerp(Color(0.14, 0.16, 0.16), depth)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+## Cobbled street (tiles every 1.5 m when used at road_tile 1.5): rows of rounded grey-brown setts
+## of varied tone, offset every other row, with dark joints.
+func _cobbles() -> Image:
+	var w := 32
+	var h := 32
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var grain := _noise(915, 0.4, 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 915
+	var tones: Array[float] = []
+	for k in 64:
+		tones.append(rng.randf_range(0.78, 1.08))
+	for y in h:
+		var row := y / 8
+		var off := 4 if row % 2 == 1 else 0
+		for x in w:
+			var col := ((x + off) % w) / 8
+			var lx := float((x + off) % 8) - 3.5
+			var ly := float(y % 8) - 3.5
+			var r := maxf(absf(lx), absf(ly)) + 0.35 * minf(absf(lx), absf(ly))
+			var t := tones[(row * 4 + col) % 64]
+			var c := Color(0.5, 0.47, 0.42) * t * (0.92 + grain.get_noise_2d(x, y) * 0.1)
+			if r > 3.4:
+				c = Color(0.33, 0.31, 0.28)
+			elif r > 2.8:
+				c = c.darkened(0.12)
+			elif lx + ly < -2.5:
+				c = c.lightened(0.1)
 			c.a = 1.0
 			img.set_pixel(x, y, c)
 	return img

@@ -347,9 +347,12 @@ func _build_surfaces() -> void:
 		var j := (i + 1) % n
 		road.quad(_point(i, -road_half), _point(j, -road_half), _point(j, road_half), _point(i, road_half), d.road_color, ups[i])
 		# Edge lines
-		road.quad(_point(i, -road_half, 0.005), _point(j, -road_half, 0.005), _point(j, -road_half + 0.25, 0.005), _point(i, -road_half + 0.25, 0.005), line_white, ups[i])
-		road.quad(_point(i, road_half - 0.25, 0.005), _point(j, road_half - 0.25, 0.005), _point(j, road_half, 0.005), _point(i, road_half, 0.005), line_white, ups[i])
+		if not d.town_edge:
+			road.quad(_point(i, -road_half, 0.005), _point(j, -road_half, 0.005), _point(j, -road_half + 0.25, 0.005), _point(i, -road_half + 0.25, 0.005), line_white, ups[i])
+			road.quad(_point(i, road_half - 0.25, 0.005), _point(j, road_half - 0.25, 0.005), _point(j, road_half, 0.005), _point(i, road_half, 0.005), line_white, ups[i])
 		var kc := Color(0.6, 0.15, 0.13) if (i / 2) % 2 == 0 else Color(0.78, 0.78, 0.76)
+		if d.town_edge:
+			kc = Color(0.7, 0.68, 0.62) if (i / 2) % 2 == 0 else Color(0.62, 0.6, 0.55)
 		kerbs.quad(_point(i, -kerb_out, 0.01 + KERB_RISE), _point(j, -kerb_out, 0.01 + KERB_RISE), _point(j, -road_half, 0.01), _point(i, -road_half, 0.01), kc, ups[i])
 		kerbs.quad(_point(i, road_half, 0.01), _point(j, road_half, 0.01), _point(j, kerb_out, 0.01 + KERB_RISE), _point(i, kerb_out, 0.01 + KERB_RISE), kc, ups[i])
 		if d.shoulder_width > 0.0:
@@ -395,7 +398,7 @@ func _build_surfaces() -> void:
 			var gj := Vector3(ej.x + fj.x, ej.y - drop_j, ej.z + fj.z)
 			embank.quad(ei, ej, gj, gi, d.ground_color.darkened(0.1), Vector3.UP)
 
-	var asphalt := surface_material("res://assets/env/asphalt.png", 6.0)
+	var asphalt := surface_material(d.road_texture, d.road_tile)
 	if d.rain:
 		asphalt = asphalt.duplicate()
 		asphalt.albedo_color = Color(0.72, 0.74, 0.78)
@@ -2868,6 +2871,7 @@ func _build_town() -> void:
 	var roofs := SurfaceTool.new()
 	roofs.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var placed: Array[Vector4] = []
+	var no_houses: Array[Vector4] = []
 	var n := samples.size()
 	for side in [-1.0, 1.0]:
 		for row in 2:
@@ -2877,15 +2881,22 @@ func _build_town() -> void:
 				var floors := _rng.randi_range(2, 4) + row
 				half.y = floors * 1.7
 				var set_back := outer + 2.2 + half.z + row * _rng.randf_range(15.0, 19.0)
+				var clear := outer + 0.8
+				if definition.town_edge:
+					# Street walls: tall houses shoulder to shoulder, fronts flush with the barrier.
+					half.y = (floors + 1) * 1.7
+					set_back = outer + half.z + row * (half.z * 2.0 + _rng.randf_range(1.0, 4.0))
+					clear = outer - 0.4 + row * 6.0
 				var c := samples[i] + _flat_out(i, side) * set_back
 				var basis := Basis.looking_at(-_flat_out(i, side), Vector3.UP)
-				if not in_tunnel(i, 6) and not _in_stand(i, side) and _house_free(c, half, basis, outer + 0.8, placed):
+				var free := _house_free(c, half, basis, clear, no_houses if definition.town_edge and row == 0 else placed)
+				if not in_tunnel(i, 6) and not _in_stand(i, side) and free:
 					c.y = ground_height(c.x, c.z) - 0.6
 					var tint: Color = TOWN_TINTS[_rng.randi() % TOWN_TINTS.size()] * _rng.randf_range(0.9, 1.04)
 					tint.a = 1.0
 					_house(walls, roofs, c, half, basis, tint, _rng.randf() < 0.8)
 					placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
-				i += int(half.x * 2.0 / SPACING) + 1
+				i += int(half.x * 2.0 / SPACING) + (0 if definition.town_edge and row == 0 else 1)
 	# Bell towers among the second row.
 	var towers := 0
 	var tries := 0
