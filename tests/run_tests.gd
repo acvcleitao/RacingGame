@@ -798,7 +798,9 @@ func _test_shop() -> void:
 	for path in Economy.catalogue():
 		all_priced = all_priced and (load(path) as CarSpec).price > 0
 	_check(all_priced and Economy.catalogue().size() == GameSettings.CARS.size(), "every roster car is on sale with a price")
-	_check(Economy.makers() == ["Fjord", "Hondo", "Mitsubashi", "Toyoda"], "shop lists makers alphabetically %s" % str(Economy.makers()))
+	var sorted_makers := Economy.makers().duplicate()
+	sorted_makers.sort()
+	_check(Economy.makers() == sorted_makers and Economy.makers().size() >= 7 and "Nissun" in Economy.makers(), "shop lists makers alphabetically %s" % str(Economy.makers()))
 	var starter: String = Economy.STARTER_CARS[0]
 	var lancet := "res://data/cars/mitsubashi_lancet.tres"
 	var price: int = (load(lancet) as CarSpec).price
@@ -813,7 +815,7 @@ func _test_shop() -> void:
 	await process_frame
 	menu.show_shop()
 	await process_frame
-	_check(GameSettings.menu_screen == "shop" and menu._maker_buttons.size() == 4, "shop screen opens with one tab per maker")
+	_check(GameSettings.menu_screen == "shop" and menu._maker_buttons.size() == Economy.makers().size(), "shop screen opens with one tab per maker")
 	_check(menu.buy_car(lancet), "menu buys the car")
 	_check(c.owns(lancet) and c.active_car == lancet and c.money == Economy.STARTING_MONEY, "bought car is in the garage, active, and paid for")
 	SaveGame.reset_cache()

@@ -271,8 +271,9 @@ func _show_setup() -> void:
 	cols.add_child(right)
 
 	left.add_child(_heading("TRACK"))
-	var tracks := HBoxContainer.new()
-	tracks.alignment = BoxContainer.ALIGNMENT_CENTER
+	var tracks := GridContainer.new()
+	tracks.columns = 3
+	tracks.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	left.add_child(tracks)
 	for id in GameSettings.TRACKS:
 		if career and id == GameSettings.TEST_AREA:
@@ -328,13 +329,22 @@ func _show_setup() -> void:
 
 	right.add_child(_heading("CAR" if career == null else "GARAGE"))
 	_car_paths = GameSettings.CARS.duplicate() if career == null else career.cars.duplicate()
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.custom_minimum_size = Vector2(400, mini(4, ceili(_car_paths.size() / 2.0)) * 40)
+	right.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("v_separation", 6)
+	scroll.add_child(grid)
 	for path in _car_paths:
 		var spec: CarSpec = load(path)
 		var b := _toggle(spec.display_name)
-		b.custom_minimum_size = Vector2(320, 40)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		b.custom_minimum_size = Vector2(196, 34)
+		b.add_theme_font_size_override("font_size", 15)
 		b.pressed.connect(_select_car.bind(path))
-		right.add_child(b)
+		grid.add_child(b)
 		_car_buttons.append(b)
 	_car_info = Label.new()
 	_car_info.custom_minimum_size = Vector2(380, 70)

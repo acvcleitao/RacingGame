@@ -16,6 +16,12 @@ const CARS := [
 	"res://data/cars/hondo_civvy.tres",
 	"res://data/cars/mitsubashi_lancet.tres",
 	"res://data/cars/fjord_mustanger.tres",
+	"res://data/cars/nissun_skyrider.tres",
+	"res://data/cars/nissun_sylva.tres",
+	"res://data/cars/mazdo_rotora.tres",
+	"res://data/cars/mazdo_breeze.tres",
+	"res://data/cars/chevrolay_stingrey.tres",
+	"res://data/cars/chevrolay_nomado.tres",
 ]
 const OPPONENT_CHOICES := [3, 5, 7]
 const LAP_CHOICES := [1, 3, 5]
