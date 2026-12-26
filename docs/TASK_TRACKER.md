@@ -122,7 +122,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-23 | Corner furniture: 150/100/50 m braking boards and tyre stacks at the big corners | Completed | M6-17 | Tested (boards stand off the road, stacks present on both tracks); approved by the director 2026-12-26 ("Everything looks nice") |
 | M6-24 | Control remapping: Settings → Controls page for the main key of each driving action, reset to defaults, help shows current keys | Completed | M6-22 | Tested; approved by the director 2026-12-26 ("Everything looks nice"). Gamepad button remapping not included |
 | M6-25 | Start lights on the gantry: red one by one during the countdown, green at GO | Completed | M5 | D-028; approved by the director 2026-12-26 |
-| M6-26 | Finished Arcade track: Sunset Canyon rock tunnel, painted canyon cliffs | In Progress | M6-19 | D-028. Revised after director feedback 2026-12-26: rounded tunnel through a natural plateau, cars darkened inside, a continuous cliff backdrop closes the gaps near the end of the lap; tested; awaiting director approval |
+| M6-26 | Finished Arcade track: Sunset Canyon rock tunnel, painted canyon cliffs | In Progress | M6-19 | D-028. Revised after director feedback 2026-12-26: rounded tunnel through a natural plateau, cars darkened inside, a continuous cliff backdrop closes the gaps near the end of the lap. Tunnel and plateau approved 2026-12-26; then spikes removed from the cliff tops and blocky background landforms added (director request); tested; awaiting director approval |
 
 ## M7–M15
 

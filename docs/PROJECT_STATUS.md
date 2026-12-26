@@ -12,7 +12,7 @@ None fully completed. M0 is Awaiting Validation. M1–M5 need the director's pla
 
 ## Current active task
 
-The director play-tests the revised Sunset Canyon (M6-26: rounded tunnel in a natural plateau, cars darkened inside, no background gaps) and gives an opinion on the car sound (M6-05).
+The director play-tests the revised Sunset Canyon background (M6-26: spire-free cliffs, blocky mountains, plateaus, buttes, ridges and boulders; tunnel and plateau already approved) and gives an opinion on the car sound (M6-05).
 
 ## Features already implemented
 

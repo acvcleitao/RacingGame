@@ -150,7 +150,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 **Implemented (2026-12-26, D-028, awaiting director approval)**
 - Slice tracks: Hillcrest Circuit (Realistic) and Sunset Canyon Rush (Arcade).
 - Start lights on the start gantry: three columns light red one by one during the countdown, all green at GO.
-- Sunset Canyon: a rounded rock tunnel through a natural plateau on the calmest straight (dark inside, period-style painted shadow; cars dim inside it), painted canyon cliffs beside the track and a continuous cliff backdrop all around (director feedback 2026-12-26).
+- Sunset Canyon: a rounded rock tunnel through a natural plateau on the calmest straight (dark inside, period-style painted shadow; cars dim inside it), painted canyon cliffs beside the track and a continuous cliff backdrop all around (director feedback 2026-12-26); blocky low-poly background landforms (mountains, plateaus, buttes, ridges, boulders). Tunnel and plateau approved 2026-12-26.
+- **Confirmed (director, 2026-12-26):** background structures are low-textured; anything that is not a flat image must be very blocky to fit the aesthetic.
 - Start lights: **Verified** (approved 2026-12-26).
 - Track detail in the spirit of the director's GT track-viewer reference: rubber marks painted on the asphalt (racing groove, braking streaks, sliding arcs); lasting tyre marks laid by every car when braking hard, sliding or drifting; kerbs that rise to the outside; gently bumpy grass beside the track and low-poly hills beyond; grandstands full of spectators on steel lattice; layered painted forest walls.
 

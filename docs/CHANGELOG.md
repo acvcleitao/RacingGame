@@ -4,6 +4,17 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-26 — Canyon background landforms
+
+### Changed
+- **No more spikes on the cliff tops:** the painted cliffs now show broad plateaus with sloped edges; the distant ring no longer repeats like a row of teeth.
+
+### Added
+- **Blocky background landforms** around the Canyon: distant mountains, stepped plateaus, tall buttes, long canyon ridges and scattered boulders, all chunky low-poly shapes with a coarse rock texture (they replace the old round rocks).
+
+### Requirements
+- Tunnel and plateau approved by the director.
+
 ## 2026-12-26 — Canyon revisions after the director's feedback
 
 ### Changed
