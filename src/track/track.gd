@@ -72,6 +72,8 @@ func _ready() -> void:
 	_build_start_line()
 	_build_scenery()
 	_build_night_extras()
+	if definition.street_lights:
+		_collect_glints()
 	for k in definition.checkpoints:
 		checkpoint_indices.append(int(float(k) * samples.size() / definition.checkpoints))
 	var sectors := 3 if length >= 2500.0 else 2
@@ -1890,6 +1892,54 @@ func _board_spots(xf: Transform3D, width: float, bottom: float, height: float, f
 
 
 ## Builds the collected flares, beams and fittings (night tracks).
+## Night tracks: every neon sign and lamp as a light the cars reflect (see car_paint.gdshader),
+## hashed on a GLINT_CELL grid so each car can find the nearest few quickly.
+func _collect_glints() -> void:
+	glint_pts.clear()
+	glint_cols.clear()
+	_glint_hash.clear()
+	for i in _flare_pts.size():
+		_add_glint(_flare_pts[i], _flare_cols[i] if i < _flare_cols.size() else Color(1, 0.9, 0.7), 0.45)
+	for n in find_children("Neon*", "Label3D", true, false):
+		var label := n as Label3D
+		if label.visible:
+			var c := label.outline_modulate
+			_add_glint(to_local(label.global_position), Color(c.r, c.g, c.b), 3.0)
+
+
+func _add_glint(p: Vector3, col: Color, strength: float) -> void:
+	var key := Vector2i(floori(p.x / GLINT_CELL), floori(p.z / GLINT_CELL))
+	var bucket: PackedInt32Array = _glint_hash.get(key, PackedInt32Array())
+	for k in bucket:
+		if glint_pts[k].distance_squared_to(p) < 4.0:
+			return
+	bucket.append(glint_pts.size())
+	_glint_hash[key] = bucket
+	glint_pts.append(p)
+	glint_cols.append(Color(col.r, col.g, col.b, strength))
+
+
+## Indices of the glints within `radius` of p (track-local), nearest first, at most `count`.
+func glints_near(p: Vector3, radius: float, count: int) -> PackedInt32Array:
+	var found: Array = []
+	var r := ceili(radius / GLINT_CELL)
+	var cx := floori(p.x / GLINT_CELL)
+	var cz := floori(p.z / GLINT_CELL)
+	var r2 := radius * radius
+	for dx in range(-r, r + 1):
+		for dz in range(-r, r + 1):
+			var bucket: PackedInt32Array = _glint_hash.get(Vector2i(cx + dx, cz + dz), PackedInt32Array())
+			for k in bucket:
+				var d := glint_pts[k].distance_squared_to(p)
+				if d < r2:
+					found.append(Vector2(d, k))
+	found.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.x < b.x)
+	var out := PackedInt32Array()
+	for j in mini(count, found.size()):
+		out.append(int(found[j].y))
+	return out
+
+
 func _build_night_extras() -> void:
 	if _fittings:
 		var fm := StandardMaterial3D.new()
@@ -2576,6 +2626,10 @@ func _embank_reach(y: float) -> float:
 	return 0.0 if definition.terrain_follows_road else maxf(y, 0.0) * EMBANK_SLOPE
 
 
+const GLINT_CELL := 30.0
+var glint_pts := PackedVector3Array()
+var glint_cols := PackedColorArray()
+var _glint_hash: Dictionary = {}
 const NEAR_CELL := 40.0
 var _near_hash: Dictionary = {}
 var _near_extra := -1.0
@@ -4023,42 +4077,103 @@ func _tower_house(walls: SurfaceTool, roofs: SurfaceTool, c: Vector3, half: Vect
 			_box_st(walls, top + basis.z * x + basis.x * (sz * (half.x - 0.3)) + Vector3.UP * 0.6, Vector3(0.3, 0.6, 0.45), basis, stone)
 
 
-## Stone arches across the street with a small room on top, joining the houses on either side.
-func _street_arches(walls: SurfaceTool, roofs: SurfaceTool, outer: float) -> void:
+## Two-tier stone aqueducts that cross the street and run on over the rooftops: tall arches below
+## (none standing on the road; spans widen to clear it), small arches above and a water channel.
+func _street_arches(_walls: SurfaceTool, _roofs: SurfaceTool, outer: float) -> void:
+	var walls := SurfaceTool.new()
+	walls.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n := samples.size()
 	var count := 0
-	var i := int(n * 0.12)
-	while i < int(n * 0.92) and count < 6:
-		if curvature[i] > 0.03 or curvature[(i + 3) % n] > 0.03 or in_tunnel(i, 6):
+	var i := int(n * 0.15)
+	while i < int(n * 0.9) and count < 2:
+		if curvature[i] > 0.02 or curvature[(i + 4) % n] > 0.02 or curvature[(i - 4 + n) % n] > 0.02:
 			i += 3
 			continue
 		arch_samples.append(i)
-		var half_span := outer * _wscale[i] + 0.2
-		var fwd := tangents[i]
-		fwd.y = 0.0
-		var basis := Basis.looking_at(fwd.normalized(), Vector3.UP)
-		var base := samples[i]
-		var spring := 4.8
-		var rise := minf(half_span * 0.55, 4.5)
-		var depth := 2.2
-		var stone := Color(0.84, 0.79, 0.7)
-		var segs := 10
-		for k in segs:
-			var x0 := -half_span + half_span * 2.0 * k / segs
-			var x1 := -half_span + half_span * 2.0 * (k + 1) / segs
-			var y0 := spring + rise * sqrt(maxf(1.0 - pow(x0 / half_span, 2.0), 0.0))
-			var y1 := spring + rise * sqrt(maxf(1.0 - pow(x1 / half_span, 2.0), 0.0))
-			var top_y := spring + rise + 1.2
-			var mx := (x0 + x1) * 0.5
-			var my := (y0 + y1) * 0.5
-			_box_st(walls, base + basis.x * mx + Vector3.UP * ((my + top_y) * 0.5), Vector3((x1 - x0) * 0.5 + 0.02, (top_y - my) * 0.5, depth * 0.5), basis, stone)
-		for s in [-1.0, 1.0]:
-			_box_st(walls, base + basis.x * (s * (half_span + 0.6)) + Vector3.UP * ((spring + rise) * 0.5), Vector3(0.8, (spring + rise) * 0.5 + 1.5, depth * 0.5 + 0.2), basis, stone.darkened(0.05))
-		var room_c := base + Vector3.UP * (spring + rise + 1.2 + 3.0)
-		var tint: Color = OLD_TINTS[_rng.randi() % OLD_TINTS.size()]
-		_house(walls, roofs, room_c, Vector3(half_span + 1.2, 2.4, depth * 0.5 + 1.0), basis, tint, true, OLD_ROOF)
+		_aqueduct(walls, i, outer)
 		count += 1
-		i += int(n / 7) + _rng.randi_range(0, 20)
+		i += int(n * 0.4)
+	if count > 0:
+		var mi := MeshInstance3D.new()
+		mi.name = "Aqueducts"
+		mi.mesh = walls.commit()
+		mi.material_override = surface_material("res://assets/env/stone_paving.png", 7.0, true)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+
+
+func _aqueduct(walls: SurfaceTool, i: int, outer: float) -> void:
+	var stone := Color(0.78, 0.74, 0.66)
+	var across := _flat_out(i, 1.0)
+	var along := Vector3(-across.z, 0.0, across.x)
+	var basis := Basis(across, Vector3.UP, along)
+	var base := samples[i]
+	var reach := 85.0
+	var lower_w := 2.4
+	# Lower-tier piers every 11 m, except where they would stand on (or next to) the road.
+	var piers: Array[float] = []
+	var t := -reach
+	while t <= reach + 0.01:
+		var p := base + across * t
+		if not _too_close(p, outer * 1.4 + 2.0):
+			piers.append(t)
+		t += 11.0
+	if piers.size() < 2:
+		return
+	var widest := 0.0
+	for k in piers.size() - 1:
+		widest = maxf(widest, piers[k + 1] - piers[k])
+	var deck1 := base.y + maxf(15.0, minf(widest * 0.5, 22.0) + 7.0)
+	var deck2 := deck1 + 7.0
+	for k in piers.size():
+		var pc := base + across * piers[k]
+		var g := ground_height(pc.x, pc.z) - 0.8
+		_box_st(walls, Vector3(pc.x, (g + deck1) * 0.5, pc.z), Vector3(lower_w * 0.5, (deck1 - g) * 0.5, 1.4), basis, stone.darkened(0.04 * (k % 2)))
+		if k < piers.size() - 1:
+			_arch_span(walls, base, across, basis, piers[k] + lower_w * 0.5, piers[k + 1] - lower_w * 0.5, deck1, base.y + 6.0, 1.4, stone)
+	# Cornice, upper tier of small arches, the channel and its parapets.
+	var t0 := piers[0] - 1.2
+	var t1 := piers[piers.size() - 1] + 1.2
+	var mid := base + across * ((t0 + t1) * 0.5)
+	_box_st(walls, Vector3(mid.x, deck1 + 0.25, mid.z), Vector3((t1 - t0) * 0.5, 0.25, 1.6), basis, stone.lightened(0.08))
+	var up := t0
+	while up < t1 - 1.0:
+		var e := minf(up + 5.5, t1)
+		var pc := base + across * (up + 0.6)
+		_box_st(walls, Vector3(pc.x, (deck1 + deck2) * 0.5, pc.z), Vector3(0.6, 3.5, 1.15), basis, stone)
+		if e - up > 2.5:
+			_arch_span(walls, base, across, basis, up + 1.2, e, deck2 - 0.6, deck1 + 0.5, 1.15, stone)
+		up = e
+	var endc := base + across * t1
+	_box_st(walls, Vector3(endc.x, (deck1 + deck2) * 0.5, endc.z), Vector3(0.6, 3.5, 1.15), basis, stone)
+	_box_st(walls, Vector3(mid.x, deck2 - 0.3, mid.z), Vector3((t1 - t0) * 0.5, 0.3, 1.25), basis, stone.lightened(0.05))
+	for side in [-1.0, 1.0]:
+		var pw: Vector3 = mid + along * (side * 1.0)
+		_box_st(walls, Vector3(pw.x, deck2 + 0.45, pw.z), Vector3((t1 - t0) * 0.5, 0.45, 0.25), basis, stone.darkened(0.06))
+
+
+## One arch between x0 and x1 (along `across` from base): a round arch (elliptical if it would come
+## lower than `lowest`) under a flat top at `top`, built from thin wedge boxes.
+func _arch_span(walls: SurfaceTool, base: Vector3, across: Vector3, basis: Basis, x0: float, x1: float, top: float, lowest: float, half_depth: float, stone: Color) -> void:
+	var half := (x1 - x0) * 0.5
+	if half <= 0.2:
+		return
+	var crown := top - 1.0
+	var rise := minf(half, crown - lowest)
+	var spring := crown - rise
+	var segs := clampi(int(half * 1.2), 4, 18)
+	for k in segs:
+		var a0 := x0 + (x1 - x0) * k / segs
+		var a1 := x0 + (x1 - x0) * (k + 1) / segs
+		var u := ((a0 + a1) * 0.5 - x0) / half - 1.0
+		var y := spring + rise * sqrt(maxf(1.0 - u * u, 0.0))
+		var c := base + across * ((a0 + a1) * 0.5)
+		_box_st(walls, Vector3(c.x, (y + top) * 0.5, c.z), Vector3((a1 - a0) * 0.5 + 0.03, (top - y) * 0.5, half_depth), basis, stone)
+	for s in [x0, x1]:
+		var c: Vector3 = base + across * s
+		var g := ground_height(c.x, c.z) - 0.8
+		if spring > g:
+			_box_st(walls, Vector3(c.x, (g + spring) * 0.5, c.z), Vector3(0.05, (spring - g) * 0.5, half_depth), basis, stone)
 
 
 func _tri_st(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Color, hint: Vector3) -> void:

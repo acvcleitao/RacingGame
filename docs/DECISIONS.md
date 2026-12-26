@@ -329,6 +329,13 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Proposals (Claude):** the Alpine layout (4.9 km, extra downhill loop off the balcony) and the gallery's earth slope; the parody brand list and slogans; Castello Borgo widths (from 35% wider to 25% narrower than normal) and the medieval building set (jettied houses, tower houses, street arches); the Azores v2 layout (7.7 km, start mid-bridge, rim road up to about 100 m, descent through the village), a crater about 3.5 km across with walls up to 380 m, a 400 m-long arched viaduct about 35 m above the water, farms with cows and dry-stone walls.
 - **Consequences:** road width can now vary along any track (the AI, racing line and lap rules follow it). Medieval old-town buildings and the stone paving texture can be reused.
 
+## D-038 — Night car lighting, Castello aqueducts, Azores v3
+- **Date:** 2026-12-27 · **Decided by:** Director (feedback message), with Claude's Proposals marked
+- **Decided by the director:** Alpine Pass and Ardennes approved as they are. Cars must reflect the lights on night tracks, and brake lights must light up when a car brakes (applies to every night track). Castello Borgo: the road must read as stone, not dirt; the street arches should look like aqueducts. Azores: the v2 layout was a downgrade; new route: start before the bridge, a long curved bridge, the town outskirts, up the crater, a short run at the top, downhill to the bottom, around the lake, through the middle of the town and back to the bridge.
+- **Note on the Azores route:** a closed lap cannot start just before the bridge and also end coming out of the town into the bridge from the same side without the road crossing itself. Claude kept the start next to the town and curved the bridge across the lakes so that it lands on the town's other side; the lap goes round the blue lake on the way down from the crater wall and along its west shore before entering the town.
+- **Proposals (Claude):** reflections are done the period way: the nearest twelve signs and lamps are reflected as moving glints and a soft coloured spill on paint, glass and chrome, instead of a full mirror image; brake lights are a brighter lamp, glow and a little red light behind the car; two two-tier aqueducts on Castello Borgo; grey flagstone paving; the Azores v3 layout (7.6 km, bridge about 650 m long and up to 28 m high, crater floor 800 m, rim 420 m).
+- **Consequences:** every night track (and rain track with lamps) gets brake lights; tracks with street lights get reflections.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.

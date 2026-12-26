@@ -86,6 +86,14 @@ func _ready() -> void:
 		tunnel.cars = race.cars() if race else solo
 		add_child(tunnel)
 
+	if track_node is Track and (track_node as Track).definition.street_lights:
+		var glints := CarGlints.new()
+		glints.name = "CarGlints"
+		glints.track = track_node
+		var solo_g: Array[Vehicle] = [car]
+		glints.cars = race.cars() if race else solo_g
+		add_child(glints)
+
 	var tuning := TuningPanel.new()
 	tuning.vehicle = car
 	add_child(tuning)

@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-27 (D-037: variable width, medieval town, viaduct, neon signs)_
+_Last updated: 2026-12-27 (D-038: car glints, brake lamps, aqueducts)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -75,6 +75,9 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Deep forest scenery (D-036) | `scenery = "deep_forest"`: dense, 2× scale trees (`_build_forest`), ferns, mossy rocks, `mist.gdshader` puffs, `Birds` (MultiMesh flocks + synthesised song) | Implemented |
 | Town edge / road texture (D-036) | `TrackDefinition.town_edge` puts house fronts flush with the barrier; `road_texture`/`road_tile` swap the asphalt (cobbles for Castello Borgo) | Implemented |
 | Crater scenery (D-036) | `scenery = "azores"`: `crater_*` fields shape a crater in the terrain (floor below zero, ground plane lowered); `lakes`/`lake_colors` (`lake.gdshader`), `_build_stone_bridge`, village houses and church, hydrangea and cedar sprites, basalt walls, rim mist | Implemented |
+| Car light reflections (D-038) | `Track._collect_glints` gathers lamp flares and neon labels into `glint_pts`/`glint_cols` (30 m hash, `glints_near`); `CarGlints` node gives each car (two per frame) its 12 nearest; `car_paint.gdshader` adds specular glints and coloured spill; night cars get their own material copy | Implemented |
+| Brake lamps (D-038) | `Vehicle._build_lamps`: dim tail lamps plus a hidden `BrakeLamps` group (bright lenses, flares, red omni light) shown while `brake_input > 0.1` and moving forward | Implemented |
+| Aqueducts (D-038) | `_street_arches` → `_aqueduct`/`_arch_span`: lower piers skip the road (spans widen), upper arcade, channel; `stone_paving.png` material; positions in `arch_samples` | Implemented |
 | Variable road width (D-037) | `TrackDefinition.width_scale` (one value per control point, smoothed per sample); `Track.width_scale_at(i)` scales road, kerbs, walls and start line; `RacingLine` limits, `AutoDriver` road limit and `LapTimer` off-track test follow it | Implemented |
 | Nearby-road lookup (D-037) | `Track._samples_near(p, r)`: 40 m spatial hash of samples, used by `_too_close` and crater ground | Implemented |
 | Alpine gallery slope (D-037) | `_gallery_slope_point` covers the gallery roof with hillside; `_mountain_ground` capped under the road | Implemented |

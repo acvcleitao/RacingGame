@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (D-037: second track feedback round)_
+_Last updated: 2026-12-27 (D-038: night car lights, aqueducts, Azores v3)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -189,7 +189,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **Track looks (D-034, Implemented):** Seaside Highway at sunset; Neon Boulevard lit (lamps both sides, headlights, varied neon and buildings, lit markers); Alpine Pass on a mountainside (3.7 km, windowed gallery facing the valley and the sun); Corkscrew Hills Raceway (real-circuit approximation under D-014). Homage tracks copying another game's layouts are not built (D-034).
 - **More tracks (D-035, Implemented):** original tracks in GT-style settings plus real circuits under descriptive names. First batch: Velocity Speedway (banked ring), Pine Ridge Circuit (forest hills, tunnel), Castello Old Town (hillside street course, castle), Royal Parkland Autodrome and Ardennes Forest Circuit (real-circuit approximations). Names and layouts are Proposals.
 - **Feedback batch D-036 (Implemented):** laps split into 2–3 sections; rain as a track setting (Corkscrew Hills: wet road, about 15% less grip); straight-line assist; Neon Boulevard exaggerated with parody brand neon (D-013); Alpine Pass switchbacks with a long gallery; Ardennes deep forest; Castello Borgo (house fronts as edges, cobbled road); **Azores** (crater lakes, stone bridge, village, crater switchbacks, rim road). Values, names and layouts approved by the director (D-037).
-- **Second track round D-037 (Implemented):** Alpine Pass longer with a blended gallery; Neon Boulevard with Portuguese parody brands, logos and slogans everywhere (D-013); Ardennes cleaned up; Castello Borgo with a continuous stone road, medieval buildings and a **road width that changes over the lap**; Azores rebuilt (7.7 km, gentle corners, tall stone viaduct, bigger village, farms, taller crater walls). Layouts, brand list and widths are Proposals.
+- **Second track round D-037 (Implemented):** Alpine Pass longer with a blended gallery; Neon Boulevard with Portuguese parody brands, logos and slogans everywhere (D-013); Ardennes cleaned up; Castello Borgo with a continuous stone road, medieval buildings and a **road width that changes over the lap**; Azores rebuilt (7.7 km, gentle corners, tall stone viaduct, bigger village, farms, taller crater walls). Layouts, brand list and widths are Proposals. Alpine Pass and Ardennes approved (D-038).
+- **Night car lighting D-038 (Implemented):** on night tracks cars reflect nearby signs and lamps, and brake lights light up when braking. Castello Borgo gets grey flagstones and aqueducts; Azores gets the v3 route (start before a long curved bridge, climb, top, descent round the lake, through the town).
 
 ## 7. Menus and user experience
 

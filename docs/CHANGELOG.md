@@ -4,6 +4,19 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Night car lights, Castello aqueducts, Azores v3 (D-038)
+
+### Added
+- Cars on tracks with street lights reflect the nearby neon signs and lamps: moving glints and a soft coloured glow on paint, glass and chrome.
+- Brake lights on night tracks: the rear lamps brighten, flare and cast a red glow when a car brakes (player and AI).
+
+### Changed
+- Castello Borgo: grey flagstone road; the street arches are replaced by two tall two-tier stone aqueducts that cross the street and run on over the rooftops.
+- Azores: new 7.6 km route: start beside the village, a long curved stone bridge between the blue and green lakes, the town's edge, the climb up the crater wall, a short top run, a long descent round the blue lake, the west-shore pastures and the middle of the village.
+
+### Requirements
+- Alpine Pass and Ardennes approved (FB-19, FB-24, FB-27, FB-29 Completed). Feedback recorded as D-038.
+
 ## 2026-12-27 — Second track feedback round (D-037)
 
 ### Changed

@@ -23,6 +23,12 @@ uniform float paint_blur : hint_range(0.0, 8.0) = 3.0;
 uniform float glass_blur : hint_range(0.0, 8.0) = 1.0;
 // The road and grass below the car: reflections facing down see this instead of the panorama ground.
 uniform vec3 road_reflection : source_color = vec3(0.16, 0.16, 0.17);
+// Night tracks: the nearest neon signs and lamps (world position, w = brightness) and their colours,
+// reflected as moving glints on paint, glass and chrome and as a soft coloured spill on the body.
+const int MAX_GLINTS = 12;
+uniform int glint_count = 0;
+uniform vec4 glint_pos[MAX_GLINTS];
+uniform vec4 glint_col[MAX_GLINTS];
 
 // Linear value of the nominal body grey (sRGB 200) so nominal shading shows the exact paint colour.
 const float NOMINAL = 0.578;
@@ -54,6 +60,23 @@ void fragment() {
 	float k = (k_paint + k_glass + k_trim) * reflection;
 	vec3 env = environment(r, paint_blur) * (k_paint * reflection)
 		+ environment(r, glass_blur) * ((k_glass + k_trim) * reflection);
+	if (glint_count > 0) {
+		vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		float sharp = mix(mix(30.0, 90.0, gloss), 300.0, clamp(glass + trim, 0.0, 1.0));
+		float spec_k = paint * (0.35 + fres * 1.2) * gloss + glass * 1.4 + trim * 1.1;
+		for (int i = 0; i < MAX_GLINTS; i++) {
+			if (i >= glint_count) {
+				break;
+			}
+			vec3 l = glint_pos[i].xyz - wp;
+			float d = length(l);
+			vec3 dir = l / max(d, 0.001);
+			float fall = glint_pos[i].w / (1.0 + d * d * 0.002);
+			float s = pow(max(dot(r, dir), 0.0), sharp) * (0.4 + sharp * 0.03);
+			float spill = max(dot(n_w, dir), 0.0) * 0.07 * (1.0 - glass);
+			env += glint_col[i].rgb * fall * (s * spec_k + spill);
+		}
+	}
 
 	// What is reflected is not also diffusely lit (keeps bright sky reflections from washing out).
 	ALBEDO = col * (1.0 - clamp(k, 0.0, 0.85)) * shade;

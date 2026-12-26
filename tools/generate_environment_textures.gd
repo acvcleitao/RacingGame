@@ -1040,44 +1040,56 @@ func _town_facade() -> Image:
 ## Old stone street: big worn paving slabs of uneven size (wrapping Voronoi cells), smooth from
 ## centuries of wheels, faint joints and mottled grey-ochre weathering. One tile = a few metres.
 func _stone_paving() -> Image:
-	var w := 64
-	var h := 64
+	var w := 128
+	var h := 128
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4242
-	var cells := 5
-	var seeds: Array[Vector2] = []
-	var tones: Array[float] = []
-	for cy in cells:
-		for cx in cells:
-			seeds.append(Vector2((cx + rng.randf_range(0.15, 0.85)) * w / cells, (cy + rng.randf_range(0.15, 0.85)) * h / cells))
-			tones.append(rng.randf_range(0.95, 1.03))
-	var mottle := _noise(4243, 0.06, 3)
+	var mottle := _noise(4243, 0.04, 3)
 	var grain := _noise(4244, 0.5, 2)
+	var row_h := 8
+	var rows := h / row_h
+	# Each row of slabs: cut points along x (wrapping), a random tone per slab.
+	var cuts: Array = []
+	var tones: Array = []
+	for r in rows:
+		var xs: Array[int] = []
+		var x0 := rng.randi_range(0, 11)
+		var x := x0
+		while x < x0 + w - 10:
+			xs.append(x % w)
+			x += rng.randi_range(11, 18)
+		cuts.append(xs)
+		var t: Array[float] = []
+		for k in xs.size():
+			t.append(rng.randf_range(0.88, 1.1))
+		tones.append(t)
 	for y in h:
+		var r := y / row_h
+		var yin := y % row_h
+		var xs: Array[int] = cuts[r]
 		for x in w:
-			var d1 := INF
-			var d2 := INF
-			var k1 := 0
-			for k in seeds.size():
-				for oy in [-h, 0, h]:
-					for ox in [-w, 0, w]:
-						var d := Vector2(x, y).distance_to(seeds[k] + Vector2(ox, oy))
-						if d < d1:
-							d2 = d1
-							d1 = d
-							k1 = k
-						elif d < d2:
-							d2 = d
+			var slab := xs.size() - 1
+			var joint := yin == 0
+			var near_edge := yin == 1 or yin == row_h - 1
+			for k in xs.size():
+				if x >= xs[k]:
+					slab = k
+				if x == xs[k]:
+					joint = true
+				elif x == (xs[k] + 1) % w or x == (xs[k] - 1 + w) % w:
+					near_edge = true
 			var m := mottle.get_noise_2d(x, y)
-			var base := Color(0.56, 0.54, 0.5).lerp(Color(0.6, 0.53, 0.42), 0.5 + m * 0.5)
-			var c := base * tones[k1] * (0.95 + grain.get_noise_2d(x, y) * 0.05)
-			var edge := d2 - d1
-			if edge < 0.8:
-				c = c.darkened(0.07)
-			var crack := absf(grain.get_noise_2d(x * 0.3 + 40.0, y * 0.3))
-			if crack < 0.015:
-				c = c.darkened(0.12)
+			var base := Color(0.5, 0.5, 0.51).lerp(Color(0.58, 0.57, 0.55), 0.5 + m * 0.5)
+			var c: Color = base * tones[r][slab] * (0.96 + grain.get_noise_2d(x, y) * 0.06)
+			if joint:
+				c = c.darkened(0.28)
+			elif near_edge:
+				c = c.darkened(0.08)
+			else:
+				var crack := absf(grain.get_noise_2d(x * 0.35 + 40.0, y * 0.35))
+				if crack < 0.012:
+					c = c.darkened(0.18)
 			c.a = 1.0
 			img.set_pixel(x, y, c)
 	return img

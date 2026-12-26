@@ -63,6 +63,9 @@ var _centred_time: float = 0.0
 var _since_shift: float = 0.0
 var _body_visual: Node3D
 var _visual_meshes: Array[MeshInstance3D] = []
+var _paint_mat: ShaderMaterial
+var _brake_lamps: Array[Node3D] = []
+var _brake_on := false
 var _vel_history: Array[Vector3] = []
 var _shadow: MeshInstance3D
 var _shadow_size: Vector2 = Vector2(2.2, 4.8)
@@ -193,6 +196,12 @@ func _physics_process(delta: float) -> void:
 		brake_input = 1.0
 		handbrake_input = 0.0
 	_detect_crash(delta)
+	if not _brake_lamps.is_empty():
+		var on := brake_input > 0.1 and speed_forward > 0.5
+		if on != _brake_on:
+			_brake_on = on
+			for n in _brake_lamps:
+				n.visible = on
 	var b := global_transform.basis
 	var up := b.y
 	speed_forward = linear_velocity.dot(-b.z)
@@ -519,6 +528,9 @@ func _build_wheels() -> void:
 
 func _build_visuals() -> void:
 	var mat := CarModel.material(spec.texture_path)
+	if headlights_on:
+		mat = mat.duplicate()
+	_paint_mat = mat
 	_visual_meshes.clear()
 	_body_visual = Node3D.new()
 	add_child(_body_visual)
@@ -554,13 +566,23 @@ func _build_lamps() -> void:
 	head.albedo_color = Color(1.0, 0.97, 0.85)
 	var tail := StandardMaterial3D.new()
 	tail.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	tail.albedo_color = Color(1.0, 0.12, 0.08)
+	tail.albedo_color = Color(0.55, 0.05, 0.04)
+	var stop := StandardMaterial3D.new()
+	stop.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	stop.albedo_color = Color(1.0, 0.16, 0.1)
 	var lamps := Node3D.new()
 	lamps.name = "Lamps"
 	_body_visual.add_child(lamps)
 	for side in [-1.0, 1.0]:
 		LowPoly.box(lamps, Vector3(0.32, 0.1, 0.04), Vector3(side * hw, y, front.x - 0.01), head)
 		LowPoly.box(lamps, Vector3(0.3, 0.08, 0.04), Vector3(side * hw, rear.y - 0.12, rear.x + 0.01), tail)
+	var brake_group := Node3D.new()
+	brake_group.name = "BrakeLamps"
+	brake_group.visible = false
+	lamps.add_child(brake_group)
+	for side in [-1.0, 1.0]:
+		LowPoly.box(brake_group, Vector3(0.34, 0.11, 0.04), Vector3(side * hw, rear.y - 0.12, rear.x + 0.025), stop)
+	_brake_lamps.append(brake_group)
 	var beam := SpotLight3D.new()
 	beam.name = "Headlights"
 	beam.position = Vector3(0, y + 0.1, front.x - 0.2)
@@ -580,9 +602,33 @@ func _build_lamps() -> void:
 		cols.append(Color(1.0, 0.95, 0.82))
 		sizes.append(1.1)
 		pts.append(Vector3(side * hw, rear.y - 0.12, rear.x + 0.1))
-		cols.append(Color(1.0, 0.12, 0.08))
-		sizes.append(0.7)
+		cols.append(Color(0.7, 0.08, 0.05))
+		sizes.append(0.5)
 	Flares.build(lamps, "LampFlares", pts, cols, 1.0, sizes)
+	var stop_pts := PackedVector3Array()
+	var stop_cols := PackedColorArray()
+	for side in [-1.0, 1.0]:
+		stop_pts.append(Vector3(side * hw, rear.y - 0.12, rear.x + 0.12))
+		stop_cols.append(Color(1.0, 0.15, 0.08))
+	Flares.build(brake_group, "BrakeFlares", stop_pts, stop_cols, 1.6)
+	var stop_light := OmniLight3D.new()
+	stop_light.name = "BrakeGlow"
+	stop_light.position = Vector3(0, rear.y - 0.1, rear.x + 0.6)
+	stop_light.light_color = Color(1.0, 0.12, 0.06)
+	stop_light.light_energy = 1.2
+	stop_light.omni_range = 4.0
+	stop_light.shadow_enabled = false
+	brake_group.add_child(stop_light)
+
+
+## Night tracks: the nearest lights (world xyz + brightness, and colour) for the paint to reflect.
+func set_glints(pos: PackedVector4Array, col: PackedVector4Array) -> void:
+	if _paint_mat == null:
+		return
+	_paint_mat.set_shader_parameter("glint_count", pos.size())
+	if pos.size() > 0:
+		_paint_mat.set_shader_parameter("glint_pos", pos)
+		_paint_mat.set_shader_parameter("glint_col", col)
 
 
 ## Repaints the car (body paint and wheel rims/trim).
