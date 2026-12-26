@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-25_
+_Last updated: 2026-12-26_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -119,6 +119,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-20 | Pause menu: resume, restart, driving line and CRT options, quit to menu | In Progress | — | Implemented 2026-12-25 (Esc); tested; awaiting director approval |
 | M6-21 | Circuit landmarks: pit building (painted garage front), sponsor bridge | In Progress | M6-19 | Implemented 2026-12-25 on both tracks; awaiting director approval |
 | M6-22 | Settings: master/effects/music volume, driving line, CRT; shared by main and pause menus; gamepad Start pauses | In Progress | M6-20 | D-027; tested; awaiting director approval |
+| M6-23 | Corner furniture: 150/100/50 m braking boards and tyre stacks at the big corners | In Progress | M6-17 | Tested (boards stand off the road, stacks present on both tracks); awaiting director approval |
 
 ## M7–M15
 

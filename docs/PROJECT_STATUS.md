@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-25_
+_Last updated: 2026-12-26_
 
 ## Current development phase
 
@@ -12,7 +12,7 @@ None fully completed. M0 is Awaiting Validation. M1–M5 need the director's pla
 
 ## Current active task
 
-The director play-tests the glowing driving-line red, settings and volume (M6-22), the smooth sky, pause menu, pit building and sponsor bridge (M6-15, M6-20, M6-21), the Realistic driving line, tyre marks, relief, grandstands and forest walls (D-026), plus the darker palette, blob shadows and looped car sound (D-025).
+The director play-tests the new braking boards and tyre stacks (M6-23), the glowing driving-line red, settings and volume (M6-22), the smooth sky, pause menu, pit building and sponsor bridge (M6-15, M6-20, M6-21), the Realistic driving line, tyre marks, relief, grandstands and forest walls (D-026), plus the darker palette, blob shadows and looped car sound (D-025).
 
 ## Features already implemented
 
@@ -69,7 +69,7 @@ These are built and covered by automated tests, but **not yet verified by play-t
 - New handling: Realistic turning, hold-to-drift (calmer turn rate, D-024), gearbox, crash launch: director play-test.
 - Wrong-way warning (M6-07), new HUD (M6-08), four cars and car select (M6-09, M6-10), mixed-car AI fields (M6-11): director play-test and approval.
 - Darker palette (M6-12), blob shadows and looped car sound (M6-13): director approval.
-- Sky, scan lines, driving line, tyre marks, relief, grandstands and forest walls (M6-15 – M6-19), pause menu (M6-20), pit building and sponsor bridge (M6-21), settings and volume (M6-22): director play-test and approval.
+- Sky, scan lines, driving line, tyre marks, relief, grandstands and forest walls (M6-15 – M6-19), pause menu (M6-20), pit building and sponsor bridge (M6-21), settings and volume (M6-22), braking boards and tyre stacks (M6-23): director play-test and approval.
 - Gamepad controls: not tested, because there is no controller in the dev environment.
 
 ## Known issues
@@ -107,4 +107,4 @@ See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 ## Last documentation update
 
-2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-26: braking boards and tyre stacks (M6-23). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

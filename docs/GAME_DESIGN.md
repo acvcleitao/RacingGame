@@ -1,7 +1,7 @@
 # Game Design Document
 
 _Last updated: 2026-12-25 (wrong-way warning, new HUD, car roster and car select)_
-_Last updated: 2026-12-25 (D-026: sky, driving line, tyre marks, relief, grandstands, forest walls; track variety)_
+_Last updated: 2026-12-26 (corner furniture: braking boards and tyre stacks)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -145,6 +145,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 
 **Implemented (2026-12-25, D-026, awaiting director approval)**
 - Circuit landmarks: a pit building with a painted garage front along the main straight and a sponsor bridge across the track (both tracks).
+- Corner furniture: 150 / 100 / 50 m braking boards on the outside before each big braking zone, and black-and-white tyre stacks against the barrier on the corner outside (both tracks; **Implemented**, awaiting play-test).
 - Track detail in the spirit of the director's GT track-viewer reference: rubber marks painted on the asphalt (racing groove, braking streaks, sliding arcs); lasting tyre marks laid by every car when braking hard, sliding or drifting; kerbs that rise to the outside; gently bumpy grass beside the track and low-poly hills beyond; grandstands full of spectators on steel lattice; layered painted forest walls.
 
 **Implemented (prototype, awaiting play-test)**

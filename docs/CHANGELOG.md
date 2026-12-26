@@ -1,8 +1,17 @@
 # Changelog
 
-_Last updated: 2026-12-25_
+_Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-26 — Corner furniture
+
+### Added
+- **Braking boards:** 150, 100 and 50 m countdown signs on the outside of the track before every big braking zone, so you can pick your braking point like in the period racers.
+- **Tyre stacks:** black and white-painted tyre walls against the barrier on the outside of those corners.
+
+### Technical
+- The track checks now confirm every board stands clear of the road and that tyre stacks are present on both circuits.
 
 ## 2026-12-25 — Brighter driving-line warning, settings and volume
 

@@ -7,7 +7,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-25 (D-026: driving line, tyre marks, sky, relief, painted-image scenery)_
+_Last updated: 2026-12-26 (corner furniture)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -62,7 +62,7 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Environment look | `EnvironmentBuilder`: per-track panorama sky, sun (no shadow maps), fog, ambient and colour grade (saturation/brightness/contrast) from track data; hands the panorama to the car shader as its reflection map (D-020, D-025). Cars draw a blob shadow quad laid on the plane under their wheels (D-025) | Implemented |
 | Driving line | `DrivingLine` (src/race): one MultiMesh of dash quads on the racing line; per-dash allowed speed = corner limit + braking pass (pace 0.92, 6.5 m/s²); colour = blue→red by current speed / allowed speed (0.97–1.15), red glow via instance custom data up to 1.6 (own unshaded, fog-free shader that offsets the colour grade); Realistic only, `GameSettings.driving_line` (saved) (D-026) | Implemented |
 | Tyre marks | `SkidMarks` (src/race): one MultiMesh ring buffer of 20 000 dark quads; vehicles report each wheel's marking intensity (slide, hard braking, wheelspin, drift) every physics step. Track paints static rubber (`Track._build_rubber`) once from the racing line and a speed plan (D-026) | Implemented |
-| Scenery images | `Track`: pit building (facade texture + concrete shell) and sponsor bridge, grandstands (crowd texture on a sloping strip, truss texture on lattice faces), two layers of forest-wall strips, low-poly terrain grid (24 m cells, `ground_height()` for prop placement), bumpy shoulders, rising kerbs; sky = smooth gradient panorama + low-poly cloud MultiMesh (`EnvironmentBuilder`) (D-026) | Implemented |
+| Scenery images | `Track`: pit building (facade texture + concrete shell) and sponsor bridge, corner furniture (`_build_corner_furniture`: braking zones found from the same speed plan as the rubber marks; distance boards with Label3D, tyre stacks in one MultiMesh), grandstands (crowd texture on a sloping strip, truss texture on lattice faces), two layers of forest-wall strips, low-poly terrain grid (24 m cells, `ground_height()` for prop placement), bumpy shoulders, rising kerbs; sky = smooth gradient panorama + low-poly cloud MultiMesh (`EnvironmentBuilder`) (D-026) | Implemented |
 | Lap timer | Time trial with checkpoints and track limits; wrong-way detection (moving and facing against the track tangent for 2 s) | Implemented |
 | Menu | Two columns: track, mode, event and race options; car select (`GameSettings.CARS`) with `CarPreview` showroom (SubViewport with its own world, the real Vehicle on a turntable) | Implemented (prototype) |
 | Pause menu / settings | `PauseMenu` (CanvasLayer, process always): Esc or Start toggles `get_tree().paused`; Resume, Restart (reload scene), `SettingsPanel`, Quit to menu. `SettingsPanel` (shared with the main menu overlay): volume sliders → `GameSettings.apply_audio()` (buses Master → SFX, Music; created at runtime), driving line and CRT toggles; all saved in user://settings.cfg (D-027) | Implemented |
