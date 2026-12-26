@@ -80,6 +80,7 @@ rear_wing = false
 script = ExtResource("1_spec")
 display_name = "Hondo Civvy SR"
 maker = "Hondo"
+price = 9500
 description = "Light front-drive hatchback with a high-revving engine. Nimble and forgiving."
 mass = 980.0
 wheelbase = 2.4

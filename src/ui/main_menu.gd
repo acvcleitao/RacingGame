@@ -1,6 +1,7 @@
 extends Control
 ## Front-end: a title screen (Quick Race, Realistic Career, Arcade Career, Settings, Quit), the new
-## career starter-car choice, and the event setup screen (track, mode, event, car or garage).
+## career starter-car choice, the event setup screen (track, mode, event, car or garage) and the
+## career car shop (browse by maker, buy, free test drive).
 
 var _track_buttons: Dictionary = {}
 var _mode_buttons: Dictionary = {}
@@ -13,6 +14,14 @@ var _car_info: Label
 var _preview: CarPreview
 var _center: CenterContainer
 var _starter := ""
+var _shop_maker := ""
+var _shop_car := ""
+var _shop_list: VBoxContainer
+var _shop_status: Label
+var _shop_money: Label
+var _buy_button: Button
+var _maker_buttons: Dictionary = {}
+var _confirming := false
 
 
 func _ready() -> void:
@@ -25,7 +34,14 @@ func _ready() -> void:
 	_center = CenterContainer.new()
 	_center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_center)
-	if GameSettings.menu_screen == "setup" and (GameSettings.career_mode < 0 or _career() and _career().started):
+	if GameSettings.test_drive:
+		GameSettings.test_drive = false
+		GameSettings.race_type = GameSettings._race_type_before_test as GameSettings.RaceType
+		if _career():
+			GameSettings.car_path = _career().active_car
+	if GameSettings.menu_screen == "shop" and _career() and _career().started:
+		show_shop()
+	elif GameSettings.menu_screen == "setup" and (GameSettings.career_mode < 0 or _career() and _career().started):
 		_show_setup()
 	else:
 		_show_title()
@@ -296,6 +312,12 @@ func _show_setup() -> void:
 	back.custom_minimum_size = Vector2(100, 0)
 	back.pressed.connect(_show_title)
 	bottom.add_child(back)
+	if career:
+		var shop := Button.new()
+		shop.text = "Car Shop"
+		shop.custom_minimum_size = Vector2(160, 0)
+		shop.pressed.connect(show_shop)
+		bottom.add_child(shop)
 	var settings := Button.new()
 	settings.text = "Settings"
 	settings.custom_minimum_size = Vector2(160, 0)
@@ -404,6 +426,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("quit"):
 		if GameSettings.menu_screen == "title":
 			get_tree().quit()
+		elif GameSettings.menu_screen == "shop":
+			_show_setup()
 		else:
 			_show_title()
 		get_viewport().set_input_as_handled()
@@ -420,6 +444,175 @@ func _select_car(path: String) -> void:
 	var spec: CarSpec = load(path)
 	_car_info.text = "%s\n%s" % [spec.summary(), spec.description]
 	_preview.show_car(path)
+
+
+## Career car shop (M8): makers along the top, their cars on the left, the showroom on the right.
+## Any car can be test driven for free; buying needs a second press to confirm.
+func show_shop() -> void:
+	_clear()
+	GameSettings.menu_screen = "shop"
+	_maker_buttons = {}
+	var career := _career()
+	var box := _page()
+	var title := Label.new()
+	title.text = "CAR SHOP"
+	title.add_theme_font_size_override("font_size", 44)
+	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.15))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	_shop_money = Label.new()
+	_shop_money.add_theme_font_size_override("font_size", 20)
+	_shop_money.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
+	_shop_money.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_shop_money)
+	var makers := HBoxContainer.new()
+	makers.alignment = BoxContainer.ALIGNMENT_CENTER
+	makers.add_theme_constant_override("separation", 6)
+	box.add_child(makers)
+	for m in Economy.makers():
+		var b := _toggle(m)
+		b.custom_minimum_size = Vector2(170, 40)
+		b.pressed.connect(_pick_maker.bind(m))
+		makers.add_child(b)
+		_maker_buttons[m] = b
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 40)
+	cols.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(cols)
+	_shop_list = VBoxContainer.new()
+	_shop_list.add_theme_constant_override("separation", 8)
+	_shop_list.custom_minimum_size = Vector2(420, 0)
+	cols.add_child(_shop_list)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 8)
+	right.custom_minimum_size = Vector2(420, 0)
+	cols.add_child(right)
+	_preview = CarPreview.new()
+	_preview.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	right.add_child(_preview)
+	_car_info = Label.new()
+	_car_info.custom_minimum_size = Vector2(420, 70)
+	_car_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_car_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_car_info.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
+	right.add_child(_car_info)
+	_shop_status = Label.new()
+	_shop_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_shop_status.add_theme_color_override("font_color", Color(1.0, 0.85, 0.15))
+	box.add_child(_shop_status)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 16)
+	box.add_child(buttons)
+	_buy_button = Button.new()
+	_buy_button.custom_minimum_size = Vector2(300, 52)
+	_buy_button.add_theme_font_size_override("font_size", 22)
+	_buy_button.pressed.connect(_press_buy)
+	buttons.add_child(_buy_button)
+	var test := Button.new()
+	test.text = "Test drive (free)"
+	test.custom_minimum_size = Vector2(220, 52)
+	test.add_theme_font_size_override("font_size", 20)
+	test.pressed.connect(func() -> void: test_drive(_shop_car))
+	buttons.add_child(test)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(120, 52)
+	back.pressed.connect(_show_setup)
+	buttons.add_child(back)
+	var start_car := _shop_car if _shop_car in Economy.catalogue() else career.active_car
+	_pick_maker((load(start_car) as CarSpec).maker, start_car)
+	test.grab_focus()
+
+
+func _pick_maker(maker: String, car := "") -> void:
+	_shop_maker = maker
+	for k in _maker_buttons:
+		_maker_buttons[k].button_pressed = k == maker
+	for c in _shop_list.get_children():
+		c.queue_free()
+		_shop_list.remove_child(c)
+	_car_buttons = []
+	_car_paths = []
+	var career := _career()
+	for path in Economy.catalogue():
+		var spec: CarSpec = load(path)
+		if spec.maker != maker:
+			continue
+		var b := _toggle("%s      %s" % [spec.display_name, "Owned" if career.owns(path) else Economy.format_money(spec.price)])
+		b.custom_minimum_size = Vector2(420, 44)
+		b.pressed.connect(_pick_shop_car.bind(path))
+		_shop_list.add_child(b)
+		_car_buttons.append(b)
+		_car_paths.append(path)
+	_pick_shop_car(car if car in _car_paths else _car_paths[0])
+
+
+func _pick_shop_car(path: String) -> void:
+	_shop_car = path
+	_confirming = false
+	_shop_status.text = ""
+	for i in _car_buttons.size():
+		_car_buttons[i].button_pressed = _car_paths[i] == path
+	var spec: CarSpec = load(path)
+	_car_info.text = "%s\n%s" % [spec.summary(), spec.description]
+	_preview.show_car(path)
+	_refresh_shop()
+
+
+func _refresh_shop() -> void:
+	var career := _career()
+	var spec: CarSpec = load(_shop_car)
+	_shop_money.text = "Balance %s   ·   %s in garage" % [Economy.format_money(career.money), Economy.count(career.cars.size(), "car")]
+	if career.owns(_shop_car):
+		_buy_button.text = "Owned"
+		_buy_button.disabled = true
+	elif _confirming:
+		_buy_button.text = "Confirm: pay %s" % Economy.format_money(spec.price)
+		_buy_button.disabled = false
+	else:
+		_buy_button.text = "Buy for %s" % Economy.format_money(spec.price)
+		_buy_button.disabled = spec.price > career.money
+		if _buy_button.disabled:
+			_shop_status.text = "You need %s more for this car." % Economy.format_money(spec.price - career.money)
+
+
+func _press_buy() -> void:
+	if _buy_button.disabled:
+		return
+	if not _confirming:
+		_confirming = true
+		_shop_status.text = "Press again to confirm the purchase."
+		_refresh_shop()
+		return
+	buy_car(_shop_car)
+
+
+## Buys a car for the current career, makes it the active car and saves. Returns true on success.
+func buy_car(path: String) -> bool:
+	var career := _career()
+	var spec: CarSpec = load(path)
+	_confirming = false
+	if not career.buy(path, spec.price):
+		return false
+	career.active_car = path
+	GameSettings.car_path = path
+	SaveGame.save_game()
+	if _shop_list:
+		_pick_maker(_shop_maker, path)
+		_shop_status.text = "%s is now in your garage." % spec.display_name
+	return true
+
+
+## Free test drive of any shop car: a time trial on the selected track, nothing paid or recorded.
+## Leaving the drive comes back to the shop.
+func test_drive(path: String) -> void:
+	GameSettings._race_type_before_test = GameSettings.race_type
+	GameSettings.test_drive = true
+	GameSettings.car_path = path
+	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+	GameSettings.menu_screen = "shop"
+	_drive()
 
 
 ## Settings overlay: volumes, driving line and CRT filter (the same panel as in the pause menu).

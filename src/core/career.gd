@@ -33,6 +33,15 @@ func owns(car_path: String) -> bool:
 	return car_path in cars
 
 
+## Buys a car if it is not owned and there is enough money. Returns true on success.
+func buy(car_path: String, price: int) -> bool:
+	if owns(car_path) or price > money:
+		return false
+	money -= price
+	cars.append(car_path)
+	return true
+
+
 func earn(amount: int) -> void:
 	money += amount
 	earnings += amount

@@ -73,6 +73,7 @@ landing_assist = 3.0
 script = ExtResource("1_spec")
 display_name = "Toyoda Celibra GT"
 maker = "Toyoda"
+price = 11500
 description = "Balanced rear-drive sports coupe. The all-rounder: predictable, quick and easy to slide."
 mass = 1200.0
 wheelbase = 2.5

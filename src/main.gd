@@ -168,6 +168,10 @@ func _add_audio(v: Vehicle, player: bool) -> void:
 ## Career payouts (D-030): a race pays prize money when the player finishes; a time trial pays a
 ## bonus for a new best lap. Everything is saved at once. Quick Race pays nothing.
 func _setup_career(hud: Hud) -> void:
+	if GameSettings.test_drive:
+		if lap_timer:
+			lap_timer.announce("TEST DRIVE  ·  Esc to return to the shop", 8.0)
+		return
 	if GameSettings.career_mode < 0 or not track_node is Track:
 		return
 	var career := SaveGame.career(GameSettings.career_mode)

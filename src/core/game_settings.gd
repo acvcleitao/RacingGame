@@ -36,6 +36,9 @@ const AI_DRIVERS := [
 static var career_mode: int = -1
 ## Menu page to show when the menu scene opens: "title" or "setup" (back from a race).
 static var menu_screen: String = "title"
+## True while test driving a shop car: nothing is paid or recorded (M8).
+static var test_drive: bool = false
+static var _race_type_before_test := 0
 static var track_id: String = TEST_AREA
 static var mode: Vehicle.Mode = Vehicle.Mode.REALISTIC
 static var car_path: String = "res://data/cars/placeholder_coupe.tres"

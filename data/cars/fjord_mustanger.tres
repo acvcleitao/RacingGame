@@ -80,6 +80,7 @@ rear_wing = false
 script = ExtResource("1_spec")
 display_name = "Fjord Mustanger GT"
 maker = "Fjord"
+price = 17500
 description = "Big V8 muscle car. Brutal straight-line pace, heavy in the corners, loves to slide."
 mass = 1450.0
 wheelbase = 2.7

@@ -80,6 +80,7 @@ rear_wing = true
 script = ExtResource("1_spec")
 display_name = "Mitsubashi Lancet GSX"
 maker = "Mitsubashi"
+price = 21000
 description = "Turbocharged four-wheel-drive rally saloon. Huge traction out of slow corners."
 mass = 1260.0
 wheelbase = 2.6

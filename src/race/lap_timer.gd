@@ -140,9 +140,9 @@ func _start_lap() -> void:
 
 
 ## Shows a message on the HUD for a few seconds (after the lap message of the same frame).
-func announce(text: String) -> void:
+func announce(text: String, seconds := 4.0) -> void:
 	message = text
-	message_time = 4.0
+	message_time = seconds
 
 
 func _say(text: String) -> void:

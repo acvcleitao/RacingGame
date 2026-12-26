@@ -45,6 +45,7 @@ func _run() -> void:
 	_begin("pause menu freezes the car and resumes; volume settings apply"); await _test_pause(); _end()
 	_begin("controls can be remapped in Settings; swaps, refusals and reset"); await _test_rebinding(); _end()
 	_begin("careers: starter car, prizes and bonuses, saving, damaged-file recovery, separate modes"); await _test_career(); _end()
+	_begin("car shop: prices, makers, buying, test drive"); await _test_shop(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
@@ -776,6 +777,63 @@ func _test_career() -> void:
 	_check(ac.started and ac.active_car == Economy.STARTER_CARS[1] and GameSettings.menu_screen == "setup", "menu starts an Arcade career with the chosen starter car")
 	menu.queue_free()
 	await process_frame
+	GameSettings.career_mode = -1
+	GameSettings.menu_screen = "title"
+	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(g):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
+	SaveGame.path = real_path
+	SaveGame.reset_cache()
+
+
+func _test_shop() -> void:
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_shop.json"
+	for f in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	SaveGame.reset_cache()
+	var all_priced := true
+	for path in Economy.catalogue():
+		all_priced = all_priced and (load(path) as CarSpec).price > 0
+	_check(all_priced and Economy.catalogue().size() == GameSettings.CARS.size(), "every roster car is on sale with a price")
+	_check(Economy.makers() == ["Fjord", "Hondo", "Mitsubashi", "Toyoda"], "shop lists makers alphabetically %s" % str(Economy.makers()))
+	var starter: String = Economy.STARTER_CARS[0]
+	var lancet := "res://data/cars/mitsubashi_lancet.tres"
+	var price: int = (load(lancet) as CarSpec).price
+	var c := SaveGame.career(Vehicle.Mode.REALISTIC)
+	c.begin(starter)
+	_check(not c.buy(lancet, price) and not c.owns(lancet) and c.money == Economy.STARTING_MONEY, "cannot buy a car without enough money")
+	c.earn(price)
+	_check(not c.buy(starter, 1) and c.money == Economy.STARTING_MONEY + price, "cannot buy a car already owned")
+	GameSettings.career_mode = Vehicle.Mode.REALISTIC
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu.show_shop()
+	await process_frame
+	_check(GameSettings.menu_screen == "shop" and menu._maker_buttons.size() == 4, "shop screen opens with one tab per maker")
+	_check(menu.buy_car(lancet), "menu buys the car")
+	_check(c.owns(lancet) and c.active_car == lancet and c.money == Economy.STARTING_MONEY, "bought car is in the garage, active, and paid for")
+	SaveGame.reset_cache()
+	_check(SaveGame.career(Vehicle.Mode.REALISTIC).owns(lancet), "purchase is saved")
+	var before := GameSettings.race_type
+	GameSettings.race_type = GameSettings.RaceType.RACE
+	GameSettings._race_type_before_test = GameSettings.RaceType.RACE
+	GameSettings.test_drive = true
+	GameSettings.car_path = "res://data/cars/fjord_mustanger.tres"
+	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+	GameSettings.menu_screen = "shop"
+	menu.queue_free()
+	await process_frame
+	var menu2: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu2)
+	await process_frame
+	_check(not GameSettings.test_drive and GameSettings.menu_screen == "shop" and GameSettings.race_type == GameSettings.RaceType.RACE, "leaving a test drive returns to the shop and restores the event")
+	_check(GameSettings.car_path == lancet and not SaveGame.career(Vehicle.Mode.REALISTIC).owns("res://data/cars/fjord_mustanger.tres"), "test drive does not give the car away")
+	menu2.queue_free()
+	await process_frame
+	GameSettings.race_type = before
 	GameSettings.career_mode = -1
 	GameSettings.menu_screen = "title"
 	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:

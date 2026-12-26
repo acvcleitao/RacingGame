@@ -43,7 +43,7 @@ func _ready() -> void:
 	_settings = opts
 	opts.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(opts)
-	var quit := _button(box, "Quit to menu", func() -> void:
+	var quit := _button(box, "Back to shop" if GameSettings.test_drive else "Quit to menu", func() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://scenes/menu.tscn"))
 	opts.controls_toggled.connect(func(controls_open: bool) -> void:

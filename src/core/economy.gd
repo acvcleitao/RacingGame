@@ -13,6 +13,22 @@ const FIRST_LAP_BONUS := 100
 const BEST_LAP_BONUS := 150
 
 
+## Every car on sale in the shop, in roster order.
+static func catalogue() -> Array:
+	return GameSettings.CARS.duplicate()
+
+
+## Makers that have cars in the shop, alphabetical.
+static func makers() -> Array:
+	var out: Array = []
+	for path in catalogue():
+		var m: String = (load(path) as CarSpec).maker
+		if not m in out:
+			out.append(m)
+	out.sort()
+	return out
+
+
 static func race_prize(position: int, field: int, laps: int, difficulty: int) -> int:
 	if position < 1:
 		return 0

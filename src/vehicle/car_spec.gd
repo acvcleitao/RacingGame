@@ -23,6 +23,8 @@ enum Drivetrain { FF, FR, MR, AWD }
 @export var body_shape: BodyShape
 @export var maker: String = ""
 @export_multiline var description: String = ""
+## Shop price in career money (M8).
+@export var price: int = 10000
 
 @export_group("Suspension")
 @export var mount_height: float = 0.35
