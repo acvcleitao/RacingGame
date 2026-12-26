@@ -44,6 +44,7 @@ func _run() -> void:
 	_begin("realistic driving line: blue when slow, red where the car is too fast"); await _test_driving_line(); _end()
 	_begin("pause menu freezes the car and resumes; volume settings apply"); await _test_pause(); _end()
 	_begin("controls can be remapped in Settings; swaps, refusals and reset"); await _test_rebinding(); _end()
+	_begin("careers: starter car, prizes and bonuses, saving, damaged-file recovery, separate modes"); await _test_career(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
@@ -718,6 +719,70 @@ func _test_pause() -> void:
 	_check(absf(db - linear_to_db(0.5)) < 0.1, "effects volume setting drives the effects bus (%.1f dB)" % db)
 	GameSettings.sfx_volume = old
 	GameSettings.apply_audio()
+
+
+func _test_career() -> void:
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_career.json"
+	for f in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	SaveGame.reset_cache()
+	var starter: String = Economy.STARTER_CARS[0]
+	var rc := SaveGame.career(Vehicle.Mode.REALISTIC)
+	_check(not rc.started and not SaveGame.career(Vehicle.Mode.ARCADE).started, "no careers before starting one")
+	rc.begin(starter)
+	_check(rc.money == Economy.STARTING_MONEY and rc.owns(starter) and rc.active_car == starter, "new career: starter car and starting money")
+	_check(rc.record_lap("hillcrest_circuit", starter, 70.0) == Economy.FIRST_LAP_BONUS, "first lap pays the first-lap bonus")
+	_check(rc.record_lap("hillcrest_circuit", starter, 71.0) == 0, "a slower lap pays nothing")
+	_check(rc.record_lap("hillcrest_circuit", starter, 69.0) == Economy.BEST_LAP_BONUS, "a new best lap pays the best-lap bonus")
+	var prize := rc.record_race(1, 6, 3, 1)
+	_check(prize == 1000 and rc.wins == 1 and rc.podiums == 1 and rc.money == Economy.STARTING_MONEY + 1000, "winning a 6-car, 3-lap Medium race pays 1000")
+	var p := []
+	for pos in range(1, 9):
+		p.append(Economy.race_prize(pos, 8, 3, 1))
+	var falling := true
+	for k in range(1, p.size()):
+		falling = falling and p[k] < p[k - 1]
+	_check(falling and p[7] > 0, "prizes fall with position and every finisher earns something %s" % str(p))
+	_check(Economy.race_prize(1, 6, 3, 2) > Economy.race_prize(1, 6, 3, 1) and Economy.race_prize(1, 6, 3, 1) > Economy.race_prize(1, 6, 3, 0), "harder races pay more")
+	_check(Economy.race_prize(1, 6, 5, 1) > Economy.race_prize(1, 6, 1, 1) and Economy.race_prize(1, 8, 3, 1) > Economy.race_prize(1, 4, 3, 1), "longer races and bigger fields pay more")
+	_check(Economy.format_money(12650) == "$12,650" and Economy.format_money(900) == "$900", "money is shown as $12,650")
+	_check(SaveGame.save_game(), "career saved")
+	SaveGame.reset_cache()
+	var back := SaveGame.career(Vehicle.Mode.REALISTIC)
+	_check(back.started and back.money == rc.money and back.owns(starter) and absf(back.best_lap("hillcrest_circuit", starter) - 69.0) < 0.001, "career survives a reload")
+	_check(not SaveGame.career(Vehicle.Mode.ARCADE).started, "the Arcade career stays separate")
+	back.earn(500)
+	SaveGame.save_game()
+	var f := FileAccess.open(SaveGame.path, FileAccess.WRITE)
+	f.store_string("{ this is not a save")
+	f.close()
+	SaveGame.reset_cache()
+	var restored := SaveGame.career(Vehicle.Mode.REALISTIC)
+	_check(SaveGame.recovered and restored.started and restored.money == rc.money, "a damaged save falls back to the backup (%d)" % restored.money)
+	for g in [SaveGame.path, SaveGame.path + ".bak"]:
+		var h := FileAccess.open(g, FileAccess.WRITE)
+		h.store_string("garbage")
+		h.close()
+	SaveGame.reset_cache()
+	_check(not SaveGame.career(Vehicle.Mode.REALISTIC).started, "with save and backup both damaged the game starts fresh instead of crashing")
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu.start_career(Vehicle.Mode.ARCADE, Economy.STARTER_CARS[1])
+	await process_frame
+	var ac := SaveGame.career(Vehicle.Mode.ARCADE)
+	_check(ac.started and ac.active_car == Economy.STARTER_CARS[1] and GameSettings.menu_screen == "setup", "menu starts an Arcade career with the chosen starter car")
+	menu.queue_free()
+	await process_frame
+	GameSettings.career_mode = -1
+	GameSettings.menu_screen = "title"
+	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(g):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
+	SaveGame.path = real_path
+	SaveGame.reset_cache()
 
 
 func _test_rebinding() -> void:

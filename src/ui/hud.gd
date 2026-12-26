@@ -30,6 +30,9 @@ var vehicle: Vehicle
 var camera: ChaseCamera
 var lap_timer: LapTimer
 var race: RaceManager
+## The career being played (null in Quick Race) and the prize line shown with the results.
+var career: Career
+var reward_text: String = ""
 
 var _gauge: RevGauge
 var _map: TrackMap
@@ -74,8 +77,8 @@ func _ready() -> void:
 	_countdown = _label(110, Vector2(-200, -120), Control.PRESET_CENTER)
 	_countdown.size = Vector2(400, 160)
 	_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_results = _label(22, Vector2(-300, -165), Control.PRESET_CENTER)
-	_results.size = Vector2(600, 330)
+	_results = _label(22, Vector2(-300, -190), Control.PRESET_CENTER)
+	_results.size = Vector2(600, 380)
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0.05, 0.06, 0.12, 0.85)
 	bg.set_content_margin_all(18)
@@ -219,5 +222,7 @@ func _results_text() -> String:
 			time_text = "DNF (%d laps)" % r["laps"]
 		s += "%s%d. %-14s %12s   best %s\n" % ["> " if r["player"] else "  ", r["position"], r["name"], time_text,
 			LapTimer.format_time(r["best"])]
+	if reward_text != "":
+		s += "\n" + reward_text + "\n"
 	s += "\nEnter: race again     Esc: pause menu" if final else "\nEsc: pause menu"
 	return s

@@ -32,6 +32,10 @@ const AI_DRIVERS := [
 	["A. Petrova", Color(0.55, 0.2, 0.7), Color(0.85, 0.85, 0.88)],
 ]
 
+## Career being played (Vehicle.Mode), or -1 for Quick Race (D-030).
+static var career_mode: int = -1
+## Menu page to show when the menu scene opens: "title" or "setup" (back from a race).
+static var menu_screen: String = "title"
 static var track_id: String = TEST_AREA
 static var mode: Vehicle.Mode = Vehicle.Mode.REALISTIC
 static var car_path: String = "res://data/cars/placeholder_coupe.tres"

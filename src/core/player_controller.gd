@@ -37,9 +37,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_transmission"):
 		vehicle.automatic = not vehicle.automatic
 	elif event.is_action_pressed("toggle_mode"):
-		if race:
+		if race or GameSettings.career_mode >= 0:
 			if hud:
-				hud.flash("Mode is fixed during a race")
+				hud.flash("Mode is fixed during a race" if race else "Mode is fixed in a career")
 		else:
 			vehicle.toggle_mode()
 	elif event.is_action_pressed("reset_car"):

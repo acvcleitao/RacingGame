@@ -125,8 +125,8 @@ func _on_cross_line() -> void:
 		last_lap = current_time
 		if lap_valid and (best_lap < 0.0 or current_time < best_lap):
 			best_lap = current_time
-		lap_completed.emit(laps_completed, current_time, lap_valid)
 		_say("Lap %d: %s%s" % [laps_completed, format_time(current_time), "" if lap_valid else " (invalid)"])
+		lap_completed.emit(laps_completed, current_time, lap_valid)
 	else:
 		lap_rejected.emit("missed checkpoint")
 		_say("Lap not counted: missed a checkpoint")
@@ -137,6 +137,12 @@ func _start_lap() -> void:
 	current_time = 0.0
 	lap_valid = true
 	next_checkpoint = 1
+
+
+## Shows a message on the HUD for a few seconds (after the lap message of the same frame).
+func announce(text: String) -> void:
+	message = text
+	message_time = 4.0
 
 
 func _say(text: String) -> void:

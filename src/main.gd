@@ -74,6 +74,7 @@ func _ready() -> void:
 	hud.lap_timer = lap_timer
 	hud.race = race
 	add_child(hud)
+	_setup_career(hud)
 	var pause := PauseMenu.new()
 	pause.name = "PauseMenu"
 	pause.race = race
@@ -162,3 +163,36 @@ func _add_audio(v: Vehicle, player: bool) -> void:
 	audio.vehicle = v
 	audio.is_player = player
 	v.add_child(audio)
+
+
+## Career payouts (D-030): a race pays prize money when the player finishes; a time trial pays a
+## bonus for a new best lap. Everything is saved at once. Quick Race pays nothing.
+func _setup_career(hud: Hud) -> void:
+	if GameSettings.career_mode < 0 or not track_node is Track:
+		return
+	var career := SaveGame.career(GameSettings.career_mode)
+	if not career.started:
+		return
+	hud.career = career
+	var track_id := GameSettings.track_id
+	var car_path := GameSettings.car_path
+	if race:
+		race.player.timer.lap_completed.connect(func(_n: int, time: float, valid: bool) -> void:
+			if valid:
+				career.record_lap(track_id, car_path, time))
+		race.car_finished.connect(func(e: RaceManager.Entry) -> void:
+			if not e.is_player:
+				return
+			var place := race.finish_order.find(e) + 1
+			var prize := career.record_race(place, race.entries.size(), race.laps, GameSettings.difficulty)
+			hud.reward_text = "Prize %s   ·   Balance %s" % [Economy.format_money(prize), Economy.format_money(career.money)]
+			SaveGame.save_game())
+	elif lap_timer:
+		lap_timer.lap_completed.connect(func(_n: int, time: float, valid: bool) -> void:
+			if not valid:
+				return
+			var bonus := career.record_lap(track_id, car_path, time)
+			if bonus > 0:
+				career.earn(bonus)
+				lap_timer.announce("New best lap!  +%s   (balance %s)" % [Economy.format_money(bonus), Economy.format_money(career.money)])
+			SaveGame.save_game())
