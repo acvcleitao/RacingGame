@@ -4,6 +4,29 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Director feedback: sections, rain, track reworks, Azores (D-036)
+
+### Added
+- **Azores (6.0 km, new track):** a volcano road on São Miguel inspired by Sete Cidades: start on the causeway between a blue lake and a green lake, over an old stone bridge, through a white-walled village with a church, up switchbacks on the crater wall past hydrangea hedges and cedars, and along the rim to a viewpoint.
+- **Castello Borgo (1.6 km, new track):** an old-town variant where the house fronts are the track edges and the road is cobbled stone.
+- **Rain:** Corkscrew Hills is now a rain track: falling rain, rain sound, grey sky, wet shiny road, headlights on and about 15% less grip.
+- **Straight-line help:** with the wheel centred the car settles straight on straights instead of wandering (adjustable in the tuning panel).
+- **Neon Boulevard:** parody brand neon everywhere (shops, blades, rooftops, video screens), searchlights sweeping the sky, red tower beacons, star-shaped light flares on lamps and car lights, spotlights on arms lighting the boards, a navy night sky with glow.
+- **Ardennes deep forest:** many more and much taller trees, ferns, mossy rocks, mist and flocks of birds with birdsong.
+
+### Changed
+- **Sections:** a lap now has 2 sections (3 on laps of 2.5 km or more) instead of one per marker.
+- **Sunset Canyon Rush** is at sunset; **Seaside Highway** is a little brighter.
+- **Alpine Pass** rebuilt as a 4.8 km switchback road with stacked hairpins, a balcony and a long stone gallery with a grass roof that blends into the mountain.
+- **Pine Ridge** no longer has the canyon tunnel.
+- **Walls:** the Neon Boulevard walls are higher, and catch fences now stop cars on every track.
+
+### Removed
+- The coloured squares on top of the Neon Boulevard buildings.
+
+### Requirements
+- Director feedback batch recorded as D-036.
+
 ## 2026-12-27 — Five new tracks (D-035)
 
 ### Added

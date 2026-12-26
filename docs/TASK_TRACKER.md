@@ -205,6 +205,16 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 | FB-14 | More tracks: original GT-style settings + real circuits (first batch of 5) | In Progress | D-035 | Velocity Speedway, Pine Ridge, Castello Old Town, Royal Parkland, Ardennes Forest; names/layouts Proposal |
 | FB-15 | Old-town scenery (houses, roofs, bell towers, castle, cypresses) | In Progress | FB-14 | Used by Castello Old Town |
 | FB-16 | Track menu fits 11 tracks (4 columns) | In Progress | FB-14 | |
+| FB-17 | Laps have 2–3 sections | In Progress | D-036 | 3 when the lap is 2.5 km or more (Proposal) |
+| FB-18 | Sunset Canyon Rush at sunset; Seaside brighter | In Progress | D-036 | |
+| FB-19 | Alpine Pass: more interesting shape, much longer blended tunnel | In Progress | D-036 | Layout Proposal |
+| FB-20 | Neon Boulevard exaggerated: parody neon, no roof squares, higher walls with collision, board spotlights, flares, navy mood | In Progress | D-036 | Brand list Proposal |
+| FB-21 | Corkscrew Hills in the rain, a bit slippery | In Progress | D-036 | Grip 85% (Proposal) |
+| FB-22 | Pine Ridge: canyon tunnel removed | In Progress | D-036 | |
+| FB-23 | Old-town variant with buildings as edges and stone road (Castello Borgo) | In Progress | D-036 | Name Proposal |
+| FB-24 | Ardennes: dense tall forest, damp mist, moss, birds | In Progress | D-036 | |
+| FB-25 | New track: Azores (Sete Cidades) | In Progress | D-036 | Original layout in a real place |
+| FB-26 | Cars stay straight more easily on straights | In Progress | D-036 | Assist 4 (Proposal), tuning slider |
 
 ## Menu look (director request 2026-12-26)
 

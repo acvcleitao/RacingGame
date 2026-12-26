@@ -5,7 +5,7 @@ A low-poly 3D racing game with a retro feel and two driving experiences:
 - **Realistic Mode:** grounded handling and traditional circuits, inspired by the early Gran Turismo games.
 - **Arcade Mode:** fast, forgiving, drift-heavy racing on spectacular, unconventional tracks.
 
-**Status:** playable work in progress: 10 cars, 11 tracks, time trials and races against AI, careers, missions and story mode. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
+**Status:** playable work in progress: 10 cars, 13 tracks, time trials and races against AI, careers, missions and story mode. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md).
 
 ## How to run
 

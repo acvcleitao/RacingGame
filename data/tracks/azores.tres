@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Azores"
+description = "Sao Miguel island, inside a volcanic crater: through a village of white houses, across an old stone bridge between a blue and a green crater lake, up the crater wall by hairpins, along the misty rim road past the Vista do Rei viewpoint and down the hydrangea road back to the village."
+intended_mode = 2
+points = PackedVector3Array(-166, 3, 26, -85, 3, 26, 0, 4, 26, 85, 3, 28, 166, 3, 30, 242, 3, 27, 327, 4, 52, 366, 8, 112, 375, 14, 191, 352, 21, 275, 306, 28, 352, 254, 30, 391, 241, 30.75, 409, 245, 31.5, 432, 264, 32.25, 445, 286, 33, 441, 338, 37, 402, 402, 43, 338, 456, 49, 263, 497, 55, 181, 515, 57, 119, 528, 57.75, 100, 551, 58.5, 97, 569, 59.25, 110, 573, 60, 132, 553, 64, 201, 508, 69, 305, 445, 73, 401, 359, 77, 494, 255, 80, 573, 134, 82, 632, 0, 84, 656, -137, 86, 645, -268, 87, 601, -386, 86, 531, -490, 85, 441, -573, 84, 331, -628, 83, 204, -653, 82, 69, -648, 80, -68, -614, 77, -200, -554, 73, -320, -470, 68, -423, -369, 63, -507, -294, 61, -554, -272, 60.25, -556, -254, 59.5, -542, -252, 58.75, -519, -267, 58, -501, -334, 54, -459, -407, 49, -393, -466, 44, -315, -512, 39, -228, -536, 37, -164, -534, 36.25, -141, -517, 35.5, -127, -494, 34.75, -129, -480, 34, -147, -458, 30, -204, -414, 25, -279, -358, 20, -345, -290, 15, -399, -239, 13, -431, -216, 12.25, -434, -199, 11.5, -420, -196, 10.75, -397, -210, 10, -379, -255, 8, -351, -318, 6, -286, -368, 5, -213, -411, 5, -133, -444, 4, -62, -476, 4, 34, -400, 3, 31, -323, 3, 28, -246, 3, 26)
+banking_deg = PackedFloat32Array(0, 0, 0, 0, 1, 4, 8, 5, 4, 3, 4, 3, 9, 9, 9, 5, 2, 2, 2, 2, 4, 9, 9, 9, 5, 1, 2, 2, 2, 2, 3, 3, 3, 2, 2, 2, 3, 3, 3, 2, 2, 3, 2, 2, 5, 9, 9, 9, 4, 2, 2, 2, 1, 5, 9, 9, 9, 3, 2, 2, 2, 1, 5, 9, 9, 9, 4, 3, 2, 1, 1, 1, 9, 0, 0, 0)
+road_width = 10.0
+kerb_width = 0.6
+shoulder_width = 1.5
+shoulder_surface = "grass"
+walls = true
+wall_height = 0.9
+checkpoints = 14
+road_color = Color(0.36, 0.36, 0.38, 1)
+shoulder_color = Color(0.32, 0.52, 0.24, 1)
+wall_color = Color(0.36, 0.35, 0.36, 1)
+ground_color = Color(0.34, 0.56, 0.26, 1)
+scenery = "azores"
+scenery_color = Color(0.35, 0.36, 0.34, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+wall_texture = "res://assets/env/rock.png"
+hoardings = false
+catch_fence = false
+sky_top_color = Color(0.16, 0.38, 0.78, 1)
+sky_horizon_color = Color(0.84, 0.9, 0.94, 1)
+cloud_count = 14
+sun_elevation_deg = 42.0
+sun_azimuth_deg = 30.0
+sun_color = Color(1, 0.97, 0.9, 1)
+sun_energy = 1.2
+ambient_energy = 0.82
+fog_color = Color(0.8, 0.85, 0.86, 1)
+fog_density = 0.0011
+grade_saturation = 1.05
+terrain_height = 85.0
+grandstands = 0
+tree_walls = false
+pit_building = false
+sponsor_bridge = false
+terrain_follows_road = true
+crater_radius = 640.0
+crater_floor_radius = 380.0
+crater_rim_height = 85.0
+crater_center = Vector2(0, 0)
+lakes = PackedVector3Array(-34, -196, 220, 34, 212, 180)
+lake_colors = PackedColorArray(0.08, 0.3, 0.55, 1, 0.12, 0.38, 0.26, 1)
+bridge_at = Vector2(0, 26)
+bridge_half_length = 30.0
+village_at = Vector2(-400, 26)
+village_radius = 140.0

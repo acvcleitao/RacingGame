@@ -314,6 +314,13 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Caveat:** the real-circuit layouts are approximations from memory and public descriptions, not surveyed data.
 - **Consequences:** the quick-race track menu now shows 4 columns; more tracks can follow in later batches (e.g. a night city expressway, a lakeside resort circuit).
 
+## D-036 — Director feedback batch: sectors, weather, track reworks and the Azores track
+- **Date:** 2026-12-27 · **Decided by:** Director (feedback message), with Claude's Proposals marked
+- **Decided by the director:** laps have 2–3 sections, not one per marker; Sunset Canyon Rush at sunset; Seaside a little brighter (sun higher); Alpine Pass with a more interesting shape and a much longer tunnel that blends into the mountain; Neon Boulevard much more exaggerated (neon everywhere with parody brands, no coloured roof squares, higher walls cars cannot fly over, spotlights on boards, light flares, a navy night mood like the reference screenshot); Corkscrew Hills in the rain and a bit slippery; Pine Ridge without the canyon tunnel; an Old Town variant with buildings as the track edges and a stone road; a much denser, damper Ardennes forest with birds and moss; a new track on São Miguel (Azores) inspired by the Sete Cidades roads; cars stay straight more easily on straights.
+- **IP:** brand names on Neon Boulevard are parodies like the car makers (D-013). The reference screenshot was used for mood only (navy sky, lamp flares, light shafts); no layout, asset or UI was copied. The Azores track is an original layout in a real place (D-014), not a survey of the real roads.
+- **Proposals (Claude):** 3 sections for laps of 2.5 km or more, otherwise 2; straight-line assist strength 4 (adjustable in the tuning panel); rain grip 85%; the track name **Castello Borgo** for the stone-road variant; the Alpine Pass switchback layout (4.8 km, 140-sample stone gallery); the Azores layout (6.0 km: causeway and old bridge between a blue and a green lake, the village, switchbacks up the crater wall, rim road to a viewpoint); the list of parody brands; catch fences now stop cars on every track.
+- **Consequences:** 13 tracks. Weather (rain) exists as a track setting and can be reused.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.

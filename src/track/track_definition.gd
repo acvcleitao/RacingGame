@@ -22,7 +22,7 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var shoulder_color: Color = Color(0.33, 0.52, 0.22)
 @export var wall_color: Color = Color(0.85, 0.85, 0.85)
 @export var ground_color: Color = Color(0.36, 0.55, 0.25)
-@export_enum("trees", "rocks", "coast", "alpine", "city", "town", "deep_forest") var scenery: String = "trees"
+@export_enum("trees", "rocks", "coast", "alpine", "city", "town", "deep_forest", "azores") var scenery: String = "trees"
 @export var scenery_color: Color = Color(0.15, 0.42, 0.18)
 
 @export_group("Look")
@@ -97,6 +97,21 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var sea_shore_x: float = 60.0
 ## Night: street lights along the road with pools of light (city scenery).
 @export var street_lights: bool = false
+## Volcanic crater (Azores): a flat floor out to crater_floor_radius, steep walls up to a rim
+## crater_rim_height high at crater_radius, falling gently outside; centred on crater_center (x, z).
+@export var crater_radius: float = 0.0
+@export var crater_floor_radius: float = 0.0
+@export var crater_rim_height: float = 0.0
+@export var crater_center: Vector2 = Vector2.ZERO
+## Lakes as circles (x, z, radius) with one water colour each; the ground is a basin under them.
+@export var lakes: PackedVector3Array = PackedVector3Array()
+@export var lake_colors: PackedColorArray = PackedColorArray()
+## A stone bridge where the road crosses open water: centre (x, z) and half length in metres.
+@export var bridge_at: Vector2 = Vector2.ZERO
+@export var bridge_half_length: float = 0.0
+## A village of white houses with dark basalt trim around this point (azores scenery).
+@export var village_at: Vector2 = Vector2.ZERO
+@export var village_radius: float = 0.0
 ## Wet weather: falling rain, a shiny wet road, headlights on and less tyre grip (wet_grip x).
 @export var rain: bool = false
 @export var wet_grip: float = 0.85

@@ -224,12 +224,15 @@ func _build_ground() -> void:
 	var box := BoxShape3D.new()
 	box.size = Vector3(4000, 2, 4000)
 	shape.shape = box
-	shape.position = Vector3(0, -1, 0)
+	# Crater tracks have lake basins below zero: the fallback ground sits under them.
+	var base_y := -9.0 if definition.crater_radius > 0.0 else 0.0
+	shape.position = Vector3(0, base_y - 1.0, 0)
 	body.add_child(shape)
 	var mi := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(4000, 4000)
 	mi.mesh = plane
+	mi.position.y = base_y
 	mi.material_override = surface_material(definition.ground_texture, 8.0, false, definition.ground_color)
 	body.add_child(mi)
 	add_child(body)
@@ -388,7 +391,7 @@ func _build_surfaces() -> void:
 		for side in [-1.0, 1.0]:
 			var ei := _point(i, side * outer)
 			var ej := _point(j, side * outer)
-			if ei.y < 0.1 and ej.y < 0.1:
+			if (ei.y < 0.1 and ej.y < 0.1) or _on_bridge(i):
 				continue
 			var drop_i := minf(ei.y, 9.0) if d.terrain_follows_road else ei.y
 			var drop_j := minf(ej.y, 9.0) if d.terrain_follows_road else ej.y
@@ -428,6 +431,7 @@ func _build_terrain() -> void:
 		return
 	var bounds := _bounds(360.0)
 	var mountain := definition.mountain_radius > 0.0
+	var crater := definition.crater_radius > 0.0
 	if mountain:
 		var pk := definition.mountain_peak
 		var reach_r := definition.mountain_radius * 0.75
@@ -452,6 +456,9 @@ func _build_terrain() -> void:
 			if mountain:
 				var edge_m := minf(minf(gx, _terrain_size.x - 1 - gx), minf(gz, _terrain_size.y - 1 - gz)) * TERRAIN_CELL
 				_terrain_h[gz * _terrain_size.x + gx] = _mountain_ground(p, pts, outer, hills, track_box) * smoothstep(0.0, 120.0, edge_m)
+				continue
+			if crater:
+				_terrain_h[gz * _terrain_size.x + gx] = _crater_ground(p, pts, outer, hills)
 				continue
 			var d := INF
 			var near_k := 0
@@ -483,7 +490,7 @@ func _build_terrain() -> void:
 			var b := _terrain_vertex(gx + 1, gz)
 			var c := _terrain_vertex(gx + 1, gz + 1)
 			var e := _terrain_vertex(gx, gz + 1)
-			if a.y + b.y + c.y + e.y <= 0.0:
+			if a.y + b.y + c.y + e.y <= 0.0 and not crater:
 				continue
 			for tri in [[a, c, b], [a, e, c]]:
 				if mountain:
@@ -510,6 +517,49 @@ func _build_terrain() -> void:
 	cs.shape = shape
 	body.add_child(cs)
 	add_child(body)
+
+
+## Crater ground at p: flat floor, steep walls up to the rim and a gentle fall outside, basins
+## under the lakes and under the bridge; near the road it sits just below the road.
+func _crater_ground(p: Vector2, pts: PackedVector2Array, outer: float, hills: FastNoiseLite) -> float:
+	var r := p.distance_to(definition.crater_center)
+	var big_r := definition.crater_radius
+	var floor_r := definition.crater_floor_radius
+	var rim := definition.crater_rim_height
+	var base := 1.5 + hills.get_noise_2dv(p) * 2.0
+	if r >= big_r:
+		base = maxf(rim - (r - big_r) * 0.14, rim * 0.4) + hills.get_noise_2dv(p) * 10.0
+	elif r > floor_r:
+		var t := (r - floor_r) / (big_r - floor_r)
+		base = lerpf(base, rim * (1.0 + hills.get_noise_2dv(p * 2.0) * 0.08), t * t * (3.0 - 2.0 * t))
+	for l in definition.lakes:
+		var dl := p.distance_to(Vector2(l.x, l.y))
+		base = minf(base, lerpf(-7.0, base, smoothstep(l.z - 15.0, l.z + 25.0, dl)))
+	var near_k := 0
+	var d := INF
+	for k in pts.size():
+		var dk := p.distance_squared_to(pts[k])
+		if dk < d:
+			d = dk
+			near_k = k
+	var flat_d := sqrt(d) - (outer + 16.0)
+	var road_y := samples[near_k * 3].y - 2.5
+	var h := lerpf(road_y, base, smoothstep(0.0, 70.0, flat_d))
+	if definition.bridge_half_length > 0.0:
+		var db := p.distance_to(definition.bridge_at)
+		h = lerpf(-7.0, h, smoothstep(definition.bridge_half_length * 0.7, definition.bridge_half_length * 1.15, db))
+	return h
+
+
+func _in_lake(p: Vector3, margin: float = 0.0) -> bool:
+	for l in definition.lakes:
+		if Vector2(p.x - l.x, p.z - l.y).length() < l.z + margin:
+			return true
+	return false
+
+
+func _on_bridge(i: int) -> bool:
+	return definition.bridge_half_length > 0.0 and Vector2(samples[i].x, samples[i].z).distance_to(definition.bridge_at) < definition.bridge_half_length * 1.1
 
 
 ## Mountain ground at p: near the road the ground sits just below it on a shelf, then climbs
@@ -726,6 +776,8 @@ func _build_scenery() -> void:
 			_build_town()
 		"deep_forest":
 			_build_deep_forest()
+		"azores":
+			_build_azores()
 		_:
 			_build_forest()
 	if definition.hoardings:
@@ -788,7 +840,7 @@ func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Arra
 	p.y = ground_height(p.x, p.z) - 0.2
 	if definition.mountain_radius > 0.0 and p.y > definition.mountain_peak.y * 0.55:
 		return false
-	if _in_sea(p, 30.0):
+	if _in_sea(p, 30.0) or _in_lake(p, 6.0):
 		return false
 	if _near_stand(p):
 		return false
@@ -904,6 +956,284 @@ func _build_mist(xforms: Array[Transform3D]) -> void:
 	mi.multimesh = mm
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 30.0
+	add_child(mi)
+
+
+## Azores crater: two crater lakes (blue and green) joined under a stone bridge, a village of white
+## houses with basalt trim and a church, blue hydrangea hedges along the roads, dark cedar forest on
+## the crater walls, pastures with basalt stone walls, mist on the rim and the viewpoint sign.
+func _build_azores() -> void:
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var n := samples.size()
+	_build_lakes()
+	if definition.bridge_half_length > 0.0:
+		_build_stone_bridge(outer)
+	var basalt := Color(0.2, 0.2, 0.22)
+	# Hydrangea hedges.
+	var hedges: Array[Transform3D] = []
+	var hedge_tints := PackedColorArray()
+	for i in range(0, n, 2):
+		if _on_bridge(i):
+			continue
+		for side in [-1.0, 1.0]:
+			if _rng.randf() < 0.15:
+				continue
+			var p := samples[i] + _flat_out(i, side) * (outer + _rng.randf_range(0.8, 2.2)) + tangents[i] * _rng.randf_range(-1.5, 1.5)
+			p.y = ground_height(p.x, p.z) - 0.1
+			if _in_lake(p, 2.0) or _too_close(p, outer + 0.5):
+				continue
+			var s := _rng.randf_range(1.3, 1.8)
+			hedges.append(Transform3D(Basis.from_scale(Vector3(s * 1.6, s, 1.0)), p))
+			var v := _rng.randf_range(0.85, 1.1)
+			hedge_tints.append(Color(v * _rng.randf_range(0.9, 1.05), v, v))
+	_sprites("Hydrangeas", "res://assets/env/hydrangea.png", Vector2(2.0, 1.0), hedges, hedge_tints)
+	# Village.
+	var walls := SurfaceTool.new()
+	walls.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var roofs := SurfaceTool.new()
+	roofs.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var placed: Array[Vector4] = []
+	if definition.village_radius > 0.0:
+		for side in [-1.0, 1.0]:
+			for row in 2:
+				var i := 0
+				while i < n:
+					var s2 := Vector2(samples[i].x, samples[i].z)
+					var half := Vector3(_rng.randf_range(4.0, 6.5), 0.0, _rng.randf_range(4.0, 6.0))
+					half.y = _rng.randi_range(1, 2) * 1.8 + 0.4
+					if s2.distance_to(definition.village_at) < definition.village_radius:
+						var c := samples[i] + _flat_out(i, side) * (outer + 3.0 + half.z + row * _rng.randf_range(14.0, 18.0))
+						var basis := Basis.looking_at(-_flat_out(i, side), Vector3.UP)
+						if not _in_lake(c, half.z + 6.0) and _house_free(c, half, basis, outer + 1.5, placed):
+							c.y = ground_height(c.x, c.z) - 0.6
+							_azores_house(walls, roofs, c, half, basis, basalt)
+							placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
+					i += int(half.x * 2.0 / SPACING) + 2
+		_azores_church(walls, roofs, outer, placed, basalt)
+	var wm := MeshInstance3D.new()
+	wm.name = "Village"
+	wm.mesh = walls.commit()
+	wm.material_override = surface_material("res://assets/env/town_facade.png", 3.4, true)
+	wm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(wm)
+	var rm := MeshInstance3D.new()
+	rm.name = "VillageRoofs"
+	rm.mesh = roofs.commit()
+	rm.material_override = surface_material("res://assets/env/roof_tiles.png", 2.0, true)
+	rm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(rm)
+	# Cedar forest on the crater walls and a few trees on the pastures.
+	_pine_share = 0.85
+	_tree_scale = 1.4
+	var pines: Array[Transform3D] = []
+	var broads: Array[Transform3D] = []
+	var pt := PackedColorArray()
+	var bt := PackedColorArray()
+	var b := _bounds(300.0)
+	var made := 0
+	var tries := 0
+	var cc := definition.crater_center
+	while made < 2600 and tries < 30000:
+		tries += 1
+		var p := Vector3(_rng.randf_range(b.position.x, b.end.x), 0.0, _rng.randf_range(b.position.y, b.end.y))
+		var r := Vector2(p.x, p.z).distance_to(cc)
+		var on_wall := r > definition.crater_floor_radius + 15.0 and r < definition.crater_radius - 15.0
+		if not on_wall and _rng.randf() > 0.06:
+			continue
+		var crowded := false
+		for q in placed:
+			if Vector2(p.x - q.x, p.z - q.y).length() < q.z * 1.5 + 3.0:
+				crowded = true
+				break
+		if not crowded and _add_tree(p, outer + 6.0, pines, broads, pt, bt):
+			made += 1
+	for k in pt.size():
+		pt[k] = Color(pt[k].r * 0.6, pt[k].g * 0.8, pt[k].b * 0.62)
+	_sprites("Cedars", "res://assets/env/tree_pine.png", Vector2(0.7, 2.0), pines, pt)
+	_sprites("PastureTrees", "res://assets/env/tree_broad.png", Vector2(1.0, 2.0), broads, bt)
+	# Pastures: low basalt stone walls in a patchwork on the crater floor and outside the rim.
+	var stone := SurfaceTool.new()
+	stone.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var segs := 0
+	tries = 0
+	while segs < 140 and tries < 4000:
+		tries += 1
+		var p := Vector3(_rng.randf_range(b.position.x, b.end.x), 0.0, _rng.randf_range(b.position.y, b.end.y))
+		var r := Vector2(p.x, p.z).distance_to(cc)
+		if r > definition.crater_floor_radius - 10.0 and r < definition.crater_radius + 20.0:
+			continue
+		var dir := Vector3.RIGHT.rotated(Vector3.UP, _rng.randi_range(0, 3) * PI * 0.5 + _rng.randf_range(-0.2, 0.2))
+		var length := _rng.randf_range(30.0, 80.0)
+		var a := p
+		var e := p + dir * length
+		if _too_close(a, outer + 4.0) or _too_close(e, outer + 4.0) or _in_lake(a, 4.0) or _in_lake(e, 4.0) or _too_close((a + e) * 0.5, outer + 4.0):
+			continue
+		var steps := int(length / 6.0)
+		var clear := true
+		for k in steps + 1:
+			if _too_close(a.lerp(e, float(k) / steps), outer + 4.0):
+				clear = false
+				break
+		if not clear:
+			continue
+		for k in steps:
+			var q0 := a.lerp(e, float(k) / steps)
+			var q1 := a.lerp(e, float(k + 1) / steps)
+			var mid := (q0 + q1) * 0.5
+			mid.y = ground_height(mid.x, mid.z) + 0.45
+			_box_st(stone, mid, Vector3(0.35, 0.65, q0.distance_to(q1) * 0.5 + 0.1), Basis.looking_at(dir, Vector3.UP), basalt.lightened(_rng.randf_range(0.0, 0.15)))
+		segs += 1
+	var sm := MeshInstance3D.new()
+	sm.name = "StoneWalls"
+	sm.mesh = stone.commit()
+	sm.material_override = surface_material("res://assets/env/rock.png", 2.0, true)
+	sm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(sm)
+	# Mist drifting over the rim, and the viewpoint sign at the top.
+	var mist: Array[Transform3D] = []
+	var top_i := 0
+	for i in n:
+		if samples[i].y > samples[top_i].y:
+			top_i = i
+		if i % 18 == 0 and samples[i].y > definition.crater_rim_height * 0.8:
+			var side := 1.0 if _rng.randf() < 0.5 else -1.0
+			var p := samples[i] + _flat_out(i, side) * (outer + _rng.randf_range(6.0, 40.0))
+			p.y = ground_height(p.x, p.z) + _rng.randf_range(1.0, 6.0)
+			var w := _rng.randf_range(30.0, 60.0)
+			mist.append(Transform3D(Basis.from_scale(Vector3(w, w * 0.2, 1.0)), p))
+	_build_mist(mist)
+	var out := _flat_out(top_i, 1.0)
+	if Vector2(samples[top_i].x + out.x, samples[top_i].z + out.z).distance_to(cc) < Vector2(samples[top_i].x, samples[top_i].z).distance_to(cc):
+		out = -out
+	var sign_p := samples[top_i] + out * (outer + 3.0)
+	sign_p.y = ground_height(sign_p.x, sign_p.z)
+	var holder := Node3D.new()
+	holder.name = "Viewpoint"
+	holder.transform = Transform3D(Basis.looking_at(out, Vector3.UP), sign_p)
+	add_child(holder)
+	var post := LowPoly.material(Color(0.35, 0.25, 0.16))
+	for x in [-1.4, 1.4]:
+		LowPoly.box(holder, Vector3(0.12, 2.2, 0.12), Vector3(x, 1.1, 0.0), post)
+	LowPoly.box(holder, Vector3(3.4, 0.8, 0.1), Vector3(0, 1.9, 0), LowPoly.material(Color(0.45, 0.3, 0.18)))
+	var label := Label3D.new()
+	label.text = "MIRADOURO\nVISTA DO REI"
+	label.font_size = 64
+	label.pixel_size = 0.0085
+	label.modulate = Color(0.95, 0.92, 0.82)
+	label.outline_size = 0
+	label.position = Vector3(0, 1.9, 0.06)
+	label.rotation.y = PI
+	label.double_sided = true
+	holder.add_child(label)
+
+
+## White Azorean house: whitewashed walls, dark basalt corner pilasters, plinth and window band,
+## and a red tiled gable roof.
+func _azores_house(walls: SurfaceTool, roofs: SurfaceTool, c: Vector3, half: Vector3, basis: Basis, basalt: Color) -> void:
+	_house(walls, roofs, c, half, basis, Color(1.0, 0.99, 0.96), true)
+	var h := half.y * 2.0
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			_box_st(walls, c + basis.x * (sx * half.x) + basis.z * (sz * half.z) + Vector3.UP * (h * 0.5 - 1.0), Vector3(0.35, h * 0.5 + 1.0, 0.35), basis, basalt)
+	_box_st(walls, c + Vector3.UP * 0.1, Vector3(half.x + 0.08, 0.7, half.z + 0.08), basis, basalt)
+	_box_st(walls, c + Vector3.UP * (h - 0.15), Vector3(half.x + 0.1, 0.18, half.z + 0.1), basis, basalt)
+
+
+## The village church: a tall white nave with basalt trim facing the road, and a bell tower.
+func _azores_church(walls: SurfaceTool, roofs: SurfaceTool, outer: float, placed: Array[Vector4], basalt: Color) -> void:
+	var n := samples.size()
+	for attempt in 60:
+		var i := _rng.randi() % n
+		if Vector2(samples[i].x, samples[i].z).distance_to(definition.village_at) > definition.village_radius * 0.7:
+			continue
+		var side := 1.0 if _rng.randf() < 0.5 else -1.0
+		var half := Vector3(6.5, 5.5, 11.0)
+		var basis := Basis.looking_at(-_flat_out(i, side), Vector3.UP).rotated(Vector3.UP, PI * 0.5)
+		var c := samples[i] + _flat_out(i, side) * (outer + 8.0 + half.z)
+		if _in_lake(c, 20.0) or not _house_free(c, half, basis, outer + 3.0, placed):
+			continue
+		c.y = ground_height(c.x, c.z) - 0.6
+		_azores_house(walls, roofs, c, half, basis, basalt)
+		var tower_c := c + basis.z * (half.z + 2.6)
+		_bell_tower(walls, roofs, tower_c, Vector3(2.6, 9.5, 2.6))
+		placed.append(Vector4(c.x, c.z, half.z + 4.0, 0))
+		return
+
+
+## Lake water discs (lake.gdshader) at the lake level.
+func _build_lakes() -> void:
+	for k in definition.lakes.size():
+		var l := definition.lakes[k]
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var segs := 40
+		var rr := l.z + 30.0
+		for s in segs:
+			var a0 := TAU * s / segs
+			var a1 := TAU * (s + 1) / segs
+			st.set_normal(Vector3.UP)
+			st.add_vertex(Vector3(l.x, -1.0, l.y))
+			st.add_vertex(Vector3(l.x + cos(a1) * rr, -1.0, l.y + sin(a1) * rr))
+			st.add_vertex(Vector3(l.x + cos(a0) * rr, -1.0, l.y + sin(a0) * rr))
+		var mi := MeshInstance3D.new()
+		mi.name = "Lake%d" % k
+		mi.mesh = st.commit()
+		var mat := ShaderMaterial.new()
+		mat.shader = load("res://src/track/lake.gdshader")
+		mat.set_shader_parameter("water", definition.lake_colors[k] if k < definition.lake_colors.size() else Color(0.1, 0.32, 0.5))
+		mat.set_shader_parameter("sky", definition.sky_horizon_color)
+		mat.set_shader_parameter("centre", Vector2(l.x, l.y))
+		mat.set_shader_parameter("radius", l.z)
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+
+
+## Old stone bridge where the road crosses the water: a basalt deck under the road with arched
+## spans between piers standing in the lake.
+func _build_stone_bridge(outer: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := samples.size()
+	var idx: Array[int] = []
+	for i in n:
+		if Vector2(samples[i].x, samples[i].z).distance_to(definition.bridge_at) < definition.bridge_half_length * 1.15:
+			idx.append(i)
+	if idx.size() < 3:
+		return
+	var stone := Color(0.32, 0.31, 0.3)
+	var water := -1.2
+	var span := 4
+	for k in idx.size() - 1:
+		var i := idx[k]
+		var j := idx[k + 1]
+		var u0 := float(k % span) / span
+		var u1 := float(k % span + 1) / span
+		for side in [-1.0, 1.0]:
+			var e_i := samples[i] + _flat_out(i, side) * outer
+			var e_j := samples[j] + _flat_out(j, side) * outer
+			var deck_i := samples[i].y - 1.0
+			var deck_j := samples[j].y - 1.0
+			var arch_i := water + (deck_i - water - 0.8) * sin(PI * u0)
+			var arch_j := water + (deck_j - water - 0.8) * sin(PI * u1)
+			# Spandrel face from the arch curve up to the road edge.
+			_lit_quad(st, Vector3(e_i.x, arch_i, e_i.z), Vector3(e_j.x, arch_j, e_j.z), Vector3(e_j.x, samples[j].y + 0.1, e_j.z), Vector3(e_i.x, samples[i].y + 0.1, e_i.z), stone, _flat_out(i, side))
+		# Arch soffit under the road.
+		var l_i := samples[i] - _flat_out(i, 1.0) * outer
+		var r_i := samples[i] + _flat_out(i, 1.0) * outer
+		var l_j := samples[j] - _flat_out(j, 1.0) * outer
+		var r_j := samples[j] + _flat_out(j, 1.0) * outer
+		var ai := water + (samples[i].y - 1.0 - water - 0.8) * sin(PI * u0)
+		var aj := water + (samples[j].y - 1.0 - water - 0.8) * sin(PI * u1)
+		_lit_quad(st, Vector3(l_i.x, ai, l_i.z), Vector3(r_i.x, ai, r_i.z), Vector3(r_j.x, aj, r_j.z), Vector3(l_j.x, aj, l_j.z), stone.darkened(0.3), Vector3.DOWN)
+		if k % span == 0:
+			# Pier with a cutwater down into the lake.
+			_box_st(st, (l_i + r_i) * 0.5 + Vector3.UP * (water - 3.0 - samples[i].y + 1.0), Vector3(outer + 0.6, 3.0, 1.0), Basis.looking_at(tangents[i] * Vector3(1, 0, 1), Vector3.UP), stone.darkened(0.1))
+	var mi := MeshInstance3D.new()
+	mi.name = "StoneBridge"
+	mi.mesh = st.commit()
+	mi.material_override = surface_material("res://assets/env/rock.png", 2.5, true)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 
 

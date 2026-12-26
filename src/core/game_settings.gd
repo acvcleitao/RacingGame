@@ -19,6 +19,7 @@ const TRACKS := {
 	"castello_borgo": {"name": "Castello Borgo", "path": "res://data/tracks/castello_borgo.tres"},
 	"royal_parkland": {"name": "Royal Parkland Autodrome", "path": "res://data/tracks/royal_parkland.tres"},
 	"ardennes_forest": {"name": "Ardennes Forest Circuit", "path": "res://data/tracks/ardennes_forest.tres"},
+	"azores": {"name": "Azores", "path": "res://data/tracks/azores.tres"},
 }
 ## Selectable cars (fictional parody makers, D-013).
 const CARS := [

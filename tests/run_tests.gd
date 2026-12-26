@@ -1182,18 +1182,22 @@ func _test_auto_laps() -> void:
 
 
 func _test_new_tracks() -> void:
-	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC], ["corkscrew_hills", Vehicle.Mode.REALISTIC], ["velocity_speedway", Vehicle.Mode.REALISTIC], ["pine_ridge", Vehicle.Mode.REALISTIC], ["castello_old_town", Vehicle.Mode.ARCADE], ["royal_parkland", Vehicle.Mode.REALISTIC], ["ardennes_forest", Vehicle.Mode.REALISTIC]]:
+	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC], ["corkscrew_hills", Vehicle.Mode.REALISTIC], ["velocity_speedway", Vehicle.Mode.REALISTIC], ["pine_ridge", Vehicle.Mode.REALISTIC], ["castello_old_town", Vehicle.Mode.ARCADE], ["royal_parkland", Vehicle.Mode.REALISTIC], ["ardennes_forest", Vehicle.Mode.REALISTIC], ["castello_borgo", Vehicle.Mode.ARCADE], ["azores", Vehicle.Mode.REALISTIC]]:
 		var tr := _make_track(GameSettings.TRACKS[c[0]]["path"])
 		var name := tr.definition.display_name
 		_check(tr.length > 1200.0 and tr.length < 7000.0, name + ": length plausible (%.0f m)" % tr.length)
 		var n := tr.sample_count()
 		var closest := INF
+		var stacked := INF
 		for i in range(0, n, 2):
 			for j in range(i + 40, n - (40 - i if i < 40 else 0), 2):
 				var a: Vector3 = tr.samples[i]
 				var b: Vector3 = tr.samples[j]
+				var flat := Vector2(a.x - b.x, a.z - b.z).length()
+				stacked = minf(stacked, flat - absf(a.y - b.y))
 				if absf(a.y - b.y) < 7.0:
-					closest = minf(closest, Vector2(a.x - b.x, a.z - b.z).length())
+					closest = minf(closest, flat)
+		_check(stacked > 20.0, name + ": no road leg runs tight under a higher one (margin %.0f m)" % stacked)
 		_check(closest > tr.definition.road_width + 10.0, name + ": never crosses or touches itself (closest %.0f m)" % closest)
 		if tr.definition.tunnel_windows:
 			var lows := 0

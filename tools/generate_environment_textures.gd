@@ -8,7 +8,8 @@ extends SceneTree
 ##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
 ##   new locations: palm (sprite), mountain_wall (snowy peaks strip), facade (lit office windows),
 ##   skyline (night city strip), sky_sunset (evening coast panorama), sky_canyon_sunset (desert
-##   sunset with mesa silhouettes), sky_overcast (rain), town_facade, roof_tiles and cobbles
+##   sunset with mesa silhouettes), sky_overcast (rain), town_facade, roof_tiles, cobbles and
+##   hydrangea (flowering hedge sprite)
 ##   (old-town houses, tinted per house). Each has its own random stream so older textures never change.
 ## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
 
@@ -30,6 +31,7 @@ func _initialize() -> void:
 	_save(_pine(), "tree_pine")
 	_save(_broadleaf(), "tree_broad")
 	_save(_shrub(), "shrub")
+	_save(_hydrangea(), "hydrangea")
 	_save(_cactus(), "cactus")
 	_save(_fence(), "fence")
 	_save(_tree_wall(), "tree_wall")
@@ -341,6 +343,41 @@ func _shrub() -> Image:
 				var c := Color(0.3, 0.3, 0.16).lerp(Color(0.62, 0.6, 0.34), shade)
 				c.a = 1.0
 				img.set_pixel(x, y, c)
+	return img
+
+
+## Hydrangea hedge sprite (wider than tall): a dark green bush covered in round blue and violet
+## flower heads, as along the roads of the Azores.
+func _hydrangea() -> Image:
+	var img := Image.create(64, 32, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var n := _noise(83, 0.25, 2)
+	for y in 32:
+		for x in 64:
+			var p := Vector2((x - 32.0) / 31.0, (y - 31.0) / 26.0)
+			var r := Vector2(p.x, p.y * 1.0).length() + n.get_noise_2d(x, y) * 0.18
+			if r < 1.0 and y < 31:
+				var shade := clampf(0.5 - p.y * 0.4 + n.get_noise_2d(x * 3, y * 3) * 0.4, 0.0, 1.0)
+				var c := Color(0.12, 0.26, 0.12).lerp(Color(0.28, 0.46, 0.22), shade)
+				c.a = 1.0
+				img.set_pixel(x, y, c)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 83
+	var colors := [Color(0.42, 0.56, 0.95), Color(0.58, 0.5, 0.92), Color(0.36, 0.48, 0.88), Color(0.72, 0.62, 0.95), Color(0.82, 0.86, 0.98)]
+	for k in 34:
+		var cx := rng.randf_range(6.0, 58.0)
+		var cy := rng.randf_range(4.0, 22.0)
+		var rad := rng.randf_range(2.5, 4.2)
+		var col: Color = colors[rng.randi() % colors.size()]
+		for y in range(int(cy - rad), int(cy + rad) + 1):
+			for x in range(int(cx - rad), int(cx + rad) + 1):
+				if x < 0 or y < 0 or x >= 64 or y >= 32 or img.get_pixel(x, y).a < 0.5:
+					continue
+				var d := Vector2(x - cx, y - cy).length() / rad
+				if d < 1.0:
+					var c: Color = col.lightened(0.25 * (1.0 - d)) if (x + y) % 3 != 0 else col.darkened(0.15)
+					c.a = 1.0
+					img.set_pixel(x, y, c)
 	return img
 
 

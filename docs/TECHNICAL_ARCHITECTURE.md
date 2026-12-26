@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-27 (D-035: town scenery, five new tracks)_
+_Last updated: 2026-12-27 (D-036: sectors, assist, rain, flares, crater terrain)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -67,6 +67,14 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Tyre stacks | `TyreStacks` (src/track): one RigidBody3D per tyre, frozen until a car or loose tyre enters an Area3D around its stack; one MultiMesh follows the moving bodies | Implemented |
 | Mountain terrain | `TrackDefinition.mountain_peak/mountain_radius`: `Track._mountain_ground` sets the ground from the two nearest road stretches (shelf beside the road, then the mountain's slope up towards the summit and down to the valley), blended into a rugged cone far away; per-triangle colours (grass, rock on steep faces, snow above the snow line); landforms only across the valley | Implemented |
 | Town scenery | `scenery = "town"`: `Track._build_town` places two rows of stucco houses per side (`_house`: tinted `town_facade` walls, gabled `roof_tiles` roofs, all in one `Town` mesh; `_house_free` keeps them off the road and each other), `_bell_tower`s, `_build_castle` beside the highest point of the track, cypress and olive sprites. Textures from `generate_environment_textures.gd` (`_town_facade`, `_roof_tiles`) | Implemented |
+| Sectors (D-036) | `Track.sector_checkpoints`: 3 sectors when the lap is ≥ 2.5 km, else 2; `LapTimer` records a split only at those checkpoints | Implemented |
+| Straight-line assist (D-036) | `Vehicle._straight_assist`: after the wheel has been centred 0.25 s (grounded, not drifting, low slip) a torque damps yaw rate; strength `HandlingTuning.straight_assist` (tuning slider) | Implemented |
+| Rain / weather grip (D-036) | `TrackDefinition.rain`, `wet_grip`; `Vehicle.weather_grip` scales max grip (AI profiles include it); `Rain` node: camera-following GPU particle streaks and a synthesised hiss; wet asphalt material; headlights on | Implemented |
+| Night lighting (D-036) | `Flares` (additive camera-facing star sprites, `flare.gdshader`); `Track._build_night_extras` builds board spotlights on arms with beams, lamp flares and light cones; searchlights; glow in the environment when `street_lights` | Implemented |
+| Fence collision (D-036) | Catch fences carry a `CatchFenceBody` static collision on every track | Implemented |
+| Deep forest scenery (D-036) | `scenery = "deep_forest"`: dense, 2× scale trees (`_build_forest`), ferns, mossy rocks, `mist.gdshader` puffs, `Birds` (MultiMesh flocks + synthesised song) | Implemented |
+| Town edge / road texture (D-036) | `TrackDefinition.town_edge` puts house fronts flush with the barrier; `road_texture`/`road_tile` swap the asphalt (cobbles for Castello Borgo) | Implemented |
+| Crater scenery (D-036) | `scenery = "azores"`: `crater_*` fields shape a crater in the terrain (floor below zero, ground plane lowered); `lakes`/`lake_colors` (`lake.gdshader`), `_build_stone_bridge`, village houses and church, hydrangea and cedar sprites, basalt walls, rim mist | Implemented |
 | Gallery | `tunnel_windows`: `Track._build_gallery` builds a concrete gallery with a solid mountain wall, flat roof, pillars and window openings on the valley side (`gallery_valley_side`), cliff and mountain above; road light stripes and `tunnel_shade` alternate pillar/window. `tunnel_samples` / `tunnel_at` set length and position | Implemented |
 | Night lighting | `Vehicle.headlights_on` (set by main from `street_lights`): head/tail lamp boxes and a SpotLight3D per car; `_sign_mat` makes gantry, bridge, boards and hoardings unshaded at night; city neon in one unshaded vertex-colour mesh (`CityNeon`) plus Label3D signs | Implemented |
 | Car styles | `CarSpec.headlight_style/taillight_style/rim_style/livery/livery_color` painted by tools/generate_car_texture.gd; `BodyShape.wing_style/hood_scoop` built by `CarModel.build_body` | Implemented |
