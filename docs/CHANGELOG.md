@@ -7,6 +7,7 @@ Newest first. Categories: Added · Changed · Removed · Technical · Fixed · R
 ## 2026-12-26 — Canyon background landforms
 
 ### Changed
+- **Less repetitive background** (director feedback: "a lot of patterns"): the painted cliffs rise and fall and stretch differently along the track, and the landforms have uneven, tilted tops and more varied shapes.
 - **No more spikes on the cliff tops:** the painted cliffs now show broad plateaus with sloped edges; the distant ring no longer repeats like a row of teeth.
 
 ### Added
