@@ -1,7 +1,8 @@
 extends Control
 ## Front-end: a title screen (Quick Race, Realistic Career, Arcade Career, Settings, Quit), the new
 ## career starter-car choice, the event setup screen (track, mode, event, car or garage) and the
-## career car shop (browse by maker, buy, free test drive) and the career missions (M9).
+## career car shop (browse by maker, buy, free test drive), the career missions (M9) and story mode
+## (world map, chapters and events, D-033).
 
 var _track_buttons: Dictionary = {}
 var _mode_buttons: Dictionary = {}
@@ -22,6 +23,15 @@ var _shop_money: Label
 var _buy_button: Button
 var _maker_buttons: Dictionary = {}
 var _confirming := false
+var _story_chapter := -1
+var _story_event := ""
+var _story_map: StoryMap
+var _story_text: Label
+var _story_events: VBoxContainer
+var _story_detail: Label
+var _story_chapter_buttons: Array[Button] = []
+var _story_start: Button
+var _story_car: Button
 var _mission_id := ""
 var _mission_buttons: Dictionary = {}
 var _mission_detail: Label
@@ -45,11 +55,20 @@ func _ready() -> void:
 		GameSettings.race_type = GameSettings._race_type_before_test as GameSettings.RaceType
 		if _career():
 			GameSettings.car_path = _career().active_car
+	if GameSettings.story_event != "":
+		_story_event = GameSettings.story_event
+		_story_chapter = Story.chapter_of(_story_event)
+		GameSettings.story_event = ""
+		GameSettings.rival = false
+		GameSettings.restore_event()
 	if GameSettings.mission_id != "":
 		_mission_id = GameSettings.mission_id
 		GameSettings.mission_id = ""
 		GameSettings.restore_event()
-	if GameSettings.menu_screen == "missions" and _career() and _career().started:
+	if GameSettings.menu_screen == "story" and SaveGame.career(Story.MODE).started:
+		GameSettings.career_mode = Story.MODE
+		show_story()
+	elif GameSettings.menu_screen == "missions" and _career() and _career().started:
 		show_missions()
 	elif GameSettings.menu_screen == "shop" and _career() and _career().started:
 		show_shop()
@@ -117,8 +136,8 @@ func _build_footer() -> void:
 func _set_footer(back_text: String) -> void:
 	_footer_hint.text = "Arrows / D-pad  Move      Enter / A  Select      Esc / B  %s" % back_text
 	var career := _career()
-	_footer_info.text = "" if career == null or not career.started else "%s CAREER   ·   %s" % [
-		"REALISTIC" if career.mode == Vehicle.Mode.REALISTIC else "ARCADE", Economy.format_money(career.money)]
+	var label := "STORY" if career and career.mode == Story.MODE else ("REALISTIC CAREER" if career and career.mode == Vehicle.Mode.REALISTIC else "ARCADE CAREER")
+	_footer_info.text = "" if career == null or not career.started else "%s   ·   %s" % [label, Economy.format_money(career.money)]
 
 
 func _show_title() -> void:
@@ -134,7 +153,13 @@ func _show_title() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
 	box.add_child(gap)
-	var first := _title_button(box, "Quick Race", "Any car, any track. Just drive.", func() -> void:
+	var story := SaveGame.career(Story.MODE)
+	var story_sub := "A racing journey around the world"
+	if story.started:
+		var prog := Story.progress(story)
+		story_sub = "Chapter %d: %s   ·   %d/%d events   ·   %s" % [Story.current_chapter(story) + 1, Story.CHAPTERS[Story.current_chapter(story)]["title"], prog.x, prog.y, Economy.format_money(story.money)]
+	var first := _title_button(box, "Story Mode", story_sub, _open_story)
+	_title_button(box, "Quick Race", "Any car, any track. Just drive.", func() -> void:
 		GameSettings.career_mode = -1
 		_show_setup())
 	for m in [Vehicle.Mode.REALISTIC, Vehicle.Mode.ARCADE]:
@@ -177,7 +202,7 @@ func _show_starter(mode: int) -> void:
 	_clear()
 	_set_footer("Back")
 	var box := _page()
-	box.add_child(_heading("NEW %s CAREER" % ("REALISTIC" if mode == Vehicle.Mode.REALISTIC else "ARCADE")))
+	box.add_child(_heading("NEW STORY" if mode == Story.MODE else "NEW %s CAREER" % ("REALISTIC" if mode == Vehicle.Mode.REALISTIC else "ARCADE")))
 	var text := Label.new()
 	text.text = "Choose your free starter car. You begin with %s." % Economy.format_money(Economy.STARTING_MONEY)
 	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -239,7 +264,10 @@ func start_career(mode: int, starter: String) -> void:
 	SaveGame.save_game()
 	GameSettings.career_mode = mode
 	GameSettings.car_path = starter
-	_show_setup()
+	if mode == Story.MODE:
+		show_story()
+	else:
+		_show_setup()
 
 
 ## The event setup screen: Quick Race (any car, any track, no money) or a career (owned cars only,
@@ -487,7 +515,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("quit"):
 		if GameSettings.menu_screen == "title":
 			get_tree().quit()
-		elif GameSettings.menu_screen == "shop" or GameSettings.menu_screen == "missions":
+		elif GameSettings.menu_screen == "shop":
+			_back_from_shop()
+		elif GameSettings.menu_screen == "missions":
 			_show_setup()
 		else:
 			_show_title()
@@ -575,7 +605,7 @@ func show_shop() -> void:
 	var back := Button.new()
 	back.text = "Back"
 	back.custom_minimum_size = Vector2(120, 52)
-	back.pressed.connect(_show_setup)
+	back.pressed.connect(_back_from_shop)
 	buttons.add_child(back)
 	var start_car := _shop_car if _shop_car in Economy.catalogue() else career.active_car
 	_pick_maker((load(start_car) as CarSpec).maker, start_car)
@@ -664,11 +694,210 @@ func buy_car(path: String) -> bool:
 ## Free test drive of any shop car: a time trial on the selected track, nothing paid or recorded.
 ## Leaving the drive comes back to the shop.
 func test_drive(path: String) -> void:
+	if GameSettings.career_mode == Story.MODE:
+		GameSettings.mode = Vehicle.Mode.REALISTIC
 	GameSettings._race_type_before_test = GameSettings.race_type
 	GameSettings.test_drive = true
 	GameSettings.car_path = path
 	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
 	GameSettings.menu_screen = "shop"
+	_drive()
+
+
+func _back_from_shop() -> void:
+	if GameSettings.career_mode == Story.MODE:
+		show_story()
+	else:
+		_show_setup()
+
+
+func _open_story() -> void:
+	GameSettings.career_mode = Story.MODE
+	if SaveGame.career(Story.MODE).started:
+		show_story()
+	else:
+		_show_starter(Story.MODE)
+
+
+## Story mode (D-033): the world map with the tour route on the left, the chosen chapter's story
+## text and events on the right, the car to drive and the buttons to race, shop or go back.
+func show_story() -> void:
+	_clear()
+	GameSettings.career_mode = Story.MODE
+	GameSettings.menu_screen = "story"
+	_set_footer("Back")
+	var career := SaveGame.career(Story.MODE)
+	if _story_chapter < 0 or not Story.chapter_unlocked(career, _story_chapter):
+		_story_chapter = Story.current_chapter(career)
+	var box := _page()
+	box.add_child(UiTheme.title("STORY MODE", 36))
+	var prog := Story.progress(career)
+	box.add_child(UiTheme.heading("%d of %d events won   ·   rival: %s" % [prog.x, prog.y, Story.RIVAL], 17, UiTheme.MONEY))
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 28)
+	box.add_child(cols)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 8)
+	cols.add_child(left)
+	_story_map = StoryMap.new()
+	_story_map.career = career
+	_story_map.custom_minimum_size = Vector2(520, 300)
+	left.add_child(_story_map)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	left.add_child(row)
+	_story_chapter_buttons = []
+	for ci in Story.CHAPTERS.size():
+		var b := _toggle("%d" % (ci + 1))
+		b.custom_minimum_size = Vector2(100, 36)
+		b.disabled = not Story.chapter_unlocked(career, ci)
+		b.pressed.connect(_pick_chapter.bind(ci))
+		row.add_child(b)
+		_story_chapter_buttons.append(b)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 6)
+	right.custom_minimum_size = Vector2(440, 0)
+	cols.add_child(right)
+	_story_text = Label.new()
+	_story_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_story_text.custom_minimum_size = Vector2(440, 0)
+	_story_text.add_theme_font_size_override("font_size", 16)
+	right.add_child(_story_text)
+	_story_events = VBoxContainer.new()
+	_story_events.add_theme_constant_override("separation", 6)
+	right.add_child(_story_events)
+	_story_detail = Label.new()
+	_story_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_story_detail.custom_minimum_size = Vector2(440, 0)
+	_story_detail.add_theme_font_size_override("font_size", 16)
+	_story_detail.add_theme_color_override("font_color", UiTheme.DIM)
+	right.add_child(_story_detail)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 14)
+	box.add_child(buttons)
+	_story_start = Button.new()
+	_story_start.text = "Race"
+	_story_start.custom_minimum_size = Vector2(220, 50)
+	_story_start.add_theme_font_size_override("font_size", 22)
+	_story_start.pressed.connect(func() -> void: start_story_event(_story_event))
+	buttons.add_child(_story_start)
+	_story_car = Button.new()
+	_story_car.custom_minimum_size = Vector2(300, 50)
+	_story_car.pressed.connect(_next_story_car)
+	buttons.add_child(_story_car)
+	var shop := Button.new()
+	shop.text = "Car Shop"
+	shop.custom_minimum_size = Vector2(150, 50)
+	shop.pressed.connect(show_shop)
+	buttons.add_child(shop)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(110, 50)
+	back.pressed.connect(_show_title)
+	buttons.add_child(back)
+	_refresh_story_car()
+	_pick_chapter(_story_chapter)
+	_story_start.grab_focus()
+
+
+func _pick_chapter(ci: int) -> void:
+	var career := SaveGame.career(Story.MODE)
+	_story_chapter = ci
+	_story_map.selected = ci
+	for k in _story_chapter_buttons.size():
+		_story_chapter_buttons[k].button_pressed = k == ci
+	var ch: Dictionary = Story.CHAPTERS[ci]
+	var done := Story.chapter_done(career, ci)
+	_story_text.text = "CHAPTER %d: %s\n%s\n\n%s" % [ci + 1, String(ch["title"]).to_upper(), ch["location"], ch["outro"] if done else ch["intro"]]
+	for c in _story_events.get_children():
+		c.queue_free()
+		_story_events.remove_child(c)
+	var first_open := ""
+	for ei in ch["events"].size():
+		var ev: Dictionary = ch["events"][ei]
+		var open := Story.event_unlocked(career, ci, ei)
+		var won := Story.passed(career, ev["id"])
+		var mode_name := "Realistic" if ev["mode"] == Vehicle.Mode.REALISTIC else "Arcade"
+		var b := _toggle("%s%s   ·   %s%s" % ["WON  " if won else "", ev["title"], mode_name, "   ·   RIVAL" if ev.get("rival", false) else ""])
+		b.custom_minimum_size = Vector2(440, 38)
+		b.add_theme_font_size_override("font_size", 16)
+		b.disabled = not open
+		if won:
+			b.add_theme_color_override("font_color", UiTheme.YELLOW)
+		b.pressed.connect(_pick_story_event.bind(ev["id"], b))
+		_story_events.add_child(b)
+		if open and (first_open == "" or not won and Story.passed(career, first_open)):
+			first_open = ev["id"]
+	var keep := _story_event != "" and Story.chapter_of(_story_event) == ci and Story.event_unlocked(career, ci, _event_index(ci, _story_event))
+	_pick_story_event(_story_event if keep else first_open, null)
+
+
+func _event_index(ci: int, id: String) -> int:
+	var evs: Array = Story.CHAPTERS[ci]["events"]
+	for k in evs.size():
+		if evs[k]["id"] == id:
+			return k
+	return 0
+
+
+func _pick_story_event(id: String, _button: Button) -> void:
+	_story_event = id
+	var career := SaveGame.career(Story.MODE)
+	for b in _story_events.get_children():
+		(b as Button).button_pressed = false
+	var ev := Story.event(id)
+	if ev.is_empty():
+		_story_detail.text = ""
+		_story_start.disabled = true
+		return
+	_story_events.get_child(_event_index(Story.chapter_of(id), id)).button_pressed = true
+	_story_start.disabled = false
+	var what := "Time trial" if ev["kind"] == "time" else "Race  ·  %d laps  ·  %d rivals  ·  %s AI" % [ev["laps"], ev["opponents"], GameSettings.DIFFICULTY_NAMES[ev["difficulty"]]]
+	var prize: int = ev["prize"] if not Story.passed(career, id) else int(round(ev["prize"] * Story.REPLAY_SHARE / 10.0)) * 10
+	_story_detail.text = "%s  ·  %s\nGoal: %s   ·   Prize %s\nYour best: %s" % [what, GameSettings.TRACKS[ev["track"]]["name"], Story.goal_text(ev),
+		Economy.format_money(prize), Story.result_text(ev, career.story_results.get(id, 0.0))]
+
+
+func _refresh_story_car() -> void:
+	var career := SaveGame.career(Story.MODE)
+	if not career.owns(career.active_car) and not career.cars.is_empty():
+		career.active_car = career.cars[0]
+	var spec: CarSpec = load(career.active_car)
+	_story_car.text = "Car: %s%s" % [spec.display_name, "  >" if career.cars.size() > 1 else ""]
+
+
+func _next_story_car() -> void:
+	var career := SaveGame.career(Story.MODE)
+	if career.cars.size() < 2:
+		return
+	var i := career.cars.find(career.active_car)
+	career.active_car = career.cars[(i + 1) % career.cars.size()]
+	SaveGame.save_game()
+	_refresh_story_car()
+
+
+## Starts a story event with the active story car; leaving it comes back to the story screen.
+func start_story_event(id: String) -> void:
+	var ev := Story.event(id)
+	if ev.is_empty():
+		return
+	var career := SaveGame.career(Story.MODE)
+	GameSettings.stash_event()
+	GameSettings.story_event = id
+	GameSettings.rival = ev.get("rival", false)
+	GameSettings.career_mode = Story.MODE
+	GameSettings.track_id = ev["track"]
+	GameSettings.car_path = career.active_car
+	GameSettings.mode = ev["mode"] as Vehicle.Mode
+	if ev["kind"] == "race":
+		GameSettings.race_type = GameSettings.RaceType.RACE
+		GameSettings.laps = ev["laps"]
+		GameSettings.opponents = ev["opponents"]
+		GameSettings.difficulty = ev["difficulty"]
+	else:
+		GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+	GameSettings.menu_screen = "story"
 	_drive()
 
 

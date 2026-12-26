@@ -1,6 +1,7 @@
 class_name SaveGame
 extends RefCounted
-## The player's save file: both careers (Realistic and Arcade, D-030) in one JSON file. Each save
+## The player's save file: both careers (Realistic and Arcade, D-030) and story mode (D-033) in one
+## JSON file. Each save
 ## writes a temporary file first and keeps the previous save as a backup, so a crash or a damaged
 ## file never loses everything: loading falls back to the backup, then to fresh careers.
 
@@ -36,7 +37,7 @@ static func load_game() -> void:
 	if data == null:
 		return
 	var all: Dictionary = data.get("careers", {})
-	for key in [["realistic", Vehicle.Mode.REALISTIC], ["arcade", Vehicle.Mode.ARCADE]]:
+	for key in [["realistic", Vehicle.Mode.REALISTIC], ["arcade", Vehicle.Mode.ARCADE], ["story", Story.MODE]]:
 		if all.has(key[0]) and all[key[0]] is Dictionary:
 			_careers[key[1]] = Career.from_dict(all[key[0]], key[1])
 
@@ -45,6 +46,7 @@ static func save_game() -> bool:
 	var data := {"version": VERSION, "careers": {
 		"realistic": career(Vehicle.Mode.REALISTIC).to_dict(),
 		"arcade": career(Vehicle.Mode.ARCADE).to_dict(),
+		"story": career(Story.MODE).to_dict(),
 	}}
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)

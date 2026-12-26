@@ -47,6 +47,7 @@ func _run() -> void:
 	_begin("careers: starter car, prizes and bonuses, saving, damaged-file recovery, separate modes"); await _test_career(); _end()
 	_begin("car shop: prices, makers, buying, test drive"); await _test_shop(); _end()
 	_begin("missions: catalogue, medals, rewards, saving, menu start and return"); await _test_missions(); _end()
+	_begin("story mode: chapters, unlocks, prizes, separate save, menu flow, rival"); await _test_story(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	_begin("new tracks: build, no self-crossing, AI lap (Seaside, Alpine, Neon)"); await _test_new_tracks(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
@@ -917,6 +918,103 @@ func _test_missions() -> void:
 	GameSettings.career_mode = -1
 	GameSettings.menu_screen = "title"
 	GameSettings.laps = 3
+	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(g):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
+	SaveGame.path = real_path
+	SaveGame.reset_cache()
+
+
+func _test_story() -> void:
+	var ok := true
+	var ids := {}
+	for ch in Story.CHAPTERS:
+		ok = ok and ch["events"].size() == 3 and ch["events"][2].get("rival", false)
+		for ev in ch["events"]:
+			ok = ok and GameSettings.TRACKS.has(ev["track"]) and not ids.has(ev["id"]) and ev["prize"] > 0
+			ok = ok and (ev["kind"] == "time" or (ev["laps"] >= 1 and ev["opponents"] >= 3 and ev["goal"] >= 1))
+			ids[ev["id"]] = true
+	_check(ok and Story.CHAPTERS.size() == 5, "five chapters of three events, each ending with the rival")
+	var modes := {}
+	for ch in Story.CHAPTERS:
+		for ev in ch["events"]:
+			modes[ev["mode"]] = true
+	_check(modes.size() == 2, "story mixes Realistic and Arcade events")
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_story.json"
+	for f in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	SaveGame.reset_cache()
+	var c := SaveGame.career(Story.MODE)
+	c.begin(Economy.STARTER_CARS[0])
+	_check(Story.event_unlocked(c, 0, 0) and not Story.event_unlocked(c, 0, 1) and not Story.chapter_unlocked(c, 1), "only the first event is open at the start")
+	var e0: Dictionary = Story.CHAPTERS[0]["events"][0]
+	var start := c.money
+	_check(Story.record(c, e0, float(e0["goal"]) + 1.0) == 0 and not Story.passed(c, e0["id"]), "missing the goal pays nothing")
+	_check(Story.record(c, e0, 1.0) == e0["prize"] and c.money == start + e0["prize"], "meeting the goal pays the prize")
+	_check(Story.event_unlocked(c, 0, 1), "passing an event opens the next")
+	var again := Story.record(c, e0, 1.0)
+	_check(again > 0 and again < e0["prize"], "replaying a won event pays a smaller share (%d)" % again)
+	var e1: Dictionary = Story.CHAPTERS[0]["events"][1]
+	_check(Story.record(c, e1, float(e1["goal"]) - 1.0) == e1["prize"], "time events pay for a lap under the goal")
+	var e2: Dictionary = Story.CHAPTERS[0]["events"][2]
+	Story.record(c, e2, 1.0)
+	_check(Story.chapter_done(c, 0) and Story.chapter_unlocked(c, 1) and Story.current_chapter(c) == 1, "winning the chapter opens the next one")
+	_check(c.races == 4 and c.wins == 3 and SaveGame.career(Vehicle.Mode.REALISTIC).races == 0, "story races count in the story record only")
+	SaveGame.save_game()
+	SaveGame.reset_cache()
+	_check(Story.chapter_done(SaveGame.career(Story.MODE), 0) and not SaveGame.career(Vehicle.Mode.REALISTIC).started, "story progress is saved separately from the careers")
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu.show_story()
+	await process_frame
+	_check(GameSettings.menu_screen == "story" and menu._story_chapter == 1 and menu._story_event == Story.CHAPTERS[1]["events"][0]["id"], "story screen opens on the current chapter's first open event")
+	GameSettings.track_id = "hillcrest_circuit"
+	GameSettings.laps = 5
+	var ev: Dictionary = Story.CHAPTERS[1]["events"][2]
+	GameSettings.stash_event()
+	GameSettings.story_event = ev["id"]
+	GameSettings.rival = true
+	GameSettings.track_id = ev["track"]
+	GameSettings.laps = ev["laps"]
+	menu.queue_free()
+	await process_frame
+	var menu2: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu2)
+	await process_frame
+	_check(GameSettings.story_event == "" and not GameSettings.rival and GameSettings.menu_screen == "story" and GameSettings.track_id == "hillcrest_circuit" and GameSettings.laps == 5, "leaving an event returns to the story screen and restores your settings")
+	menu2.queue_free()
+	await process_frame
+	GameSettings.career_mode = Story.MODE
+	GameSettings.story_event = "home_rival"
+	GameSettings.rival = true
+	GameSettings.track_id = "hillcrest_circuit"
+	GameSettings.race_type = GameSettings.RaceType.RACE
+	GameSettings.opponents = 3
+	GameSettings.laps = 1
+	GameSettings.mode = Vehicle.Mode.REALISTIC
+	GameSettings.car_path = CAR
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	var rival_found := false
+	for e in main.race.entries:
+		if e.driver_name == Story.RIVAL and e.vehicle.spec.resource_path == Story.RIVAL_CAR:
+			rival_found = true
+	_check(rival_found, "the rival lines up in rival events")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	GameSettings.story_event = ""
+	GameSettings.rival = false
+	GameSettings.career_mode = -1
+	GameSettings.menu_screen = "title"
+	GameSettings.laps = 3
+	GameSettings.opponents = 5
+	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
 	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
 		if FileAccess.file_exists(g):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))

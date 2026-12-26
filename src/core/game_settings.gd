@@ -51,6 +51,9 @@ static var _race_type_before_test := 0
 ## The mission being played ("" when none). Its car, track and race settings replace the player's
 ## choices while it runs; `restore_event()` puts them back (M9).
 static var mission_id: String = ""
+## The story event being played ("" when none) and whether its field includes the rival (D-033).
+static var story_event: String = ""
+static var rival: bool = false
 static var _stash: Dictionary = {}
 
 

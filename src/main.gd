@@ -123,9 +123,12 @@ func _setup_race() -> void:
 	garage.shuffle()
 	for i in GameSettings.opponents:
 		var d: Array = GameSettings.AI_DRIVERS[i % GameSettings.AI_DRIVERS.size()]
+		var is_rival := GameSettings.rival and i == 0
+		if is_rival:
+			d = [Story.RIVAL, Story.RIVAL_PAINT, Story.RIVAL_TRIM]
 		var v := Vehicle.new()
 		v.name = "AI_%d" % (i + 1)
-		v.spec = load(garage[i % garage.size()])
+		v.spec = load(Story.RIVAL_CAR if is_rival else garage[i % garage.size()])
 		v.mode = GameSettings.mode
 		v.paint_color = d[1]
 		v.trim_color = d[2]
@@ -136,7 +139,7 @@ func _setup_race() -> void:
 		ai.name = "AIDriver_%d" % (i + 1)
 		ai.vehicle = v
 		ai.track = track
-		ai.set_difficulty(GameSettings.difficulty, rng.randf_range(-0.02, 0.02))
+		ai.set_difficulty(GameSettings.difficulty, Story.RIVAL_PACE if is_rival else rng.randf_range(-0.02, 0.02))
 		ai.start_delay = rng.randf_range(0.1, 0.45)
 		add_child(ai)
 		race.add_car(v, d[0], ai)
@@ -163,6 +166,38 @@ func _add_audio(v: Vehicle, player: bool) -> void:
 	audio.vehicle = v
 	audio.is_player = player
 	v.add_child(audio)
+
+
+## Story event (D-033): show the goal, judge the finishing place (race) or a valid lap (time
+## event), pay the prize and save.
+func _setup_story(hud: Hud) -> void:
+	var ev := Story.event(GameSettings.story_event)
+	if ev.is_empty() or not track_node is Track:
+		return
+	var career := SaveGame.career(Story.MODE)
+	hud.mission_text = "STORY: %s\nGoal: %s" % [ev["title"], Story.goal_text(ev)]
+	if ev.get("rival", false):
+		hud.mission_text += "\nRival: %s" % Story.RIVAL
+	var judge := func(result: float) -> String:
+		var paid := Story.record(career, ev, result)
+		SaveGame.save_game()
+		if Story.goal_met(ev, result):
+			var line := "GOAL MET!  +%s   (balance %s)" % [Economy.format_money(paid), Economy.format_money(career.money)]
+			var ci := Story.chapter_of(ev["id"])
+			if Story.chapter_done(career, ci) and ci + 1 < Story.CHAPTERS.size():
+				line += "\nNext chapter unlocked: %s" % Story.CHAPTERS[ci + 1]["title"]
+			return line
+		return "Goal missed (%s). Try again!" % Story.result_text(ev, result)
+	if race:
+		race.car_finished.connect(func(e: RaceManager.Entry) -> void:
+			if e.is_player:
+				hud.reward_text = judge.call(float(race.finish_order.find(e) + 1)))
+	elif lap_timer:
+		lap_timer.lap_completed.connect(func(_n: int, time: float, valid: bool) -> void:
+			if valid:
+				lap_timer.announce(judge.call(time), 5.0)
+			else:
+				lap_timer.announce("Lap invalid", 3.0))
 
 
 ## Mission (M9): show the targets, give a medal for a valid lap (time attack) or the finishing
@@ -200,6 +235,9 @@ func _setup_mission(hud: Hud) -> void:
 ## Career payouts (D-030): a race pays prize money when the player finishes; a time trial pays a
 ## bonus for a new best lap. Everything is saved at once. Quick Race pays nothing.
 func _setup_career(hud: Hud) -> void:
+	if GameSettings.story_event != "":
+		_setup_story(hud)
+		return
 	if GameSettings.mission_id != "":
 		_setup_mission(hud)
 		return

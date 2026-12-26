@@ -17,6 +17,8 @@ var best_laps: Dictionary = {}
 ## Mission medals (id -> Missions.NONE..GOLD) and best results (id -> lap time or place).
 var medals: Dictionary = {}
 var mission_best: Dictionary = {}
+## Story mode results (event id -> best finishing place or lap time).
+var story_results: Dictionary = {}
 
 
 ## Starts the career with a free starter car and the starting money.
@@ -32,6 +34,7 @@ func begin(starter: String) -> void:
 	best_laps = {}
 	medals = {}
 	mission_best = {}
+	story_results = {}
 
 
 func owns(car_path: String) -> bool:
@@ -111,7 +114,7 @@ func to_dict() -> Dictionary:
 	return {
 		"started": started, "money": money, "cars": cars, "active_car": active_car,
 		"races": races, "wins": wins, "podiums": podiums, "earnings": earnings, "best_laps": best_laps,
-		"medals": medals, "mission_best": mission_best,
+		"medals": medals, "mission_best": mission_best, "story_results": story_results,
 	}
 
 
@@ -136,6 +139,9 @@ static func from_dict(d: Dictionary, for_mode: int) -> Career:
 	var md: Dictionary = d.get("medals", {})
 	for k in md:
 		c.medals[str(k)] = clampi(int(md[k]), Missions.NONE, Missions.GOLD)
+	var sr: Dictionary = d.get("story_results", {})
+	for k in sr:
+		c.story_results[str(k)] = float(sr[k])
 	var mb: Dictionary = d.get("mission_best", {})
 	for k in mb:
 		c.mission_best[str(k)] = float(mb[k])
