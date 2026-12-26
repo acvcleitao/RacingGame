@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-25 (M6 in progress: HUD, wrong-way warning, car roster, mixed AI fields, palette and period techniques)_
+_Last updated: 2026-12-26 (M6 approvals, D-028)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -94,7 +94,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a short playable build that looks, sounds and plays like the intended game.
 - **Dependencies:** M5; art direction decisions (D-OPEN-08); asset creation approach (risk R-02, D-OPEN-12).
 - **Completion criteria:** director approves the slice as representative of the final game's identity and quality.
-- **Status:** In Progress — textured car (D-015), CRT filter (D-017), Gran Turismo-like environment art and scenery reflections (D-020), synthesised car audio (D-021), wrong-way warning, rev-dial HUD and track map, a four-car roster with car select (D-023, names approved), mixed-car AI fields (D-024), a darker muted palette and period techniques (blob shadows, looped sound; D-025), period sky, Realistic driving line, tyre marks, track relief, grandstands and forest walls (D-026) built and awaiting director review. Still to do: integrating the director's music (D-022), front-end and HUD polish, one finished track per mode.
+- **Status:** In Progress — the slice features built so far were approved by the director on 2026-12-26 (D-028): textured cars and reflections, CRT filter, Gran Turismo-like scenery with a darker period palette and period techniques, sky, Realistic driving line, tyre marks, relief, grandstands, forest walls, pit building, sponsor bridge, corner furniture, HUD, wrong-way warning, four-car roster with car select, mixed AI fields, pause menu, settings and control remapping. Slice tracks: Hillcrest Circuit (Realistic) and Sunset Canyon Rush (Arcade); the start lights and the Canyon tunnel and cliffs await approval. Still to do: the director's music (D-022) and the director's review of the car sound.
 
 ## M7 — Progression Foundation
 

@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-25 (D-013 – D-027)_
+_Last updated: 2026-12-26 (D-013 – D-028)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -235,7 +235,18 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
   - the driving line's red is pure and vivid and glows brighter the harder the car would need to brake (glow from 97% up to 160% of the allowed speed); it ignores haze and compensates the scene's colour grade.
 - **Reasoning:** music integration (M6-06) needs its own volume; one shared panel avoids two diverging option screens.
 - **Alternatives:** separate option screens per menu; a volume per car sound.
-- **Consequences:** the default master volume is 80%. Controls rebinding is not yet in the settings.
+- **Consequences:** the default master volume is 80%. Keyboard controls rebinding was added on 2026-12-26 (M6-24); gamepad buttons are not remappable yet.
+
+## D-028 — Slice features approved; finishing the two slice tracks
+- **Date:** 2026-12-26 · **Decided by:** Director (approval: "Everything looks nice. Keep going" after play-testing the build with braking boards and control remapping); finishing items chosen by Claude under the M6 objective "one finished track per mode"
+- **Decision:**
+  - the features built for the vertical slice up to M6-24 are **approved** (TASK_TRACKER: Completed). The car sound (M6-05) stays open until the director comments on how it sounds; the music (M6-06) waits for the director's tracks;
+  - Hillcrest Circuit is the slice's **Realistic** track and Sunset Canyon Rush its **Arcade** track;
+  - both get **start lights** on the gantry that follow the countdown (three columns light red one by one, all green at GO; dark in time trial);
+  - Sunset Canyon gets a **rock tunnel** through a mesa on its calmest straight, placed automatically away from the jump, grandstands and pits; inside it is dark (unshaded rock and a painted shadow on the road and walls, the period trick instead of real lighting); and **painted canyon cliffs** in the distance, the desert counterpart of the forest walls.
+- **Reasoning:** the director asked for tunnels in future courses; a tunnel and cliffs make the Arcade track feel like a canyon rather than a desert loop. Start lights make the countdown visible in the world, not only on the HUD. All of it costs nothing measurable (still about 520 frames per second).
+- **Alternatives:** a cavern section (bigger change to the layout); real light and shadow in the tunnel (costly, not period-correct).
+- **Consequences:** cars themselves are not darkened inside the tunnel yet. M6 is left with the director's music and the car sound review.
 
 ## Open decisions
 

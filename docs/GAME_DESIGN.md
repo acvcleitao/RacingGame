@@ -1,7 +1,7 @@
 # Game Design Document
 
 _Last updated: 2026-12-25 (wrong-way warning, new HUD, car roster and car select)_
-_Last updated: 2026-12-26 (corner furniture; control remapping)_
+_Last updated: 2026-12-26 (approvals; start lights; Canyon tunnel and cliffs)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -143,9 +143,14 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 **Confirmed — future (track variety, director 2026-12-25)**
 - New courses must be very varied: by the beach, in the mountains, through caverns, over bridges and through tunnels, along abandoned railway lines, through old towns, and Tokyo-like city streets full of neon signs, among others.
 
-**Implemented (2026-12-25, D-026, awaiting director approval)**
+**Verified (approved by the director 2026-12-26, D-026 – D-028)**
 - Circuit landmarks: a pit building with a painted garage front along the main straight and a sponsor bridge across the track (both tracks).
-- Corner furniture: 150 / 100 / 50 m braking boards on the outside before each big braking zone, and black-and-white tyre stacks against the barrier on the corner outside (both tracks; **Implemented**, awaiting play-test).
+- Corner furniture: 150 / 100 / 50 m braking boards on the outside before each big braking zone, and black-and-white tyre stacks against the barrier on the corner outside (both tracks).
+
+**Implemented (2026-12-26, D-028, awaiting director approval)**
+- Slice tracks: Hillcrest Circuit (Realistic) and Sunset Canyon Rush (Arcade).
+- Start lights on the start gantry: three columns light red one by one during the countdown, all green at GO.
+- Sunset Canyon: a rock tunnel through a mesa on the calmest straight (dark inside, period-style painted shadow), and painted canyon cliffs in the distance.
 - Track detail in the spirit of the director's GT track-viewer reference: rubber marks painted on the asphalt (racing groove, braking streaks, sliding arcs); lasting tyre marks laid by every car when braking hard, sliding or drifting; kerbs that rise to the outside; gently bumpy grass beside the track and low-poly hills beyond; grandstands full of spectators on steel lattice; layered painted forest walls.
 
 **Implemented (prototype, awaiting play-test)**
@@ -164,7 +169,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Main menu → mode select (Realistic / Arcade) → car select → track select → race.
 - Clear visual distinction between the two modes in the UI (colour, typography).
 - HUD: speed, gear, RPM, position, lap, lap times; arcade adds boost/drift score. **Implemented (2026-12-25):** retro rev-counter dial (red zone, needle, digital speed and gear inside; gear flashes red near the limiter) and a track map with every car as a dot; position, lap and times on the left.
-- Full controller support; rebindable controls **Implemented (2026-12-26, awaiting play-test):** Settings → Controls changes the main key of each driving action (taking a used key swaps the two; arrow keys, Esc and other fixed keys stay; Reset to defaults); the in-game help shows the current keys. Gamepad buttons are not remappable yet. **Pause menu Implemented (2026-12-25):** Esc or gamepad Start pauses the game; Resume, Restart, the settings panel, Quit to menu. **Settings Implemented (D-027):** master, effects and music volume, driving line, CRT filter — the same panel in the main menu (Settings button) and the pause menu, saved between sessions.
+- Full controller support; rebindable controls **Verified (approved 2026-12-26):** Settings → Controls changes the main key of each driving action (taking a used key swaps the two; arrow keys, Esc and other fixed keys stay; Reset to defaults); the in-game help shows the current keys. Gamepad buttons are not remappable yet. **Pause menu Implemented (2026-12-25):** Esc or gamepad Start pauses the game; Resume, Restart, the settings panel, Quit to menu. **Settings Implemented (D-027):** master, effects and music volume, driving line, CRT filter — the same panel in the main menu (Settings button) and the pause menu, saved between sessions.
 
 ## 8. Audio and visual direction
 

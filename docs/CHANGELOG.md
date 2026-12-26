@@ -4,6 +4,19 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-26 — Approvals, start lights, Canyon tunnel and cliffs
+
+### Requirements
+- The director approved the vertical-slice features so far ("Everything looks nice"); they are now marked Completed. The car sound still awaits the director's comments; the music awaits the director's tracks (D-028).
+
+### Added
+- **Start lights** on the start gantry: red lamps light one by one during the countdown and all turn green at GO.
+- **Sunset Canyon tunnel:** the track now runs through a rock tunnel cut into a mesa, dark inside, with rock pillars around it.
+- **Canyon cliffs:** painted cliff walls line the Canyon track in the distance, so it feels like driving through a canyon.
+
+### Technical
+- Track checks now confirm the start lights, and that the tunnel exists and sits on a gentle stretch away from the jump.
+
 ## 2026-12-26 — Corner furniture and control remapping
 
 ### Added
