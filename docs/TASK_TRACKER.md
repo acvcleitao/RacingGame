@@ -128,7 +128,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 
 ## M7–M15
 
-M6 and M7 are Completed (D-029, D-031). M9–M15: objectives in [ROADMAP.md](ROADMAP.md), broken down when each approaches.
+M6 and M7 are Completed (D-029, D-031); M8 shop approved (D-032). M10–M15: objectives in [ROADMAP.md](ROADMAP.md), broken down when each approaches.
 
 ## M7 — Progression Foundation
 
@@ -151,12 +151,30 @@ Started 2026-12-26 (D-031). Balancing of prices and prizes is deferred by the di
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M8-01 | Car prices in the car data | In Progress | M7 | **Proposal:** Hondo Civvy SR $9,500, Toyoda Celibra GT $11,500, Fjord Mustanger GT $17,500, Mitsubashi Lancet GSX $21,000 |
-| M8-02 | Shop screen in each career: maker tabs, cars with price or "Owned", showroom turntable, specs and description, balance | In Progress | M8-01 | Opened with "Car Shop" on the career screen |
-| M8-03 | Buying: needs enough money; a second press confirms; the car goes to the garage, becomes the active car, saved at once | In Progress | M8-02 | |
-| M8-04 | Free test drive of any car: time trial on the selected track, nothing paid or recorded, Esc returns to the shop | In Progress | M8-02 | |
-| M8-05 | Automated tests: prices, makers, buying rules, saved purchase, test drive returns to the shop without giving the car | In Progress | M8-01…04 | |
-| M8-06 | More cars per maker for a fuller catalogue | Not Started | M8-02 | Needs new car models; how many is an open question (D-OPEN-06) |
+| M8-01 | Car prices in the car data | Completed | M7 | **Proposal:** Hondo Civvy SR $9,500, Toyoda Celibra GT $11,500, Fjord Mustanger GT $17,500, Mitsubashi Lancet GSX $21,000 |
+| M8-02 | Shop screen in each career: maker tabs, cars with price or "Owned", showroom turntable, specs and description, balance | Completed | M8-01 | Opened with "Car Shop" on the career screen |
+| M8-03 | Buying: needs enough money; a second press confirms; the car goes to the garage, becomes the active car, saved at once | Completed | M8-02 | |
+| M8-04 | Free test drive of any car: time trial on the selected track, nothing paid or recorded, Esc returns to the shop | Completed | M8-02 | |
+| M8-05 | Automated tests: prices, makers, buying rules, saved purchase, test drive returns to the shop without giving the car | Completed | M8-01…04 | |
+| M8-06 | More cars per maker for a fuller catalogue | Not Started | M8-02 | Needs new car models; how many is an open question (D-OPEN-06). M8 stays open only for this |
+
+## M9 — Missions and Medals
+
+Started 2026-12-26 (D-032). Medal targets and rewards are a first **Proposal**, to balance later (D-031).
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M9-01 | Mission framework: time attack (best valid lap) and race (start last, finish high); lent car; targets per medal | In Progress | M7 | Catalogue in `Missions` |
+| M9-02 | Medals and rewards: bronze/silver/gold, each paid once; a better medal pays the difference; best result kept; saved per career | In Progress | M9-01 | |
+| M9-03 | First missions: 4 per career on the two tracks | In Progress | M9-01 | Targets from AI reference laps (gold about 2% faster than the AI, silver 3% slower, bronze 9% slower) |
+| M9-04 | Missions screen: list with medals, brief, car, track, targets and rewards, best result; HUD shows targets; result message; Esc returns to the missions | In Progress | M9-02 | |
+| M9-05 | Automated tests: catalogue, medal rules, rewards, saving, separate careers, menu return | In Progress | M9-01…04 | |
+
+## Menu look (director request 2026-12-26)
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| UI-01 | Shared menu theme: slanted racing buttons, yellow selected state, dark panels, moving grid background, footer with control hints and career money; applied to main, pause and settings menus | In Progress | — | Director: "Improve the Menu UI"; style is a **Proposal** |
 
 ## Outstanding / cross-cutting
 

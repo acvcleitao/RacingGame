@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-26 (M7 completed, M8 started)_
+_Last updated: 2026-12-26 (M8 shop approved; M9 started)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -19,7 +19,7 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | M6 | Vertical Slice | In Progress |
 | M7 | Progression Foundation (save, currency, garage) | Completed |
 | M8 | Car Shop and Test Drives | In Progress |
-| M9 | Missions and Medals | Not Started |
+| M9 | Missions and Medals | In Progress |
 | M10 | Story Mode | Not Started |
 | M11 | Car Damage | Not Started |
 | M12 | Wonky Cars | Not Started |
@@ -112,7 +112,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** working shop with a starter catalogue.
 - **Dependencies:** M7; makers real or fictional (D-OPEN-04); enough car models (M6 pipeline).
 - **Completion criteria:** director can browse, test drive and buy cars; purchases appear in the garage.
-- **Status:** In Progress — started 2026-12-26 (D-031). Shop, buying and free test drives built (M8-01…05), awaiting the director's play-test; a fuller catalogue needs more cars (M8-06).
+- **Status:** In Progress — started 2026-12-26 (D-031). Shop, buying and free test drives approved by the director (D-032); only a fuller catalogue remains (M8-06, needs more car models).
 
 ## M9 — Missions and Medals
 
@@ -121,7 +121,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a first set of missions on existing tracks.
 - **Dependencies:** M7; M4 timing; M5 (missions involving opponents).
 - **Completion criteria:** medals and rewards work and persist; director approves difficulty curve.
-- **Status:** Not Started.
+- **Status:** In Progress — started 2026-12-26 (D-032). Framework, medals, rewards, missions screen and 4 missions per career built (M9-01…05), awaiting the director's play-test.
 
 ## M10 — Story Mode
 

@@ -4,6 +4,19 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-26 — Missions (M9) and new menu look
+
+### Added
+- **Missions** in each career ("Missions" on the career screen): four per career. Time attacks ask for a lap under the target time; races start you at the back and ask for a podium. The mission lends you its car.
+- **Medals:** bronze, silver and gold, each with a money reward paid once; a better medal later pays the difference. Medals and best results are saved, and the title screen counts your medals.
+- In a mission the HUD shows the targets, and a message announces the medal and the money as soon as you earn it. Esc takes you back to the missions screen.
+
+### Changed
+- **New menu look** (director request): slanted racing-style buttons with a yellow highlight, dark panels, a moving grid background with livery stripes, and a bottom bar with control hints and your career money. The pause menu and settings use the same style.
+
+### Requirements
+- The director approved the car shop and started M9 (D-032).
+
 ## 2026-12-26 — Car shop (M8)
 
 ### Added

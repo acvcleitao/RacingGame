@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-26 (D-013 – D-031)_
+_Last updated: 2026-12-26 (D-013 – D-032)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -272,6 +272,12 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Date:** 2026-12-26 · **Decided by:** Director ("Careers and countdown approved, start M8 car shop. We can balance stuff later")
 - **Decision:** M7 (careers, save file, prizes, bonuses, garage, title menu) and the countdown beeps (M6-27) are approved; M8 (car shop and test drives) starts; prices and prize amounts are not balanced now.
 - **Consequences:** M7 Completed. Car prices go in as a **Proposal** (M8-01) and stay unbalanced until the director asks; the shop sells the existing roster and needs more cars for a fuller catalogue (M8-06). Selling cars is not part of M8 (**Proposal**, could be added later).
+
+## D-032 — Shop approved; M9 missions and medals started; menu look improved
+- **Date:** 2026-12-26 · **Decided by:** Director ("Shop approved, start M9 missions and medals. Improve the Menu UI")
+- **Decision:** the car shop (M8-01…05) is approved; M9 starts; the menus get a better look.
+- **Claude's choices (Proposal, open to change):** two mission kinds to start, time attack and race-from-the-back; missions lend their car; four missions per career; each medal paid once, upgrades pay the difference; mission races do not count towards the career race record. Menu style: slanted buttons, yellow highlight, dark panels, moving grid background.
+- **Consequences:** M8 stays open only for more cars (M8-06). Medal targets and rewards are unbalanced first values (D-031).
 
 ## Open decisions
 
