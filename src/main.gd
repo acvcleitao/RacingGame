@@ -102,6 +102,9 @@ func _setup_race() -> void:
 	race.track = track
 	race.laps = GameSettings.laps
 	add_child(race)
+	var lights := track.get_node_or_null("StartLine/StartLights") as StartLights
+	if lights:
+		lights.race = race
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var garage: Array = GameSettings.CARS.duplicate()

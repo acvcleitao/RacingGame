@@ -487,6 +487,17 @@ func _test_track_build() -> void:
 		var stacks: MultiMeshInstance3D = tr.get_node_or_null("TyreStacks")
 		_check(boards >= 4, name + ": braking boards before the big corners (%d)" % boards)
 		_check(stacks != null and stacks.multimesh.instance_count > 40, name + ": tyre stacks on corner outsides")
+		var lights: StartLights = tr.get_node_or_null("StartLine/StartLights")
+		_check(lights != null, name + ": start lights on the gantry")
+		if lights:
+			_check(lights.column_color(0, 0) == StartLights.OFF and lights.column_color(2, 1) == StartLights.RED and lights.column_color(2, 2) == StartLights.OFF and lights.column_color(4, 0) == StartLights.GREEN, name + ": start lights count down red then go green")
+		if tr.definition.tunnel:
+			_check(tr.tunnel_length > 0 and tr.get_node_or_null("Tunnel") != null, name + ": rock tunnel built")
+			var steepest := 0.0
+			for k in tr.tunnel_length + 1:
+				var i := (tr.tunnel_start + k) % tr.sample_count()
+				steepest = maxf(steepest, tr.curvature[i])
+			_check(steepest < 0.012, name + ": tunnel sits on a gentle stretch (max curvature %.4f)" % steepest)
 		_world.queue_free()
 		_world = null
 		await _steps(1)

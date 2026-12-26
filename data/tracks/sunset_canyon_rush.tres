@@ -40,3 +40,4 @@ shoulder_bump = 0.3
 sky_top_color = Color(0.1, 0.14, 0.62, 1)
 sky_horizon_color = Color(0.98, 0.88, 0.78, 1)
 cloud_count = 6
+tunnel = true

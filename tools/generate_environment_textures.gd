@@ -32,6 +32,7 @@ func _initialize() -> void:
 	_save(_crowd(), "crowd")
 	_save(_truss(), "truss")
 	_save(_pit_facade(), "pit_facade")
+	_save(_cliff_wall(), "cliff_wall")
 	_save(_panorama(false), "sky_hillcrest")
 	_save(_panorama(true), "sky_canyon")
 	print("environment textures written to ", DIR)
@@ -574,5 +575,49 @@ func _pit_facade() -> Image:
 						c.a = 1.0
 			elif y >= 124:
 				c = Color(0.2, 0.2, 0.21, 1.0)
+			img.set_pixel(x, y, c)
+	return img
+
+
+## Painted canyon cliffs for the far backdrop strips: stepped mesa tops, sandstone strata, vertical
+## cracks and a pale scree slope at the foot. Tiles horizontally; transparent sky above the tops.
+func _cliff_wall() -> Image:
+	var w := 256
+	var h := 128
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var top := _noise(81, 1.0, 2)
+	var jag := _noise(82, 1.0, 1)
+	var warp := _noise(83, 0.08, 2)
+	var crack := _noise(84, 1.0, 1)
+	var fine := _noise(85, 0.4, 2)
+	var bands := [Color(0.62, 0.32, 0.19), Color(0.76, 0.46, 0.29), Color(0.56, 0.27, 0.17), Color(0.82, 0.56, 0.37), Color(0.68, 0.38, 0.23)]
+	var scree := Color(0.74, 0.6, 0.48)
+	var tops := PackedFloat32Array()
+	for x in w:
+		var u := float(x) / w
+		var t := _ring(top, u, 0.0, 1.3)
+		tops.append(4.0 + floorf(t * 4.0) / 4.0 * 72.0 + 2.5 * _ring(jag, u, 3.0, 3.5))
+	for y in h:
+		for x in w:
+			var t0 := tops[x]
+			if y < int(t0):
+				continue
+			var u := float(x) / w
+			var depth := (float(y) - t0) / maxf(h - t0, 1.0)
+			var s := fposmod(float(y) / 16.0 + (_ring(warp, u, float(y) * 0.05, 4.0) - 0.5) * 1.2, 5.0)
+			var i := int(s)
+			var c: Color = bands[i].lerp(bands[(i + 1) % 5], smoothstep(0.7, 1.0, s - i))
+			c *= 1.08 - depth * 0.38 + (_ring(fine, u, float(y) * 0.4, 20.0) - 0.5) * 0.25
+			if y < t0 + 3.0:
+				c = c.lightened(0.18)
+			var cu := u + (_ring(warp, u, float(y) * 0.3, 3.0) - 0.5) * 0.02
+			var cv := _ring(crack, cu, float(y) * 0.02, 10.0)
+			if cv < 0.24 and y > t0 + 5.0 and _ring(fine, u, float(y) * 0.05, 8.0) > 0.42:
+				c = c.darkened(0.12 + (0.24 - cv) * 1.2)
+			var foot := float(h - y) / 22.0 + (_ring(jag, u, 11.0, 6.0) - 0.5) * 0.6
+			if foot < 1.0:
+				c = c.lerp(scree * (0.9 + _ring(fine, u, float(y), 30.0) * 0.2), clampf(1.0 - foot, 0.0, 1.0))
+			c.a = 1.0
 			img.set_pixel(x, y, c)
 	return img

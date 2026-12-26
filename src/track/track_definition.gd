@@ -59,6 +59,10 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 ## forest walls (tree tracks only).
 @export var grandstands: int = 4
 @export var tree_walls: bool = true
+## Painted canyon cliffs in the distance (rocks scenery).
+@export var cliff_walls: bool = true
+## A rock tunnel through a mesa on the calmest straight.
+@export var tunnel: bool = false
 ## Circuit landmarks: pit building along the main straight (side -1 left, +1 right) and a sponsor
 ## bridge across the track.
 @export var pit_building: bool = true
