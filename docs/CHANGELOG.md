@@ -4,6 +4,17 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-26 — Car shop (M8)
+
+### Added
+- **Car shop** in each career ("Car Shop" on the career screen): browse by maker, see each car on the turntable with its specs, description and price, and your balance.
+- **Buying cars:** press Buy and then Confirm; the car goes straight into your garage and becomes your active car. If you can't afford it, the shop says how much more you need.
+- **Free test drives:** drive any car in the shop on the selected track as a time trial; nothing is paid or recorded, and Esc takes you back to the shop.
+- First car prices (a proposal, to balance later): Hondo Civvy SR $9,500, Toyoda Celibra GT $11,500, Fjord Mustanger GT $17,500, Mitsubashi Lancet GSX $21,000.
+
+### Requirements
+- The director approved the careers (M7) and the countdown beeps, and started M8; balancing comes later (D-031).
+
 ## 2026-12-26 — Careers (M7)
 
 ### Added

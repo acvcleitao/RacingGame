@@ -124,10 +124,11 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-25 | Start lights on the gantry: red one by one during the countdown, green at GO | Completed | M5 | D-028; approved by the director 2026-12-26 |
 | M6-26 | Finished Arcade track: Sunset Canyon rock tunnel, painted canyon cliffs | Completed | M6-19 | D-028. Revised after director feedback 2026-12-26: rounded tunnel through a natural plateau, cars darkened inside, a continuous cliff backdrop closes the gaps near the end of the lap. Tunnel and plateau approved 2026-12-26; then spikes removed from the cliff tops, blocky background landforms added and the background made less repetitive (director requests); tested; approved by the director 2026-12-26 ("Changes look great") |
 
-## M7–M15
-| M6-27 | Countdown sound: a low beep for each start light (3, 2, 1) and a higher, longer tone at GO | In Progress | M6-25 | Director request 2026-12-26 (after M6 closed); tested in every race; awaiting director approval |
+| M6-27 | Countdown sound: a low beep for each start light (3, 2, 1) and a higher, longer tone at GO | Completed | M6-25 | Director request 2026-12-26 (after M6 closed); tested in every race; approved by the director 2026-12-26 |
 
-M6 is Completed (D-029). M8–M15: objectives in [ROADMAP.md](ROADMAP.md), broken down when each approaches.
+## M7–M15
+
+M6 and M7 are Completed (D-029, D-031). M9–M15: objectives in [ROADMAP.md](ROADMAP.md), broken down when each approaches.
 
 ## M7 — Progression Foundation
 
@@ -135,14 +136,27 @@ Director decisions: D-030 (separate careers per mode, free starter car, race pri
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M7-01 | Save system: one save file with two careers (Realistic, Arcade), saved automatically after every event, safe against a damaged file | In Progress | — | Technical foundation |
-| M7-02 | Career data: money, owned cars, active car, records (races, wins, best laps per track and car) | In Progress | M7-01 | One per mode (D-030) |
-| M7-03 | New-career flow: choose mode career, pick a free starter car, starting money | In Progress | M7-02 | Built; awaiting director approval |
-| M7-04 | Economy v1: race prize money by position (scaled by difficulty, laps, opponents); time-trial bonus for a new best lap | In Progress | M7-02 | Amounts to tune; revisit with M8 prices |
-| M7-05 | Garage screen: owned cars, choose the active car, money and records | In Progress | M7-02 | |
-| M7-06 | Main menu: Quick Race (current free play) · Realistic Career · Arcade Career · Settings | In Progress | M7-03, M7-05 | Quick Race keeps every car free (D-030) |
-| M7-07 | Results screen shows prize or bonus earned and the new balance | In Progress | M7-04 | |
-| M7-08 | Automated tests: save/load round trip, damaged-file recovery, careers kept separate, prize and bonus amounts | In Progress | M7-01…07 | |
+| M7-01 | Save system: one save file with two careers (Realistic, Arcade), saved automatically after every event, safe against a damaged file | Completed | — | Technical foundation |
+| M7-02 | Career data: money, owned cars, active car, records (races, wins, best laps per track and car) | Completed | M7-01 | One per mode (D-030) |
+| M7-03 | New-career flow: choose mode career, pick a free starter car, starting money | Completed | M7-02 | Approved by the director 2026-12-26 |
+| M7-04 | Economy v1: race prize money by position (scaled by difficulty, laps, opponents); time-trial bonus for a new best lap | Completed | M7-02 | Amounts to tune; revisit with M8 prices |
+| M7-05 | Garage screen: owned cars, choose the active car, money and records | Completed | M7-02 | |
+| M7-06 | Main menu: Quick Race (current free play) · Realistic Career · Arcade Career · Settings | Completed | M7-03, M7-05 | Quick Race keeps every car free (D-030) |
+| M7-07 | Results screen shows prize or bonus earned and the new balance | Completed | M7-04 | |
+| M7-08 | Automated tests: save/load round trip, damaged-file recovery, careers kept separate, prize and bonus amounts | Completed | M7-01…07 | |
+
+## M8 — Car Shop and Test Drives
+
+Started 2026-12-26 (D-031). Balancing of prices and prizes is deferred by the director ("we can balance stuff later").
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M8-01 | Car prices in the car data | In Progress | M7 | **Proposal:** Hondo Civvy SR $9,500, Toyoda Celibra GT $11,500, Fjord Mustanger GT $17,500, Mitsubashi Lancet GSX $21,000 |
+| M8-02 | Shop screen in each career: maker tabs, cars with price or "Owned", showroom turntable, specs and description, balance | In Progress | M8-01 | Opened with "Car Shop" on the career screen |
+| M8-03 | Buying: needs enough money; a second press confirms; the car goes to the garage, becomes the active car, saved at once | In Progress | M8-02 | |
+| M8-04 | Free test drive of any car: time trial on the selected track, nothing paid or recorded, Esc returns to the shop | In Progress | M8-02 | |
+| M8-05 | Automated tests: prices, makers, buying rules, saved purchase, test drive returns to the shop without giving the car | In Progress | M8-01…04 | |
+| M8-06 | More cars per maker for a fuller catalogue | Not Started | M8-02 | Needs new car models; how many is an open question (D-OPEN-06) |
 
 ## Outstanding / cross-cutting
 

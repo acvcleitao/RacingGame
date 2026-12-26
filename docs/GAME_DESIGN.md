@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-26 (M7 careers implemented)_
+_Last updated: 2026-12-26 (M7 approved; M8 car shop implemented)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -124,6 +124,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 **Confirmed (director, 2026-12-26, "fine"):** starter choice between the two cheapest cars (Hondo Civvy SR, Toyoda Celibra GT) and 2,000 in starting money; one save profile per player with automatic saving after every event; amounts shown with a plain "$"-style money symbol (no real currency, no Gran Turismo terms). Prize and bonus amounts are tuned during M7 and revisited with the shop (M8).
 
 **Implemented (2026-12-26, awaiting play-test):** title screen with Quick Race and the two careers; starter pick; career screen with garage of owned cars and record; race prizes by position (1st–8th: $1,000 / 650 / 450 / 300 / 200 / 150 / 120 / 100 at Normal, 3 laps, 6 cars; ×0.7 Easy, ×1.4 Hard; fewer laps or cars pay less, more pay more); time-trial bonus $100 for a first lap with a car on a track, $150 for each new best lap; automatic saving with a backup copy. **Proposal:** these amounts are a first guess to tune with the director.
+
+**Implemented (2026-12-26, M8, awaiting play-test):** car shop in each career, browsed by maker; buy with a confirmation press (the car joins the garage and becomes active); free test drive of any car as a time trial on the selected track, with nothing paid or recorded. **Proposal (unbalanced, D-031):** prices Hondo Civvy SR $9,500, Toyoda Celibra GT $11,500, Fjord Mustanger GT $17,500, Mitsubashi Lancet GSX $21,000. **Proposal:** selling cars later.
 
 **Open (future):** story structure, setting and narrative (D-OPEN-17); full economy balance and car prices (D-OPEN-19, with M8).
 

@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-26 (D-013 – D-030)_
+_Last updated: 2026-12-26 (D-013 – D-031)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -268,6 +268,11 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Alternatives:** shared wallet and garage (simpler, recommended by Claude); fixed starter car; money-only start; no earning until missions; garage-only driving.
 - **Consequences:** the save file holds two independent careers; the shop (M8), missions (M9) and story (M10) must say which career they belong to, and prices and rewards may need balancing per mode. Partly resolves D-OPEN-05 (shared vs separate: separate) and D-OPEN-19 (how money is earned early on). Starter cars (Hondo Civvy SR, Toyoda Celibra GT), 2,000 starting money and a "$"-style money symbol approved by the director the same day ("fine"); prize amounts are tuned in M7.
 
+## D-031 — Careers and countdown approved; M8 car shop started; balancing later
+- **Date:** 2026-12-26 · **Decided by:** Director ("Careers and countdown approved, start M8 car shop. We can balance stuff later")
+- **Decision:** M7 (careers, save file, prizes, bonuses, garage, title menu) and the countdown beeps (M6-27) are approved; M8 (car shop and test drives) starts; prices and prize amounts are not balanced now.
+- **Consequences:** M7 Completed. Car prices go in as a **Proposal** (M8-01) and stay unbalanced until the director asks; the shop sells the existing roster and needs more cars for a fuller catalogue (M8-06). Selling cars is not part of M8 (**Proposal**, could be added later).
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -292,4 +297,4 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Damage in both; repairs cost money in story/career |
 | D-OPEN-17 | Story mode design: setting, characters/narrative or pure race sequence, world locations, structure | Defines M10 | None |
 | D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Arcade and special events only |
-| D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | Amounts tuned in M7, prices with M8 |
+| D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |
