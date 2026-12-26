@@ -2618,8 +2618,10 @@ func _build_gallery() -> void:
 	var wall_in := Color(0.55, 0.54, 0.5)
 	var ceiling := Color(0.36, 0.35, 0.34)
 	var reveal := Color(0.92, 0.86, 0.72)
-	var concrete := Color(0.82, 0.8, 0.76)
 	var rock_tint := definition.scenery_color.lightened(0.45)
+	# Outside, the gallery is dressed in the mountain's own stone so it reads as part of the cliff.
+	var concrete := rock_tint.darkened(0.08)
+	var turf := definition.ground_color
 	var h := GALLERY_HEIGHT
 	var top := h + 0.8
 	var outer_x := inner + GALLERY_WALL
@@ -2650,8 +2652,13 @@ func _build_gallery() -> void:
 				_lit_quad(inside, _bore(a, Vector2(inner, GALLERY_SILL)), _bore(a, Vector2(outer_x, GALLERY_SILL)), _bore(a, Vector2(outer_x, h - GALLERY_LINTEL)), _bore(a, Vector2(inner, h - GALLERY_LINTEL)), reveal, tangents[int(a["i"])])
 			if _gallery_pillar(k + 1):
 				_lit_quad(inside, _bore(b, Vector2(inner, GALLERY_SILL)), _bore(b, Vector2(outer_x, GALLERY_SILL)), _bore(b, Vector2(outer_x, h - GALLERY_LINTEL)), _bore(b, Vector2(inner, h - GALLERY_LINTEL)), wall_in, -tangents[int(b["i"])])
-		# Roof slab top.
-		_lit_quad(concrete_out, _bore(a, Vector2(-inner - 0.5, top)), _bore(b, Vector2(-inner - 0.5, top)), _bore(b, Vector2(outer_x, top)), _bore(a, Vector2(outer_x, top)), concrete.darkened(0.15), Vector3.UP)
+		# Roof: turf over the slab, ending in a jagged rock lip that overhangs the windows.
+		var ja := _relief.get_noise_2d(k * 17.0, 3.0) * 0.5
+		var jb := _relief.get_noise_2d((k + 1) * 17.0, 3.0) * 0.5
+		var lip_a := _bore(a, Vector2(outer_x + 0.9 + ja, top + 0.25))
+		var lip_b := _bore(b, Vector2(outer_x + 0.9 + jb, top + 0.25))
+		_lit_quad(concrete_out, _bore(a, Vector2(-inner - 0.5, top + 0.3)), _bore(b, Vector2(-inner - 0.5, top + 0.3)), lip_b, lip_a, turf, Vector3.UP)
+		_lit_quad(concrete_out, lip_a, lip_b, _bore(b, Vector2(outer_x + 0.5 + jb * 0.5, h - 0.2 + jb)), _bore(a, Vector2(outer_x + 0.5 + ja * 0.5, h - 0.2 + ja)), rock_tint.darkened(0.15), a["r"])
 		# Light on the road: dark under the pillars, bright stripes under the windows.
 		var fa := _gallery_alpha(k)
 		var fb := _gallery_alpha(k + 1)
@@ -2715,7 +2722,7 @@ func _build_gallery() -> void:
 	var conc := MeshInstance3D.new()
 	conc.name = "GalleryConcrete"
 	conc.mesh = concrete_out.commit()
-	conc.material_override = surface_material("res://assets/env/concrete.png", 4.0, true)
+	conc.material_override = surface_material(_rock_texture(), 6.0, true)
 	conc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(conc)
 	var outside_mi := MeshInstance3D.new()
