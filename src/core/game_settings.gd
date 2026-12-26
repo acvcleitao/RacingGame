@@ -39,6 +39,28 @@ static var menu_screen: String = "title"
 ## True while test driving a shop car: nothing is paid or recorded (M8).
 static var test_drive: bool = false
 static var _race_type_before_test := 0
+## The mission being played ("" when none). Its car, track and race settings replace the player's
+## choices while it runs; `restore_event()` puts them back (M9).
+static var mission_id: String = ""
+static var _stash: Dictionary = {}
+
+
+static func stash_event() -> void:
+	_stash = {"track_id": track_id, "car_path": car_path, "race_type": race_type, "opponents": opponents,
+		"laps": laps, "difficulty": difficulty, "mode": mode}
+
+
+static func restore_event() -> void:
+	if _stash.is_empty():
+		return
+	track_id = _stash["track_id"]
+	car_path = _stash["car_path"]
+	race_type = _stash["race_type"]
+	opponents = _stash["opponents"]
+	laps = _stash["laps"]
+	difficulty = _stash["difficulty"]
+	mode = _stash["mode"]
+	_stash = {}
 static var track_id: String = TEST_AREA
 static var mode: Vehicle.Mode = Vehicle.Mode.REALISTIC
 static var car_path: String = "res://data/cars/placeholder_coupe.tres"

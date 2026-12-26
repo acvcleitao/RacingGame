@@ -33,6 +33,8 @@ var race: RaceManager
 ## The career being played (null in Quick Race) and the prize line shown with the results.
 var career: Career
 var reward_text: String = ""
+## Mission targets shown under the lap times (M9).
+var mission_text: String = ""
 
 var _gauge: RevGauge
 var _map: TrackMap
@@ -144,6 +146,8 @@ func _process(delta: float) -> void:
 		_update_race(delta)
 	else:
 		_update_laps()
+	if mission_text != "":
+		_laps.text += "\n\n" + mission_text
 	if _flash_time > 0.0:
 		_message.text = _flash_text
 	if _telemetry.visible:

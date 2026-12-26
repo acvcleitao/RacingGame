@@ -14,6 +14,9 @@ var podiums: int = 0
 var earnings: int = 0
 ## Best valid lap per "track_id|car_path".
 var best_laps: Dictionary = {}
+## Mission medals (id -> Missions.NONE..GOLD) and best results (id -> lap time or place).
+var medals: Dictionary = {}
+var mission_best: Dictionary = {}
 
 
 ## Starts the career with a free starter car and the starting money.
@@ -27,6 +30,8 @@ func begin(starter: String) -> void:
 	podiums = 0
 	earnings = 0
 	best_laps = {}
+	medals = {}
+	mission_best = {}
 
 
 func owns(car_path: String) -> bool:
@@ -72,10 +77,41 @@ func record_race(position: int, field: int, laps: int, difficulty: int) -> int:
 	return prize
 
 
+func medal(mission_id: String) -> int:
+	return int(medals.get(mission_id, Missions.NONE))
+
+
+## Records a mission result (lap time or finishing place); keeps the best, pays for a better
+## medal and returns the money paid.
+func record_mission(m: Dictionary, result: float) -> int:
+	if result <= 0.0:
+		return 0
+	var id: String = m["id"]
+	var prev: float = mission_best.get(id, 0.0)
+	if prev <= 0.0 or result < prev:
+		mission_best[id] = result
+	var old := medal(id)
+	var new := Missions.medal_for(m, result)
+	var paid := Missions.payout(m, old, new)
+	if new > old:
+		medals[id] = new
+		earn(paid)
+	return paid
+
+
+func medal_count() -> int:
+	var n := 0
+	for k in medals:
+		if int(medals[k]) > Missions.NONE:
+			n += 1
+	return n
+
+
 func to_dict() -> Dictionary:
 	return {
 		"started": started, "money": money, "cars": cars, "active_car": active_car,
 		"races": races, "wins": wins, "podiums": podiums, "earnings": earnings, "best_laps": best_laps,
+		"medals": medals, "mission_best": mission_best,
 	}
 
 
@@ -97,6 +133,12 @@ static func from_dict(d: Dictionary, for_mode: int) -> Career:
 	var laps: Dictionary = d.get("best_laps", {})
 	for k in laps:
 		c.best_laps[str(k)] = float(laps[k])
+	var md: Dictionary = d.get("medals", {})
+	for k in md:
+		c.medals[str(k)] = clampi(int(md[k]), Missions.NONE, Missions.GOLD)
+	var mb: Dictionary = d.get("mission_best", {})
+	for k in mb:
+		c.mission_best[str(k)] = float(mb[k])
 	if c.started and c.cars.is_empty():
 		c.started = false
 	return c

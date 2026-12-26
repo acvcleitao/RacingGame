@@ -46,6 +46,7 @@ func _run() -> void:
 	_begin("controls can be remapped in Settings; swaps, refusals and reset"); await _test_rebinding(); _end()
 	_begin("careers: starter car, prizes and bonuses, saving, damaged-file recovery, separate modes"); await _test_career(); _end()
 	_begin("car shop: prices, makers, buying, test drive"); await _test_shop(); _end()
+	_begin("missions: catalogue, medals, rewards, saving, menu start and return"); await _test_missions(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
 	_begin("racing line stays on the road and is smoother than the centre line"); await _test_racing_line(); _end()
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
@@ -836,6 +837,83 @@ func _test_shop() -> void:
 	GameSettings.race_type = before
 	GameSettings.career_mode = -1
 	GameSettings.menu_screen = "title"
+	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(g):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
+	SaveGame.path = real_path
+	SaveGame.reset_cache()
+
+
+func _test_missions() -> void:
+	var ok := true
+	for m in Missions.LIST:
+		var t: Array = m["targets"]
+		var good: bool = GameSettings.TRACKS.has(m["track"]) and ResourceLoader.exists(m["car"]) and t.size() == 3
+		good = good and t[0] > t[1] and t[1] > t[2] and t[2] > 0.0
+		if m["kind"] == Missions.Kind.RACE:
+			good = good and t == [3, 2, 1] and m["opponents"] >= 3
+		if not good:
+			print("    bad mission: ", m["id"])
+		ok = ok and good
+	_check(ok, "every mission has a real track and car and sensible targets")
+	_check(Missions.for_mode(Vehicle.Mode.REALISTIC).size() >= 4 and Missions.for_mode(Vehicle.Mode.ARCADE).size() >= 4, "each career has its own missions")
+	var ta: Dictionary = Missions.for_mode(Vehicle.Mode.REALISTIC)[0]
+	var tt: Array = ta["targets"]
+	_check(Missions.medal_for(ta, tt[2] - 0.1) == Missions.GOLD and Missions.medal_for(ta, tt[1]) == Missions.SILVER and Missions.medal_for(ta, tt[0] - 0.01) == Missions.BRONZE and Missions.medal_for(ta, tt[0] + 1.0) == Missions.NONE, "lap times give the right medal")
+	var rm := Missions.find("r_from_the_back")
+	_check(Missions.medal_for(rm, 1) == Missions.GOLD and Missions.medal_for(rm, 3) == Missions.BRONZE and Missions.medal_for(rm, 4) == Missions.NONE, "finishing places give the right medal")
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_missions.json"
+	for f in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	SaveGame.reset_cache()
+	var c := SaveGame.career(Vehicle.Mode.REALISTIC)
+	c.begin(Economy.STARTER_CARS[0])
+	var start := c.money
+	var r: Array = Missions.rewards(ta)
+	_check(c.record_mission(ta, tt[0] + 2.0) == 0 and c.medal(ta["id"]) == Missions.NONE, "a slow lap earns nothing")
+	_check(c.record_mission(ta, tt[1] - 0.05) == r[2] and c.medal(ta["id"]) == Missions.SILVER, "silver straight away pays the silver reward")
+	_check(c.record_mission(ta, tt[0] - 0.05) == 0 and c.medal(ta["id"]) == Missions.SILVER, "a worse medal later pays nothing and keeps silver")
+	_check(c.record_mission(ta, tt[2] - 0.05) == r[3] - r[2] and c.money == start + r[3], "upgrading to gold pays only the difference")
+	_check(absf(c.mission_best[ta["id"]] - (tt[2] - 0.05)) < 0.001, "best result kept")
+	SaveGame.save_game()
+	SaveGame.reset_cache()
+	var back := SaveGame.career(Vehicle.Mode.REALISTIC)
+	_check(back.medal(ta["id"]) == Missions.GOLD and back.medal_count() == 1, "medals survive a reload")
+	_check(SaveGame.career(Vehicle.Mode.ARCADE).medal_count() == 0, "Arcade medals are separate")
+	GameSettings.career_mode = Vehicle.Mode.REALISTIC
+	GameSettings.track_id = "sunset_canyon_rush"
+	GameSettings.laps = 5
+	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+	var mine := back.active_car
+	GameSettings.car_path = mine
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu.show_missions()
+	await process_frame
+	_check(GameSettings.menu_screen == "missions" and menu._mission_buttons.size() == Missions.for_mode(Vehicle.Mode.REALISTIC).size(), "missions screen lists this career's missions")
+	GameSettings.stash_event()
+	GameSettings.mission_id = "r_from_the_back"
+	GameSettings.track_id = rm["track"]
+	GameSettings.car_path = rm["car"]
+	GameSettings.race_type = GameSettings.RaceType.RACE
+	GameSettings.laps = rm["laps"]
+	GameSettings.menu_screen = "missions"
+	menu.queue_free()
+	await process_frame
+	var menu2: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu2)
+	await process_frame
+	_check(GameSettings.mission_id == "" and GameSettings.menu_screen == "missions" and menu2._mission_id == "r_from_the_back", "leaving a mission returns to the missions screen on that mission")
+	_check(GameSettings.track_id == "sunset_canyon_rush" and GameSettings.laps == 5 and GameSettings.car_path == mine and GameSettings.race_type == GameSettings.RaceType.TIME_TRIAL, "your own event settings and car are restored")
+	_check(not SaveGame.career(Vehicle.Mode.REALISTIC).owns(rm["car"]) or rm["car"] == mine, "the lent car is not added to the garage")
+	menu2.queue_free()
+	await process_frame
+	GameSettings.career_mode = -1
+	GameSettings.menu_screen = "title"
+	GameSettings.laps = 3
 	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
 		if FileAccess.file_exists(g):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))

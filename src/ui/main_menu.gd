@@ -1,7 +1,7 @@
 extends Control
 ## Front-end: a title screen (Quick Race, Realistic Career, Arcade Career, Settings, Quit), the new
 ## career starter-car choice, the event setup screen (track, mode, event, car or garage) and the
-## career car shop (browse by maker, buy, free test drive).
+## career car shop (browse by maker, buy, free test drive) and the career missions (M9).
 
 var _track_buttons: Dictionary = {}
 var _mode_buttons: Dictionary = {}
@@ -22,24 +22,36 @@ var _shop_money: Label
 var _buy_button: Button
 var _maker_buttons: Dictionary = {}
 var _confirming := false
+var _mission_id := ""
+var _mission_buttons: Dictionary = {}
+var _mission_detail: Label
+var _mission_targets: VBoxContainer
+var _footer_hint: Label
+var _footer_info: Label
 
 
 func _ready() -> void:
 	InputSetup.setup()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = Color(0.11, 0.13, 0.25)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	theme = UiTheme.get_theme()
+	add_child(UiTheme.background())
 	_center = CenterContainer.new()
 	_center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_center.offset_bottom = -34
 	add_child(_center)
+	_build_footer()
 	if GameSettings.test_drive:
 		GameSettings.test_drive = false
 		GameSettings.race_type = GameSettings._race_type_before_test as GameSettings.RaceType
 		if _career():
 			GameSettings.car_path = _career().active_car
-	if GameSettings.menu_screen == "shop" and _career() and _career().started:
+	if GameSettings.mission_id != "":
+		_mission_id = GameSettings.mission_id
+		GameSettings.mission_id = ""
+		GameSettings.restore_event()
+	if GameSettings.menu_screen == "missions" and _career() and _career().started:
+		show_missions()
+	elif GameSettings.menu_screen == "shop" and _career() and _career().started:
 		show_shop()
 	elif GameSettings.menu_screen == "setup" and (GameSettings.career_mode < 0 or _career() and _career().started):
 		_show_setup()
@@ -58,31 +70,77 @@ func _clear() -> void:
 		_center.remove_child(c)
 
 
-func _page() -> VBoxContainer:
+## A page: a column of controls, on a dark panel unless `panel` is false.
+func _page(panel := true) -> VBoxContainer:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
-	_center.add_child(box)
+	if panel:
+		var p := PanelContainer.new()
+		p.add_child(box)
+		_center.add_child(p)
+	else:
+		_center.add_child(box)
 	return box
+
+
+## Bottom bar: control hints on the left, career money on the right.
+func _build_footer() -> void:
+	var bar := ColorRect.new()
+	bar.color = Color(0.02, 0.03, 0.09, 0.92)
+	bar.anchor_top = 1.0
+	bar.anchor_right = 1.0
+	bar.anchor_bottom = 1.0
+	bar.offset_top = -34
+	add_child(bar)
+	var line := ColorRect.new()
+	line.color = UiTheme.YELLOW
+	line.anchor_right = 1.0
+	line.offset_bottom = 2
+	bar.add_child(line)
+	_footer_hint = Label.new()
+	_footer_hint.position = Vector2(24, 6)
+	_footer_hint.add_theme_font_size_override("font_size", 16)
+	_footer_hint.add_theme_color_override("font_color", UiTheme.DIM)
+	bar.add_child(_footer_hint)
+	_footer_info = Label.new()
+	_footer_info.anchor_left = 1.0
+	_footer_info.anchor_right = 1.0
+	_footer_info.offset_left = -500
+	_footer_info.offset_right = -24
+	_footer_info.offset_top = 6
+	_footer_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_footer_info.add_theme_font_size_override("font_size", 16)
+	_footer_info.add_theme_color_override("font_color", UiTheme.MONEY)
+	bar.add_child(_footer_info)
+
+
+func _set_footer(back_text: String) -> void:
+	_footer_hint.text = "Arrows / D-pad  Move      Enter / A  Select      Esc / B  %s" % back_text
+	var career := _career()
+	_footer_info.text = "" if career == null or not career.started else "%s CAREER   ·   %s" % [
+		"REALISTIC" if career.mode == Vehicle.Mode.REALISTIC else "ARCADE", Economy.format_money(career.money)]
 
 
 func _show_title() -> void:
 	_clear()
 	GameSettings.menu_screen = "title"
-	var box := _page()
+	_set_footer("Quit")
+	_footer_info.text = ""
+	var box := _page(false)
 	box.add_theme_constant_override("separation", 14)
-	var title := Label.new()
-	title.text = "RACING GAME"
-	title.add_theme_font_size_override("font_size", 56)
-	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.15))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
+	box.add_child(UiTheme.title("RACING GAME", 64))
+	var tag := UiTheme.heading("REALISTIC  ·  ARCADE", 18, UiTheme.DIM)
+	box.add_child(tag)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 10)
+	box.add_child(gap)
 	var first := _title_button(box, "Quick Race", "Any car, any track. Just drive.", func() -> void:
 		GameSettings.career_mode = -1
 		_show_setup())
 	for m in [Vehicle.Mode.REALISTIC, Vehicle.Mode.ARCADE]:
 		var c := SaveGame.career(m)
 		var label := "Realistic Career" if m == Vehicle.Mode.REALISTIC else "Arcade Career"
-		var sub := "%s   ·   %s   ·   %s" % [Economy.format_money(c.money), Economy.count(c.cars.size(), "car"), Economy.count(c.wins, "win")] if c.started else "New career: pick a free starter car"
+		var sub := "%s   ·   %s   ·   %s   ·   %s" % [Economy.format_money(c.money), Economy.count(c.cars.size(), "car"), Economy.count(c.wins, "win"), Economy.count(c.medal_count(), "medal")] if c.started else "New career: pick a free starter car"
 		_title_button(box, label, sub, _open_career.bind(m))
 	_title_button(box, "Settings", "", _open_settings)
 	_title_button(box, "Quit", "", func() -> void: get_tree().quit())
@@ -98,8 +156,9 @@ func _show_title() -> void:
 func _title_button(box: VBoxContainer, text: String, sub: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text if sub == "" else "%s\n%s" % [text, sub]
-	b.custom_minimum_size = Vector2(440, 64 if sub != "" else 44)
+	b.custom_minimum_size = Vector2(460, 64 if sub != "" else 44)
 	b.add_theme_font_size_override("font_size", 20)
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.pressed.connect(action)
 	box.add_child(b)
 	return b
@@ -116,6 +175,7 @@ func _open_career(mode: int) -> void:
 ## New career: choose one of the starter cars for free (D-030).
 func _show_starter(mode: int) -> void:
 	_clear()
+	_set_footer("Back")
 	var box := _page()
 	box.add_child(_heading("NEW %s CAREER" % ("REALISTIC" if mode == Vehicle.Mode.REALISTIC else "ARCADE")))
 	var text := Label.new()
@@ -193,19 +253,10 @@ func _show_setup() -> void:
 	_car_buttons = []
 	var box := _page()
 	var career := _career()
-	var title := Label.new()
-	title.text = "QUICK RACE" if career == null else ("REALISTIC CAREER" if career.mode == Vehicle.Mode.REALISTIC else "ARCADE CAREER")
-	title.add_theme_font_size_override("font_size", 44)
-	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.15))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
+	_set_footer("Back")
+	box.add_child(UiTheme.title("QUICK RACE" if career == null else ("REALISTIC CAREER" if career.mode == Vehicle.Mode.REALISTIC else "ARCADE CAREER"), 40))
 	if career:
-		var stats := Label.new()
-		stats.text = "%s   ·   %s   ·   %s   ·   %s" % [Economy.format_money(career.money), Economy.count(career.races, "race"), Economy.count(career.wins, "win"), Economy.count(career.podiums, "podium")]
-		stats.add_theme_font_size_override("font_size", 20)
-		stats.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
-		stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(stats)
+		box.add_child(UiTheme.heading("%s   ·   %s   ·   %s   ·   %s" % [Economy.format_money(career.money), Economy.count(career.races, "race"), Economy.count(career.wins, "win"), Economy.count(career.podiums, "podium")], 18, UiTheme.MONEY))
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 48)
 	cols.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -318,6 +369,11 @@ func _show_setup() -> void:
 		shop.custom_minimum_size = Vector2(160, 0)
 		shop.pressed.connect(show_shop)
 		bottom.add_child(shop)
+		var missions := Button.new()
+		missions.text = "Missions"
+		missions.custom_minimum_size = Vector2(160, 0)
+		missions.pressed.connect(show_missions)
+		bottom.add_child(missions)
 	var settings := Button.new()
 	settings.text = "Settings"
 	settings.custom_minimum_size = Vector2(160, 0)
@@ -344,12 +400,7 @@ func _show_setup() -> void:
 
 
 func _heading(text: String) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.add_theme_font_size_override("font_size", 20)
-	l.add_theme_color_override("font_color", Color(0.4, 0.8, 1.0))
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	return l
+	return UiTheme.heading(text)
 
 
 func _toggle(text: String) -> Button:
@@ -426,7 +477,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("quit"):
 		if GameSettings.menu_screen == "title":
 			get_tree().quit()
-		elif GameSettings.menu_screen == "shop":
+		elif GameSettings.menu_screen == "shop" or GameSettings.menu_screen == "missions":
 			_show_setup()
 		else:
 			_show_title()
@@ -453,13 +504,9 @@ func show_shop() -> void:
 	GameSettings.menu_screen = "shop"
 	_maker_buttons = {}
 	var career := _career()
+	_set_footer("Back")
 	var box := _page()
-	var title := Label.new()
-	title.text = "CAR SHOP"
-	title.add_theme_font_size_override("font_size", 44)
-	title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.15))
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
+	box.add_child(UiTheme.title("CAR SHOP", 40))
 	_shop_money = Label.new()
 	_shop_money.add_theme_font_size_override("font_size", 20)
 	_shop_money.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
@@ -615,24 +662,144 @@ func test_drive(path: String) -> void:
 	_drive()
 
 
+## Career missions (M9): the list with each medal on the left, the chosen mission's brief, car,
+## track, targets and rewards on the right.
+func show_missions() -> void:
+	_clear()
+	GameSettings.menu_screen = "missions"
+	_set_footer("Back")
+	_mission_buttons = {}
+	var career := _career()
+	var list := Missions.for_mode(career.mode)
+	var box := _page()
+	box.add_child(UiTheme.title("MISSIONS", 40))
+	var golds := 0
+	for m in list:
+		if career.medal(m["id"]) == Missions.GOLD:
+			golds += 1
+	box.add_child(UiTheme.heading("%d of %d medals won   ·   %d gold" % [career.medal_count(), list.size(), golds], 18, UiTheme.MONEY))
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 36)
+	cols.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(cols)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 8)
+	left.custom_minimum_size = Vector2(440, 0)
+	cols.add_child(left)
+	for m in list:
+		var medal := career.medal(m["id"])
+		var b := _toggle("%s      %s" % [m["title"], Missions.MEDAL_NAMES[medal] if medal > Missions.NONE else "—"])
+		b.custom_minimum_size = Vector2(440, 46)
+		if medal > Missions.NONE:
+			b.add_theme_color_override("font_color", Missions.MEDAL_COLORS[medal])
+		b.pressed.connect(_pick_mission.bind(m["id"]))
+		left.add_child(b)
+		_mission_buttons[m["id"]] = b
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 8)
+	right.custom_minimum_size = Vector2(460, 0)
+	cols.add_child(right)
+	_mission_detail = Label.new()
+	_mission_detail.custom_minimum_size = Vector2(460, 0)
+	_mission_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	right.add_child(_mission_detail)
+	_mission_targets = VBoxContainer.new()
+	_mission_targets.add_theme_constant_override("separation", 4)
+	right.add_child(_mission_targets)
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 16)
+	box.add_child(buttons)
+	var start := Button.new()
+	start.text = "Start mission"
+	start.custom_minimum_size = Vector2(260, 52)
+	start.add_theme_font_size_override("font_size", 22)
+	start.pressed.connect(func() -> void: start_mission(_mission_id))
+	buttons.add_child(start)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(120, 52)
+	back.pressed.connect(_show_setup)
+	buttons.add_child(back)
+	_pick_mission(_mission_id if _mission_buttons.has(_mission_id) else list[0]["id"])
+	start.grab_focus()
+
+
+func _pick_mission(id: String) -> void:
+	_mission_id = id
+	for k in _mission_buttons:
+		_mission_buttons[k].button_pressed = k == id
+	var m := Missions.find(id)
+	var career := _career()
+	var spec: CarSpec = load(m["car"])
+	var what: String
+	if m["kind"] == Missions.Kind.RACE:
+		what = "Race  ·  %d laps  ·  %d rivals  ·  %s AI  ·  you start last" % [m["laps"], m["opponents"], GameSettings.DIFFICULTY_NAMES[m["difficulty"]]]
+	else:
+		what = "Time attack  ·  your best valid lap counts"
+	_mission_detail.text = "%s\n\n%s\nCar: %s (lent for the mission)\nTrack: %s" % [
+		m["brief"], what, spec.display_name, GameSettings.TRACKS[m["track"]]["name"]]
+	for c in _mission_targets.get_children():
+		c.queue_free()
+		_mission_targets.remove_child(c)
+	var t: Array = m["targets"]
+	var r := Missions.rewards(m)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 28)
+	_mission_targets.add_child(grid)
+	for medal in [Missions.GOLD, Missions.SILVER, Missions.BRONZE]:
+		var won: bool = career.medal(id) >= medal
+		for text in ["WON" if won else "", Missions.MEDAL_NAMES[medal], Missions.format_target(m, t[medal - 1]), "+" + Economy.format_money(r[medal])]:
+			var l := Label.new()
+			l.text = text
+			l.custom_minimum_size = Vector2(44 if text == "WON" or text == "" else 0, 0)
+			l.add_theme_color_override("font_color", Missions.MEDAL_COLORS[medal])
+			l.add_theme_font_size_override("font_size", 20)
+			grid.add_child(l)
+	var best := Label.new()
+	best.text = "Your best: %s" % Missions.format_result(m, career.mission_best.get(id, 0.0))
+	best.add_theme_color_override("font_color", UiTheme.DIM)
+	_mission_targets.add_child(best)
+
+
+## Starts a mission with its lent car, track and settings; leaving it returns to the missions.
+func start_mission(id: String) -> void:
+	var m := Missions.find(id)
+	if m.is_empty():
+		return
+	GameSettings.stash_event()
+	GameSettings.mission_id = id
+	GameSettings.track_id = m["track"]
+	GameSettings.car_path = m["car"]
+	GameSettings.mode = _career().mode as Vehicle.Mode
+	if m["kind"] == Missions.Kind.RACE:
+		GameSettings.race_type = GameSettings.RaceType.RACE
+		GameSettings.laps = m["laps"]
+		GameSettings.opponents = m["opponents"]
+		GameSettings.difficulty = m["difficulty"]
+	else:
+		GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+	GameSettings.menu_screen = "missions"
+	_drive()
+
+
 ## Settings overlay: volumes, driving line and CRT filter (the same panel as in the pause menu).
 func _open_settings() -> void:
 	var shade := ColorRect.new()
-	shade.color = Color(0.02, 0.03, 0.06, 0.85)
+	shade.color = Color(0.02, 0.03, 0.06, 0.8)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
 	var box := VBoxContainer.new()
-	box.anchor_left = 0.5
-	box.anchor_right = 0.5
-	box.anchor_top = 0.5
-	box.anchor_bottom = 0.5
-	box.offset_left = -200
-	box.offset_right = 200
-	box.offset_top = -170
-	box.offset_bottom = 170
+	box.custom_minimum_size = Vector2(420, 0)
 	box.add_theme_constant_override("separation", 14)
-	shade.add_child(box)
-	box.add_child(_heading("SETTINGS"))
+	panel.add_child(box)
+	box.add_child(UiTheme.title("SETTINGS", 32))
 	box.add_child(SettingsPanel.new())
 	var close := Button.new()
 	close.text = "Close"

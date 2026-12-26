@@ -165,9 +165,44 @@ func _add_audio(v: Vehicle, player: bool) -> void:
 	v.add_child(audio)
 
 
+## Mission (M9): show the targets, give a medal for a valid lap (time attack) or the finishing
+## place (race), pay for a better medal and save. Nothing else in the career changes.
+func _setup_mission(hud: Hud) -> void:
+	var m := Missions.find(GameSettings.mission_id)
+	var career := SaveGame.career(GameSettings.career_mode) if GameSettings.career_mode >= 0 else null
+	if m.is_empty() or career == null or not track_node is Track:
+		return
+	var t: Array = m["targets"]
+	hud.mission_text = "MISSION: %s\nGold %s   Silver %s   Bronze %s" % [m["title"],
+		Missions.format_target(m, t[2]), Missions.format_target(m, t[1]), Missions.format_target(m, t[0])]
+	var award := func(result: float) -> String:
+		var before := career.medal(m["id"])
+		var paid := career.record_mission(m, result)
+		SaveGame.save_game()
+		var got := Missions.medal_for(m, result)
+		if paid > 0:
+			return "%s MEDAL!  +%s   (balance %s)" % [Missions.MEDAL_NAMES[got].to_upper(), Economy.format_money(paid), Economy.format_money(career.money)]
+		if got > Missions.NONE:
+			return "%s medal (best: %s)" % [Missions.MEDAL_NAMES[got], Missions.MEDAL_NAMES[maxi(before, got)]]
+		return "No medal. Bronze needs %s" % Missions.format_target(m, t[0])
+	if race:
+		race.car_finished.connect(func(e: RaceManager.Entry) -> void:
+			if e.is_player:
+				hud.reward_text = award.call(float(race.finish_order.find(e) + 1)))
+	elif lap_timer:
+		lap_timer.lap_completed.connect(func(_n: int, time: float, valid: bool) -> void:
+			if valid:
+				lap_timer.announce(award.call(time), 5.0)
+			else:
+				lap_timer.announce("Lap invalid: no medal", 3.0))
+
+
 ## Career payouts (D-030): a race pays prize money when the player finishes; a time trial pays a
 ## bonus for a new best lap. Everything is saved at once. Quick Race pays nothing.
 func _setup_career(hud: Hud) -> void:
+	if GameSettings.mission_id != "":
+		_setup_mission(hud)
+		return
 	if GameSettings.test_drive:
 		if lap_timer:
 			lap_timer.announce("TEST DRIVE  ·  Esc to return to the shop", 8.0)

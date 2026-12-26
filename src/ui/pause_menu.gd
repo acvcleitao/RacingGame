@@ -14,8 +14,9 @@ func _ready() -> void:
 	layer = 50
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var shade := ColorRect.new()
-	shade.color = Color(0.02, 0.03, 0.06, 0.72)
+	shade.color = Color(0.02, 0.03, 0.08, 0.75)
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.theme = UiTheme.get_theme()
 	add_child(shade)
 	_panel = shade
 	var box := VBoxContainer.new()
@@ -29,12 +30,7 @@ func _ready() -> void:
 	box.offset_bottom = 250
 	box.add_theme_constant_override("separation", 12)
 	shade.add_child(box)
-	var title := Label.new()
-	title.text = "PAUSED"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 40)
-	title.add_theme_color_override("font_color", Color(0.95, 0.8, 0.2))
-	box.add_child(title)
+	box.add_child(UiTheme.title("PAUSED", 40))
 	_first = _button(box, "Resume", resume)
 	var restart := _button(box, "Restart", func() -> void:
 		get_tree().paused = false
@@ -43,7 +39,7 @@ func _ready() -> void:
 	_settings = opts
 	opts.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(opts)
-	var quit := _button(box, "Back to shop" if GameSettings.test_drive else "Quit to menu", func() -> void:
+	var quit := _button(box, "Back to shop" if GameSettings.test_drive else ("Back to missions" if GameSettings.mission_id != "" else "Quit to menu"), func() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://scenes/menu.tscn"))
 	opts.controls_toggled.connect(func(controls_open: bool) -> void:
