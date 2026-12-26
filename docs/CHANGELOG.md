@@ -4,14 +4,16 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
-## 2026-12-26 — Corner furniture
+## 2026-12-26 — Corner furniture and control remapping
 
 ### Added
+- **Change your controls:** Settings now has a Controls page (main menu and pause menu). Click a control and press the new key; if another control already uses that key, the two swap. "Reset to defaults" puts everything back. The arrow keys and the gamepad always keep working, and the in-game help (H) shows your current keys.
 - **Braking boards:** 150, 100 and 50 m countdown signs on the outside of the track before every big braking zone, so you can pick your braking point like in the period racers.
 - **Tyre stacks:** black and white-painted tyre walls against the barrier on the outside of those corners.
 
 ### Technical
 - The track checks now confirm every board stands clear of the road and that tyre stacks are present on both circuits.
+- 29 automated tests (new: changing, swapping, refusing and resetting keys).
 
 ## 2026-12-25 — Brighter driving-line warning, settings and volume
 

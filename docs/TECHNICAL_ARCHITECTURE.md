@@ -7,7 +7,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-26 (corner furniture)_
+_Last updated: 2026-12-26 (corner furniture; control remapping)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -65,7 +65,7 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Scenery images | `Track`: pit building (facade texture + concrete shell) and sponsor bridge, corner furniture (`_build_corner_furniture`: braking zones found from the same speed plan as the rubber marks; distance boards with Label3D, tyre stacks in one MultiMesh), grandstands (crowd texture on a sloping strip, truss texture on lattice faces), two layers of forest-wall strips, low-poly terrain grid (24 m cells, `ground_height()` for prop placement), bumpy shoulders, rising kerbs; sky = smooth gradient panorama + low-poly cloud MultiMesh (`EnvironmentBuilder`) (D-026) | Implemented |
 | Lap timer | Time trial with checkpoints and track limits; wrong-way detection (moving and facing against the track tangent for 2 s) | Implemented |
 | Menu | Two columns: track, mode, event and race options; car select (`GameSettings.CARS`) with `CarPreview` showroom (SubViewport with its own world, the real Vehicle on a turntable) | Implemented (prototype) |
-| Pause menu / settings | `PauseMenu` (CanvasLayer, process always): Esc or Start toggles `get_tree().paused`; Resume, Restart (reload scene), `SettingsPanel`, Quit to menu. `SettingsPanel` (shared with the main menu overlay): volume sliders → `GameSettings.apply_audio()` (buses Master → SFX, Music; created at runtime), driving line and CRT toggles; all saved in user://settings.cfg (D-027) | Implemented |
+| Pause menu / settings | `PauseMenu` (CanvasLayer, process always): Esc or Start toggles `get_tree().paused`; Resume, Restart (reload scene), `SettingsPanel`, Quit to menu. `SettingsPanel` (shared with the main menu overlay): volume sliders → `GameSettings.apply_audio()` (buses Master → SFX, Music; created at runtime), driving line and CRT toggles, and a Controls page (`InputSetup.REBINDABLE`, `rebind()` swaps duplicates and refuses `RESERVED_KEYS`, custom keys in `GameSettings.key_bindings`, section "controls"); all saved in user://settings.cfg (D-027) | Implemented |
 | Race manager | Grid, countdown, laps, live positions, finishing order, results (D-016) | Implemented (awaiting play-test) |
 | AI drivers | Racing line, braking plan, overtaking, avoidance, recovery, difficulty (D-016) | Implemented (awaiting play-test) |
 | Car visuals | Textured low-poly body (chamfered, smooth-shaded) built from the car's `BodyShape` data, and wheels, from one atlas per car; paint/rim tint per car; reflections sampled from the track panorama, blurred by material (D-015, D-020) | Implemented (awaiting approval) |
@@ -149,7 +149,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 **Status: Implemented (runner + first tests).**
 
-- **Automated headless tests** (`tests/run_tests.gd`, 28 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, quick drift taps never triggering a crash launch, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars in a mixed field, the wrong-way warning, the driving line colours, tyre marks, the pause menu, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
+- **Automated headless tests** (`tests/run_tests.gd`, 29 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, quick drift taps never triggering a crash launch, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars in a mixed field, the wrong-way warning, the driving line colours, tyre marks, the pause menu, control remapping, corner furniture, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
   `godot --headless --path . -s tests/run_tests.gd`
 - **Director play-testing** is required for anything about *feel*. Automated tests prove the car works; only the director can confirm it feels right. Features stay "Implemented" until play-tested and approved.
 - **Telemetry overlay** (F1 in game) shows tyre loads and slip so feel issues can be described and diagnosed.

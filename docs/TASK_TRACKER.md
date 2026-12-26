@@ -120,6 +120,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-21 | Circuit landmarks: pit building (painted garage front), sponsor bridge | In Progress | M6-19 | Implemented 2026-12-25 on both tracks; awaiting director approval |
 | M6-22 | Settings: master/effects/music volume, driving line, CRT; shared by main and pause menus; gamepad Start pauses | In Progress | M6-20 | D-027; tested; awaiting director approval |
 | M6-23 | Corner furniture: 150/100/50 m braking boards and tyre stacks at the big corners | In Progress | M6-17 | Tested (boards stand off the road, stacks present on both tracks); awaiting director approval |
+| M6-24 | Control remapping: Settings → Controls page for the main key of each driving action, reset to defaults, help shows current keys | In Progress | M6-22 | Tested; awaiting director approval. Gamepad button remapping not included |
 
 ## M7–M15
 
