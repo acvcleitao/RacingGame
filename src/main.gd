@@ -112,6 +112,10 @@ func _setup_race() -> void:
 	var lights := track.get_node_or_null("StartLine/StartLights") as StartLights
 	if lights:
 		lights.race = race
+	var beeps := CountdownSound.new()
+	beeps.name = "CountdownSound"
+	beeps.race = race
+	add_child(beeps)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	var garage: Array = GameSettings.CARS.duplicate()

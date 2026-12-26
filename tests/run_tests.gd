@@ -882,6 +882,9 @@ func _test_races() -> void:
 		race.add_car(bot.vehicle, "Player bot")
 		race.started.connect(func() -> void: bot.enabled = true)
 		drivers.append(bot)
+		var beeps := CountdownSound.new()
+		beeps.race = race
+		_world.add_child(beeps)
 		var all := race.cars()
 		for ad in drivers:
 			ad.opponents = all
@@ -899,6 +902,7 @@ func _test_races() -> void:
 			await physics_frame
 			steps += 1
 		var label := "%s / %s, %d lap(s)" % [tr.definition.display_name, "Realistic" if c[1] == Vehicle.Mode.REALISTIC else "Arcade", c[2]]
+		_check(beeps.ready_beeps == 3 and beeps.go_played, label + ": countdown beeps 3, 2, 1 then a GO tone (%d ready beeps)" % beeps.ready_beeps)
 		var respawns := 0
 		var contacts := 0
 		for ad in drivers:

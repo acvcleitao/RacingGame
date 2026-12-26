@@ -125,6 +125,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-26 | Finished Arcade track: Sunset Canyon rock tunnel, painted canyon cliffs | Completed | M6-19 | D-028. Revised after director feedback 2026-12-26: rounded tunnel through a natural plateau, cars darkened inside, a continuous cliff backdrop closes the gaps near the end of the lap. Tunnel and plateau approved 2026-12-26; then spikes removed from the cliff tops, blocky background landforms added and the background made less repetitive (director requests); tested; approved by the director 2026-12-26 ("Changes look great") |
 
 ## M7–M15
+| M6-27 | Countdown sound: a low beep for each start light (3, 2, 1) and a higher, longer tone at GO | In Progress | M6-25 | Director request 2026-12-26 (after M6 closed); tested in every race; awaiting director approval |
 
 M6 is Completed (D-029). M8–M15: objectives in [ROADMAP.md](ROADMAP.md), broken down when each approaches.
 

@@ -14,7 +14,7 @@ _Last updated: 2026-12-26_
 
 ## Current active task
 
-M7 (progression foundation) is planned: the director decided the progression rules (D-030) and the tasks are in TASK_TRACKER (M7-01 to M7-08). Building starts next session with the save system; the starter cars, starting money and display of money are Proposals awaiting the director (GAME_DESIGN §5).
+M7 (progression foundation) is planned: the director decided the progression rules (D-030) and the tasks are in TASK_TRACKER (M7-01 to M7-08). Building starts next session with the save system; starter cars, starting money and money symbol approved. Also awaiting a listen: the new countdown beeps (M6-27).
 
 
 ## Features already implemented

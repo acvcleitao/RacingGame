@@ -4,6 +4,11 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-26 — Countdown sound
+
+### Added
+- **Countdown beeps** (director request): a short low beep as each start light comes on (3, 2, 1) and a longer, higher tone at GO.
+
 ## 2026-12-26 — Vertical slice (M6) completed
 
 ### Requirements

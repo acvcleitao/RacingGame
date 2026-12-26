@@ -266,7 +266,7 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
   - **Quick Race stays:** free play with any car and track, no money; careers are separate entries that use only owned cars.
 - **Reasoning:** two careers give each mode its own identity and more replay value; free play keeps the game easy to pick up and lets players try every car.
 - **Alternatives:** shared wallet and garage (simpler, recommended by Claude); fixed starter car; money-only start; no earning until missions; garage-only driving.
-- **Consequences:** the save file holds two independent careers; the shop (M8), missions (M9) and story (M10) must say which career they belong to, and prices and rewards may need balancing per mode. Partly resolves D-OPEN-05 (shared vs separate: separate) and D-OPEN-19 (how money is earned early on). Starter cars, starting money and prize amounts are Proposals until approved.
+- **Consequences:** the save file holds two independent careers; the shop (M8), missions (M9) and story (M10) must say which career they belong to, and prices and rewards may need balancing per mode. Partly resolves D-OPEN-05 (shared vs separate: separate) and D-OPEN-19 (how money is earned early on). Starter cars (Hondo Civvy SR, Toyoda Celibra GT), 2,000 starting money and a "$"-style money symbol approved by the director the same day ("fine"); prize amounts are tuned in M7.
 
 ## Open decisions
 

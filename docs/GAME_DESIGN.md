@@ -122,7 +122,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **Earning (until missions exist):** races pay prize money by finishing position; time trials pay a small bonus for beating your best lap.
 - **Quick Race stays:** the current free-play menu remains (any car, any track, no money); careers are separate menu entries where only owned cars can be used and prizes are paid.
 
-**Proposed (M7, awaiting the director):** starter choice between the two cheapest cars (Hondo Civvy SR, Toyoda Celibra GT) and 2,000 in starting money; one save profile per player with automatic saving after every event; amounts shown with a plain "$"-style money symbol (no real currency, no Gran Turismo terms). Prize and bonus amounts are tuned during M7 and revisited with the shop (M8).
+**Confirmed (director, 2026-12-26, "fine"):** starter choice between the two cheapest cars (Hondo Civvy SR, Toyoda Celibra GT) and 2,000 in starting money; one save profile per player with automatic saving after every event; amounts shown with a plain "$"-style money symbol (no real currency, no Gran Turismo terms). Prize and bonus amounts are tuned during M7 and revisited with the shop (M8).
 
 **Open (future):** story structure, setting and narrative (D-OPEN-17); full economy balance and car prices (D-OPEN-19, with M8).
 
@@ -159,7 +159,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Start lights on the start gantry: three columns light red one by one during the countdown, all green at GO.
 - Sunset Canyon: a rounded rock tunnel through a natural plateau on the calmest straight (dark inside, period-style painted shadow; cars dim inside it), painted canyon cliffs beside the track and a continuous cliff backdrop all around (director feedback 2026-12-26); blocky low-poly background landforms (mountains, plateaus, buttes, ridges, boulders). Tunnel and plateau approved 2026-12-26.
 - **Confirmed (director, 2026-12-26):** background structures are low-textured; anything that is not a flat image must be very blocky to fit the aesthetic.
-- Start lights: **Verified** (approved 2026-12-26).
+- Start lights: **Verified** (approved 2026-12-26). Countdown sound (director, 2026-12-26; **Implemented**): a low beep at each red light, a different higher, longer tone at GO.
 - Track detail in the spirit of the director's GT track-viewer reference: rubber marks painted on the asphalt (racing groove, braking streaks, sliding arcs); lasting tyre marks laid by every car when braking hard, sliding or drifting; kerbs that rise to the outside; gently bumpy grass beside the track and low-poly hills beyond; grandstands full of spectators on steel lattice; layered painted forest walls.
 
 **Implemented (prototype, awaiting play-test)**
