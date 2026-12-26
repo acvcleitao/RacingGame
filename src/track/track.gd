@@ -67,6 +67,7 @@ func _ready() -> void:
 	_build_rubber()
 	_build_start_line()
 	_build_scenery()
+	_build_night_extras()
 	for k in definition.checkpoints:
 		checkpoint_indices.append(int(float(k) * samples.size() / definition.checkpoints))
 	var sectors := 3 if length >= 2500.0 else 2
@@ -684,7 +685,8 @@ func _build_start_line() -> void:
 			LowPoly.box(holder, Vector3(0.9, 0.08, 0.9), Vector3(side * post_x, 0.5 + level, 0.0), steel)
 	LowPoly.box(holder, Vector3(post_x * 2.0 + 1.0, 1.8, 0.3), Vector3(0, 7.2, 0), _sign_mat(Color(0.95, 0.95, 0.95)))
 	if _night():
-		_gantry_lamps(holder, post_x * 2.0, 7.2 - 1.05, 0.4)
+		for face in [0.0, PI]:
+			_board_spots(holder.transform * Transform3D(Basis(Vector3.UP, face), Vector3.ZERO), post_x * 2.0, 7.2 - 0.9, 1.8, 0.15)
 	for face in [1.0, -1.0]:
 		var label := Label3D.new()
 		label.text = "START" if face > 0.0 else "FINISH"
@@ -898,6 +900,17 @@ func _build_fence(offset: float, wall_h: float) -> void:
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
+	# The fence is solid: cars that climb the barrier are stopped instead of flying out.
+	var body := StaticBody3D.new()
+	body.name = "CatchFenceBody"
+	body.set_meta("surface", Surface.TARMAC)
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(verts)
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	add_child(body)
 
 
 ## Advertising boards behind the barriers along the straighter parts of the track.
@@ -937,6 +950,8 @@ func _build_hoardings() -> void:
 		label.position = Vector3(0, 2.1, 0.11)
 		label.shaded = not _night()
 		holder.add_child(label)
+		if _night():
+			_board_spots(holder.transform, 9.0, 1.2, 1.8, 0.1)
 
 
 
@@ -1177,15 +1192,113 @@ func _sign_mat(color: Color) -> Material:
 	return m
 
 
-## A row of small glowing floodlights under a banner, `z` in front of it.
-func _gantry_lamps(holder: Node3D, width: float, y: float, z: float) -> void:
-	var lamp := StandardMaterial3D.new()
-	lamp.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	lamp.albedo_color = Color(1.0, 0.95, 0.8)
-	var count := maxi(3, int(width / 3.5))
+# --- Night lighting: floodlit boards, light beams and lamp flares ---------------------------------
+
+const FLOOD_COLOR := Color(1.0, 0.93, 0.78)
+var _flare_pts := PackedVector3Array()
+var _flare_cols := PackedColorArray()
+var _flare_sizes := PackedFloat32Array()
+## Additive light volumes (beams, washes) and solid unlit fittings, built once at the end.
+var _beams: SurfaceTool
+var _fittings: SurfaceTool
+
+
+func _flare(p: Vector3, col: Color, size: float) -> void:
+	_flare_pts.append(p)
+	_flare_cols.append(col)
+	_flare_sizes.append(size)
+
+
+func _beam_st() -> SurfaceTool:
+	if _beams == null:
+		_beams = SurfaceTool.new()
+		_beams.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return _beams
+
+
+func _fitting_st() -> SurfaceTool:
+	if _fittings == null:
+		_fittings = SurfaceTool.new()
+		_fittings.begin(Mesh.PRIMITIVE_TRIANGLES)
+	return _fittings
+
+
+## A light volume: a fan of triangles from `apex` (alpha a0) to the closed outline `far` (alpha a1).
+func _beam(apex: Vector3, far: Array, col: Color, a0: float, a1: float) -> void:
+	var st := _beam_st()
+	for k in far.size():
+		var p: Vector3 = far[k]
+		var q: Vector3 = far[(k + 1) % far.size()]
+		for v in [[apex, a0], [p, a1], [q, a1]]:
+			st.set_color(Color(col.r, col.g, col.b, v[1]))
+			st.add_vertex(v[0])
+
+
+## Floodlights for a board: fittings on short arms below its front edge, each throwing a visible beam
+## up across the face, plus a light wash fading upwards. `xf` maps board space (x across, y up, +z
+## out of the face) into the track; the face is at z = face_z.
+func _board_spots(xf: Transform3D, width: float, bottom: float, height: float, face_z: float) -> void:
+	var count := clampi(roundi(width / 4.5), 2, 7)
+	var seg := width / count
+	var fit := _fitting_st()
+	var b := xf.basis
 	for k in count:
-		var x := -width * 0.5 + width * (k + 0.5) / count
-		LowPoly.box(holder, Vector3(0.45, 0.14, 0.3), Vector3(x, y, z), lamp)
+		var x := -width * 0.5 + seg * (k + 0.5)
+		var f := Vector3(x, bottom - 0.45, face_z + 1.1)
+		_box_st(fit, xf * Vector3(x, bottom - 0.45, face_z + 0.55), Vector3(0.04, 0.04, 0.55), b, Color(0.12, 0.12, 0.14))
+		_box_st(fit, xf * f, Vector3(0.22, 0.14, 0.2), b, Color(0.1, 0.1, 0.12))
+		_box_st(fit, xf * (f + Vector3(0.0, 0.15, -0.04)), Vector3(0.18, 0.02, 0.14), b, FLOOD_COLOR)
+		var top := bottom + height * 0.95
+		var z := face_z + 0.03
+		var far := [xf * Vector3(x - seg * 0.55, bottom, z), xf * Vector3(x + seg * 0.55, bottom, z),
+			xf * Vector3(x + seg * 0.62, top, z), xf * Vector3(x - seg * 0.62, top, z)]
+		_beam(xf * (f + Vector3(0.0, 0.18, 0.0)), far, FLOOD_COLOR, 0.12, 0.0)
+		_flare(xf * (f + Vector3(0.0, 0.25, 0.08)), FLOOD_COLOR, 2.2)
+	# Wash: bright along the bottom edge of the face, fading out towards the top.
+	var st := _beam_st()
+	var z2 := face_z + 0.04
+	var c0 := Color(FLOOD_COLOR.r, FLOOD_COLOR.g, FLOOD_COLOR.b, 0.28)
+	var c1 := Color(FLOOD_COLOR.r, FLOOD_COLOR.g, FLOOD_COLOR.b, 0.0)
+	var p0 := xf * Vector3(-width * 0.5, bottom, z2)
+	var p1 := xf * Vector3(width * 0.5, bottom, z2)
+	var p2 := xf * Vector3(width * 0.5, bottom + height, z2)
+	var p3 := xf * Vector3(-width * 0.5, bottom + height, z2)
+	for v in [[p0, c0], [p1, c0], [p2, c1], [p0, c0], [p2, c1], [p3, c1]]:
+		st.set_color(v[1])
+		st.add_vertex(v[0])
+
+
+## Builds the collected flares, beams and fittings (night tracks).
+func _build_night_extras() -> void:
+	if _fittings:
+		var fm := StandardMaterial3D.new()
+		fm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fm.vertex_color_use_as_albedo = true
+		fm.vertex_color_is_srgb = true
+		var mi := MeshInstance3D.new()
+		mi.name = "LightFittings"
+		mi.mesh = _fittings.commit()
+		mi.material_override = fm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		_fittings = null
+	if _beams:
+		var bm := StandardMaterial3D.new()
+		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bm.vertex_color_use_as_albedo = true
+		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		bm.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		bm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		bm.disable_fog = true
+		var bi := MeshInstance3D.new()
+		bi.name = "LightBeams"
+		bi.mesh = _beams.commit()
+		bi.material_override = bm
+		bi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(bi)
+		_beams = null
+	Flares.build(self, "LampFlares", _flare_pts, _flare_cols, 1.5, _flare_sizes)
 
 
 func _build_bridge() -> void:
@@ -1220,8 +1333,8 @@ func _build_bridge() -> void:
 		LowPoly.box(holder, Vector3(1.2, 7.0 - bottom, 1.2), Vector3(x, (7.0 + bottom) * 0.5, 0), steel)
 	LowPoly.box(holder, Vector3(half * 2.0 + 1.2, 1.6, 1.8), Vector3(0, 7.4, 0), _sign_mat(sponsor[1]))
 	if _night():
-		for face in [1.0, -1.0]:
-			_gantry_lamps(holder, half * 2.0, 7.4 - 0.95, 1.0 * face)
+		for face in [0.0, PI]:
+			_board_spots(holder.transform * Transform3D(Basis(Vector3.UP, face), Vector3.ZERO), half * 2.0, 7.4 - 0.8, 1.6, 0.9)
 	for face in [1.0, -1.0]:
 		var label := Label3D.new()
 		label.text = sponsor[0]
@@ -1952,10 +2065,15 @@ func _box_st(st: SurfaceTool, c: Vector3, half: Vector3, basis: Basis, color: Co
 
 const NEON_WORDS := ["RAMEN", "HOTEL", "KARAOKE", "24H", "GARAGE", "CAFE", "NOODLE", "ARCADE", "NEON", "SUSHI", "BAR", "TUNING", "PARTS", "OPEN", "MOTEL", "DINER"]
 const NEON_COLORS := [Color(1.0, 0.2, 0.6), Color(0.2, 0.9, 1.0), Color(1.0, 0.85, 0.2), Color(0.4, 1.0, 0.4), Color(1.0, 0.3, 0.2), Color(0.75, 0.4, 1.0)]
-## Made-up brands for the city's logo billboards; each has a simple glowing emblem shape.
-const CITY_BRANDS := [["KAZE COLA", "disc"], ["PIXEL BURGER", "ring"], ["TURBO OIL", "triangle"], ["HANA BANK", "diamond"],
-	["MOTO-YA", "star"], ["SUNRISE TV", "disc"], ["NEKO MART", "ring"], ["VOLT ENERGY", "triangle"],
-	["GINZA AUDIO", "diamond"], ["RACER RADIO", "star"], ["ZIPPY NOODLE", "ring"], ["ORBIT GAMES", "disc"]]
+## Parody brands for the city's signs (play on real companies, like the car makers, D-013); each has a
+## simple glowing emblem of our own, never the real logo.
+const CITY_BRANDS := [["PEPZI", "disc"], ["McDOLAND'S", "ring"], ["BURGER QUEEN", "star"], ["STARBOCKS COFFEE", "ring"],
+	["KENTUCKO CHICKEN", "triangle"], ["PIZZA HAT", "triangle"], ["SONI", "diamond"], ["PANASONIK", "disc"],
+	["NINTENDOH", "ring"], ["SEGGA", "star"], ["KAPCOM", "diamond"], ["NAMKO", "disc"], ["TOSHIBO", "diamond"],
+	["CASIOH", "ring"], ["YAMAHO", "triangle"], ["SAMSANG", "disc"], ["CANYON CAMERAS", "ring"], ["NIKAN", "disc"],
+	["FUJIFILL", "diamond"], ["7-ELEVIN", "star"], ["FAMILY MARTE", "ring"], ["SHELLY OIL", "triangle"],
+	["BRIDGESTUN", "diamond"], ["MICHELAN", "ring"], ["RED BULLE", "star"], ["NIKEY", "triangle"], ["ADIDOS", "triangle"],
+	["HITACHO", "disc"], ["SHARPE", "diamond"], ["KONAMO", "star"]]
 
 var _glow: SurfaceTool
 
@@ -1989,23 +2107,34 @@ func _build_city() -> void:
 			var top := _city_building(st, c, half, basis, kind)
 			placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
 			var face := c - _flat_out(i, side) * (half.z + 0.3)
-			if labels > 190:
+			if top > 45.0:
+				_flare(c + Vector3.UP * (top + 0.6), Color(1.0, 0.15, 0.1), 2.6)
+			if labels > 420:
 				continue
-			match _rng.randi() % 5:
-				0, 1:
-					_neon_sign(face, basis, half)
-					labels += 1
-				2:
-					_blade_sign(face, basis, half)
-					labels += 1
-				3:
-					if top > 6.0:
-						_logo_board(c + Vector3.UP * top, basis, minf(half.x * 1.6, 18.0), true)
+			var picks := [_rng.randi() % 6, _rng.randi() % 6, _rng.randi() % 6]
+			for pick in picks:
+				match pick:
+					5:
+						if half.y > 12.0:
+							_big_screen(face, basis, half)
+							labels += 1
+					0, 1:
+						_neon_sign(face, basis, half)
 						labels += 1
-				4:
-					_shop_strip(face, basis, half)
-					labels += 1
-			if _rng.randf() < 0.35:
+					2:
+						_blade_sign(face, basis, half)
+						labels += 1
+					3:
+						if top > 6.0:
+							_logo_board(c + Vector3.UP * top, basis, minf(half.x * 1.6, 18.0), true)
+							labels += 1
+						else:
+							_neon_sign(face, basis, half)
+							labels += 1
+					4:
+						_shop_strip(face, basis, half)
+						labels += 1
+			if _rng.randf() < 0.6:
 				_edge_tubes(c, half, basis, minf(top, half.y * 2.0))
 		i += _rng.randi_range(6, 9)
 	# Signs hung across the road on light gantries, away from the start line and tunnel.
@@ -2014,7 +2143,7 @@ func _build_city() -> void:
 		if not in_tunnel(k, 10) and curvature[k] < 0.02:
 			_road_sign(k)
 			labels += 1
-		k += _rng.randi_range(55, 80)
+		k += _rng.randi_range(30, 45)
 	var b := _bounds(260.0)
 	for q in 700:
 		var c := Vector3(_rng.randf_range(b.position.x, b.end.x), 0.0, _rng.randf_range(b.position.y, b.end.y))
@@ -2023,14 +2152,15 @@ func _build_city() -> void:
 			var basis := Basis(Vector3.UP, _rng.randf_range(-0.2, 0.2))
 			var top := _city_building(st, c, half, basis, _rng.randi() % 4)
 			placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
-			if _rng.randf() < 0.12 and labels < 230:
+			if top > 45.0:
+				_flare(c + Vector3.UP * (top + 0.6), Color(1.0, 0.15, 0.1), 3.0)
+			if _rng.randf() < 0.22 and labels < 480:
 				var to_road := samples[nearest_index(c)] - c
 				to_road.y = 0.0
 				_logo_board(c + Vector3.UP * top, Basis.looking_at(to_road.normalized(), Vector3.UP), minf(half.x * 1.8, 24.0), true)
 				labels += 1
-			elif _rng.randf() < 0.25:
-				var col: Color = NEON_COLORS[_rng.randi() % NEON_COLORS.size()]
-				_box_st(_glow, c + Vector3.UP * (top + 0.3), Vector3(half.x * 0.9, 0.25, half.z * 0.9), basis, col)
+	_wall_neon()
+	_build_searchlights()
 	var mat := surface_material("res://assets/env/facade.png", 16.0, true).duplicate() as StandardMaterial3D
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var mi := MeshInstance3D.new()
@@ -2134,7 +2264,7 @@ func _neon_label(text: String, col: Color, pixel: float) -> Label3D:
 
 ## A neon word on a tower face: horizontal across the face or vertical down its edge.
 func _neon_sign(face_center: Vector3, basis: Basis, half: Vector3) -> void:
-	var word: String = NEON_WORDS[_rng.randi() % NEON_WORDS.size()]
+	var word: String = NEON_WORDS[_rng.randi() % NEON_WORDS.size()] if _rng.randf() < 0.5 else CITY_BRANDS[_rng.randi() % CITY_BRANDS.size()][0]
 	var col: Color = NEON_COLORS[_rng.randi() % NEON_COLORS.size()]
 	var vertical := _rng.randf() < 0.45
 	var label := _neon_label("\n".join(word.split("")) if vertical else word, col, 0.03 if vertical else 0.035)
@@ -2146,7 +2276,7 @@ func _neon_sign(face_center: Vector3, basis: Basis, half: Vector3) -> void:
 
 ## A vertical blade sign sticking out from the building corner, readable from down the road.
 func _blade_sign(face_center: Vector3, basis: Basis, half: Vector3) -> void:
-	var word: String = NEON_WORDS[_rng.randi() % NEON_WORDS.size()]
+	var word: String = NEON_WORDS[_rng.randi() % NEON_WORDS.size()] if _rng.randf() < 0.5 else CITY_BRANDS[_rng.randi() % CITY_BRANDS.size()][0]
 	var col: Color = NEON_COLORS[_rng.randi() % NEON_COLORS.size()]
 	var side := 1.0 if _rng.randf() < 0.5 else -1.0
 	var h := minf(half.y * 1.2, 14.0)
@@ -2187,6 +2317,8 @@ func _logo_board(base: Vector3, basis: Basis, width: float, on_roof: bool) -> vo
 	var label := _neon_label(brand[0], Color(1, 1, 1).lerp(col, 0.3), minf(0.04, (w - h * 1.2) / (brand[0].length() * 70.0)))
 	label.transform = Transform3D(basis.rotated(Vector3.UP, PI), front + basis.x * (h * 0.5) + face * 0.06)
 	add_child(label)
+	if on_roof:
+		_board_spots(Transform3D(basis.rotated(Vector3.UP, PI), c), w, -h * 0.5, h, 0.24)
 
 
 ## Flat glowing emblem shapes, facing -basis.z.
@@ -2242,6 +2374,31 @@ func _shop_strip(face_center: Vector3, basis: Basis, half: Vector3) -> void:
 	add_child(label)
 
 
+## A giant video screen high on a tower face: a framed panel of glowing colour bands with a brand
+## name across it.
+func _big_screen(face_center: Vector3, basis: Basis, half: Vector3) -> void:
+	var brand: Array = CITY_BRANDS[_rng.randi() % CITY_BRANDS.size()]
+	var w := half.x * 1.5
+	var h := w * 0.56
+	var y := _rng.randf_range(h * 0.5 + 6.0, maxf(h * 0.5 + 6.5, half.y * 2.0 - h * 0.5 - 2.0))
+	var c := face_center + Vector3.UP * y - basis.z * 0.15
+	_box_st(_glow, c - basis.z * -0.1, Vector3(w * 0.5 + 0.4, h * 0.5 + 0.4, 0.1), basis, Color(0.05, 0.05, 0.07))
+	var a: Color = NEON_COLORS[_rng.randi() % NEON_COLORS.size()]
+	var b: Color = NEON_COLORS[_rng.randi() % NEON_COLORS.size()]
+	var bands := 6
+	for k in bands:
+		var y0 := -h * 0.5 + h * k / bands
+		var y1 := -h * 0.5 + h * (k + 1) / bands
+		var col := a.lerp(b, float(k) / (bands - 1)).darkened(0.15 if k % 2 == 0 else 0.0)
+		var p0 := c - basis.x * (w * 0.5) + Vector3.UP * y0 - basis.z * 0.05
+		var p1 := c + basis.x * (w * 0.5) + Vector3.UP * y0 - basis.z * 0.05
+		_lit_quad(_glow, p0, p1, p1 + Vector3.UP * (y1 - y0), p0 + Vector3.UP * (y1 - y0), col, -basis.z)
+	var label := _neon_label(brand[0], Color(1, 1, 1), minf(0.09, w / (brand[0].length() * 75.0)))
+	label.outline_modulate = Color(0.05, 0.03, 0.08, 1.0)
+	label.transform = Transform3D(basis.rotated(Vector3.UP, PI), c - basis.z * 0.12)
+	add_child(label)
+
+
 ## Neon tubes up the two front corners of a building.
 func _edge_tubes(c: Vector3, half: Vector3, basis: Basis, height: float) -> void:
 	var col: Color = NEON_COLORS[_rng.randi() % NEON_COLORS.size()]
@@ -2260,8 +2417,76 @@ func _road_sign(i: int) -> void:
 	for s in [-1.0, 1.0]:
 		var p: Vector3 = base + _flat_out(i, s) * outer
 		_box_st(_glow, Vector3(p.x, base.y + 4.0, p.z), Vector3(0.18, 5.5, 0.18), basis, Color(0.14, 0.14, 0.16))
+		_box_st(_glow, Vector3(p.x, base.y + 4.0, p.z) - basis.z * 0.2, Vector3(0.07, 5.3, 0.07), basis, NEON_COLORS[_rng.randi() % NEON_COLORS.size()])
 	_box_st(_glow, base + Vector3.UP * 9.4, Vector3(outer, 0.15, 0.15), basis, Color(0.14, 0.14, 0.16))
 	_logo_board(base + Vector3.UP * 9.6, basis, minf(outer * 1.4, 16.0), false)
+
+
+## Neon tubes along the top of the barriers on both sides, changing colour every few dozen metres.
+func _wall_neon() -> void:
+	if not definition.walls:
+		return
+	var inner := half_width_total() + 0.05
+	var h := definition.wall_height + 0.06
+	var n := samples.size()
+	var col: Color = NEON_COLORS[0]
+	for i in n:
+		if i % 14 == 0:
+			col = NEON_COLORS[(i / 14) % NEON_COLORS.size()]
+		if in_tunnel(i, 1):
+			continue
+		var j := (i + 1) % n
+		for side in [-1.0, 1.0]:
+			var a := _point(i, side * inner, h)
+			var b := _point(j, side * inner, h)
+			_lit_quad(_glow, a, b, b + Vector3.UP * 0.14, a + Vector3.UP * 0.14, col, -rights[i] * side)
+
+
+## Searchlights: a few pale beams sweeping the sky from rooftops around the city.
+func _build_searchlights() -> void:
+	var b := _bounds(200.0)
+	for k in 5:
+		var root := Vector3(lerpf(b.position.x, b.end.x, _rng.randf()), _rng.randf_range(40.0, 90.0), lerpf(b.position.y, b.end.y, _rng.randf()))
+		var pivot := _Sweep.new()
+		pivot.name = "Searchlight%d" % k
+		pivot.position = root
+		pivot.speed = _rng.randf_range(0.12, 0.3) * (1.0 if _rng.randf() < 0.5 else -1.0)
+		pivot.rotation.y = _rng.randf() * TAU
+		add_child(pivot)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var tip := Vector3(0.0, 520.0, -260.0)
+		var ring := []
+		for q in 8:
+			var a := TAU * q / 8.0
+			ring.append(tip + Vector3(cos(a), 0.0, sin(a)) * 26.0)
+		var col := Color(0.75, 0.82, 1.0)
+		for q in 8:
+			for v in [[Vector3.ZERO, 0.16], [ring[q], 0.0], [ring[(q + 1) % 8], 0.0]]:
+				st.set_color(Color(col.r, col.g, col.b, v[1]))
+				st.add_vertex(v[0])
+		var mi := MeshInstance3D.new()
+		mi.mesh = st.commit()
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.vertex_color_use_as_albedo = true
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.disable_fog = true
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pivot.add_child(mi)
+		_flare(root + Vector3.UP * 0.5, col, 5.0)
+
+
+## Slowly turning holder for a searchlight beam.
+class _Sweep extends Node3D:
+	var speed := 0.2
+
+	func _process(delta: float) -> void:
+		rotate_y(speed * delta)
 
 
 ## Street lights along both sides (staggered pairs every 30 m): grey posts with an arm over the road and a glowing lamp, and a
@@ -2289,6 +2514,13 @@ func _build_street_lights() -> void:
 		var arm_end := base - out * 3.2 + Vector3.UP * 9.3
 		_box_st(posts, (base + Vector3.UP * 9.3 + arm_end) * 0.5, Vector3(0.1, 0.1, 1.7), basis, Color(0.3, 0.31, 0.34))
 		_box_st(lamps, arm_end + Vector3.DOWN * 0.15, Vector3(0.5, 0.12, 0.3), basis, lamp_col)
+		_flare(arm_end + Vector3.DOWN * 0.35, lamp_col.lightened(0.2), 4.2)
+		var foot := samples[i] - out * 3.2 + ups[i] * 0.1
+		var ring := []
+		for q in 8:
+			var a := TAU * q / 8.0
+			ring.append(foot + (tangents[i] * cos(a) + rights[i] * sin(a)) * 4.2)
+		_beam(arm_end + Vector3.DOWN * 0.3, ring, lamp_col, 0.035, 0.0)
 		var centre := samples[i] - out * maxf(definition.road_width * 0.5 - 3.5, 0.0) + ups[i] * (LIFT + 0.08)
 		var segs := 10
 		var radius := 9.0

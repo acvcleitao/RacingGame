@@ -29,6 +29,16 @@ static func build(parent: Node, def: TrackDefinition) -> void:
 	env.adjustment_saturation = def.grade_saturation
 	env.adjustment_brightness = def.grade_brightness
 	env.adjustment_contrast = def.grade_contrast
+	if def.street_lights:
+		# Night: bright lamps and neon bloom into soft halos.
+		env.glow_enabled = true
+		env.glow_intensity = 0.7
+		env.glow_strength = 1.2
+		env.glow_bloom = 0.0
+		env.glow_hdr_threshold = 0.8
+		env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+		for lv in 7:
+			env.set_glow_level(lv, 1.0 if lv in [1, 3, 4] else 0.0)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	parent.add_child(we)

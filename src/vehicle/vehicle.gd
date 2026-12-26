@@ -572,6 +572,17 @@ func _build_lamps() -> void:
 	beam.spot_attenuation = 0.8
 	beam.shadow_enabled = false
 	lamps.add_child(beam)
+	var pts := PackedVector3Array()
+	var cols := PackedColorArray()
+	var sizes := PackedFloat32Array()
+	for side in [-1.0, 1.0]:
+		pts.append(Vector3(side * hw, y, front.x - 0.1))
+		cols.append(Color(1.0, 0.95, 0.82))
+		sizes.append(1.1)
+		pts.append(Vector3(side * hw, rear.y - 0.12, rear.x + 0.1))
+		cols.append(Color(1.0, 0.12, 0.08))
+		sizes.append(0.7)
+	Flares.build(lamps, "LampFlares", pts, cols, 1.0, sizes)
 
 
 ## Repaints the car (body paint and wheel rims/trim).
