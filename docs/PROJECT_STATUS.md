@@ -4,15 +4,18 @@ _Last updated: 2026-12-26_
 
 ## Current development phase
 
-**Early development: playable races against AI; vertical slice (M6) in progress.** M1–M5 are built; the director play-tested them on 2026-12-25 and the director's feedback (handling, drift, gearbox, crashes, scenery, reflections) has been acted on. M6 is In Progress and nearly done: on 2026-12-26 the director approved the slice features built so far (D-028: look, scenery, cars, HUD, menus, settings, driving line, tyre marks, controls). Left: the start lights and the finished Canyon (tunnel, cliffs) awaiting approval, the director's comments on the car sound, and the director's music. Music will come from the director (D-022). Future scope (shop, missions, story, damage, wonky cars, track diversity) is recorded as M7–M15 and will not start before M6.
+**Early development: vertical slice (M6) completed; progression foundation (M7) starting.** M1–M5 are built and were play-tested by the director on 2026-12-25. The director approved and closed M6 on 2026-12-26 (D-029): cars, scenery, HUD, menus, settings, driving line, tyre marks, controls and both slice tracks (Hillcrest Circuit for Realistic, Sunset Canyon Rush for Arcade). The director's music moves to the backlog (X-04). Next is M7: save/load, player profile, money and a garage of owned cars.
+
 
 ## Most recently completed milestone
 
-None fully completed. M0 is Awaiting Validation. M1–M5 need the director's play-test before they can be completed (see [ROADMAP.md](ROADMAP.md)).
+**M6 — Vertical Slice** (2026-12-26, D-029). M0 is Awaiting Validation; M1–M5 still need formal completion against their criteria (see [ROADMAP.md](ROADMAP.md)).
+
 
 ## Current active task
 
-The director play-tests the revised Sunset Canyon background (M6-26: spire-free and less repetitive cliffs, blocky mountains, plateaus, buttes, ridges and boulders; tunnel and plateau already approved) and gives an opinion on the car sound (M6-05).
+Planning M7 (progression foundation): agreeing the approach and the open progression questions (D-OPEN-05) with the director before building.
+
 
 ## Features already implemented
 
@@ -66,9 +69,7 @@ These are built and covered by automated tests. The M6 items among them were app
 - Driving feel in both modes: director play-test.
 - Tracks, lap timer, menu and tuning panel: director play-test.
 - Races and AI behaviour (M5-10): director play-test.
-- Car sound (M6-05): the director's comments on how it sounds.
 - New handling: Realistic turning, hold-to-drift (calmer turn rate, D-024), gearbox, crash launch: director play-test.
-- The revised Canyon: tunnel, plateau, cliffs and backdrop (M6-26): director play-test and approval.
 - Gamepad controls: not tested, because there is no controller in the dev environment.
 
 ## Known issues
@@ -91,8 +92,8 @@ These are built and covered by automated tests. The M6 items among them were app
 
 ## Next planned task
 
-1. Act on the director's play-test of the start lights and the Canyon tunnel and cliffs.
-2. Finish M6: integrate the director's music when ready; the car sound review; small polish (gamepad button remapping); a performance rating for AI cars once faster or slower cars are added.
+1. M7 progression foundation: save/load, player profile, money, garage of owned cars (approach to be agreed first).
+2. Backlog: the director's music when ready (X-04); gamepad button remapping; a performance rating for AI cars once faster or slower cars are added.
 3. Later (M13 and new tracks): very varied courses — beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon city (X-03).
 
 ## Open questions for the director
@@ -106,4 +107,4 @@ See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 ## Last documentation update
 
-2026-12-26: director approved the slice features to date (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-26: M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

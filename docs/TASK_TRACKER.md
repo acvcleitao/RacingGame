@@ -101,8 +101,8 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-02 | Subtle CRT filter, on by default, toggle in menu (saved) | Completed | — | Requested by director 2026-12-25 (D-017); approved by the director 2026-12-26 ("Everything looks nice") |
 | M6-03 | Gran Turismo-like environment art: sprite trees, textures, fences, boards, painted skies | Completed | M4-01 | Director request 2026-12-25 (D-020); approved by the director 2026-12-26 ("Everything looks nice") |
 | M6-04 | Semi-realistic car reflections from the track scenery | Completed | M6-01 | D-020; approved by the director 2026-12-26 ("Everything looks nice") |
-| M6-05 | Car audio: engine, tyres, wind, impacts | In Progress | M2 | D-021 (synthesised); now looped samples (D-025); awaiting director feedback on the sound |
-| M6-06 | Music: integrate the director's tracks (player, playlists, volume) | Blocked | Director's music (D-022) | The director composes the music |
+| M6-05 | Car audio: engine, tyres, wind, impacts | Completed | M2 | D-021 (synthesised); now looped samples (D-025); closed with M6 by director decision 2026-12-26 (D-029); the sound can be revisited any time |
+| M6-06 | Music: integrate the director's tracks (player, playlists, volume) | Blocked | Director's music (D-022) | Moved out of M6 by director decision 2026-12-26 (D-029); tracked as X-04 |
 | M6-07 | Wrong-way warning: arrow at top of screen + warning sound | Completed | M4 | Director request 2026-12-25; implemented (after 2 s, U-turn arrow, beep); approved by the director 2026-12-26 ("Everything looks nice") |
 | M6-08 | HUD polish: rev-counter dial, track map with car dots | Completed | — | Implemented 2026-12-25; approved by the director 2026-12-26 ("Everything looks nice") |
 | M6-09 | Car roster: data-driven body shapes + three new parody-maker cars | Completed | M6-01 | D-023; names approved (D-024); approved by the director 2026-12-26 ("Everything looks nice") |
@@ -122,11 +122,11 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M6-23 | Corner furniture: 150/100/50 m braking boards and tyre stacks at the big corners | Completed | M6-17 | Tested (boards stand off the road, stacks present on both tracks); approved by the director 2026-12-26 ("Everything looks nice") |
 | M6-24 | Control remapping: Settings → Controls page for the main key of each driving action, reset to defaults, help shows current keys | Completed | M6-22 | Tested; approved by the director 2026-12-26 ("Everything looks nice"). Gamepad button remapping not included |
 | M6-25 | Start lights on the gantry: red one by one during the countdown, green at GO | Completed | M5 | D-028; approved by the director 2026-12-26 |
-| M6-26 | Finished Arcade track: Sunset Canyon rock tunnel, painted canyon cliffs | In Progress | M6-19 | D-028. Revised after director feedback 2026-12-26: rounded tunnel through a natural plateau, cars darkened inside, a continuous cliff backdrop closes the gaps near the end of the lap. Tunnel and plateau approved 2026-12-26; then spikes removed from the cliff tops, blocky background landforms added and the background made less repetitive (director requests); tested; awaiting director approval |
+| M6-26 | Finished Arcade track: Sunset Canyon rock tunnel, painted canyon cliffs | Completed | M6-19 | D-028. Revised after director feedback 2026-12-26: rounded tunnel through a natural plateau, cars darkened inside, a continuous cliff backdrop closes the gaps near the end of the lap. Tunnel and plateau approved 2026-12-26; then spikes removed from the cliff tops, blocky background landforms added and the background made less repetitive (director requests); tested; approved by the director 2026-12-26 ("Changes look great") |
 
 ## M7–M15
 
-Not broken down yet; objectives in [ROADMAP.md](ROADMAP.md). M7–M13 hold the confirmed future scope from D-009 (shop, missions, story mode, damage, wonky cars, track diversity) — **not to be started before M6**. Tasks will be added when each milestone approaches.
+M6 is Completed (D-029). **M7 (progression foundation) is next**, chosen by the director 2026-12-26; its tasks are added once the approach is agreed. M8–M15: objectives in [ROADMAP.md](ROADMAP.md), broken down when each approaches.
 
 ## Outstanding / cross-cutting
 
@@ -134,4 +134,5 @@ Not broken down yet; objectives in [ROADMAP.md](ROADMAP.md). M7–M13 hold the c
 |---|---|---|---|
 | X-01 | Resolve open decisions D-OPEN-02…19 | In Progress | D-OPEN-04 and D-OPEN-15 resolved 2026-12-25 (D-013, D-014). See [DECISIONS.md](DECISIONS.md#open-decisions) |
 | X-02 | Art/asset sourcing approach (R-02) | Not Started | Needed before M6 |
+| X-04 | Music: integrate the director's tracks into the Music bus (player, playlists) | Blocked | Waiting for the director's music (D-022); moved out of M6 (D-029). The Music volume control already exists |
 | X-03 | Varied future courses: beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon-lit city | Not Started | Director requirement 2026-12-25 (GAME_DESIGN §6); applies to every new track (M13 track diversity) |

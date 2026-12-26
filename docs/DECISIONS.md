@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-26 (D-013 – D-028)_
+_Last updated: 2026-12-26 (D-013 – D-029)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -249,6 +249,13 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Consequences:** M6 is left with the director's music and the car sound review.
 - **Update 2026-12-26 (director feedback: gaps in the background near the end of the lap; "darken the cars in the tunnel"; tunnel "rounded" and its structure "more natural, like a mountain or plateau"):** the bore now has straight walls and a rounded arch; the mountain is a rugged low-poly plateau that slopes down and sinks into the desert floor (kept clear of other parts of the track); cars dim to 35% of full light inside the tunnel, fading in and out at the mouths (a per-car shade value in the car paint, no real lighting); the deliberate gaps in the cliff strips are gone and a continuous ring of painted cliffs around the whole circuit closes the horizon. Start lights approved.
 - **Update 2026-12-26 (director: tunnel and plateau "look great"; "spikes at the top" of the cliffs; "more structures of the same kind ... low textured and, if not just a bitmap, very blocky"):** the cliff texture's outline is now broad plateaus joined by slopes (no thin spires) and one of the two overlapping cliff strips was dropped; the horizon ring repeats every 200 m instead of 70 m. The old round rock cylinders are replaced by **blocky landforms**: faceted prisms (5–7 sides) forming distant mountains, stepped plateaus, tall buttes, long canyon ridges and boulders, with a coarse rock texture, all in one mesh, kept clear of the track and inside the horizon ring. Fewer draw calls than before. After the director saw "a lot of patterns": cliff strip and ring height and texture stretch now wander along the track, and every landform gets a random taper, lean and tilted, uneven top.
+
+## D-029 — M6 closed without music; progression (M7) next
+- **Date:** 2026-12-26 · **Decided by:** Director ("Close M6 without music, start progression next"; "Changes look great so far")
+- **Decision:** the vertical slice (M6) is complete. The revised Canyon background is approved. The car sound closes with M6 as it is (it can be revisited). Integrating the director's music leaves M6 and becomes backlog task X-04, done whenever the tracks arrive. The next milestone is M7, progression foundation, ahead of new tracks.
+- **Reasoning:** the music depends on the director's composing schedule and should not hold up the milestone; progression is the backbone of the shop, missions and story (M8–M10).
+- **Alternatives:** wait for the music before closing M6; build new tracks (M13) first.
+- **Consequences:** ROADMAP M6 Completed, M7 In Progress. The Music bus and volume setting already exist, so adding the music later is a small task.
 
 ## Open decisions
 

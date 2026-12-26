@@ -4,6 +4,12 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-26 — Vertical slice (M6) completed
+
+### Requirements
+- The director closed M6: the slice is approved, the revised Canyon background is approved, the car sound closes as it is, and the music moves to the backlog until the director's tracks are ready (D-029).
+- Next milestone: M7, progression foundation (save/load, profile, money, garage).
+
 ## 2026-12-26 — Canyon background landforms
 
 ### Changed

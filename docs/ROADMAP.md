@@ -94,7 +94,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a short playable build that looks, sounds and plays like the intended game.
 - **Dependencies:** M5; art direction decisions (D-OPEN-08); asset creation approach (risk R-02, D-OPEN-12).
 - **Completion criteria:** director approves the slice as representative of the final game's identity and quality.
-- **Status:** In Progress — the slice features built so far were approved by the director on 2026-12-26 (D-028): textured cars and reflections, CRT filter, Gran Turismo-like scenery with a darker period palette and period techniques, sky, Realistic driving line, tyre marks, relief, grandstands, forest walls, pit building, sponsor bridge, corner furniture, HUD, wrong-way warning, four-car roster with car select, mixed AI fields, pause menu, settings and control remapping. Slice tracks: Hillcrest Circuit (Realistic) and Sunset Canyon Rush (Arcade); the start lights and the Canyon tunnel and cliffs await approval. Still to do: the director's music (D-022) and the director's review of the car sound.
+- **Status:** Completed (2026-12-26, D-029) — the director approved the slice and closed M6 without the music, which moves to the backlog (X-04). Delivered: textured cars and reflections, CRT filter, Gran Turismo-like scenery with a darker period palette and period techniques, sky, Realistic driving line, tyre marks, relief, grandstands, forest walls, pit building, sponsor bridge, corner furniture, start lights, HUD, wrong-way warning, four-car roster with car select, mixed AI fields, pause menu, settings and control remapping, car sound; slice tracks Hillcrest Circuit (Realistic) and Sunset Canyon Rush (Arcade, with tunnel, cliffs and blocky landforms).
 
 ## M7 — Progression Foundation
 
@@ -103,7 +103,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** money and owned cars persist between sessions.
 - **Dependencies:** M6.
 - **Completion criteria:** progress survives restarts; director approves the garage flow.
-- **Status:** Not Started.
+- **Status:** In Progress — chosen as the next milestone by the director (2026-12-26); approach being agreed. The settings menu objective is already delivered (M6-22, M6-24).
 
 ## M8 — Car Shop and Test Drives
 
