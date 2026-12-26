@@ -4,6 +4,16 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-26 — Canyon revisions after the director's feedback
+
+### Changed
+- **Tunnel is rounded** (arched roof) and runs through a **natural-looking plateau** that slopes down into the desert, instead of a box-shaped block.
+- **Cars go dark in the tunnel**, fading in at the entrance and out at the exit.
+- **No more gaps in the Canyon background:** a continuous ring of painted cliffs now surrounds the whole circuit, including the end of the lap.
+
+### Requirements
+- Start lights approved by the director.
+
 ## 2026-12-26 — Approvals, start lights, Canyon tunnel and cliffs
 
 ### Requirements

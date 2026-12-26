@@ -12,7 +12,7 @@ None fully completed. M0 is Awaiting Validation. M1–M5 need the director's pla
 
 ## Current active task
 
-The director play-tests the start lights (M6-25) and the finished Sunset Canyon with its rock tunnel and canyon cliffs (M6-26), and gives an opinion on the car sound (M6-05).
+The director play-tests the revised Sunset Canyon (M6-26: rounded tunnel in a natural plateau, cars darkened inside, no background gaps) and gives an opinion on the car sound (M6-05).
 
 ## Features already implemented
 
@@ -68,7 +68,7 @@ These are built and covered by automated tests. The M6 items among them were app
 - Races and AI behaviour (M5-10): director play-test.
 - Car sound (M6-05): the director's comments on how it sounds.
 - New handling: Realistic turning, hold-to-drift (calmer turn rate, D-024), gearbox, crash launch: director play-test.
-- Start lights (M6-25) and the finished Canyon: tunnel and cliffs (M6-26): director play-test and approval.
+- The revised Canyon: tunnel, plateau, cliffs and backdrop (M6-26): director play-test and approval.
 - Gamepad controls: not tested, because there is no controller in the dev environment.
 
 ## Known issues
@@ -76,7 +76,6 @@ These are built and covered by automated tests. The M6 items among them were app
 - AI cars still touch lightly now and then in races (about 4 light contacts per test race), never hard enough to launch a car.
 - Buildings, boards and the start gantry no longer cast shadows (real-time shadows off, D-025).
 - Canyon jump landings still give one noticeable jolt.
-- Cars are not darkened inside the Canyon tunnel yet (only the tunnel and road are).
 - Car sound is now made of looped samples (D-025) and needs the director's ear; it may sound slightly different from before. Music will come from the director (D-022).
 - Live tuning in F2 changes the shared car data, so AI cars of the same model change too.
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
@@ -93,7 +92,7 @@ These are built and covered by automated tests. The M6 items among them were app
 ## Next planned task
 
 1. Act on the director's play-test of the start lights and the Canyon tunnel and cliffs.
-2. Finish M6: integrate the director's music when ready; the car sound review; small polish (cars darkened in the tunnel, gamepad button remapping); a performance rating for AI cars once faster or slower cars are added.
+2. Finish M6: integrate the director's music when ready; the car sound review; small polish (gamepad button remapping); a performance rating for AI cars once faster or slower cars are added.
 3. Later (M13 and new tracks): very varied courses — beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon city (X-03).
 
 ## Open questions for the director

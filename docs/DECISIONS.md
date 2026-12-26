@@ -246,7 +246,8 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
   - Sunset Canyon gets a **rock tunnel** through a mesa on its calmest straight, placed automatically away from the jump, grandstands and pits; inside it is dark (unshaded rock and a painted shadow on the road and walls, the period trick instead of real lighting); and **painted canyon cliffs** in the distance, the desert counterpart of the forest walls.
 - **Reasoning:** the director asked for tunnels in future courses; a tunnel and cliffs make the Arcade track feel like a canyon rather than a desert loop. Start lights make the countdown visible in the world, not only on the HUD. All of it costs nothing measurable (still about 520 frames per second).
 - **Alternatives:** a cavern section (bigger change to the layout); real light and shadow in the tunnel (costly, not period-correct).
-- **Consequences:** cars themselves are not darkened inside the tunnel yet. M6 is left with the director's music and the car sound review.
+- **Consequences:** M6 is left with the director's music and the car sound review.
+- **Update 2026-12-26 (director feedback: gaps in the background near the end of the lap; "darken the cars in the tunnel"; tunnel "rounded" and its structure "more natural, like a mountain or plateau"):** the bore now has straight walls and a rounded arch; the mountain is a rugged low-poly plateau that slopes down and sinks into the desert floor (kept clear of other parts of the track); cars dim to 35% of full light inside the tunnel, fading in and out at the mouths (a per-car shade value in the car paint, no real lighting); the deliberate gaps in the cliff strips are gone and a continuous ring of painted cliffs around the whole circuit closes the horizon. Start lights approved.
 
 ## Open decisions
 
