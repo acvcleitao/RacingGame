@@ -202,7 +202,9 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 | FB-11 | Tyre stacks with physics | In Progress | — | |
 | FB-12 | Cars look less alike (original lights, rims, liveries, wings) | In Progress | — | Copying GT cars declined (D-034) |
 | FB-13 | Real-circuit track: Corkscrew Hills Raceway | In Progress | — | Approximation; check against a real map |
-| FB-14 | GT homage track list | Blocked | D-OPEN-20 | Copying GT layouts conflicts with the IP rule; waiting for the director's choice |
+| FB-14 | More tracks: original GT-style settings + real circuits (first batch of 5) | In Progress | D-035 | Velocity Speedway, Pine Ridge, Castello Old Town, Royal Parkland, Ardennes Forest; names/layouts Proposal |
+| FB-15 | Old-town scenery (houses, roofs, bell towers, castle, cypresses) | In Progress | FB-14 | Used by Castello Old Town |
+| FB-16 | Track menu fits 11 tracks (4 columns) | In Progress | FB-14 | |
 
 ## Menu look (director request 2026-12-26)
 

@@ -300,13 +300,16 @@ func _show_setup() -> void:
 
 	left.add_child(_heading("TRACK"))
 	var tracks := GridContainer.new()
-	tracks.columns = 3
+	tracks.columns = 4
 	tracks.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	left.add_child(tracks)
 	for id in GameSettings.TRACKS:
 		if career and id == GameSettings.TEST_AREA:
 			continue
 		var b := _toggle(GameSettings.TRACKS[id]["name"])
+		b.custom_minimum_size = Vector2(150, 44)
+		b.add_theme_font_size_override("font_size", 14)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.pressed.connect(_select_track.bind(id))
 		tracks.add_child(b)
 		_track_buttons[id] = b

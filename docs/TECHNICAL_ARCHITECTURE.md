@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-27 (D-034: splits, slipstream, rubber banding, tyre physics, mountain terrain, gallery, car styles)_
+_Last updated: 2026-12-27 (D-035: town scenery, five new tracks)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -66,6 +66,7 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Slipstream and rubber banding | `RaceManager._update_slipstream` sets `Vehicle.slipstream` (0..1, car within 3–30 m straight ahead and 2.4 m sideways; cuts drag by up to `SLIPSTREAM_DRAG_CUT`); `_update_rubber_band` sets `AutoDriver.rubber` (target-speed scale) and `Vehicle.power_scale` from the gap to the player and `difficulty` (D-034) | Implemented |
 | Tyre stacks | `TyreStacks` (src/track): one RigidBody3D per tyre, frozen until a car or loose tyre enters an Area3D around its stack; one MultiMesh follows the moving bodies | Implemented |
 | Mountain terrain | `TrackDefinition.mountain_peak/mountain_radius`: `Track._mountain_ground` sets the ground from the two nearest road stretches (shelf beside the road, then the mountain's slope up towards the summit and down to the valley), blended into a rugged cone far away; per-triangle colours (grass, rock on steep faces, snow above the snow line); landforms only across the valley | Implemented |
+| Town scenery | `scenery = "town"`: `Track._build_town` places two rows of stucco houses per side (`_house`: tinted `town_facade` walls, gabled `roof_tiles` roofs, all in one `Town` mesh; `_house_free` keeps them off the road and each other), `_bell_tower`s, `_build_castle` beside the highest point of the track, cypress and olive sprites. Textures from `generate_environment_textures.gd` (`_town_facade`, `_roof_tiles`) | Implemented |
 | Gallery | `tunnel_windows`: `Track._build_gallery` builds a concrete gallery with a solid mountain wall, flat roof, pillars and window openings on the valley side (`gallery_valley_side`), cliff and mountain above; road light stripes and `tunnel_shade` alternate pillar/window. `tunnel_samples` / `tunnel_at` set length and position | Implemented |
 | Night lighting | `Vehicle.headlights_on` (set by main from `street_lights`): head/tail lamp boxes and a SpotLight3D per car; `_sign_mat` makes gantry, bridge, boards and hoardings unshaded at night; city neon in one unshaded vertex-colour mesh (`CityNeon`) plus Label3D signs | Implemented |
 | Car styles | `CarSpec.headlight_style/taillight_style/rim_style/livery/livery_color` painted by tools/generate_car_texture.gd; `BodyShape.wing_style/hood_scoop` built by `CarModel.build_body` | Implemented |

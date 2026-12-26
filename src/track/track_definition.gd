@@ -22,7 +22,7 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var shoulder_color: Color = Color(0.33, 0.52, 0.22)
 @export var wall_color: Color = Color(0.85, 0.85, 0.85)
 @export var ground_color: Color = Color(0.36, 0.55, 0.25)
-@export_enum("trees", "rocks", "coast", "alpine", "city") var scenery: String = "trees"
+@export_enum("trees", "rocks", "coast", "alpine", "city", "town") var scenery: String = "trees"
 @export var scenery_color: Color = Color(0.15, 0.42, 0.18)
 
 @export_group("Look")

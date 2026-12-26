@@ -4,6 +4,21 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Five new tracks (D-035)
+
+### Added
+- **Velocity Speedway (3.1 km):** a fast ring with two steeply banked turns and a bent front straight lined with grandstands; flat out almost all the way, so slipstreaming decides races.
+- **Pine Ridge Circuit (3.1 km):** a forest circuit in the hills: a climb, a fast sweeper, a crest into a rock tunnel and a winding descent.
+- **Castello Old Town (2.5 km):** a street course through a hillside old town of coloured stucco houses with tiled roofs, bell towers, cypresses and olive trees, climbing to a hairpin under a castle.
+- **Royal Parkland Autodrome (5.7 km):** a flat, very fast circuit in a wooded park with long straights and chicanes, based on a famous Italian circuit (descriptive name, D-014).
+- **Ardennes Forest Circuit (5.4 km):** a long forest circuit with big climbs and drops (a steep uphill left-right-left after a valley), based on a famous Belgian circuit (descriptive name, D-014).
+
+### Changed
+- The track menu shows four columns so all 11 tracks fit.
+
+### Requirements
+- The director chose both original GT-style tracks and more real circuits (D-035, resolves D-OPEN-20). The two real-circuit layouts are approximations.
+
 ## 2026-12-27 — Director feedback: driving, tracks and cars
 
 ### Added

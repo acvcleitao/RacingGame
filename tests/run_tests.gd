@@ -1153,10 +1153,10 @@ func _test_auto_laps() -> void:
 
 
 func _test_new_tracks() -> void:
-	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC], ["corkscrew_hills", Vehicle.Mode.REALISTIC]]:
+	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC], ["corkscrew_hills", Vehicle.Mode.REALISTIC], ["velocity_speedway", Vehicle.Mode.REALISTIC], ["pine_ridge", Vehicle.Mode.REALISTIC], ["castello_old_town", Vehicle.Mode.ARCADE], ["royal_parkland", Vehicle.Mode.REALISTIC], ["ardennes_forest", Vehicle.Mode.REALISTIC]]:
 		var tr := _make_track(GameSettings.TRACKS[c[0]]["path"])
 		var name := tr.definition.display_name
-		_check(tr.length > 1200.0 and tr.length < 5000.0, name + ": length plausible (%.0f m)" % tr.length)
+		_check(tr.length > 1200.0 and tr.length < 7000.0, name + ": length plausible (%.0f m)" % tr.length)
 		var n := tr.sample_count()
 		var closest := INF
 		for i in range(0, n, 2):
@@ -1175,6 +1175,9 @@ func _test_new_tracks() -> void:
 				highs += 1 if sh > 0.8 else 0
 			_check(lows > 3 and highs > 3, name + ": gallery throws light stripes through its windows (%d dark, %d bright)" % [lows, highs])
 			_check(tr.get_node_or_null("Tunnel/GalleryConcrete") != null, name + ": gallery has its pillared valley wall")
+		if tr.definition.scenery == "town":
+			var town := tr.find_child("Town", true, false) as MeshInstance3D
+			_check(town != null and town.mesh != null and town.mesh.get_faces().size() > 3000, name + ": old town houses built")
 		if tr.definition.mountain_radius > 0.0:
 			var mid := tr.samples[n / 2]
 			var away := mid - tr.definition.mountain_peak

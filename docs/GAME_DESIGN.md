@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (director feedback D-034: slipstream, rubber banding, splits, new Alpine Pass, Corkscrew Hills)_
+_Last updated: 2026-12-27 (D-035: five new tracks)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -186,7 +186,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Two greybox tracks: Hillcrest Circuit (traditional) and Sunset Canyon Rush (arcade: crest jump, 30° banked turns).
 - Time trial: lap timing with checkpoints (shortcuts don't count). Running onto the grass does not invalidate a lap (D-034).
 - **Split times (D-034, Implemented):** at each section marker the HUD shows the sector time and the gap to the best lap's split, GT-style.
-- **Track looks (D-034, Implemented):** Seaside Highway at sunset; Neon Boulevard lit (lamps both sides, headlights, varied neon and buildings, lit markers); Alpine Pass on a mountainside (3.7 km, windowed gallery facing the valley and the sun); Corkscrew Hills Raceway (real-circuit approximation under D-014). Homage tracks copying another game's layouts are not built (D-034, D-OPEN-20).
+- **Track looks (D-034, Implemented):** Seaside Highway at sunset; Neon Boulevard lit (lamps both sides, headlights, varied neon and buildings, lit markers); Alpine Pass on a mountainside (3.7 km, windowed gallery facing the valley and the sun); Corkscrew Hills Raceway (real-circuit approximation under D-014). Homage tracks copying another game's layouts are not built (D-034).
+- **More tracks (D-035, Implemented):** original tracks in GT-style settings plus real circuits under descriptive names. First batch: Velocity Speedway (banked ring), Pine Ridge Circuit (forest hills, tunnel), Castello Old Town (hillside street course, castle), Royal Parkland Autodrome and Ardennes Forest Circuit (real-circuit approximations). Names and layouts are Proposals.
 
 ## 7. Menus and user experience
 

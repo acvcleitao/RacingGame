@@ -705,6 +705,8 @@ func _build_scenery() -> void:
 			_build_landforms(half_width_total() + WALL_THICKNESS, ALPINE_KINDS, true)
 		"city":
 			_build_city()
+		"town":
+			_build_town()
 		_:
 			_build_forest()
 	if definition.hoardings:
@@ -2494,3 +2496,202 @@ func _build_gallery() -> void:
 func _gallery_alpha(k: int) -> float:
 	var fade := clampf(minf(k, tunnel_length - k) / 3.0, 0.0, 1.0)
 	return fade * (0.5 if _gallery_pillar(k) else 0.12)
+
+
+# --- Old town: houses, bell towers, a castle on the hill, cypresses ---------------------------------
+
+const TOWN_TINTS := [Color(0.97, 0.8, 0.52), Color(0.93, 0.64, 0.44), Color(0.99, 0.93, 0.8), Color(0.95, 0.74, 0.68),
+	Color(0.97, 0.87, 0.58), Color(0.86, 0.84, 0.78), Color(0.9, 0.7, 0.5)]
+const TOWN_STONE := Color(0.84, 0.78, 0.66)
+
+
+## Old town: two rows of stucco houses with tiled gable roofs along both sides of the street,
+## a few bell towers, a castle beside the highest point of the circuit, cypress and olive trees
+## between the houses and on the hills beyond.
+func _build_town() -> void:
+	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
+	var walls := SurfaceTool.new()
+	walls.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var roofs := SurfaceTool.new()
+	roofs.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var placed: Array[Vector4] = []
+	var n := samples.size()
+	for side in [-1.0, 1.0]:
+		for row in 2:
+			var i := _rng.randi_range(0, 4)
+			while i < n:
+				var half := Vector3(_rng.randf_range(4.0, 7.0), 0.0, _rng.randf_range(4.5, 7.0))
+				var floors := _rng.randi_range(2, 4) + row
+				half.y = floors * 1.7
+				var set_back := outer + 2.2 + half.z + row * _rng.randf_range(15.0, 19.0)
+				var c := samples[i] + _flat_out(i, side) * set_back
+				var basis := Basis.looking_at(-_flat_out(i, side), Vector3.UP)
+				if not in_tunnel(i, 6) and not _in_stand(i, side) and _house_free(c, half, basis, outer + 0.8, placed):
+					c.y = ground_height(c.x, c.z) - 0.6
+					var tint: Color = TOWN_TINTS[_rng.randi() % TOWN_TINTS.size()] * _rng.randf_range(0.9, 1.04)
+					tint.a = 1.0
+					_house(walls, roofs, c, half, basis, tint, _rng.randf() < 0.8)
+					placed.append(Vector4(c.x, c.z, maxf(half.x, half.z), 0))
+				i += int(half.x * 2.0 / SPACING) + 1
+	# Bell towers among the second row.
+	var towers := 0
+	var tries := 0
+	while towers < 3 and tries < 200:
+		tries += 1
+		var i := _rng.randi() % n
+		var side := 1.0 if _rng.randf() < 0.5 else -1.0
+		var c := samples[i] + _flat_out(i, side) * (outer + 30.0 + _rng.randf_range(0.0, 15.0))
+		var half := Vector3(2.4, 13.0, 2.4)
+		if _house_free(c, half, Basis(), outer + 6.0, placed):
+			c.y = ground_height(c.x, c.z) - 0.6
+			_bell_tower(walls, roofs, c, half)
+			placed.append(Vector4(c.x, c.z, 4.0, 0))
+			towers += 1
+	_build_castle(walls, roofs, outer, placed)
+	# Cypresses and olive trees between and beyond the houses.
+	var pines: Array[Transform3D] = []
+	var broads: Array[Transform3D] = []
+	var pt := PackedColorArray()
+	var bt := PackedColorArray()
+	var b := _bounds(260.0)
+	var made := 0
+	tries = 0
+	while made < 520 and tries < 9000:
+		tries += 1
+		var p := Vector3(_rng.randf_range(b.position.x, b.end.x), 0.0, _rng.randf_range(b.position.y, b.end.y))
+		if _too_close(p, outer + 12.0):
+			continue
+		var crowded := false
+		for q in placed:
+			if Vector2(p.x - q.x, p.z - q.y).length() < q.z * 1.5 + 2.0:
+				crowded = true
+				break
+		if crowded:
+			continue
+		p.y = ground_height(p.x, p.z) - 0.2
+		var shade := _rng.randf_range(0.5, 0.8)
+		if _rng.randf() < 0.55:
+			var h := _rng.randf_range(10.0, 17.0)
+			pines.append(Transform3D(Basis.from_scale(Vector3(h * 0.17, h * 0.5, 1.0)), p))
+			pt.append(Color(shade * 0.7, shade * 0.85, shade * 0.7))
+		else:
+			var h := _rng.randf_range(5.0, 8.0)
+			broads.append(Transform3D(Basis.from_scale(Vector3(h * 0.6, h * 0.5, 1.0)), p))
+			bt.append(Color(shade * 0.9, shade * 0.95, shade * 0.8))
+		made += 1
+	_sprites("Cypresses", "res://assets/env/tree_pine.png", Vector2(1.0, 2.0), pines, pt)
+	_sprites("Olives", "res://assets/env/tree_broad.png", Vector2(1.0, 2.0), broads, bt)
+	var wm := MeshInstance3D.new()
+	wm.name = "Town"
+	wm.mesh = walls.commit()
+	wm.material_override = surface_material("res://assets/env/town_facade.png", 3.4, true)
+	wm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(wm)
+	var rm := MeshInstance3D.new()
+	rm.name = "Roofs"
+	rm.mesh = roofs.commit()
+	rm.material_override = surface_material("res://assets/env/roof_tiles.png", 2.0, true)
+	rm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(rm)
+
+
+## True when a building footprint keeps `clear` metres from every part of the track (checked at
+## its corners and centre) and does not overlap buildings already placed.
+func _house_free(c: Vector3, half: Vector3, basis: Basis, clear: float, placed: Array[Vector4]) -> bool:
+	for k in 5:
+		var off := Vector3.ZERO
+		if k < 4:
+			off = basis.x * half.x * (1.0 if k % 2 == 0 else -1.0) + basis.z * half.z * (1.0 if k < 2 else -1.0)
+		if _too_close(c + off, clear):
+			return false
+	var r := maxf(half.x, half.z)
+	for q in placed:
+		if Vector2(c.x - q.x, c.z - q.y).length() < (r + q.z) * 0.92:
+			return false
+	return true
+
+
+## A house: stucco walls (3 m below ground for slopes) and a tiled gable roof along the street, or
+## a flat roof with a low parapet.
+func _house(walls: SurfaceTool, roofs: SurfaceTool, c: Vector3, half: Vector3, basis: Basis, tint: Color, gable: bool) -> void:
+	var h := half.y * 2.0
+	_box_st(walls, c + Vector3.UP * (h * 0.5 - 1.5), Vector3(half.x, h * 0.5 + 1.5, half.z), basis, tint, not gable)
+	var top := c + Vector3.UP * h
+	if not gable:
+		_box_st(walls, top + Vector3.UP * 0.4, Vector3(half.x, 0.4, half.z), basis, tint.darkened(0.05))
+		return
+	var ox := basis.x * (half.x + 0.35)
+	var oz := basis.z * (half.z + 0.45)
+	var ridge := Vector3.UP * minf(half.z * 0.55, 3.2)
+	var white := Color(1, 1, 1)
+	_lit_quad(roofs, top - ox - oz, top + ox - oz, top + ox + ridge, top - ox + ridge, white, -basis.z + Vector3.UP)
+	_lit_quad(roofs, top + ox + oz, top - ox + oz, top - ox + ridge, top + ox + ridge, white, basis.z + Vector3.UP)
+	var gx := basis.x * half.x
+	var gz := basis.z * half.z
+	_tri_st(walls, top - gx - gz, top - gx + gz, top - gx + ridge, tint, -basis.x)
+	_tri_st(walls, top + gx + gz, top + gx - gz, top + gx + ridge, tint, basis.x)
+
+
+func _tri_st(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, color: Color, hint: Vector3) -> void:
+	var nrm := (b - a).cross(c - a).normalized()
+	if nrm.dot(hint) < 0.0:
+		nrm = -nrm
+	for v in [a, b, c]:
+		st.set_normal(nrm)
+		st.set_color(color)
+		st.set_uv(Vector2.ZERO)
+		st.add_vertex(v)
+
+
+## A square stone bell tower with dark belfry openings and a tiled pyramid roof.
+func _bell_tower(walls: SurfaceTool, roofs: SurfaceTool, c: Vector3, half: Vector3) -> void:
+	var h := half.y * 2.0
+	_box_st(walls, c + Vector3.UP * (h * 0.5 - 1.5), Vector3(half.x, h * 0.5 + 1.5, half.z), Basis(), TOWN_STONE, false)
+	for face in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+		var side := Vector3(face.z, 0, face.x).abs()
+		_box_st(walls, c + Vector3.UP * (h - 2.6) + face * (half.x + 0.02), side * 0.7 + Vector3.UP * 1.4 + face.abs() * 0.05, Basis(), Color(0.08, 0.07, 0.07))
+	var top := c + Vector3.UP * h
+	var apex := top + Vector3.UP * 5.0
+	var corners := [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]
+	for k in 4:
+		var a: Vector3 = top + corners[k] * (half.x + 0.3)
+		var b: Vector3 = top + corners[(k + 1) % 4] * (half.x + 0.3)
+		_tri_st(roofs, a, b, apex, Color(1, 1, 1), (a + b) * 0.5 - c + Vector3.UP)
+
+
+## A castle beside the highest point of the circuit: a keep and a square curtain wall with
+## crenellations and corner towers.
+func _build_castle(walls: SurfaceTool, roofs: SurfaceTool, outer: float, placed: Array[Vector4]) -> void:
+	var top_i := 0
+	for i in samples.size():
+		if samples[i].y > samples[top_i].y:
+			top_i = i
+	var centre := Vector3.INF
+	for d in [45.0, 60.0, 80.0, 100.0]:
+		for side in [1.0, -1.0]:
+			var c: Vector3 = samples[top_i] + _flat_out(top_i, side) * d
+			if centre == Vector3.INF and not _too_close(c, outer + 26.0):
+				centre = c
+	if centre == Vector3.INF:
+		return
+	centre.y = ground_height(centre.x, centre.z) - 0.5
+	var r := 18.0
+	var wall_h := 9.0
+	for k in 4:
+		var dir := [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD][k] as Vector3
+		var along := Vector3(dir.z, 0, -dir.x)
+		_box_st(walls, centre + dir * r + Vector3.UP * (wall_h * 0.5 - 1.0), (along.abs() * r + dir.abs() * 0.9) + Vector3.UP * (wall_h * 0.5 + 1.0), Basis(), TOWN_STONE)
+		for m in range(-8, 9, 2):
+			_box_st(walls, centre + dir * r + along * m * 2.0 + Vector3.UP * (wall_h + 0.6), along.abs() * 1.0 + dir.abs() * 0.9 + Vector3.UP * 0.6, Basis(), TOWN_STONE)
+		var corner := centre + (dir + along) * r
+		_box_st(walls, corner + Vector3.UP * (wall_h * 0.75), Vector3(3.2, wall_h * 0.75 + 1.0, 3.2), Basis(), TOWN_STONE.darkened(0.06))
+		var t0 := corner + Vector3.UP * (wall_h * 1.5 + 1.0)
+		var cs := [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]
+		for q in 4:
+			_tri_st(roofs, t0 + cs[q] * 3.5, t0 + cs[(q + 1) % 4] * 3.5, t0 + Vector3.UP * 5.0, Color(1, 1, 1), cs[q] + cs[(q + 1) % 4] + Vector3.UP)
+	_box_st(walls, centre + Vector3.UP * 11.0, Vector3(6.0, 12.0, 6.0), Basis(), TOWN_STONE.darkened(0.03))
+	for m in range(-2, 3, 2):
+		for dir in [Vector3.RIGHT, Vector3.BACK, Vector3.LEFT, Vector3.FORWARD]:
+			var along := Vector3(dir.z, 0, -dir.x)
+			_box_st(walls, centre + dir * 6.0 + along * m * 2.0 + Vector3.UP * 23.6, Vector3(0.9, 0.6, 0.9), Basis(), TOWN_STONE)
+	placed.append(Vector4(centre.x, centre.z, r + 4.0, 0))

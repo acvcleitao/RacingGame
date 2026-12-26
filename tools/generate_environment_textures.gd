@@ -7,7 +7,8 @@ extends SceneTree
 ##   building front: pit_facade (pit garages with a window band above)
 ##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
 ##   new locations: palm (sprite), mountain_wall (snowy peaks strip), facade (lit office windows),
-##   skyline (night city strip), sky_sunset (evening coast panorama). Each has its own random stream so older textures never change.
+##   skyline (night city strip), sky_sunset (evening coast panorama), town_facade and roof_tiles
+##   (old-town houses, tinted per house). Each has its own random stream so older textures never change.
 ## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
 
 const DIR := "res://assets/env/"
@@ -44,6 +45,8 @@ func _initialize() -> void:
 	_save(_night_panorama(), "sky_city")
 	_save(_granite(), "granite")
 	_save(_sunset_panorama(), "sky_sunset")
+	_save(_town_facade(), "town_facade")
+	_save(_roof_tiles(), "roof_tiles")
 	print("environment textures written to ", DIR)
 	quit()
 
@@ -887,6 +890,50 @@ func _sunset_panorama() -> Image:
 				c = Color(0.36, 0.24, 0.32).lerp(Color(0.1, 0.1, 0.22), depth)
 				var streak := exp(-pow(du * 30.0 / (0.3 + depth), 2.0)) * (0.6 + 0.4 * waves.get_noise_2d(x, y))
 				c = c.lerp(Color(1.0, 0.7, 0.35), clampf(streak, 0.0, 1.0) * 0.8)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	_dither(img)
+	return img
+
+
+## Old-town house wall tile (one window per tile): pale stucco with grain, a dark window with a
+## stone sill and wooden shutters either side. Light enough to be tinted per house.
+func _town_facade() -> Image:
+	var w := 32
+	var h := 32
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var grain := _noise(735, 0.3, 2)
+	for y in h:
+		for x in w:
+			var c := Color(0.93, 0.91, 0.86) * (0.92 + 0.08 * grain.get_noise_2d(x, y))
+			if x >= 12 and x < 20 and y >= 8 and y < 22:
+				c = Color(0.12, 0.13, 0.15)
+				if x == 15 or x == 16 or y == 14:
+					c = Color(0.45, 0.42, 0.38)
+			elif (x >= 7 and x < 12 or x >= 20 and x < 25) and y >= 8 and y < 22:
+				c = Color(0.36, 0.42, 0.3) if y % 3 != 0 else Color(0.26, 0.3, 0.22)
+			elif x >= 11 and x < 21 and y >= 22 and y < 24:
+				c = Color(0.82, 0.8, 0.75)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	_dither(img)
+	return img
+
+
+## Terracotta roof tiles: rows of half-round tiles with shaded gaps.
+func _roof_tiles() -> Image:
+	var w := 32
+	var h := 32
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var tone := _noise(736, 0.2, 2)
+	for y in h:
+		for x in w:
+			var u := fposmod(x, 8.0) / 8.0
+			var v := fposmod(y, 8.0) / 8.0
+			var shade := 0.7 + 0.3 * sin(u * PI)
+			if v > 0.82:
+				shade *= 0.6
+			var c := Color(0.74, 0.36, 0.2) * shade * (0.9 + 0.1 * tone.get_noise_2d(x * 3.0, y * 3.0))
 			c.a = 1.0
 			img.set_pixel(x, y, c)
 	_dither(img)

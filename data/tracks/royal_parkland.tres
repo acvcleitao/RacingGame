@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Royal Parkland Autodrome"
+description = "Classic high-speed circuit in a royal park (approximation of a famous Italian circuit's layout): a long main straight into a tight chicane, a long right-hand curve, a second chicane, two quick right-handers, a fast left-right-left chicane and the long final curve onto the straight."
+intended_mode = 0
+points = PackedVector3Array(0, 0, 0, 0, 0, -448, 0, 0, -896, 0, 0, -1176, 13, 0, -1245, 7, 0, -1290, 20, 0, -1380, 76, 0, -1590, 179, 0, -1781, 325, 0, -1938, 426, 0, -2016, 468, 0, -2052, 506, 0, -2063, 582, 0, -2128, 670, 0, -2197, 739, 0, -2202, 786, 0, -2153, 809, 0, -2072, 818, 0, -1792, 829, 0, -1456, 840, 0, -1187, 824, 0, -1116, 853, 0, -1057, 865, 0, -986, 865, 0, -672, 865, 0, -358, 853, 0, -157, 797, 0, 11, 672, 0, 106, 504, 0, 140, 325, 0, 123, 168, 0, 84, 50, 0, 45)
+banking_deg = PackedFloat32Array(2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)
+road_width = 13.0
+kerb_width = 1.4
+shoulder_width = 9.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.0
+checkpoints = 10
+road_color = Color(0.34, 0.34, 0.36, 1)
+shoulder_color = Color(0.46, 0.6, 0.34, 1)
+wall_color = Color(0.8, 0.8, 0.8, 1)
+ground_color = Color(0.42, 0.56, 0.3, 1)
+scenery = "trees"
+scenery_color = Color(0.15, 0.4, 0.16, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+catch_fence = true
+hoardings = true
+sky_top_color = Color(0.08, 0.3, 0.82, 1)
+sky_horizon_color = Color(0.88, 0.92, 0.98, 1)
+cloud_count = 7
+sun_elevation_deg = 52.0
+sun_azimuth_deg = -20.0
+sun_energy = 1.3
+ambient_energy = 0.78
+fog_density = 0.0011
+terrain_height = 6.0
+grandstands = 5
+pit_building = true
+sponsor_bridge = true

@@ -13,6 +13,11 @@ const TRACKS := {
 	"alpine_pass": {"name": "Alpine Pass", "path": "res://data/tracks/alpine_pass.tres"},
 	"neon_boulevard": {"name": "Neon Boulevard", "path": "res://data/tracks/neon_boulevard.tres"},
 	"corkscrew_hills": {"name": "Corkscrew Hills Raceway", "path": "res://data/tracks/corkscrew_hills.tres"},
+	"velocity_speedway": {"name": "Velocity Speedway", "path": "res://data/tracks/velocity_speedway.tres"},
+	"pine_ridge": {"name": "Pine Ridge Circuit", "path": "res://data/tracks/pine_ridge.tres"},
+	"castello_old_town": {"name": "Castello Old Town", "path": "res://data/tracks/castello_old_town.tres"},
+	"royal_parkland": {"name": "Royal Parkland Autodrome", "path": "res://data/tracks/royal_parkland.tres"},
+	"ardennes_forest": {"name": "Ardennes Forest Circuit", "path": "res://data/tracks/ardennes_forest.tres"},
 }
 ## Selectable cars (fictional parody makers, D-013).
 const CARS := [

@@ -1,6 +1,6 @@
 # Project Overview
 
-_Last updated: 2026-12-25 (visual direction: D-025)_
+_Last updated: 2026-12-27 (feature status brought up to date)_
 
 ## Game concept and vision
 
@@ -39,7 +39,7 @@ Confirmed — future: textured low-poly cars in the spirit of PS1-era Gran Turis
 | Realistic Mode | Confirmed requirement | Grounded physics, traditional circuits, structured racing |
 | Arcade Mode | Confirmed requirement | Exaggerated physics, drifting, creative/spectacular tracks |
 
-Confirmed — future: **Story mode** (main aspect), **Missions** with medals. Implemented now: **Time trial** on two greybox tracks. Other sub-modes are not defined yet — see [GAME_DESIGN.md](GAME_DESIGN.md).
+Implemented (awaiting play-test): **Story mode** (main aspect), **Missions** with medals, **Careers**, **Quick Race** (time trial or race against AI) on 11 tracks. Other sub-modes are not defined yet — see [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ## High-level features
 
@@ -48,21 +48,21 @@ Confirmed — future: **Story mode** (main aspect), **Missions** with medals. Im
 | Realistic driving model | Implemented (awaiting play-test) |
 | Arcade driving model (incl. drifting) | Implemented (awaiting play-test) |
 | Live handling tuning panel | Implemented |
-| Traditional circuits (Realistic) | Implemented — 1 greybox (Hillcrest Circuit) |
-| Creative / spectacular tracks (Arcade) | Implemented — 1 greybox (Sunset Canyon Rush) |
-| Time trial: lap timing, checkpoints, track limits | Implemented |
-| AI opponents | Planned (M5) |
-| Race structure (positions, results) | Planned (M5) |
-| Menus and front-end | Prototype menu implemented; full front-end planned (M6) |
-| Currency, car shop with makers, free test drives | Confirmed — future (M7–M8) |
-| Missions with bronze/silver/gold medals | Confirmed — future (M9) |
-| Story mode (main aspect) | Confirmed — future (M10) |
+| Traditional circuits (Realistic) | Implemented — Hillcrest, Corkscrew Hills, Velocity Speedway, Pine Ridge, Castello Old Town, Royal Parkland, Ardennes Forest and more |
+| Creative / spectacular tracks (Arcade) | Implemented — Sunset Canyon Rush, Alpine Pass, Seaside Highway, Neon Boulevard |
+| Time trial: lap timing, checkpoints, split times | Implemented |
+| AI opponents | Implemented |
+| Race structure (positions, results) | Implemented |
+| Menus and front-end | Implemented |
+| Currency, car shop with makers, free test drives | Implemented (M7–M8) |
+| Missions with bronze/silver/gold medals | Implemented (M9, awaiting play-test) |
+| Story mode (main aspect) | Implemented (M10, awaiting play-test) |
 | Car damage (HP, detachable parts, handling penalty) | Confirmed — future (M11) |
 | Wonky cars | Confirmed — future (M12) |
-| Diverse tracks: day/night, weather, hazards, themed origins | Confirmed — future (M13) |
-| Textured PS1-style car models | Confirmed — future (M6) |
+| Diverse tracks: day/night, weather, hazards, themed origins | In progress (M13): sunset, night city, mountain, old town, real circuits; weather and hazards not started |
+| Textured PS1-style car models | Implemented |
 | Multiplayer | Not discussed |
 
 ## Current project status
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md). Summary: playable prototype with two driving modes, two greybox tracks and time trial; awaiting director play-test.
+See [PROJECT_STATUS.md](PROJECT_STATUS.md). Summary: playable game with two driving modes, 10 cars, 11 tracks, quick races, careers, missions and story mode; awaiting director play-test.

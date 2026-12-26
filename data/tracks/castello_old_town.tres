@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Castello Old Town"
+description = "Street circuit through a hillside old town: square corners between stucco houses, a climb up a winding street to the castle walls, a hairpin under the keep and a fast run down past the bell towers to the main street."
+intended_mode = 0
+points = PackedVector3Array(188, 0, 0, 375, 0, 0, 422, 0, 18, 434, 1, 56, 434, 3, 162, 434, 4, 244, 450, 5, 278, 490, 6, 290, 575, 7, 290, 656, 9, 295, 700, 13, 335, 735, 18, 406, 752, 24, 494, 740, 29, 558, 694, 32, 581, 640, 31, 558, 562, 28, 525, 475, 24, 535, 390, 20, 572, 312, 17, 600, 248, 15, 588, 212, 14, 540, 208, 13, 475, 188, 12, 419, 148, 11, 388, 75, 10, 380, 0, 8, 375, -28, 7, 348, -34, 6, 288, -34, 4, 200, -38, 2, 112, -40, 1, 38, 0, 0, 0)
+banking_deg = PackedFloat32Array(2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2)
+road_width = 10.0
+kerb_width = 0.8
+shoulder_width = 1.5
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.1
+checkpoints = 8
+road_color = Color(0.38, 0.37, 0.36, 1)
+shoulder_color = Color(0.62, 0.6, 0.55, 1)
+wall_color = Color(0.82, 0.78, 0.7, 1)
+ground_color = Color(0.56, 0.58, 0.38, 1)
+scenery = "town"
+scenery_color = Color(0.3, 0.42, 0.2, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+shoulder_texture = "res://assets/env/concrete.png"
+hoardings = false
+sky_top_color = Color(0.08, 0.32, 0.86, 1)
+sky_horizon_color = Color(0.9, 0.93, 0.98, 1)
+cloud_count = 5
+sun_elevation_deg = 50.0
+sun_azimuth_deg = 35.0
+sun_color = Color(1, 0.95, 0.85, 1)
+sun_energy = 1.35
+ambient_energy = 0.75
+fog_color = Color(0.86, 0.86, 0.84, 1)
+fog_density = 0.0007
+terrain_height = 22.0
+grandstands = 1
+tree_walls = false
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true

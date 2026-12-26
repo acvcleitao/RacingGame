@@ -14,6 +14,8 @@ _Last updated: 2026-12-27_
 
 ## Current active task
 
+Five new tracks (D-035, FB-14…16) are built and awaiting play-test: Velocity Speedway, Pine Ridge Circuit and Castello Old Town (our own designs), plus Royal Parkland Autodrome and Ardennes Forest Circuit (real circuits under descriptive names, approximations). The game now has 11 tracks.
+
 The director's feedback batch (D-034, TASK_TRACKER FB-01…14) is built and awaiting play-test: split times, slipstream, rubber banding, heavier Realistic cars, grass slow-down, physics tyre stacks, sunset Seaside, lit Neon Boulevard with headlights, a rebuilt mountain Alpine Pass with a windowed gallery, the new Corkscrew Hills Raceway and distinct car looks. M10 (story mode) is also awaiting play-test: five chapters on a world map, a rival, a separate story save; plus six new cars from three makers and three new tracks (Seaside Highway, Alpine Pass, Neon Boulevard) (TASK_TRACKER M10-01 to M10-08, D-033). Goals, prizes and prices are first values; balancing is deferred (D-031).
 
 
@@ -28,7 +30,7 @@ These are built and covered by automated tests. The M6 items among them were app
 - **HUD:** rev-counter dial with speed and gear, track map with all cars, position/lap/times; wrong-way warning (arrow + beep after 2 s going the wrong way).
 - **Crashes:** big impacts throw the car into the air and a tumble (both modes).
 - **Story mode (M10, awaiting play-test):** five chapters, 15 events, rival Dario Vance, world map, own save and garage.
-- **New content (awaiting play-test):** 10 cars from 7 makers, each with its own lights, rims and livery; 6 tracks including Seaside Highway (sunset), Alpine Pass (mountainside, windowed gallery), Neon Boulevard (night city) and Corkscrew Hills Raceway.
+- **New content (awaiting play-test):** 10 cars from 7 makers, each with its own lights, rims and livery; 11 tracks including Seaside Highway (sunset), Alpine Pass (mountainside, windowed gallery), Neon Boulevard (night city), Corkscrew Hills Raceway and the D-035 batch (speedway, forest hills, old town, parkland and forest real circuits).
 - **Missions (M9, approved):** four per career, medals with rewards, lent cars, missions screen.
 - **New menu look (approved):** slanted buttons, dark panels, moving background, footer hints.
 - **Car shop (M8, approved):** browse by maker, buy with confirmation, free test drives; first prices are a proposal.
@@ -85,7 +87,8 @@ These are built and covered by automated tests. The M6 items among them were app
 - Canyon jump landings still give one noticeable jolt.
 - Car sound is now made of looped samples (D-025) and needs the director's ear; it may sound slightly different from before. Music will come from the director (D-022).
 - Live tuning in F2 changes the shared car data, so AI cars of the same model change too.
-- Corkscrew Hills Raceway follows a real circuit's corner sequence from public descriptions only; it should be checked against a real map.
+- Corkscrew Hills Raceway, Royal Parkland Autodrome and Ardennes Forest Circuit follow real circuits from memory and public descriptions only; they should be checked against real maps.
+- The new tracks are not in story mode or missions yet.
 - Mission medal times were measured before the heavier Realistic feel and new grass drag; Realistic targets may now be a little harder (balancing deferred, D-031).
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
 
@@ -100,18 +103,18 @@ These are built and covered by automated tests. The M6 items among them were app
 
 ## Next planned task
 
-1. Director play-test of story mode and the new cars and tracks; then more chapters and tracks (caverns, bridges, railway, old towns), car damage (M11) or balancing, as the director prefers.
-2. Backlog: the director's music when ready (X-04); gamepad button remapping; a performance rating for AI cars once faster or slower cars are added.
-3. Later (M13 and new tracks): very varied courses — beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon city (X-03).
+1. Director play-test of the five new tracks, the D-034 feedback batch and story mode; then a second batch of tracks (e.g. night city expressway, lakeside resort, more real circuits), new tracks in story mode and missions.
+2. Director play-test of story mode and the new cars and tracks; then more chapters and tracks (caverns, bridges, railway, old towns), car damage (M11) or balancing, as the director prefers.
+3. Backlog: the director's music when ready (X-04); gamepad button remapping; a performance rating for AI cars once faster or slower cars are added.
+4. Later (M13 and new tracks): very varied courses — beach, mountains, caverns, bridges, tunnels, abandoned railway, old towns, neon city (X-03).
 
 ## Open questions for the director
 
 See [DECISIONS.md](DECISIONS.md#open-decisions):
 
-- D-OPEN-20: GT homage tracks/cars (copying is not allowed by the IP rule; choose original tracks in similar settings and/or more real circuits);
 - D-OPEN-08: how far to push PS1-style effects beyond the CRT filter;
 - D-OPEN-18: where wonky cars can be used.
 
 ## Last documentation update
 
-2026-12-27: director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-27: five new tracks (D-035, resolves D-OPEN-20). Director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
