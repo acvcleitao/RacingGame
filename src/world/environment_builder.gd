@@ -96,10 +96,20 @@ static func _build_clouds(parent: Node, def: TrackDefinition) -> void:
 	mat.set_shader_parameter("under_color", def.sky_horizon_color.lerp(def.sky_top_color, 0.25).darkened(0.3 if def.rain else 0.12))
 	puff.material = mat
 	var xforms: Array[Transform3D] = []
+	# Keep the clouds clear of the road: around the track's own extent and above its highest point.
+	var mid := Vector2.ZERO
+	var top_y := 0.0
+	for q in def.points:
+		mid += Vector2(q.x, q.z) / def.points.size()
+		top_y = maxf(top_y, q.y)
+	var reach := 0.0
+	for q in def.points:
+		reach = maxf(reach, Vector2(q.x, q.z).distance_to(mid))
+	var ring := maxf(750.0, reach + 350.0)
 	for c in def.cloud_count:
 		var ang := TAU * (c + rng.randf_range(-0.3, 0.3)) / def.cloud_count
-		var dist := rng.randf_range(750.0, 1250.0)
-		var centre := Vector3(cos(ang) * dist, rng.randf_range(110.0, 230.0), sin(ang) * dist)
+		var dist := rng.randf_range(ring, ring + 500.0)
+		var centre := Vector3(mid.x + cos(ang) * dist, top_y + rng.randf_range(110.0, 230.0), mid.y + sin(ang) * dist)
 		var size := rng.randf_range(60.0, 115.0)
 		var along := Vector3(-sin(ang), 0.0, cos(ang))
 		for p in rng.randi_range(3, 6):

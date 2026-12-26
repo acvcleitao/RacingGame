@@ -17,6 +17,8 @@ var curvature: PackedFloat32Array = PackedFloat32Array()
 var step: PackedFloat32Array = PackedFloat32Array()
 ## Largest offset allowed either side of the centre line.
 var limit: float = 0.0
+## Largest offset at each point (the road can narrow and widen).
+var limits: PackedFloat32Array = PackedFloat32Array()
 
 var _base := PackedVector2Array()
 var _right := PackedVector2Array()
@@ -26,6 +28,8 @@ static func compute(track: Track, margin: float = 1.4) -> RacingLine:
 	var line := RacingLine.new()
 	var n := track.sample_count()
 	line.limit = maxf(track.definition.road_width * 0.5 - margin, 0.0)
+	for i in n:
+		line.limits.append(maxf(track.definition.road_width * 0.5 * track.width_scale_at(i) - margin, 0.0))
 	line.offsets.resize(n)
 	line.offsets.fill(0.0)
 	for i in n:
@@ -76,7 +80,7 @@ func _adjust(i: int, s: int, target: float) -> void:
 	if absf(c1 - c0) < 1e-9:
 		return
 	var wanted := old + (target - c0) * dd / (c1 - c0)
-	offsets[i] = clampf(lerpf(old, wanted, 0.7), -limit, limit)
+	offsets[i] = clampf(lerpf(old, wanted, 0.7), -limits[i], limits[i])
 
 
 ## Fills points between the coarse ones (spacing s) by linear interpolation of their offsets.

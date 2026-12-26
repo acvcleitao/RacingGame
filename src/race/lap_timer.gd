@@ -66,7 +66,7 @@ func _physics_process(delta: float) -> void:
 	if running and next_checkpoint < cps.size():
 		var cp := cps[next_checkpoint]
 		var window := int(n * 0.06)
-		var near_line := absf(track.lateral_offset(vehicle.global_position, idx)) < track.half_width_total() + 3.0
+		var near_line := absf(track.lateral_offset(vehicle.global_position, idx)) < track.half_width_total() * track.width_scale_at(idx) + 3.0
 		if idx >= cp and idx < cp + window and near_line:
 			var sector := track.sector_checkpoints.find(next_checkpoint)
 			if sector >= 0:

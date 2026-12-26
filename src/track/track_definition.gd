@@ -10,6 +10,9 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export_multiline var description: String = ""
 @export var intended_mode: IntendedMode = IntendedMode.ANY
 @export var points: PackedVector3Array = PackedVector3Array()
+## Road width multiplier at each control point (empty = constant width); the road, kerbs, shoulders
+## and barriers narrow and widen smoothly between points.
+@export var width_scale: PackedFloat32Array = PackedFloat32Array()
 @export var banking_deg: PackedFloat32Array = PackedFloat32Array()
 @export var road_width: float = 12.0
 @export var kerb_width: float = 1.2
@@ -42,6 +45,9 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var road_tile: float = 6.0
 ## Old-town streets: a continuous row of houses stands right behind the barrier on both sides (the
 ## barrier is their ground floor), with stone kerbs and no painted edge lines (town scenery).
+## Town scenery in the medieval style: old stone houses, weathered roofs, jettied upper floors,
+## tower houses and arches with rooms over the street.
+@export var medieval: bool = false
 @export var town_edge: bool = false
 ## Chain-link catch fence on top of the barriers.
 @export var catch_fence: bool = false

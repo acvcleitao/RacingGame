@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 		_respawn()
 		return
 
-	var road_limit := track.definition.road_width * 0.5 - 1.2
+	var road_limit := track.definition.road_width * 0.5 * track.width_scale_at(_index) - 1.2
 	# Steering: aim at a point ahead on the line, shifted sideways to avoid traffic.
 	var ahead_m := 8.0 + speed * 0.45
 	var j := (_index + int(ahead_m / Track.SPACING)) % n
@@ -127,7 +127,7 @@ func _traffic(speed: float, delta: float, aim_line_off: float) -> float:
 	var right := track.rights[_index]
 	var my_lat := track.lateral_offset(pos, _index)
 	var my_lat_v := vehicle.linear_velocity.dot(right)
-	var road_limit := track.definition.road_width * 0.5 - 1.2
+	var road_limit := track.definition.road_width * 0.5 * track.width_scale_at(_index) - 1.2
 	var line_off := _line_offset(_index)
 	var nearest_ahead := INF
 	# Cars alongside fence off part of the road: stay a car width plus air away from them.

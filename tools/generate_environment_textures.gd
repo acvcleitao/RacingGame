@@ -8,7 +8,7 @@ extends SceneTree
 ##   360° sky panoramas (also used for car reflections): sky_hillcrest, sky_canyon
 ##   new locations: palm (sprite), mountain_wall (snowy peaks strip), facade (lit office windows),
 ##   skyline (night city strip), sky_sunset (evening coast panorama), sky_canyon_sunset (desert
-##   sunset with mesa silhouettes), sky_overcast (rain), town_facade, roof_tiles, cobbles and
+##   sunset with mesa silhouettes), sky_overcast (rain), town_facade, roof_tiles, cobbles, stone_paving, old_facade and
 ##   hydrangea (flowering hedge sprite)
 ##   (old-town houses, tinted per house). Each has its own random stream so older textures never change.
 ## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
@@ -53,6 +53,8 @@ func _initialize() -> void:
 	_save(_town_facade(), "town_facade")
 	_save(_cobbles(), "cobbles")
 	_save(_roof_tiles(), "roof_tiles")
+	_save(_stone_paving(), "stone_paving")
+	_save(_old_facade(), "old_facade")
 	print("environment textures written to ", DIR)
 	quit()
 
@@ -1032,6 +1034,92 @@ func _town_facade() -> Image:
 			c.a = 1.0
 			img.set_pixel(x, y, c)
 	_dither(img)
+	return img
+
+
+## Old stone street: big worn paving slabs of uneven size (wrapping Voronoi cells), smooth from
+## centuries of wheels, faint joints and mottled grey-ochre weathering. One tile = a few metres.
+func _stone_paving() -> Image:
+	var w := 64
+	var h := 64
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	var cells := 5
+	var seeds: Array[Vector2] = []
+	var tones: Array[float] = []
+	for cy in cells:
+		for cx in cells:
+			seeds.append(Vector2((cx + rng.randf_range(0.15, 0.85)) * w / cells, (cy + rng.randf_range(0.15, 0.85)) * h / cells))
+			tones.append(rng.randf_range(0.95, 1.03))
+	var mottle := _noise(4243, 0.06, 3)
+	var grain := _noise(4244, 0.5, 2)
+	for y in h:
+		for x in w:
+			var d1 := INF
+			var d2 := INF
+			var k1 := 0
+			for k in seeds.size():
+				for oy in [-h, 0, h]:
+					for ox in [-w, 0, w]:
+						var d := Vector2(x, y).distance_to(seeds[k] + Vector2(ox, oy))
+						if d < d1:
+							d2 = d1
+							d1 = d
+							k1 = k
+						elif d < d2:
+							d2 = d
+			var m := mottle.get_noise_2d(x, y)
+			var base := Color(0.56, 0.54, 0.5).lerp(Color(0.6, 0.53, 0.42), 0.5 + m * 0.5)
+			var c := base * tones[k1] * (0.95 + grain.get_noise_2d(x, y) * 0.05)
+			var edge := d2 - d1
+			if edge < 0.8:
+				c = c.darkened(0.07)
+			var crack := absf(grain.get_noise_2d(x * 0.3 + 40.0, y * 0.3))
+			if crack < 0.015:
+				c = c.darkened(0.12)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+## Medieval house wall tile: courses of rough stone blocks in mortar, a small deep window with a
+## stone arch and a weathered wooden shutter. Light enough to be tinted per house.
+func _old_facade() -> Image:
+	var w := 32
+	var h := 32
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5151
+	var grain := _noise(5152, 0.35, 2)
+	var tones: Array[float] = []
+	for k in 128:
+		tones.append(rng.randf_range(0.8, 1.08))
+	for y in h:
+		var course := y / 4
+		var off := (course * 3) % 7
+		for x in w:
+			var block := ((x + off) % w) / 6
+			var lx := (x + off) % 6
+			var ly := y % 4
+			var t := tones[(course * 7 + block) % 128]
+			var c := Color(0.86, 0.82, 0.74) * t * (0.93 + grain.get_noise_2d(x, y) * 0.07)
+			if ly == 0 or lx == 0:
+				c = Color(0.66, 0.63, 0.57)
+			# Window with a round arch head.
+			var wx := float(x) - 15.5
+			var in_win := absf(wx) < 3.5 and y >= 11 and y < 24 and (y >= 14 or wx * wx + (y - 14.0) * (y - 14.0) < 12.5)
+			var arch := absf(wx) < 4.6 and y >= 9 and y < 15 and wx * wx + (y - 14.0) * (y - 14.0) < 21.0
+			if in_win:
+				c = Color(0.1, 0.09, 0.09)
+				if y >= 16 and absf(wx) > 1.2:
+					c = Color(0.36, 0.25, 0.16) if (x + y) % 3 != 0 else Color(0.28, 0.19, 0.12)
+			elif arch:
+				c = Color(0.74, 0.7, 0.62)
+			elif absf(wx) < 4.5 and y >= 24 and y < 26:
+				c = Color(0.76, 0.72, 0.64)
+			c.a = 1.0
+			img.set_pixel(x, y, c)
 	return img
 
 
