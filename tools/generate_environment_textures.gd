@@ -593,11 +593,32 @@ func _cliff_wall() -> Image:
 	var fine := _noise(85, 0.4, 2)
 	var bands := [Color(0.62, 0.32, 0.19), Color(0.76, 0.46, 0.29), Color(0.56, 0.27, 0.17), Color(0.82, 0.56, 0.37), Color(0.68, 0.38, 0.23)]
 	var scree := Color(0.74, 0.6, 0.48)
+	# Broad plateaus: blocks 26-60 px wide at differing heights (never thin spires), joined by
+	# sloped shoulders from a box blur. Own random stream so the other textures stay unchanged.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 86
+	var heights := [60.0, 44.0, 28.0, 14.0]
+	var block := PackedFloat32Array()
+	block.resize(w)
+	var x0 := 0
+	var last := -1
+	while x0 < w:
+		var len := rng.randi_range(26, 60)
+		if w - (x0 + len) < 26:
+			len = w - x0
+		var pick := rng.randi_range(0, heights.size() - 1)
+		while pick == last:
+			pick = rng.randi_range(0, heights.size() - 1)
+		last = pick
+		for k in range(x0, mini(x0 + len, w)):
+			block[k] = heights[pick]
+		x0 += len
 	var tops := PackedFloat32Array()
 	for x in w:
-		var u := float(x) / w
-		var t := _ring(top, u, 0.0, 1.3)
-		tops.append(4.0 + floorf(t * 4.0) / 4.0 * 72.0 + 2.5 * _ring(jag, u, 3.0, 3.5))
+		var sum := 0.0
+		for o in range(-7, 8):
+			sum += block[posmod(x + o, w)]
+		tops.append(sum / 15.0 + (_ring(jag, float(x) / w, 3.0, 1.5) - 0.5) * 2.0)
 	for y in h:
 		for x in w:
 			var t0 := tops[x]

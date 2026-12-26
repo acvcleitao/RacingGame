@@ -609,8 +609,8 @@ func _build_scenery() -> void:
 	if definition.scenery == "trees" and definition.tree_walls:
 		_build_painted_walls("TreeWalls", "res://assets/env/tree_wall.png", [[10.0, 10.0, 1.0, 16.0, true, false], [30.0, 17.0, 0.78, 24.0, false, false]])
 	elif definition.scenery == "rocks" and definition.cliff_walls:
-		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, false], [70.0, 34.0, 0.86, 44.0, false, false]])
-		_build_backdrop_ring("res://assets/env/cliff_wall.png", 170.0, 60.0, 70.0)
+		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, false]])
+		_build_backdrop_ring("res://assets/env/cliff_wall.png", 85.0, 200.0)
 
 
 ## Rows of sprite trees close to the track (a forest wall, as on classic circuits) plus a scattered
@@ -668,31 +668,8 @@ func _add_tree(p: Vector3, clear: float, pines: Array[Transform3D], broads: Arra
 ## Desert: textured mesas and buttes, with sprite shrubs and cacti near the road.
 func _build_desert() -> void:
 	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
-	var rock := surface_material("res://assets/env/rock.png", 14.0, false, definition.scenery_color.lightened(0.45))
-	var bounds := _bounds(260.0)
-	var placed := 0
-	var attempts := 0
-	while placed < 90 and attempts < 6000:
-		attempts += 1
-		var p := Vector3(_rng.randf_range(bounds.position.x, bounds.end.x), 0.0, _rng.randf_range(bounds.position.y, bounds.end.y))
-		var radius := _rng.randf_range(6.0, 24.0)
-		if _too_close(p, outer + 14.0 + radius):
-			continue
-		var mi := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		var h := _rng.randf_range(8.0, 38.0)
-		cm.bottom_radius = radius
-		cm.top_radius = radius * _rng.randf_range(0.55, 0.85)
-		cm.height = h
-		cm.radial_segments = _rng.randi_range(5, 8)
-		cm.rings = 1
-		mi.mesh = cm
-		mi.material_override = rock
-		mi.position = p + Vector3(0, h * 0.5 + ground_height(p.x, p.z) - 1.5, 0)
-		mi.rotation.y = _rng.randf() * TAU
-		mi.scale = Vector3(1.0, 1.0, _rng.randf_range(0.6, 1.4))
-		add_child(mi)
-		placed += 1
+	_plan_backdrop(170.0)
+	_build_landforms(outer)
 	var shrubs: Array[Transform3D] = []
 	var cacti: Array[Transform3D] = []
 	var st := PackedColorArray()
@@ -1433,30 +1410,160 @@ func _lit_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, 
 		st.add_vertex(v)
 
 
-## A continuous ring of painted cliffs around the whole circuit, so no view looks out onto an empty
-## horizon (each direction sits a fixed distance beyond the farthest piece of track).
-func _build_backdrop_ring(tex_path: String, margin: float, height: float, tile: float) -> void:
-	var b := _bounds(0.0)
-	var center := b.get_center()
-	var steps := 72
+const BACKDROP_STEPS := 72
+
+var _backdrop_center := Vector2.ZERO
+var _backdrop_radius := PackedFloat32Array()
+
+
+## Works out, for every direction from the circuit's centre, how far the backdrop ring stands:
+## `margin` beyond the farthest piece of track that way (smoothed).
+func _plan_backdrop(margin: float) -> void:
+	_backdrop_center = _bounds(0.0).get_center()
 	var radius := PackedFloat32Array()
-	radius.resize(steps)
-	for s_i in steps:
-		radius[s_i] = 0.0
+	radius.resize(BACKDROP_STEPS)
 	for sp in samples:
-		var v := Vector2(sp.x, sp.z) - center
-		var ang := fposmod(v.angle(), TAU)
-		var idx := int(ang / TAU * steps) % steps
+		var v := Vector2(sp.x, sp.z) - _backdrop_center
+		var idx := int(fposmod(v.angle(), TAU) / TAU * BACKDROP_STEPS) % BACKDROP_STEPS
 		for o in range(-2, 3):
-			var j := posmod(idx + o, steps)
+			var j := posmod(idx + o, BACKDROP_STEPS)
 			radius[j] = maxf(radius[j], v.length())
-	var smooth := PackedFloat32Array()
-	smooth.resize(steps)
-	for s_i in steps:
+	_backdrop_radius.resize(BACKDROP_STEPS)
+	for s_i in BACKDROP_STEPS:
 		var m := 0.0
 		for o in range(-3, 4):
-			m = maxf(m, radius[posmod(s_i + o, steps)])
-		smooth[s_i] = m + margin
+			m = maxf(m, radius[posmod(s_i + o, BACKDROP_STEPS)])
+		_backdrop_radius[s_i] = m + margin
+
+
+## Distance from the circuit's centre to the backdrop ring in the direction of p.
+func _backdrop_limit(p: Vector3) -> float:
+	if _backdrop_radius.is_empty():
+		return INF
+	var v := Vector2(p.x, p.z) - _backdrop_center
+	return _backdrop_radius[int(fposmod(v.angle(), TAU) / TAU * BACKDROP_STEPS) % BACKDROP_STEPS]
+
+
+## Background landforms in the blocky low-poly style: distant mountains, stepped plateaus, tall
+## buttes, long canyon ridges and boulders, all faceted prisms in one mesh with a coarse rock texture.
+func _build_landforms(outer: float) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var tint := definition.scenery_color.lightened(0.45)
+	var kinds := [
+		# [count, min clear from track, radius range, height range, kind]
+		[9, 140.0, Vector2(55, 95), Vector2(45, 85), "mountain"],
+		[16, 70.0, Vector2(22, 42), Vector2(12, 22), "plateau"],
+		[14, 40.0, Vector2(6, 12), Vector2(22, 44), "butte"],
+		[8, 60.0, Vector2(14, 22), Vector2(14, 26), "ridge"],
+		[45, 14.0, Vector2(2.5, 7), Vector2(2.5, 7), "boulder"],
+	]
+	var placed: Array[Vector3] = []
+	for kind in kinds:
+		var count: int = kind[0]
+		var clear: float = kind[1]
+		var rr: Vector2 = kind[2]
+		var hr: Vector2 = kind[3]
+		var made := 0
+		var tries := 0
+		while made < count and tries < 4000:
+			tries += 1
+			var b := _bounds(260.0)
+			var p := Vector3(_rng.randf_range(b.position.x, b.end.x), 0.0, _rng.randf_range(b.position.y, b.end.y))
+			var radius := _rng.randf_range(rr.x, rr.y)
+			if _too_close(p, outer + clear + radius):
+				continue
+			if Vector2(p.x, p.z).distance_to(_backdrop_center) + radius > _backdrop_limit(p) - 15.0:
+				continue
+			var crowded := false
+			for q in placed:
+				if Vector2(p.x - q.x, p.z - q.z).length() < radius + q.y:
+					crowded = true
+					break
+			if crowded:
+				continue
+			placed.append(Vector3(p.x, radius * 0.8, p.z))
+			var h := _rng.randf_range(hr.x, hr.y)
+			var y0 := ground_height(p.x, p.z) - 2.0
+			var c := tint * _rng.randf_range(0.82, 1.06)
+			c.a = 1.0
+			match kind[4]:
+				"mountain":
+					var sides := _rng.randi_range(6, 7)
+					var shape := _jagged(sides, 0.25)
+					_prism(st, p, shape, radius, y0, y0 + h * 0.45, 0.55, c)
+					_prism(st, p, shape, radius * 0.55, y0 + h * 0.45, y0 + h, 0.12, c.darkened(0.05))
+				"plateau":
+					var shape := _jagged(_rng.randi_range(5, 7), 0.3)
+					var tiers := _rng.randi_range(1, 3)
+					var r := radius
+					var y := y0
+					for t in tiers:
+						var th := h if t == 0 else h * _rng.randf_range(0.35, 0.6)
+						_prism(st, p, shape, r, y, y + th, 0.86, c.darkened(0.04 * t))
+						y += th
+						r *= _rng.randf_range(0.5, 0.7)
+				"butte":
+					_prism(st, p, _jagged(_rng.randi_range(5, 6), 0.2), radius, y0, y0 + h, 0.7, c)
+				"ridge":
+					var shape := _jagged(6, 0.15)
+					var dir := _rng.randf() * PI
+					var stretch := _rng.randf_range(2.5, 4.0)
+					for k in shape.size():
+						var ang := TAU * k / shape.size()
+						shape[k] *= 1.0 + (stretch - 1.0) * absf(cos(ang - dir))
+					_prism(st, p, shape, radius, y0, y0 + h, 0.75, c)
+				"boulder":
+					_prism(st, p, _jagged(5, 0.35), radius, y0 + 1.5, y0 + 2.0 + h, 0.55, c.darkened(0.06))
+			made += 1
+	var mi := MeshInstance3D.new()
+	mi.name = "Landforms"
+	mi.mesh = st.commit()
+	mi.material_override = surface_material("res://assets/env/rock.png", 26.0, true)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+## Radius multipliers for an irregular polygon of `sides` corners.
+func _jagged(sides: int, amount: float) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	for k in sides:
+		out.append(1.0 + _rng.randf_range(-amount, amount))
+	return out
+
+
+## A faceted prism: an irregular polygon (radius * shape[k] at evenly spaced angles, randomly
+## rotated) rising from y0 to y1 and narrowing to `taper` at the top, with a flat cap.
+func _prism(st: SurfaceTool, center: Vector3, shape: PackedFloat32Array, radius: float, y0: float, y1: float, taper: float, color: Color) -> void:
+	var n := shape.size()
+	var rot := _rng.randf() * TAU
+	var bottom: Array[Vector3] = []
+	var top: Array[Vector3] = []
+	for k in n:
+		var ang := rot + TAU * k / n
+		var d := Vector3(cos(ang), 0.0, sin(ang)) * radius * shape[k]
+		bottom.append(Vector3(center.x, y0, center.z) + d)
+		top.append(Vector3(center.x, y1, center.z) + d * taper)
+	var mid := Vector3(center.x, y1, center.z)
+	for k in n:
+		var j := (k + 1) % n
+		var out := (bottom[k] + bottom[j]) * 0.5 - Vector3(center.x, y0, center.z)
+		_lit_quad(st, bottom[k], bottom[j], top[j], top[k], color, out)
+		for v in [top[k], top[j], mid]:
+			st.set_normal(Vector3.UP)
+			st.set_color(color.lightened(0.08))
+			st.set_uv(Vector2.ZERO)
+			st.add_vertex(v)
+
+
+## A continuous ring of painted cliffs around the whole circuit, so no view looks out onto an empty
+## horizon (each direction sits a fixed distance beyond the farthest piece of track).
+func _build_backdrop_ring(tex_path: String, height: float, tile: float) -> void:
+	if _backdrop_radius.is_empty():
+		_plan_backdrop(170.0)
+	var center := _backdrop_center
+	var smooth := _backdrop_radius
+	var steps := smooth.size()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var u := 0.0
