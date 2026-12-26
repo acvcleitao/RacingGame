@@ -609,7 +609,8 @@ func _build_scenery() -> void:
 	if definition.scenery == "trees" and definition.tree_walls:
 		_build_painted_walls("TreeWalls", "res://assets/env/tree_wall.png", [[10.0, 10.0, 1.0, 16.0, true, false], [30.0, 17.0, 0.78, 24.0, false, false]])
 	elif definition.scenery == "rocks" and definition.cliff_walls:
-		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, true], [70.0, 34.0, 0.86, 44.0, false, true]])
+		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, false], [70.0, 34.0, 0.86, 44.0, false, false]])
+		_build_backdrop_ring("res://assets/env/cliff_wall.png", 170.0, 60.0, 70.0)
 
 
 ## Rows of sprite trees close to the track (a forest wall, as on classic circuits) plus a scattered
@@ -963,6 +964,8 @@ func _build_painted_walls(node_name: String, tex_path: String, layers: Array) ->
 				var ok: bool = not _too_close(p, outer + extra - 3.0) and not (layer[4] and _in_stand(idx, side))
 				if layer[5] and _relief.get_noise_2d(idx * 0.5, side * 77.0 + extra) < -0.3:
 					ok = false
+				if in_tunnel(idx, 14):
+					ok = false
 				if not ok:
 					prev = Vector3.INF
 					continue
@@ -1180,13 +1183,28 @@ func _distance_board(i: int, side: float, offset: float, metres: int) -> void:
 
 const TUNNEL_LENGTH := 26
 const TUNNEL_HEIGHT := 8.0
-const MESA_EXTRA := 14.0
-const MESA_HEIGHT := 21.0
-const MESA_SLOPE := 7.0
+const TUNNEL_SPRING := 4.0
+const ARCH_SEGMENTS := 8
+const MOUNTAIN_HALF := 62.0
+const MOUNTAIN_CELL := 5.0
+const MOUNTAIN_HEIGHT := 24.0
+const TUNNEL_SHADE := 0.35
 
 ## First sample and length (in samples) of the rock tunnel, 0 = no tunnel.
 var tunnel_start: int = 0
 var tunnel_length: int = 0
+
+
+## How much light reaches a car at sample i: 1 in the open, down to TUNNEL_SHADE deep inside the
+## tunnel, fading over the first and last few metres.
+func tunnel_shade(i: int) -> float:
+	if tunnel_length == 0 or not in_tunnel(i, 2):
+		return 1.0
+	var k := posmod(i - tunnel_start, samples.size())
+	if k > tunnel_length:
+		k -= samples.size()
+	var depth := clampf(minf(k + 2, tunnel_length + 2 - k) / 6.0, 0.0, 1.0)
+	return lerpf(1.0, TUNNEL_SHADE, depth)
 
 
 func in_tunnel(i: int, margin: int = 0) -> bool:
@@ -1232,8 +1250,9 @@ func _plan_tunnel() -> void:
 		_blocked.append([posmod(best - 4, n), TUNNEL_LENGTH + 8, side])
 
 
-## A rock tunnel through a low-poly mesa: dark unshaded walls and roof inside (the period trick
-## instead of real lighting), sunlit rock outside, and a painted shadow over the road.
+## A rounded rock tunnel through a rugged plateau: dark unshaded walls and arch inside (the period
+## trick instead of real lighting), a low-poly mountain outside that slopes down into the desert,
+## and a painted shadow over the road and barriers.
 func _build_tunnel() -> void:
 	var n := samples.size()
 	var inner := half_width_total() + WALL_THICKNESS + 0.4
@@ -1245,44 +1264,32 @@ func _build_tunnel() -> void:
 	var shade := SurfaceTool.new()
 	shade.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var dark := Color(0.2, 0.16, 0.14)
-	var roof := Color(0.11, 0.09, 0.08)
-	var ring := []
+	var roof := Color(0.1, 0.08, 0.07)
+	# Cross-section of the bore: straight walls up to the spring line, then a rounded arch.
+	var profile: Array[Vector2] = [Vector2(-inner, -1.0), Vector2(-inner, TUNNEL_SPRING)]
+	for s_i in range(1, ARCH_SEGMENTS):
+		var th := PI - PI * float(s_i) / ARCH_SEGMENTS
+		profile.append(Vector2(inner * cos(th), TUNNEL_SPRING + (TUNNEL_HEIGHT - TUNNEL_SPRING) * sin(th)))
+	profile.append(Vector2(inner, TUNNEL_SPRING))
+	profile.append(Vector2(inner, -1.0))
+	var rows := []
 	for k in TUNNEL_LENGTH + 1:
 		var i := (tunnel_start + k) % n
-		var c := samples[i]
-		var r := _flat_out(i, 1.0)
-		var top := MESA_HEIGHT + _relief.get_noise_1d(i * 4.0) * 6.0
-		var wide := inner + MESA_EXTRA + (_relief.get_noise_1d(i * 4.0 + 50.0) * 0.5 + 0.5) * 4.0
-		ring.append({
-			"i": i, "c": c, "r": r, "d": distances[i], "top": top, "wide": wide,
-		})
+		rows.append({"i": i, "c": samples[i], "r": _flat_out(i, 1.0), "d": distances[i], "k": k})
 	for k in TUNNEL_LENGTH:
-		var a: Dictionary = ring[k]
-		var b: Dictionary = ring[k + 1]
+		var a: Dictionary = rows[k]
+		var b: Dictionary = rows[k + 1]
 		var u0: float = a["d"] / 8.0
 		var u1: float = b["d"] / 8.0
-		for side in [-1.0, 1.0]:
-			var pa: Vector3 = a["c"] + a["r"] * side * inner
-			var pb: Vector3 = b["c"] + b["r"] * side * inner
-			_uv_quad(inside, pa + Vector3.DOWN, pb + Vector3.DOWN, pb + Vector3.UP * TUNNEL_HEIGHT, pa + Vector3.UP * TUNNEL_HEIGHT,
-				Vector2(u0, 1.1), Vector2(u1, 1.1), Vector2(u1, 0.0), Vector2(u0, 0.0), dark)
-			var oa: Vector3 = a["c"] + a["r"] * side * float(a["wide"])
-			var ob: Vector3 = b["c"] + b["r"] * side * float(b["wide"])
-			var sa: Vector3 = a["r"] * side * MESA_SLOPE
-			var sb: Vector3 = b["r"] * side * MESA_SLOPE
-			_uv_quad(outside, oa + sa + Vector3.DOWN * 3.0, ob + sb + Vector3.DOWN * 3.0, ob + Vector3.UP * float(b["top"]), oa + Vector3.UP * float(a["top"]),
-				Vector2(u0, (float(a["top"]) + 3.0) / 8.0), Vector2(u1, (float(b["top"]) + 3.0) / 8.0), Vector2(u1, 0.0), Vector2(u0, 0.0), rock_tint)
-		var la: Vector3 = a["c"] - a["r"] * inner + Vector3.UP * TUNNEL_HEIGHT
-		var ra: Vector3 = a["c"] + a["r"] * inner + Vector3.UP * TUNNEL_HEIGHT
-		var lb: Vector3 = b["c"] - b["r"] * inner + Vector3.UP * TUNNEL_HEIGHT
-		var rb: Vector3 = b["c"] + b["r"] * inner + Vector3.UP * TUNNEL_HEIGHT
-		_uv_quad(inside, la, lb, rb, ra, Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, inner / 4.0), Vector2(u0, inner / 4.0), roof)
-		var ta: Vector3 = a["c"] + Vector3.UP * float(a["top"])
-		var tb: Vector3 = b["c"] + Vector3.UP * float(b["top"])
-		var wa: float = a["wide"]
-		var wb: float = b["wide"]
-		_uv_quad(outside, ta - a["r"] * wa, tb - b["r"] * wb, tb + b["r"] * wb, ta + a["r"] * wa,
-			Vector2(u0, 0), Vector2(u1, 0), Vector2(u1, wb / 4.0), Vector2(u0, wa / 4.0), rock_tint.darkened(0.08))
+		var arc := 0.0
+		for q in profile.size() - 1:
+			var p0: Vector2 = profile[q]
+			var p1: Vector2 = profile[q + 1]
+			var seg := p0.distance_to(p1)
+			var col := dark.lerp(roof, clampf((p0.y + p1.y) * 0.5 / TUNNEL_HEIGHT, 0.0, 1.0))
+			_uv_quad(inside, _bore(a, p0), _bore(b, p0), _bore(b, p1), _bore(a, p1),
+				Vector2(u0, arc / 8.0), Vector2(u1, arc / 8.0), Vector2(u1, (arc + seg) / 8.0), Vector2(u0, (arc + seg) / 8.0), col)
+			arc += seg
 		var fa := clampf(minf(k, TUNNEL_LENGTH - k) / 3.0, 0.0, 1.0) * 0.62
 		var fb := clampf(minf(k + 1, TUNNEL_LENGTH - k - 1) / 3.0, 0.0, 1.0) * 0.62
 		var lift_a: Vector3 = ups[int(a["i"])] * (LIFT + 0.05)
@@ -1297,42 +1304,55 @@ func _build_tunnel() -> void:
 				var wa2: Vector3 = a["c"] + rights[int(a["i"])] * side * face + Vector3.DOWN * 0.5
 				var wb2: Vector3 = b["c"] + rights[int(b["i"])] * side * face + Vector3.DOWN * 0.5
 				_shadow_quad(shade, wa2, wb2, wb2 + wall_up, wa2 + wall_up, fa, fb)
+	# The mountain: a grid across the track whose plateau top falls away to the desert floor.
+	var xs: Array[float] = []
+	var x := -MOUNTAIN_HALF
+	while x <= MOUNTAIN_HALF + 0.01:
+		xs.append(x)
+		x += MOUNTAIN_CELL
+	var grid := []
+	for k in TUNNEL_LENGTH + 1:
+		var line: Array[Vector3] = []
+		for xv in xs:
+			line.append(_mountain_point(rows[k], xv, inner))
+		grid.append(line)
+	for k in TUNNEL_LENGTH:
+		for j in xs.size() - 1:
+			var a: Vector3 = grid[k][j]
+			var b: Vector3 = grid[k + 1][j]
+			var c: Vector3 = grid[k + 1][j + 1]
+			var d: Vector3 = grid[k][j + 1]
+			var tone := 0.86 + _relief.get_noise_2d(k * 9.0, j * 9.0) * 0.18
+			_lit_quad(outside, a, b, c, d, rock_tint * tone, Vector3.UP)
+	# Portal faces: rock from the arch (or the ground beside it) up to the mountain's silhouette.
 	for end in [0, TUNNEL_LENGTH]:
-		var e: Dictionary = ring[end]
-		var c: Vector3 = e["c"]
-		var r: Vector3 = e["r"]
-		var w: float = e["wide"]
-		var top: float = e["top"]
-		var down := Vector3.DOWN * 3.0
-		var up_t := Vector3.UP * TUNNEL_HEIGHT
-		var up_m := Vector3.UP * top
-		for side in [-1.0, 1.0]:
-			_uv_quad(outside, c + r * side * inner + down, c + r * side * (w + MESA_SLOPE) + down, c + r * side * w + up_m, c + r * side * inner + up_m,
-				Vector2(0, (top + 3.0) / 8.0), Vector2((w + MESA_SLOPE - inner) / 8.0, (top + 3.0) / 8.0), Vector2((w - inner) / 8.0, 0), Vector2(0, 0), rock_tint)
-		_uv_quad(outside, c - r * inner + up_t, c + r * inner + up_t, c + r * inner + up_m, c - r * inner + up_m,
-			Vector2(0, (top - TUNNEL_HEIGHT) / 8.0), Vector2(inner / 4.0, (top - TUNNEL_HEIGHT) / 8.0), Vector2(inner / 4.0, 0), Vector2(0, 0), rock_tint)
+		var row: Dictionary = rows[end]
+		var out_dir: Vector3 = -tangents[int(row["i"])] if end == 0 else tangents[int(row["i"])]
+		var cols: Array[float] = xs.duplicate()
+		for q in profile:
+			cols.append(q.x)
+		cols.sort()
+		var prev_low := Vector3.INF
+		var prev_top := Vector3.INF
+		var prev_x := 0.0
+		for xv in cols:
+			var top := _mountain_point(row, xv, inner)
+			var low: Vector3 = row["c"] + row["r"] * xv
+			if absf(xv) < inner - 0.01:
+				low.y += TUNNEL_SPRING + (TUNNEL_HEIGHT - TUNNEL_SPRING) * sqrt(maxf(1.0 - (xv / inner) * (xv / inner), 0.0))
+			elif absf(xv) <= inner + 0.01 and prev_low != Vector3.INF and absf(prev_x) < inner - 0.01:
+				low.y += TUNNEL_SPRING
+			else:
+				low.y = minf(low.y - 3.0, top.y)
+			top.y = maxf(top.y, low.y)
+			if prev_low != Vector3.INF and xv - prev_x > 0.01:
+				_lit_quad(outside, prev_low, low, top, prev_top, rock_tint.darkened(0.06), out_dir)
+			prev_low = low
+			prev_top = top
+			prev_x = xv
 	var holder := Node3D.new()
 	holder.name = "Tunnel"
 	add_child(holder)
-	var butte := surface_material("res://assets/env/rock.png", 14.0, false, rock_tint)
-	for k in range(2, TUNNEL_LENGTH - 1, 5):
-		var e: Dictionary = ring[k]
-		var side := 1.0 if (k / 5) % 2 == 0 else -1.0
-		var radius := _rng.randf_range(7.0, 12.0)
-		var h := float(e["top"]) + _rng.randf_range(4.0, 14.0)
-		var cm := CylinderMesh.new()
-		cm.bottom_radius = radius
-		cm.top_radius = radius * _rng.randf_range(0.55, 0.8)
-		cm.height = h + 3.0
-		cm.radial_segments = _rng.randi_range(5, 7)
-		cm.rings = 1
-		var mi := MeshInstance3D.new()
-		mi.mesh = cm
-		mi.material_override = butte
-		mi.position = e["c"] + e["r"] * side * (float(e["wide"]) + radius * 0.4) + Vector3.UP * (h - 3.0) * 0.5
-		mi.rotation.y = _rng.randf() * TAU
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		holder.add_child(mi)
 	var inside_mat := _strip_material("res://assets/env/rock.png", false)
 	inside_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	inside_mat.vertex_color_is_srgb = true
@@ -1343,7 +1363,7 @@ func _build_tunnel() -> void:
 	inside_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(inside_mi)
 	var outside_mi := MeshInstance3D.new()
-	outside_mi.name = "Mesa"
+	outside_mi.name = "Mountain"
 	outside_mi.mesh = outside.commit()
 	outside_mi.material_override = surface_material("res://assets/env/rock.png", 14.0, true)
 	outside_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1359,6 +1379,103 @@ func _build_tunnel() -> void:
 	shade_mi.material_override = shade_mat
 	shade_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	holder.add_child(shade_mi)
+
+
+func _bore(row: Dictionary, q: Vector2) -> Vector3:
+	return row["c"] + row["r"] * q.x + Vector3.UP * q.y
+
+
+## A point on the mountain over the tunnel at lateral offset x: a rugged plateau above the bore
+## that slopes down and sinks under the desert floor at the edges (or near other parts of the track).
+func _mountain_point(row: Dictionary, x: float, inner: float) -> Vector3:
+	var c: Vector3 = row["c"]
+	var k: int = row["k"]
+	var p: Vector3 = c + row["r"] * x
+	var t := clampf((absf(x) - inner - 6.0) / (MOUNTAIN_HALF - inner - 6.0), 0.0, 1.0)
+	var top := MOUNTAIN_HEIGHT + _relief.get_noise_2d(k * 3.0, x * 0.8) * 6.0
+	var fall := 1.0 - pow(t, 1.4)
+	var rugged := _relief.get_noise_2d(k * 7.0 + 300.0, x * 2.0) * 4.0 * t * (1.0 - t) * 4.0
+	var base := lerpf(c.y, ground_height(p.x, p.z), t)
+	var y := base + top * fall + rugged - 3.0 * t
+	var edge := k == 0 or k == TUNNEL_LENGTH
+	if edge and absf(x) > inner + 2.0:
+		var jag := _relief.get_noise_1d(x * 3.0 + k) * 2.0
+		p += (tangents[int(row["i"])] * (-1.0 if k == 0 else 1.0)) * jag
+	if _near_other_track(p, row["i"], 24.0):
+		y = minf(y, base - 3.0)
+	p.y = y
+	return p
+
+
+func _near_other_track(p: Vector3, own: int, clear: float) -> bool:
+	var n := samples.size()
+	for i in range(0, n, 2):
+		if absi(posmod(i - own + n / 2, n) - n / 2) < 40:
+			continue
+		var s := samples[i]
+		if Vector2(p.x - s.x, p.z - s.z).length() < clear:
+			return true
+	return false
+
+
+## Flat-shaded quad whose normal is turned towards `hint` (for the triplanar rock material).
+func _lit_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color, hint: Vector3) -> void:
+	var nrm := (b - a).cross(d - a)
+	if nrm.length_squared() < 1e-6:
+		nrm = (c - a).cross(d - b)
+	nrm = nrm.normalized()
+	if nrm.dot(hint) < 0.0:
+		nrm = -nrm
+	for v in [a, b, c, a, c, d]:
+		st.set_normal(nrm)
+		st.set_color(color)
+		st.set_uv(Vector2.ZERO)
+		st.add_vertex(v)
+
+
+## A continuous ring of painted cliffs around the whole circuit, so no view looks out onto an empty
+## horizon (each direction sits a fixed distance beyond the farthest piece of track).
+func _build_backdrop_ring(tex_path: String, margin: float, height: float, tile: float) -> void:
+	var b := _bounds(0.0)
+	var center := b.get_center()
+	var steps := 72
+	var radius := PackedFloat32Array()
+	radius.resize(steps)
+	for s_i in steps:
+		radius[s_i] = 0.0
+	for sp in samples:
+		var v := Vector2(sp.x, sp.z) - center
+		var ang := fposmod(v.angle(), TAU)
+		var idx := int(ang / TAU * steps) % steps
+		for o in range(-2, 3):
+			var j := posmod(idx + o, steps)
+			radius[j] = maxf(radius[j], v.length())
+	var smooth := PackedFloat32Array()
+	smooth.resize(steps)
+	for s_i in steps:
+		var m := 0.0
+		for o in range(-3, 4):
+			m = maxf(m, radius[posmod(s_i + o, steps)])
+		smooth[s_i] = m + margin
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var u := 0.0
+	for s_i in steps:
+		var a0 := TAU * s_i / steps
+		var a1 := TAU * (s_i + 1) / steps
+		var p0 := center + Vector2.from_angle(a0) * smooth[s_i]
+		var p1 := center + Vector2.from_angle(a1) * smooth[(s_i + 1) % steps]
+		var q0 := Vector3(p0.x, ground_height(p0.x, p0.y) - 2.0, p0.y)
+		var q1 := Vector3(p1.x, ground_height(p1.x, p1.y) - 2.0, p1.y)
+		var u1 := u + q0.distance_to(q1) / tile
+		_uv_quad(st, q0, q1, q1 + Vector3.UP * height, q0 + Vector3.UP * height, Vector2(u, 1), Vector2(u1, 1), Vector2(u1, 0), Vector2(u, 0), Color(0.8, 0.8, 0.82))
+		u = u1
+	var mi := MeshInstance3D.new()
+	mi.name = "BackdropRing"
+	mi.mesh = st.commit()
+	mi.material_override = _strip_material(tex_path, true)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 
 func _shadow_quad(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, d: Vector3, fa: float, fb: float) -> void:

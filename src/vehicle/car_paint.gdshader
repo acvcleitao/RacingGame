@@ -11,6 +11,8 @@ uniform sampler2D atlas : source_color, filter_nearest_mipmap;
 uniform sampler2D env_map : source_color, hint_default_black, filter_linear_mipmap, repeat_enable;
 instance uniform vec4 paint_color : source_color = vec4(0.62, 0.04, 0.07, 1.0);
 instance uniform vec4 trim_color : source_color = vec4(0.85, 0.85, 0.88, 1.0);
+// Light reaching the car: 1 in the open, lower in tunnels (period trick instead of real shadows).
+instance uniform float shade = 1.0;
 
 // Paint finish: 0 = satin, 1 = freshly waxed.
 uniform float gloss : hint_range(0.0, 1.0) = 0.7;
@@ -54,9 +56,9 @@ void fragment() {
 		+ environment(r, glass_blur) * ((k_glass + k_trim) * reflection);
 
 	// What is reflected is not also diffusely lit (keeps bright sky reflections from washing out).
-	ALBEDO = col * (1.0 - clamp(k, 0.0, 0.85));
+	ALBEDO = col * (1.0 - clamp(k, 0.0, 0.85)) * shade;
 	ROUGHNESS = mix(0.85, mix(0.65, 0.35, gloss), paint) - trim * 0.4 - glass * 0.5;
 	METALLIC = 0.0;
 	SPECULAR = 0.2 + paint * 0.25 * gloss + glass * 0.2;
-	EMISSION = env;
+	EMISSION = env * shade;
 }

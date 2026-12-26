@@ -15,6 +15,8 @@ var mode: Mode = Mode.REALISTIC
 ## Paint and trim (rim) colours; transparent means "use the car's default colours".
 var paint_color: Color = Color(0, 0, 0, 0)
 var trim_color: Color = Color(0, 0, 0, 0)
+## Current light level on the car (see set_shade).
+var shade: float = 1.0
 var handling: HandlingModel
 var tuning: HandlingTuning
 
@@ -501,6 +503,15 @@ func set_colors(paint: Color, trim: Color) -> void:
 	for mi in _visual_meshes:
 		mi.set_instance_shader_parameter("paint_color", paint)
 		mi.set_instance_shader_parameter("trim_color", trim)
+
+
+## Dims the car (body, glass and wheels) to `amount` of full light, e.g. inside a tunnel.
+func set_shade(amount: float) -> void:
+	if is_equal_approx(amount, shade):
+		return
+	shade = amount
+	for mi in _visual_meshes:
+		mi.set_instance_shader_parameter("shade", amount)
 
 
 

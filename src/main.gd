@@ -78,6 +78,13 @@ func _ready() -> void:
 	pause.name = "PauseMenu"
 	pause.race = race
 	add_child(pause)
+	if track_node is Track and (track_node as Track).tunnel_length > 0:
+		var tunnel := TunnelShade.new()
+		tunnel.name = "TunnelShade"
+		tunnel.track = track_node
+		var solo: Array[Vehicle] = [car]
+		tunnel.cars = race.cars() if race else solo
+		add_child(tunnel)
 
 	var tuning := TuningPanel.new()
 	tuning.vehicle = car

@@ -498,6 +498,10 @@ func _test_track_build() -> void:
 				var i := (tr.tunnel_start + k) % tr.sample_count()
 				steepest = maxf(steepest, tr.curvature[i])
 			_check(steepest < 0.012, name + ": tunnel sits on a gentle stretch (max curvature %.4f)" % steepest)
+			var mid := (tr.tunnel_start + tr.tunnel_length / 2) % tr.sample_count()
+			var before := (tr.tunnel_start - 12 + tr.sample_count()) % tr.sample_count()
+			_check(absf(tr.tunnel_shade(mid) - Track.TUNNEL_SHADE) < 0.01 and tr.tunnel_shade(before) == 1.0, name + ": cars are darkened inside the tunnel only")
+			_check(tr.get_node_or_null("BackdropRing") != null, name + ": cliff backdrop closes the horizon")
 		_world.queue_free()
 		_world = null
 		await _steps(1)
