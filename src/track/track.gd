@@ -609,7 +609,7 @@ func _build_scenery() -> void:
 	if definition.scenery == "trees" and definition.tree_walls:
 		_build_painted_walls("TreeWalls", "res://assets/env/tree_wall.png", [[10.0, 10.0, 1.0, 16.0, true, false], [30.0, 17.0, 0.78, 24.0, false, false]])
 	elif definition.scenery == "rocks" and definition.cliff_walls:
-		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, false]])
+		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, false, 0.4]])
 		_build_backdrop_ring("res://assets/env/cliff_wall.png", 85.0, 200.0)
 
 
@@ -921,7 +921,9 @@ func _build_stands() -> void:
 ## Forest walls: long painted strips of tree line that follow the circuit at two distances, the far
 ## one taller and darker, so the woods read as deep without thousands of trees.
 ## Painted backdrop strips (forest or cliffs) following the track at a distance. Each layer is
-## [extra distance, height, shade, texture tile length, skip grandstands, break into gaps].
+## [extra distance, height, shade, texture tile length, skip grandstands, break into gaps] plus an
+## optional variation amount: height and texture stretch then wander along the track so the
+## painted image never repeats identically.
 func _build_painted_walls(node_name: String, tex_path: String, layers: Array) -> void:
 	var n := samples.size()
 	var outer := half_width_total() + (WALL_THICKNESS if definition.walls else 0.0)
@@ -932,8 +934,10 @@ func _build_painted_walls(node_name: String, tex_path: String, layers: Array) ->
 		var height: float = layer[1]
 		var tint := Color(layer[2], layer[2], layer[2] * 1.04)
 		var tile: float = layer[3]
+		var vary: float = layer[6] if layer.size() > 6 else 0.0
 		for side in [-1.0, 1.0]:
 			var prev := Vector3.INF
+			var prev_h := height
 			var u := _rng.randf() * 4.0
 			for i in range(0, n + 2, 2):
 				var idx := i % n
@@ -947,13 +951,16 @@ func _build_painted_walls(node_name: String, tex_path: String, layers: Array) ->
 					prev = Vector3.INF
 					continue
 				p.y = ground_height(p.x, p.z) - 0.8
+				var h := height * (1.0 + _relief.get_noise_2d(idx * 0.6, side * 40.0 + extra) * vary * 1.6)
+				var stretch := 1.0 + _relief.get_noise_2d(idx * 0.25 + 500.0, side * 40.0) * vary * 1.4
 				if prev != Vector3.INF:
 					var seg := (p - prev).length()
 					if seg < 20.0:
-						var u1 := u + seg / tile
-						_uv_quad(st, prev, p, p + Vector3.UP * height, prev + Vector3.UP * height, Vector2(u, 1), Vector2(u1, 1), Vector2(u1, 0), Vector2(u, 0), tint)
+						var u1 := u + seg / (tile * stretch)
+						_uv_quad(st, prev, p, p + Vector3.UP * h, prev + Vector3.UP * prev_h, Vector2(u, 1), Vector2(u1, 1), Vector2(u1, 0), Vector2(u, 0), tint)
 						u = u1
 				prev = p
+				prev_h = h
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
 	mi.mesh = st.commit()
@@ -1492,7 +1499,7 @@ func _build_landforms(outer: float) -> void:
 					var sides := _rng.randi_range(6, 7)
 					var shape := _jagged(sides, 0.25)
 					_prism(st, p, shape, radius, y0, y0 + h * 0.45, 0.55, c)
-					_prism(st, p, shape, radius * 0.55, y0 + h * 0.45, y0 + h, 0.12, c.darkened(0.05))
+					_prism(st, p, shape, radius * 0.55, y0 + h * 0.36, y0 + h, 0.12, c.darkened(0.05))
 				"plateau":
 					var shape := _jagged(_rng.randi_range(5, 7), 0.3)
 					var tiers := _rng.randi_range(1, 3)
@@ -1501,7 +1508,7 @@ func _build_landforms(outer: float) -> void:
 					for t in tiers:
 						var th := h if t == 0 else h * _rng.randf_range(0.35, 0.6)
 						_prism(st, p, shape, r, y, y + th, 0.86, c.darkened(0.04 * t))
-						y += th
+						y += th * 0.75
 						r *= _rng.randf_range(0.5, 0.7)
 				"butte":
 					_prism(st, p, _jagged(_rng.randi_range(5, 6), 0.2), radius, y0, y0 + h, 0.7, c)
@@ -1539,12 +1546,18 @@ func _prism(st: SurfaceTool, center: Vector3, shape: PackedFloat32Array, radius:
 	var rot := _rng.randf() * TAU
 	var bottom: Array[Vector3] = []
 	var top: Array[Vector3] = []
+	var t := taper * _rng.randf_range(0.82, 1.15)
+	var tilt := Vector2.from_angle(_rng.randf() * TAU) * _rng.randf_range(0.0, 0.18)
+	var lean := Vector3(_rng.randf_range(-0.12, 0.12), 0.0, _rng.randf_range(-0.12, 0.12)) * radius
+	var mid_y := y1
 	for k in n:
 		var ang := rot + TAU * k / n
 		var d := Vector3(cos(ang), 0.0, sin(ang)) * radius * shape[k]
 		bottom.append(Vector3(center.x, y0, center.z) + d)
-		top.append(Vector3(center.x, y1, center.z) + d * taper)
-	var mid := Vector3(center.x, y1, center.z)
+		var dt := d * t * _rng.randf_range(0.9, 1.1)
+		var rise := (dt.x * tilt.x + dt.z * tilt.y) + _rng.randf_range(-0.04, 0.04) * (y1 - y0)
+		top.append(Vector3(center.x, y1 + rise, center.z) + dt + lean)
+	var mid := Vector3(center.x, mid_y, center.z) + lean
 	for k in n:
 		var j := (k + 1) % n
 		var out := (bottom[k] + bottom[j]) * 0.5 - Vector3(center.x, y0, center.z)
@@ -1574,8 +1587,10 @@ func _build_backdrop_ring(tex_path: String, height: float, tile: float) -> void:
 		var p1 := center + Vector2.from_angle(a1) * smooth[(s_i + 1) % steps]
 		var q0 := Vector3(p0.x, ground_height(p0.x, p0.y) - 2.0, p0.y)
 		var q1 := Vector3(p1.x, ground_height(p1.x, p1.y) - 2.0, p1.y)
-		var u1 := u + q0.distance_to(q1) / tile
-		_uv_quad(st, q0, q1, q1 + Vector3.UP * height, q0 + Vector3.UP * height, Vector2(u, 1), Vector2(u1, 1), Vector2(u1, 0), Vector2(u, 0), Color(0.8, 0.8, 0.82))
+		var h0 := height * (1.0 + _relief.get_noise_1d(s_i * 9.0 + 900.0) * 0.6)
+		var h1 := height * (1.0 + _relief.get_noise_1d((s_i + 1) % steps * 9.0 + 900.0) * 0.6)
+		var u1 := u + q0.distance_to(q1) / (tile * (1.0 + _relief.get_noise_1d(s_i * 5.0 + 1700.0) * 0.5))
+		_uv_quad(st, q0, q1, q1 + Vector3.UP * h1, q0 + Vector3.UP * h0, Vector2(u, 1), Vector2(u1, 1), Vector2(u1, 0), Vector2(u, 0), Color(0.8, 0.8, 0.82))
 		u = u1
 	var mi := MeshInstance3D.new()
 	mi.name = "BackdropRing"
