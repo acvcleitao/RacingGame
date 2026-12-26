@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-26 (M6 approvals, D-028)_
+_Last updated: 2026-12-26 (M7 built, awaiting play-test)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -17,7 +17,7 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | M4 | Tracks and Timing | Awaiting Validation |
 | M5 | Racing and AI Opponents | Awaiting Validation |
 | M6 | Vertical Slice | In Progress |
-| M7 | Progression Foundation (save, currency, garage) | Not Started |
+| M7 | Progression Foundation (save, currency, garage) | In Progress |
 | M8 | Car Shop and Test Drives | Not Started |
 | M9 | Missions and Medals | Not Started |
 | M10 | Story Mode | Not Started |
@@ -103,7 +103,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** money and owned cars persist between sessions.
 - **Dependencies:** M6.
 - **Completion criteria:** progress survives restarts; director approves the garage flow.
-- **Status:** In Progress — chosen as the next milestone by the director (2026-12-26); approach being agreed. The settings menu objective is already delivered (M6-22, M6-24).
+- **Status:** In Progress — chosen as the next milestone by the director (2026-12-26); careers, save file, prizes, bonuses, title menu and garage built (M7-01…08), awaiting the director's play-test. The settings menu objective is already delivered (M6-22, M6-24).
 
 ## M8 — Car Shop and Test Drives
 

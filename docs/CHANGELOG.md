@@ -4,6 +4,16 @@ _Last updated: 2026-12-26_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-26 — Careers (M7)
+
+### Added
+- **Title screen:** Quick Race (free play, unchanged), Realistic Career, Arcade Career, Settings, Quit. Each career button shows its money, cars and wins.
+- **Two separate careers** (D-030): a new career lets you pick a free starter car (Hondo Civvy SR or Toyoda Celibra GT) and gives you $2,000.
+- **Career screen:** your money and record (races, wins, podiums), track and event choice, and a garage that lists only the cars you own. The driving mode is fixed by the career.
+- **Prize money:** races pay by finishing position (1st $1,000 at Normal difficulty over 3 laps with 6 cars; more for harder AI, more laps and bigger fields). Time trials pay $100 for your first lap on a track with a car and $150 each time you beat your best lap.
+- The results screen shows the prize and your new balance; a time-trial bonus appears on screen when you set the lap.
+- **Automatic saving** after every race and bonus, with a backup copy so a damaged save file does not lose your career.
+
 ## 2026-12-26 — Countdown sound
 
 ### Added

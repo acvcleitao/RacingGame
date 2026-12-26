@@ -135,14 +135,14 @@ Director decisions: D-030 (separate careers per mode, free starter car, race pri
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M7-01 | Save system: one save file with two careers (Realistic, Arcade), saved automatically after every event, safe against a damaged file | Not Started | — | Technical foundation |
-| M7-02 | Career data: money, owned cars, active car, records (races, wins, best laps per track and car) | Not Started | M7-01 | One per mode (D-030) |
-| M7-03 | New-career flow: choose mode career, pick a free starter car, starting money | Not Started | M7-02 | Starter cars and amount are Proposals (GAME_DESIGN §5) |
-| M7-04 | Economy v1: race prize money by position (scaled by difficulty, laps, opponents); time-trial bonus for a new best lap | Not Started | M7-02 | Amounts to tune; revisit with M8 prices |
-| M7-05 | Garage screen: owned cars, choose the active car, money and records | Not Started | M7-02 | |
-| M7-06 | Main menu: Quick Race (current free play) · Realistic Career · Arcade Career · Settings | Not Started | M7-03, M7-05 | Quick Race keeps every car free (D-030) |
-| M7-07 | Results screen shows prize or bonus earned and the new balance | Not Started | M7-04 | |
-| M7-08 | Automated tests: save/load round trip, damaged-file recovery, careers kept separate, prize and bonus amounts | Not Started | M7-01…07 | |
+| M7-01 | Save system: one save file with two careers (Realistic, Arcade), saved automatically after every event, safe against a damaged file | In Progress | — | Technical foundation |
+| M7-02 | Career data: money, owned cars, active car, records (races, wins, best laps per track and car) | In Progress | M7-01 | One per mode (D-030) |
+| M7-03 | New-career flow: choose mode career, pick a free starter car, starting money | In Progress | M7-02 | Built; awaiting director approval |
+| M7-04 | Economy v1: race prize money by position (scaled by difficulty, laps, opponents); time-trial bonus for a new best lap | In Progress | M7-02 | Amounts to tune; revisit with M8 prices |
+| M7-05 | Garage screen: owned cars, choose the active car, money and records | In Progress | M7-02 | |
+| M7-06 | Main menu: Quick Race (current free play) · Realistic Career · Arcade Career · Settings | In Progress | M7-03, M7-05 | Quick Race keeps every car free (D-030) |
+| M7-07 | Results screen shows prize or bonus earned and the new balance | In Progress | M7-04 | |
+| M7-08 | Automated tests: save/load round trip, damaged-file recovery, careers kept separate, prize and bonus amounts | In Progress | M7-01…07 | |
 
 ## Outstanding / cross-cutting
 

@@ -1,7 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-25 (wrong-way warning, new HUD, car roster and car select)_
-_Last updated: 2026-12-26 (M6 closed; progression decisions D-030)_
+_Last updated: 2026-12-26 (M7 careers implemented)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -123,6 +122,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **Quick Race stays:** the current free-play menu remains (any car, any track, no money); careers are separate menu entries where only owned cars can be used and prizes are paid.
 
 **Confirmed (director, 2026-12-26, "fine"):** starter choice between the two cheapest cars (Hondo Civvy SR, Toyoda Celibra GT) and 2,000 in starting money; one save profile per player with automatic saving after every event; amounts shown with a plain "$"-style money symbol (no real currency, no Gran Turismo terms). Prize and bonus amounts are tuned during M7 and revisited with the shop (M8).
+
+**Implemented (2026-12-26, awaiting play-test):** title screen with Quick Race and the two careers; starter pick; career screen with garage of owned cars and record; race prizes by position (1st–8th: $1,000 / 650 / 450 / 300 / 200 / 150 / 120 / 100 at Normal, 3 laps, 6 cars; ×0.7 Easy, ×1.4 Hard; fewer laps or cars pay less, more pay more); time-trial bonus $100 for a first lap with a car on a track, $150 for each new best lap; automatic saving with a backup copy. **Proposal:** these amounts are a first guess to tune with the director.
 
 **Open (future):** story structure, setting and narrative (D-OPEN-17); full economy balance and car prices (D-OPEN-19, with M8).
 

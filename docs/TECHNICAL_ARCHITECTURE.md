@@ -1,13 +1,12 @@
 # Technical Architecture
 
-_Last updated: 2026-12-25 (wrong-way detection, HUD dial and map, BodyShape car roster, car select)_
 
 Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**. Decisions referenced as D-xxx are in [DECISIONS.md](DECISIONS.md).
 
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-26 (start lights; tunnel; cliff walls)_
+_Last updated: 2026-12-26 (careers: Career, Economy, SaveGame; title menu)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -64,7 +63,8 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Tyre marks | `SkidMarks` (src/race): one MultiMesh ring buffer of 20 000 dark quads; vehicles report each wheel's marking intensity (slide, hard braking, wheelspin, drift) every physics step. Track paints static rubber (`Track._build_rubber`) once from the racing line and a speed plan (D-026) | Implemented |
 | Scenery images | `Track`: pit building (facade texture + concrete shell) and sponsor bridge, rock tunnel (`_plan_tunnel` picks the calmest straight clear of crests, stands and pits and reserves it in `_blocked`; `_build_tunnel`: unshaded dark bore with straight walls and a rounded arch, a noise-displaced plateau grid that sinks into the terrain at its edges and near other track parts, portal faces from the arch to the silhouette, transparent shadow strips on road and walls; `tunnel_shade(i)` drives `TunnelShade` (src/race), which sets the `shade` instance uniform of the car paint per car), `_build_backdrop_ring` (a closed ring of painted cliffs beyond the farthest track in every direction, radii from `_plan_backdrop`), `_build_landforms` (rocks scenery: faceted `_prism` shapes for mountains, plateaus, buttes, ridges and boulders in one mesh, triplanar rock at 26 m, placed between the track and the ring), painted backdrop strips (`_build_painted_walls`: forest or cliff texture, optional gaps), corner furniture (`_build_corner_furniture`: braking zones found from the same speed plan as the rubber marks; distance boards with Label3D, tyre stacks in one MultiMesh), grandstands (crowd texture on a sloping strip, truss texture on lattice faces), two layers of forest-wall strips, low-poly terrain grid (24 m cells, `ground_height()` for prop placement), bumpy shoulders, rising kerbs; sky = smooth gradient panorama + low-poly cloud MultiMesh (`EnvironmentBuilder`) (D-026) | Implemented |
 | Lap timer | Time trial with checkpoints and track limits; wrong-way detection (moving and facing against the track tangent for 2 s) | Implemented |
-| Menu | Two columns: track, mode, event and race options; car select (`GameSettings.CARS`) with `CarPreview` showroom (SubViewport with its own world, the real Vehicle on a turntable) | Implemented (prototype) |
+| Careers | `Career` (src/core: money, owned cars, active car, records, best laps per "track|car"; `record_race` pays the prize, `record_lap` returns the best-lap bonus); `Economy` (starter cars, starting money, prize table and scaling, lap bonuses, money formatting); `SaveGame` (user://career.json with "realistic" and "arcade" careers; written to a temp file then renamed, previous good file kept as .bak and used if the main file is damaged). `GameSettings.career_mode` (-1 = Quick Race) tells `main.gd` to pay out and save, and locks the mode toggle | Implemented (awaiting play-test) |
+| Menu | Title page (Quick Race, two careers, Settings, Quit) → starter pick for a new career → setup page; setup has two columns: track, mode, event and race options; car select (`GameSettings.CARS`) with `CarPreview` showroom (SubViewport with its own world, the real Vehicle on a turntable) | Implemented (prototype) |
 | Countdown sound | `CountdownSound` (src/race): watches `RaceManager.lights()`; synthesised square-wave beeps on the SFX bus (660 Hz short for 1–3, 1320 Hz ringing for GO) | Implemented |
 | Start lights | `StartLights` (src/race): lamp box on the start gantry; reads `RaceManager.lights()` each frame (0 dark, 1–3 red columns, 4 green); `main.gd` hands it the race; dark in time trial (D-028) | Implemented |
 | Pause menu / settings | `PauseMenu` (CanvasLayer, process always): Esc or Start toggles `get_tree().paused`; Resume, Restart (reload scene), `SettingsPanel`, Quit to menu. `SettingsPanel` (shared with the main menu overlay): volume sliders → `GameSettings.apply_audio()` (buses Master → SFX, Music; created at runtime), driving line and CRT toggles, and a Controls page (`InputSetup.REBINDABLE`, `rebind()` swaps duplicates and refuses `RESERVED_KEYS`, custom keys in `GameSettings.key_bindings`, section "controls"); all saved in user://settings.cfg (D-027) | Implemented |
@@ -76,7 +76,7 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Damage | HP, visual wear, detachable parts, handling penalty | Confirmed — future (M11) |
 | Environment | Time of day, weather, hazards | Confirmed — future (M13) |
 | Audio | `CarAudio` per car: looped samples (on the SFX bus) synthesised once per engine type at race load (engine low/high rpm × off/on throttle, pitched by rpm and cross-faded; tyre squeal; wind) plus an impact WAV; 3D positional (D-021, D-025). Music: planned, tracks from the director (D-022) | Implemented (sound effects) |
-| Front-end | Menus, settings, save data | Planned (M6–M7) |
+| Front-end | Menus, settings, save data | Implemented |
 
 Principle: systems talk through small, clear interfaces (e.g. the vehicle exposes *controls in* — throttle, brake, steer, handbrake, shift — and *telemetry out*). The player and AI drive cars through the same controls interface.
 
@@ -151,7 +151,7 @@ This keeps the two experiences genuinely different while avoiding two separate p
 
 **Status: Implemented (runner + first tests).**
 
-- **Automated headless tests** (`tests/run_tests.gd`, 29 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, quick drift taps never triggering a crash launch, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars in a mixed field, the wrong-way warning, the driving line colours, tyre marks, the pause menu, control remapping, corner furniture, start lights, the Canyon tunnel, and every car in the roster (stability, steering taps, a clean AI lap). Run with:
+- **Automated headless tests** (`tests/run_tests.gd`, 30 tests): Godot runs without a window and checks measurable behaviour — suspension, acceleration, braking, steering, stability, mode differences, hold-to-drift, quick drift taps never triggering a crash launch, downshifting while drifting, crash launch (and no launch on a gentle bump), keyboard-style steering at 40–130 km/h, track building and banking, surfaces, lap timing and shortcut rejection, full automatic laps of both tracks, the racing line, AI overtaking, complete races with 6 cars in a mixed field, the wrong-way warning, the driving line colours, tyre marks, the pause menu, control remapping, corner furniture, start lights, the Canyon tunnel, careers (save/load, damaged-file recovery, separate careers, prize and bonus amounts), and every car in the roster (stability, steering taps, a clean AI lap). Run with:
   `godot --headless --path . -s tests/run_tests.gd`
 - **Director play-testing** is required for anything about *feel*. Automated tests prove the car works; only the director can confirm it feels right. Features stay "Implemented" until play-tested and approved.
 - **Telemetry overlay** (F1 in game) shows tyre loads and slip so feel issues can be described and diagnosed.
