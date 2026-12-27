@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-27 (D-053 Tribute tracks)_
+_Last updated: 2026-12-27 (D-056 visual overhaul started)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -176,6 +176,15 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Dependencies:** M14.
 - **Completion criteria:** release checklist to be defined; director sign-off.
 - **Status:** Not Started.
+
+## M16 — Visual Overhaul
+
+- **Purpose:** one coherent PS1 Gran Turismo inspired look, as seen through a modern emulator with high-quality texture packs (D-056).
+- **Objectives:** period lighting (per-vertex sun, simple sky gradient, distance fog), road, kerb and roadside textures, billboard and low-poly vegetation, faceted terrain, simpler chunkier rain, optional period artefacts; one identity for Realistic and Arcade.
+- **Deliverables:** [VISUAL_STYLE_GUIDE.md](VISUAL_STYLE_GUIDE.md); picture presets and options; visual benchmark scene; the new look on the benchmark, then on every track and car.
+- **Dependencies:** none (physics, AI, tracks and HUD unchanged).
+- **Completion criteria:** director approves the look on the benchmark, then after rollout across the game; performance at least as good as v0.1.
+- **Status:** In Progress — style guide, picture presets and benchmark scene built (2026-12-27).
 
 ## Not yet placed on the roadmap
 

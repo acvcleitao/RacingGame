@@ -11,6 +11,9 @@ var _controls: VBoxContainer
 var _key_buttons := {}
 var _waiting := ""
 var _note: Label
+var _picture: VBoxContainer
+var _preset_button: Button
+var _bench: Button
 
 
 func _ready() -> void:
@@ -52,21 +55,27 @@ func _ready() -> void:
 		else:
 			GameSettings.crt_enabled = not GameSettings.crt_enabled
 		crt.text = _crt_text())
-	var ps1 := _switch()
-	ps1.text = _ps1_text()
-	ps1.pressed.connect(func() -> void:
+	var preset := _switch()
+	preset.text = _preset_text()
+	preset.pressed.connect(func() -> void:
+		var p := (GameSettings.picture_preset + 1) % GameSettings.PicturePreset.CUSTOM
 		var filter := get_node_or_null("/root/CrtFilter")
 		if filter:
-			filter.cycle_ps1()
+			filter.set_picture_preset(p)
 		else:
-			GameSettings.ps1_look = not GameSettings.ps1_look
-		ps1.text = _ps1_text())
+			GameSettings.apply_picture_preset(p)
+		preset.text = _preset_text())
+	_preset_button = preset
+	var pic := _switch()
+	pic.text = "Picture options..."
+	pic.pressed.connect(show_picture)
 	var controls := _switch()
 	controls.text = "Controls..."
 	controls.pressed.connect(show_controls)
 	for c in get_children():
 		_options.append(c)
 	_build_controls()
+	_build_picture()
 
 
 func _build_controls() -> void:
@@ -114,6 +123,79 @@ func _build_controls() -> void:
 	_refresh_keys()
 
 
+## Picture options page (D-056): each option on its own; changing one makes the preset Custom.
+func _build_picture() -> void:
+	_picture = VBoxContainer.new()
+	_picture.add_theme_constant_override("separation", 8)
+	_picture.visible = false
+	add_child(_picture)
+	var rows: Array = [
+		[func() -> String: return "3D resolution: " + _lines_name(GameSettings.render_lines),
+			func() -> void:
+				var i := GameSettings.RENDER_LINES.find(GameSettings.render_lines)
+				GameSettings.render_lines = GameSettings.RENDER_LINES[(i + 1) % GameSettings.RENDER_LINES.size()]],
+		[func() -> String: return "Colours: " + ("15-bit (PS1)" if GameSettings.color_15bit else "True colour"),
+			func() -> void: GameSettings.color_15bit = not GameSettings.color_15bit],
+		[func() -> String: return "Dithering: " + ("On" if GameSettings.dither else "Off"),
+			func() -> void: GameSettings.dither = not GameSettings.dither],
+		[func() -> String: return "Vertex wobble: " + ("On" if GameSettings.wobble else "Off"),
+			func() -> void: GameSettings.wobble = not GameSettings.wobble],
+		[func() -> String: return "Texture swim: " + ("On" if GameSettings.swim else "Off"),
+			func() -> void: GameSettings.swim = not GameSettings.swim],
+		[func() -> String: return "Period lighting: " + ("On" if GameSettings.ps1_look else "Off (modern)"),
+			func() -> void: GameSettings.ps1_look = not GameSettings.ps1_look],
+	]
+	for r in rows:
+		var label_fn: Callable = r[0]
+		var change: Callable = r[1]
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(380, 40)
+		b.add_theme_font_size_override("font_size", 18)
+		b.text = label_fn.call()
+		b.pressed.connect(func() -> void:
+			change.call()
+			var filter := get_node_or_null("/root/CrtFilter")
+			if filter:
+				filter.picture_changed()
+			else:
+				GameSettings.picture_preset = GameSettings.PicturePreset.CUSTOM
+			b.text = label_fn.call())
+		_picture.add_child(b)
+	var note := Label.new()
+	note.text = "Lighting changes apply from the next race. The HUD always stays sharp."
+	note.add_theme_font_size_override("font_size", 15)
+	note.modulate = Color(0.8, 0.8, 0.8)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	note.custom_minimum_size = Vector2(380, 0)
+	_picture.add_child(note)
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 10)
+	var bench := Button.new()
+	bench.text = "Visual benchmark"
+	bench.custom_minimum_size = Vector2(185, 38)
+	bench.pressed.connect(func() -> void:
+		GameSettings.save_settings()
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://scenes/visual_benchmark.tscn"))
+	_bench = bench
+	bottom.add_child(bench)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(185, 38)
+	back.pressed.connect(show_options)
+	bottom.add_child(back)
+	_picture.add_child(bottom)
+
+
+func show_picture() -> void:
+	for c in _options:
+		c.visible = false
+	_picture.visible = true
+	var scene := get_tree().current_scene
+	_bench.visible = scene != null and scene.scene_file_path.ends_with("menu.tscn")
+	controls_toggled.emit(true)
+
+
 func show_controls() -> void:
 	for c in _options:
 		c.visible = false
@@ -125,6 +207,10 @@ func show_controls() -> void:
 func show_options() -> void:
 	_waiting = ""
 	_controls.visible = false
+	if _picture:
+		_picture.visible = false
+	if _preset_button:
+		_preset_button.text = _preset_text()
 	for c in _options:
 		c.visible = true
 	controls_toggled.emit(false)
@@ -228,7 +314,9 @@ static func _crt_text() -> String:
 	return "CRT filter: " + ("On" if GameSettings.crt_enabled else "Off")
 
 
-func _ps1_text() -> String:
-	if not GameSettings.ps1_look:
-		return "PS1 picture: Off"
-	return "PS1 picture: " + ("Sharp" if GameSettings.ps1_sharp else "Classic")
+static func _preset_text() -> String:
+	return "Picture: " + GameSettings.PICTURE_PRESET_NAMES[GameSettings.picture_preset]
+
+
+static func _lines_name(lines: int) -> String:
+	return "Native" if lines == 0 else "%dp" % lines

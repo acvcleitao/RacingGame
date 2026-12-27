@@ -5,8 +5,6 @@ extends CanvasLayer
 ## console resolution with 15-bit colour and dithering, plus the vertex wobble of the car and track
 ## shaders (global shader value ps1_snap: the vertical grid vertices snap to, 0 = off).
 
-const PS1_LINES := 240.0
-const PS1_LINES_SHARP := 480.0
 
 var _rect: ColorRect
 var _ps1: CanvasLayer
@@ -35,43 +33,49 @@ func _ready() -> void:
 	_ps1_mat = pm
 	_ps1.add_child(pr)
 	add_child(_ps1)
+	get_tree().root.size_changed.connect(apply)
 	apply()
 
 
 func apply() -> void:
 	visible = GameSettings.crt_enabled
-	_ps1.visible = GameSettings.ps1_look
-	var lines := lines_now()
-	_ps1_mat.set_shader_parameter("lines", lines)
-	_ps1_mat.set_shader_parameter("dither_amount", 0.6 if GameSettings.ps1_sharp else 1.0)
-	RenderingServer.global_shader_parameter_set("ps1_snap", lines * 0.5 if GameSettings.ps1_look else 0.0)
-	RenderingServer.global_shader_parameter_set("ps1_affine", 0.5 if GameSettings.ps1_look else 0.0)
-	var crt := _rect.material as ShaderMaterial
-	var sharp := GameSettings.ps1_look and GameSettings.ps1_sharp
-	crt.set_shader_parameter("scanline_count", 480.0 if sharp else 240.0)
-	crt.set_shader_parameter("scanline_strength", 0.2 if sharp else 0.34)
-
-
-## Lines of the PS1 picture in its current setting.
-func lines_now() -> float:
-	return PS1_LINES_SHARP if GameSettings.ps1_sharp else PS1_LINES
-
-
-## Cycles the PS1 picture: Sharp -> Classic -> Off -> Sharp.
-func cycle_ps1() -> void:
-	if not GameSettings.ps1_look:
-		GameSettings.ps1_look = true
-		GameSettings.ps1_sharp = true
-	elif GameSettings.ps1_sharp:
-		GameSettings.ps1_sharp = false
+	# Internal 3D resolution (D-056): Godot renders the 3D view at fewer lines and enlarges it with
+	# nearest-neighbour scaling; the HUD and menus are drawn on top at full resolution.
+	var root := get_tree().root
+	var win_h := maxf(float(root.size.y), 1.0)
+	var lines := float(GameSettings.render_lines)
+	if lines > 0.0 and lines < win_h:
+		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_NEAREST
+		root.scaling_3d_scale = lines / win_h
+		root.msaa_3d = Viewport.MSAA_DISABLED
 	else:
-		GameSettings.ps1_look = false
+		root.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+		root.scaling_3d_scale = 1.0
+		root.msaa_3d = Viewport.MSAA_2X
+		lines = win_h
+	# Colour depth and dither on the (enlarged) 3D picture, aligned to its own pixels.
+	_ps1.visible = GameSettings.dither or GameSettings.color_15bit
+	_ps1_mat.set_shader_parameter("lines", lines)
+	_ps1_mat.set_shader_parameter("levels", 32.0 if GameSettings.color_15bit else 256.0)
+	_ps1_mat.set_shader_parameter("dither_amount", 1.0 if GameSettings.dither else 0.0)
+	var snap_lines := lines if GameSettings.render_lines > 0 else 480.0
+	RenderingServer.global_shader_parameter_set("ps1_snap", snap_lines * 0.5 if GameSettings.wobble else 0.0)
+	RenderingServer.global_shader_parameter_set("ps1_affine", 0.5 if GameSettings.swim else 0.0)
+	var crt := _rect.material as ShaderMaterial
+	crt.set_shader_parameter("scanline_count", clampf(lines, 240.0, 480.0))
+	crt.set_shader_parameter("scanline_strength", 0.34 if lines <= 300.0 else 0.2)
+
+
+## Applies and saves a picture preset.
+func set_picture_preset(p: int) -> void:
+	GameSettings.apply_picture_preset(p)
 	GameSettings.save_settings()
 	apply()
 
 
-func set_ps1(on: bool) -> void:
-	GameSettings.ps1_look = on
+## After changing one picture option by hand: the preset becomes Custom.
+func picture_changed() -> void:
+	GameSettings.picture_preset = GameSettings.PicturePreset.CUSTOM
 	GameSettings.save_settings()
 	apply()
 

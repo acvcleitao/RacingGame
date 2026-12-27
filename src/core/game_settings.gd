@@ -139,11 +139,49 @@ static var difficulty: int = 1
 
 const SETTINGS_PATH := "user://settings.cfg"
 static var crt_enabled: bool = true
-## PS1-style picture: low resolution, 15-bit colour, dithering, wobbling vertices (D-051).
+## Picture (D-056, VISUAL_STYLE_GUIDE.md): a preset plus the separate options it sets.
+## Period lighting (no film tone curve, depth fog, Gouraud surfaces); off only in the Modern preset.
 static var ps1_look: bool = true
-## PS1 picture sharpness (D-054): true = Sharp, 480 lines like the hi-res replays of the period
-## (default); false = Classic, 240 lines.
-static var ps1_sharp: bool = true
+enum PicturePreset { ENHANCED, AUTHENTIC, MODERN, CUSTOM }
+const PICTURE_PRESET_NAMES := ["Enhanced", "Authentic", "Modern", "Custom"]
+static var picture_preset: int = PicturePreset.ENHANCED
+## 3D resolution in lines (0 = native); the HUD and menus always use the full resolution.
+const RENDER_LINES := [0, 480, 360, 240]
+static var render_lines: int = 0
+static var dither: bool = false
+static var color_15bit: bool = false
+static var wobble: bool = false
+static var swim: bool = false
+## Art style of the world: false = v0.1 look, true = the GT look being built in the visual
+## benchmark (M16); the main game switches only after the director approves the benchmark.
+static var gt_style: bool = false
+
+
+## Sets every picture option from a preset (Custom leaves them as they are).
+static func apply_picture_preset(p: int) -> void:
+	picture_preset = p
+	match p:
+		PicturePreset.ENHANCED:
+			ps1_look = true
+			render_lines = 0
+			dither = false
+			color_15bit = false
+			wobble = false
+			swim = false
+		PicturePreset.AUTHENTIC:
+			ps1_look = true
+			render_lines = 240
+			dither = true
+			color_15bit = true
+			wobble = true
+			swim = true
+		PicturePreset.MODERN:
+			ps1_look = false
+			render_lines = 0
+			dither = false
+			color_15bit = false
+			wobble = false
+			swim = false
 ## Realistic-mode driving guide line (on by default, D-026).
 static var driving_line: bool = true
 ## Car damage on/off (M11, D-044; on by default).
@@ -168,8 +206,15 @@ static func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
 		crt_enabled = cfg.get_value("video", "crt_filter", true)
-		ps1_look = cfg.get_value("video", "ps1_look", true)
-		ps1_sharp = cfg.get_value("video", "ps1_sharp", true)
+		picture_preset = cfg.get_value("video", "picture_preset", PicturePreset.ENHANCED)
+		apply_picture_preset(picture_preset)
+		if picture_preset == PicturePreset.CUSTOM:
+			ps1_look = cfg.get_value("video", "ps1_look", true)
+			render_lines = cfg.get_value("video", "render_lines", 0)
+			dither = cfg.get_value("video", "dither", false)
+			color_15bit = cfg.get_value("video", "color_15bit", false)
+			wobble = cfg.get_value("video", "wobble", false)
+			swim = cfg.get_value("video", "swim", false)
 		driving_line = cfg.get_value("gameplay", "driving_line", true)
 		damage = cfg.get_value("gameplay", "damage", true)
 		abs_assist = cfg.get_value("gameplay", "abs", -1)
@@ -189,8 +234,13 @@ static func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)
 	cfg.set_value("video", "crt_filter", crt_enabled)
+	cfg.set_value("video", "picture_preset", picture_preset)
 	cfg.set_value("video", "ps1_look", ps1_look)
-	cfg.set_value("video", "ps1_sharp", ps1_sharp)
+	cfg.set_value("video", "render_lines", render_lines)
+	cfg.set_value("video", "dither", dither)
+	cfg.set_value("video", "color_15bit", color_15bit)
+	cfg.set_value("video", "wobble", wobble)
+	cfg.set_value("video", "swim", swim)
 	cfg.set_value("gameplay", "driving_line", driving_line)
 	cfg.set_value("gameplay", "damage", damage)
 	cfg.set_value("gameplay", "abs", abs_assist)

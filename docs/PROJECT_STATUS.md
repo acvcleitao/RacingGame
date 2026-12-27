@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-27 (D-055 period lighting, trees and crowds)_
+_Last updated: 2026-12-27 (D-056 visual overhaul started)_
 
 ## Current development phase
 
@@ -13,6 +13,8 @@ _Last updated: 2026-12-27 (D-055 period lighting, trees and crowds)_
 
 
 ## Current active task
+
+**M16 Visual Overhaul (D-056)** is in progress: the style guide, picture presets (Enhanced default, Authentic, Modern, Custom) and the visual benchmark scene are built. Next: the new period lighting, road textures, sky, vegetation and rain on the benchmark, for the director to compare with v0.1 before rollout.
 
 D-055 is built and awaiting play-test: period lighting with the PS1 picture on (no film tone curve, livelier colour, depth-cue fog with a crisp foreground, per-vertex lighting on the track, gentle texture swim) and more realistic trees and crowds.
 

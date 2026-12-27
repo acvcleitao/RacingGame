@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/visual/visual_benchmark.gd" id="1_bench"]
+
+[node name="VisualBenchmark" type="Node3D"]
+process_mode = 3
+script = ExtResource("1_bench")

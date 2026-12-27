@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-27 (D-055 period lighting, trees and crowds)_
+_Last updated: 2026-12-27 (D-056 visual overhaul started)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -299,6 +299,22 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | FB-55 | "Something missing" in the period look: research PSX-style games, period lighting | In Progress | D-055 | Linear colour, depth fog, Gouraud, texture swim |
 | FB-53 | Picture too low quality: sharper (480-line) picture and detailed textures, simple models | In Progress | D-054 | Awaiting play-test; Sharp / Classic / Off in Settings |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
+
+## M16 — Visual Overhaul (D-056)
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M16-01 | Visual audit and style guide | In Progress | — | [VISUAL_STYLE_GUIDE.md](VISUAL_STYLE_GUIDE.md); awaiting director review |
+| M16-02 | Picture presets (Enhanced / Authentic / Modern / Custom) and options; low-resolution 3D with full-resolution UI | In Progress | — | Built; replaces D-054's Sharp/Classic/Off |
+| M16-03 | Visual benchmark scene (Hillcrest, one car, chase and photo views, v0.1 vs new look) | In Progress | M16-02 | Built; Settings → Picture options → Visual benchmark |
+| M16-04 | Period world lighting: per-vertex sun and sky light, distance fog, one lighting model for all scenery | Not Started | M16-03 | |
+| M16-05 | Road and kerb textures laid along the track; softer road–grass transitions | Not Started | M16-04 | |
+| M16-06 | Painted sky panorama and distant hills | Not Started | M16-04 | |
+| M16-07 | Vegetation: billboard and low-poly trees, tree lines | Not Started | M16-04 | |
+| M16-08 | Faceted terrain, barriers, grandstands, signage pass | Not Started | M16-05 | |
+| M16-09 | Simpler, chunkier rain | Not Started | M16-04 | |
+| M16-10 | Period imperfections tuned last (dither, wobble, swim, CRT) | Not Started | M16-04…09 | |
+| M16-11 | Director comparison on the benchmark; rollout to all tracks and cars | Not Started | M16-04…10 | Only after approval |
 
 ## Menu look (director request 2026-12-26)
 

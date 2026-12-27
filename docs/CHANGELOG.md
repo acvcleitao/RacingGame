@@ -1,8 +1,21 @@
 # Changelog
 
-_Last updated: 2026-12-27 (D-055 period lighting, trees and crowds)_
+_Last updated: 2026-12-27 (D-056 visual overhaul started)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-27 — Visual overhaul started (D-056, M16)
+
+### Added
+- Visual style guide (docs/VISUAL_STYLE_GUIDE.md) with audit, plan and performance risks.
+- Picture presets Enhanced (default), Authentic, Modern and Custom; Picture options page (3D resolution, colours, dithering, vertex wobble, texture swim, period lighting).
+- Visual benchmark scene (from Picture options) to compare the v0.1 look with the new look.
+
+### Changed
+- Low-resolution 3D is now rendered at that resolution (faster) while menus and HUD stay sharp; replaces Sharp / Classic / Off.
+
+### Requirements
+- Director brief: PS1 Gran Turismo inspired art direction, as seen through a modern emulator with texture packs; effects are options.
 
 ## 2026-12-27 — Period lighting, trees and crowds (D-055)
 

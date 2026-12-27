@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-27 (D-055 period lighting, trees and crowds)_
+_Last updated: 2026-12-27 (D-056 visual overhaul started)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -473,6 +473,14 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Changes (while the PS1 picture is on):** linear tone mapping with livelier colour (lower exposure on night tracks), depth-cue fog that keeps the foreground crisp and closes in towards the distance, Gouraud (per-vertex) lighting on track surfaces (also cheaper), and a gentle texture swim (half-strength affine mapping). PS1 picture Off keeps the previous modern look.
 - **Trees and crowds:** pine and broadleaf sprites redrawn at 256×512 (drooping needle layers, leaf clumps lit from one side, gaps, bark); the grandstand crowd redrawn at 512×512 (individual spectators with heads, hair, shaded shirts, some standing, waving or with flags). Same number of trees and stands: no extra geometry, only slightly more texture memory.
 - **Consequences:** next candidates: lengthwise road wear, Gouraud shading on cars, photo-like signs.
+
+## D-056 — Visual overhaul: PS1 Gran Turismo inspired art direction (director brief)
+- **Date:** 2026-12-27 · **Decided by:** Director (brief "Visual Overhaul – PS1 Gran Turismo Inspired Art Direction"; "the most important aspect of the game"). Clarified the same day: the target is the game **as seen through a modern PS1 emulator with high-quality texture packs** (high internal resolution, stable polygons, full colour, sharper textures), not the raw console picture. Details are Claude's **Proposals**.
+- **Direction:** the period look comes from geometry, textures, lighting, fog and art direction first; screen effects (low resolution, dithering, 15-bit colour, wobble, swim, CRT) come last and are options, never forced. Rules in [VISUAL_STYLE_GUIDE.md](VISUAL_STYLE_GUIDE.md).
+- **Picture presets (replace D-054's Sharp / Classic / Off):** **Enhanced** (default: period lighting and fog, full-resolution 3D, no artefacts), **Authentic** (240-line 3D, 15-bit colour, dithering, wobble, swim), **Modern** (pre-D-055 lighting), and **Custom** (any option changed on the Picture options page). The 3D picture is rendered at the chosen resolution and enlarged with sharp pixels; menus and HUD always stay at full resolution. The low-resolution 3D now also runs faster (it used to be a screen filter on a full-resolution picture).
+- **Benchmark first:** a dedicated benchmark scene (Hillcrest Circuit, one AI-driven car, chase camera and fixed photo viewpoints, clear or rain) switches between the v0.1 look and the new look and shows frame rate and triangle counts. The new look is built and compared there before it reaches the rest of the game; rollout waits for the director's approval.
+- **Preserved:** physics, controls, AI, racing systems, track generation, HUD and camera.
+- **Consequences:** M16 added to the roadmap; the v0.1 look stays available through the Modern preset until the new look is approved.
 
 ## Open decisions
 
