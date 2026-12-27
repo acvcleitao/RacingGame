@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-27 (M13: D-038 night lighting, Azores v3)_
+_Last updated: 2026-12-27 (M13: D-042 sponsor banners)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -157,7 +157,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** environment/weather system and a set of themed tracks.
 - **Dependencies:** M6 visual pipeline; IP constraint for track origins (D-OPEN-15).
 - **Completion criteria:** to be defined per feature; director approves.
-- **Status:** In Progress — first themed tracks built for M10 (2026-12-27): a coast road (now at sunset), a mountain pass high on a mountainside with a windowed gallery, and a night city street circuit; first real-circuit-based track (Corkscrew Hills Raceway, D-034). D-035 batch: Velocity Speedway, Pine Ridge Circuit, Castello Old Town (original), Royal Parkland Autodrome and Ardennes Forest Circuit (real circuits, descriptive names). D-036: Castello Borgo and Azores added, Alpine Pass and Neon Boulevard reworked; first weather (rain on Corkscrew Hills). D-037: Alpine, Neon, Ardennes, Castello Borgo (variable road width) and Azores reworked. D-038: Alpine and Ardennes approved; Castello aqueducts; Azores v3; car light reflections and brake lights on night tracks. Other weather and hazards not started.
+- **Status:** In Progress — first themed tracks built for M10 (2026-12-27): a coast road (now at sunset), a mountain pass high on a mountainside with a windowed gallery, and a night city street circuit; first real-circuit-based track (Corkscrew Hills Raceway, D-034). D-035 batch: Velocity Speedway, Pine Ridge Circuit, Castello Old Town (original), Royal Parkland Autodrome and Ardennes Forest Circuit (real circuits, descriptive names). D-036: Castello Borgo and Azores added, Alpine Pass and Neon Boulevard reworked; first weather (rain on Corkscrew Hills). D-037: Alpine, Neon, Ardennes, Castello Borgo (variable road width) and Azores reworked. D-038: Alpine and Ardennes approved; Castello aqueducts; Azores v3; car light reflections and brake lights on night tracks. D-039–D-041: Azores climb, serpentine, glen and waterfall. D-042: sponsor banners on every track; Azores corner exits and cliff edges. Other weather and hazards not started.
 
 ## M14 — Content Expansion
 

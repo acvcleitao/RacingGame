@@ -4,6 +4,19 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Sponsor banners everywhere, Azores corner exits and cliff edges (D-042)
+
+### Added
+- Sponsor banners along the barriers of every track: 32 fictional brands (16 international, 16 Portuguese) with their own colours, emblems and slogans; they glow at night.
+- Azores: two cliff-edge stretches in the glen with an open view over the lake.
+
+### Changed
+- Roadside billboards show the new brand artwork.
+- Azores waterfall: basalt columns, moss, a wavering water sheet, boulders round the pool.
+
+### Fixed
+- Azores: road deformed at the end of each switchback (checkpoints 4–7), and a kink before the climb.
+
 ## 2026-12-27 — Azores glen and waterfall, steeper serpentine (D-041)
 
 ### Added

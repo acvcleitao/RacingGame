@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-27 (D-041: crater ramps, Azores glen)_
+_Last updated: 2026-12-27 (D-042: sponsor banners, Azores cliff edges)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -79,6 +79,8 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Brake lamps (D-038) | `Vehicle._build_lamps`: dim tail lamps plus a hidden `BrakeLamps` group (bright lenses, flares, red omni light) shown while `brake_input > 0.1` and moving forward | Implemented |
 | Crater ground between legs (D-041) | `_crater_ground` finds the nearest sample of a different stretch (≥ 60 samples away along the road); between two stretches within ~140 m the ground ramps linearly from one road height to the other (kept off the road shoulder) | Implemented |
 | Azores glen (D-041) | `_azores_glen`: giant-tree sprites, ferns, boulders and mist on the middle fifth of the lap; waterfall sheet (`waterfall.gdshader`, scrolling streaks), rock face and pool at 50% of the lap; `_glen_fall_spot` keeps cedars clear | Implemented |
+| Sponsor banners (D-042) | `BannerBrands` (src/track/banner_brands.gd) lists the brands; `tools/generate_banners.gd` (run with a renderer) draws them into `assets/env/banners.png` (2×16 strips of 512×64). `_build_trackside_banners` adds one `TracksideBanners` mesh of atlas quads on the inner wall faces (span ≈ 8× banner height, skips tunnels and the pits side); hoardings use `_board_material` (atlas offset per brand); emission on night tracks | Implemented |
+| Azores cliff edges (D-042) | `_glen_edge` marks 42.5–47% and 53–57.5% of the lap; on the lake side `_crater_ground` drops ~32 m within 14 m of the barrier and tree placement skips that side; waterfall built from `_prism` basalt columns | Implemented |
 | Aqueducts (D-038) | `_street_arches` → `_aqueduct`/`_arch_span`: lower piers skip the road (spans widen), upper arcade, channel; `stone_paving.png` material; positions in `arch_samples` | Implemented |
 | Variable road width (D-037) | `TrackDefinition.width_scale` (one value per control point, smoothed per sample); `Track.width_scale_at(i)` scales road, kerbs, walls and start line; `RacingLine` limits, `AutoDriver` road limit and `LapTimer` off-track test follow it | Implemented |
 | Nearby-road lookup (D-037) | `Track._samples_near(p, r)`: 40 m spatial hash of samples, used by `_too_close` and crater ground | Implemented |

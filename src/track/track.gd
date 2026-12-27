@@ -569,6 +569,11 @@ func _crater_ground(p: Vector2, pts: PackedVector2Array, outer: float, hills: Fa
 		return base
 	var flat_d := sqrt(d) - (outer + 16.0)
 	var road_y := samples[near_i].y - 2.5
+	if _glen_edge(near_i) and _lake_side(Vector3(p.x, 0.0, p.y), near_i):
+		# Cliff edge: the ground falls away just past the barrier, opening the view over the lakes.
+		var fd := sqrt(d) - (outer + 3.0)
+		var cliff := lerpf(road_y, minf(base, road_y - 32.0), smoothstep(0.0, 14.0, fd))
+		return lerpf(cliff, base, smoothstep(70.0, 140.0, fd)) if base < cliff else cliff
 	# Between two stacked stretches of road (switchbacks) the ground ramps straight from one to
 	# the other instead of sagging towards the crater wall in between.
 	var n := samples.size()
@@ -828,6 +833,8 @@ func _build_scenery() -> void:
 			_build_forest()
 	if definition.hoardings:
 		_build_hoardings()
+	if definition.walls:
+		_build_trackside_banners()
 	_build_stands()
 	if definition.pit_building:
 		_build_pits()
@@ -972,6 +979,21 @@ func _build_deep_forest() -> void:
 ## The glen along the top of the crater wall (the middle fifth of the lap): giant trees packed up to
 ## the barriers on both sides, ferns, mossy boulders and low mist, and a waterfall dropping down a
 ## rock face into a pool beside the road on the uphill side.
+## Azores glen stretches where the road runs along a cliff edge on the lake side (either side of
+## the waterfall, which sits at half distance).
+func _glen_edge(i: int) -> bool:
+	if definition.scenery != "azores":
+		return false
+	var f := float(i) / samples.size()
+	return (f > 0.425 and f < 0.47) or (f > 0.53 and f < 0.575)
+
+
+## True if p is on the crater-centre (lake) side of the road at sample i.
+func _lake_side(p: Vector3, i: int) -> bool:
+	var c := definition.crater_center
+	return Vector2(p.x, p.z).distance_to(c) < Vector2(samples[i].x, samples[i].z).distance_to(c)
+
+
 ## Where the glen waterfall's pool sits (flat x, z), so other scenery can keep clear of it.
 func _glen_fall_spot(outer: float) -> Vector2:
 	var fi := int(samples.size() * 0.5)
@@ -1006,6 +1028,9 @@ func _azores_glen(outer: float) -> void:
 		if absi(i - fall_i) < 14:
 			continue
 		for side in [-1.0, 1.0]:
+			var edge := _glen_edge(i) and _lake_side(samples[i] + _flat_out(i, side) * 20.0, i)
+			if edge:
+				continue
 			for c in _rng.randi_range(2, 6):
 				var p := samples[i] + _flat_out(i, side) * (outer + 1.5 + _rng.randf_range(0.0, 40.0)) + tangents[i] * _rng.randf_range(-3.0, 3.0)
 				_add_tree(p, outer + 1.5, pines, broads, pt, bt)
@@ -1051,15 +1076,32 @@ func _azores_glen(outer: float) -> void:
 	var cliff_c := road + up * (outer + 30.0)
 	var hill := road + up * (outer + 48.0)
 	var drop := clampf(ground_height(hill.x, hill.z) - water_y + 3.0, 16.0, 34.0)
-	_box_st(rocks, Vector3(cliff_c.x, water_y + drop * 0.5 - 4.0, cliff_c.z), Vector3(22.0, drop * 0.5 + 5.0, 9.0), face_basis, Color(0.36, 0.37, 0.35))
-	for side in [-1.0, 1.0]:
-		var wing: Vector3 = cliff_c + along * (side * 24.0) + up * 3.0
-		_box_st(rocks, Vector3(wing.x, water_y + drop * 0.35 - 3.0, wing.z), Vector3(8.0, drop * 0.35 + 3.0, 9.0), face_basis, Color(0.33, 0.35, 0.31))
-	for k in 5:
-		var off := float(k - 2) * 7.0
-		var lc := cliff_c + along * off - up * 6.0
-		var hh := _rng.randf_range(4.0, 14.0) if absf(off) > 4.0 else 1.0
-		_box_st(rocks, Vector3(lc.x, water_y + hh * 0.5 - 1.0, lc.z), Vector3(3.6, hh * 0.5 + 1.0, 3.0), face_basis, moss * 0.9)
+	# A rough arc of basalt columns: tallest behind the fall, stepping down and forward at the sides.
+	var off := -30.0
+	while off <= 30.0:
+		var f := absf(off) / 30.0
+		var h := drop * lerpf(1.08, 0.35, f * f) * _rng.randf_range(0.85, 1.1)
+		var cc := road + up * (outer + lerpf(31.0, 22.0, f * f)) + along * off
+		var shape := PackedFloat32Array()
+		for k in 7:
+			shape.append(_rng.randf_range(0.7, 1.15))
+		var tone := _rng.randf_range(0.85, 1.1)
+		_prism(rocks, Vector3(cc.x, 0.0, cc.z), shape, _rng.randf_range(4.5, 6.5), water_y - 4.0, water_y + h, _rng.randf_range(0.55, 0.85), Color(0.3, 0.32, 0.29) * tone)
+		if _rng.randf() < 0.6:
+			var mc := cc - up * _rng.randf_range(2.0, 4.0) + along * _rng.randf_range(-2.0, 2.0)
+			_prism(rocks, Vector3(mc.x, 0.0, mc.z), shape, _rng.randf_range(2.0, 3.5), water_y - 1.0, water_y + h * _rng.randf_range(0.25, 0.6), 0.6, moss * tone)
+		off += _rng.randf_range(4.0, 6.0)
+	# Boulders round the pool.
+	for k in 9:
+		var ang := TAU * k / 9.0 + _rng.randf_range(-0.2, 0.2)
+		var bc := pool_c + (along * cos(ang) + up * sin(ang)) * _rng.randf_range(10.5, 12.5)
+		if _too_close(bc, outer + 1.0):
+			continue
+		var shape := PackedFloat32Array()
+		for j in 6:
+			shape.append(_rng.randf_range(0.7, 1.1))
+		var r := _rng.randf_range(1.0, 2.4)
+		_prism(rocks, Vector3(bc.x, 0.0, bc.z), shape, r, water_y - 1.0, water_y + r * _rng.randf_range(0.6, 1.1), 0.5, moss * _rng.randf_range(0.8, 1.1))
 	var rm := MeshInstance3D.new()
 	rm.name = "GlenRocks"
 	rm.mesh = rocks.commit()
@@ -1072,14 +1114,18 @@ func _azores_glen(outer: float) -> void:
 	top_c.y = water_y + drop
 	var foot_c := cliff_c - up * 12.5 + Vector3.UP * water_y
 	foot_c.y = water_y
-	var rows := 8
+	var rows := 14
 	for r in rows:
 		var t0 := float(r) / rows
 		var t1 := float(r + 1) / rows
 		var c0 := top_c.lerp(foot_c, t0)
 		var c1 := top_c.lerp(foot_c, t1)
-		var w0 := lerpf(6.0, 9.5, t0)
-		var w1 := lerpf(6.0, 9.5, t1)
+		var w0 := lerpf(5.0, 9.0, t0) + sin(t0 * 17.0) * 0.8
+		var w1 := lerpf(5.0, 9.0, t1) + sin(t1 * 17.0) * 0.8
+		var s0 := along * (sin(t0 * 11.0) * 0.9)
+		var s1 := along * (sin(t1 * 11.0) * 0.9)
+		c0 += s0 - up * (sin(t0 * PI) * 1.6)
+		c1 += s1 - up * (sin(t1 * PI) * 1.6)
 		var quad := [c0 - along * w0, c0 + along * w0, c1 + along * w1, c1 - along * w1]
 		var uvs := [Vector2(0, t0), Vector2(1, t0), Vector2(1, t1), Vector2(0, t1)]
 		for v in [0, 1, 2, 0, 2, 3]:
@@ -1264,6 +1310,13 @@ func _build_azores() -> void:
 				crowded = true
 				break
 		if Vector2(p.x, p.z).distance_to(_glen_fall_spot(outer)) < 55.0:
+			continue
+		var by_edge := false
+		for si in _samples_near(p, 70.0):
+			if _glen_edge(si) and _lake_side(p, si) and Vector2(p.x, p.z).distance_to(Vector2(samples[si].x, samples[si].z)) < 70.0:
+				by_edge = true
+				break
+		if by_edge:
 			continue
 		if not crowded and _add_tree(p, outer + 6.0, pines, broads, pt, bt):
 			made += 1
@@ -1724,7 +1777,7 @@ func _build_hoardings() -> void:
 			continue
 		next_d = distances[i] + _rng.randf_range(45.0, 80.0)
 		var side := 1.0 if k % 2 == 0 else -1.0
-		var sponsor: Array = SPONSORS[k % SPONSORS.size()]
+		var brand := _rng.randi() % BannerBrands.BRANDS.size()
 		k += 1
 		var base := samples[i] + _flat_out(i, side) * outer
 		base.y = maxf(samples[i].y, 0.0)
@@ -1736,21 +1789,127 @@ func _build_hoardings() -> void:
 		var legs := LowPoly.material(Color(0.4, 0.4, 0.42))
 		for x in [-3.5, 3.5]:
 			LowPoly.box(holder, Vector3(0.15, 1.2, 0.15), Vector3(x, 0.6, 0.0), legs)
-		LowPoly.box(holder, Vector3(9.0, 1.8, 0.2), Vector3(0, 2.1, 0), _sign_mat(sponsor[1]))
-		var label := Label3D.new()
-		label.text = sponsor[0]
-		label.font_size = 120
-		label.pixel_size = 0.01
-		label.outline_size = 0
-		label.modulate = sponsor[2]
-		label.shaded = true
-		label.double_sided = false
-		label.position = Vector3(0, 2.1, 0.11)
-		label.shaded = not _night()
-		holder.add_child(label)
+		LowPoly.box(holder, Vector3(9.0, 1.8, 0.2), Vector3(0, 2.1, 0), _sign_mat(BannerBrands.BRANDS[brand][2]))
+		var face := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(8.8, 1.1)
+		face.mesh = qm
+		face.position = Vector3(0, 2.1, 0.11)
+		face.material_override = _board_material(brand)
+		face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		holder.add_child(face)
 		if _night():
 			_board_spots(holder.transform, 9.0, 1.2, 1.8, 0.1)
 
+
+
+## Sponsor banners along the inner face of the walls (D-042): runs of one brand, a few metres of
+## bare wall between runs, all from the BannerBrands atlas. They glow on night tracks.
+func _build_trackside_banners() -> void:
+	var n := samples.size()
+	var sh_out := definition.road_width * 0.5 + definition.kerb_width + definition.shoulder_width
+	var bh := clampf(definition.wall_height - 0.2, 0.6, 1.3)
+	var y0 := clampf((definition.wall_height - bh) * 0.5, 0.06, 0.25)
+	var span := maxi(2, roundi(bh * 8.0 / SPACING))
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var count := 0
+	for side in [-1.0, 1.0]:
+		var o: float = side * (sh_out - 0.04)
+		var i := _rng.randi_range(0, span * 3)
+		while i < n - span:
+			var run := _rng.randi_range(4, 10)
+			var brand := _rng.randi() % BannerBrands.BRANDS.size()
+			var uv := BannerBrands.uv_rect(brand)
+			for r in run:
+				if i >= n - span:
+					break
+				if not _banner_free(i, span, side):
+					i += span
+					continue
+				for k in span:
+					var a := i + k
+					var b := a + 1
+					var t0 := float(k) / span
+					var t1 := float(k + 1) / span
+					if side > 0.0:
+						t0 = 1.0 - t0
+						t1 = 1.0 - t1
+					var u0 := uv.position.x + uv.size.x * t0
+					var u1 := uv.position.x + uv.size.x * t1
+					var v_top := uv.position.y + 0.004
+					var v_bot := uv.end.y - 0.004
+					var nrm: Vector3 = -rights[a] * side
+					var quad := [[_point(a, o, y0), Vector2(u0, v_bot)], [_point(b, o, y0), Vector2(u1, v_bot)],
+						[_point(b, o, y0 + bh), Vector2(u1, v_top)], [_point(a, o, y0 + bh), Vector2(u0, v_top)]]
+					for q in [0, 1, 2, 0, 2, 3]:
+						st.set_normal(nrm)
+						st.set_uv(quad[q][1])
+						st.add_vertex(quad[q][0])
+				count += 1
+				i += span
+			if _rng.randf() < 0.55:
+				i += span * _rng.randi_range(1, 3)
+	if count == 0:
+		return
+	var mi := MeshInstance3D.new()
+	mi.name = "TracksideBanners"
+	mi.mesh = st.commit()
+	mi.material_override = banner_material(_night())
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
+
+## True when a banner can hang on the wall from sample i over span samples: not in a tunnel, not
+## where the pits or a tunnel mouth sit on that side.
+func _banner_free(i: int, span: int, side: float) -> bool:
+	var n := samples.size()
+	for k in [0, span]:
+		if in_tunnel((i + k) % n, 2):
+			return false
+	for b in _blocked:
+		if b[2] != side:
+			continue
+		var d := posmod(i - int(b[0]), n)
+		if d < int(b[1]) or posmod(int(b[0]) - i, n) < span:
+			return false
+	return true
+
+
+
+## One brand's strip of the atlas, for a single hoarding face.
+func _board_material(brand: int) -> StandardMaterial3D:
+	var key := Vector2i(brand, 1 if _night() else 0)
+	if _banner_mats.has(key):
+		return _banner_mats[key]
+	var m: StandardMaterial3D = banner_material(_night()).duplicate()
+	var r := BannerBrands.uv_rect(brand)
+	m.uv1_scale = Vector3(r.size.x, r.size.y, 1.0)
+	m.uv1_offset = Vector3(r.position.x, r.position.y, 0.0)
+	m.cull_mode = BaseMaterial3D.CULL_BACK
+	_banner_mats[key] = m
+	return m
+
+
+static var _banner_mats := {}
+
+
+## The atlas material shared by wall banners and hoardings; lit from within on night tracks.
+static func banner_material(night: bool) -> StandardMaterial3D:
+	if _banner_mats.has(night):
+		return _banner_mats[night]
+	var m := StandardMaterial3D.new()
+	var tex: Texture2D = load("res://assets/env/banners.png")
+	m.albedo_texture = tex
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.roughness = 0.7
+	if night:
+		m.emission_enabled = true
+		m.emission_texture = tex
+		m.emission_energy_multiplier = 0.55
+	_banner_mats[night] = m
+	return m
 
 
 # --- Painted-image scenery (D-026) ---------------------------------------------------------------

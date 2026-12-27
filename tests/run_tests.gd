@@ -1197,6 +1197,9 @@ func _test_new_tracks() -> void:
 			_check(wmax - wmin > 0.3 and wmin > 0.6, name + ": road width changes over the lap (%.2f..%.2f)" % [wmin, wmax])
 		if tr.definition.bridge_half_length > 0.0:
 			_check(tr.find_child("StoneBridge", true, false) != null, name + ": stone bridge built")
+		if tr.definition.walls:
+			var ban := tr.find_child("TracksideBanners", true, false) as MeshInstance3D
+			_check(ban != null and ban.mesh.get_faces().size() > 300, name + ": sponsor banners line the walls")
 		var n := tr.sample_count()
 		var closest := INF
 		var stacked := INF

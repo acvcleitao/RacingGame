@@ -225,6 +225,9 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 | FB-35 | Azores: clear climb (serpentine, D-040) and descent to the village, S-bends, sharper corners, no bumps | In Progress | D-039 | v5 layout Proposal |
 | FB-36 | Street lamps light the cars; softer brake lights without flare | In Progress | D-040 | |
 | FB-37 | Azores: no terrain dips on the serpentine, glen with waterfall and dense forest (CP 8–12), steeper serpentine | In Progress | D-041 | |
+| FB-38 | Azores: smooth switchback exits (CP 4–7) | In Progress | D-042 | |
+| FB-39 | Azores: road beside the cliff edge in places, fewer trees on the lake side; more natural waterfall | In Progress | D-042 | |
+| FB-40 | Sponsor banners with fictional international and Portuguese brands (emblems, slogans) along the barriers of every track | In Progress | D-042 | Brand list Proposal |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
 
 ## Menu look (director request 2026-12-26)
