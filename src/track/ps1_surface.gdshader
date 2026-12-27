@@ -18,6 +18,8 @@ uniform float spec = 0.25;
 // M16 (D-056): textures laid along the track (road, kerbs, lines) use the mesh UVs instead of the
 // world projection: u across, v along, in tiles.
 uniform bool use_uv = false;
+// M16 iteration 2 (D-057): per-material colour restraint (grass less saturated, kerbs untouched).
+uniform float saturation = 1.0;
 
 varying vec3 tri_pos;
 varying vec3 tri_w;
@@ -58,7 +60,7 @@ void fragment() {
 	if (use_vcol) {
 		c *= to_linear(COLOR.rgb);
 	}
-	ALBEDO = c;
+	ALBEDO = mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, saturation);
 	ROUGHNESS = rough;
 	SPECULAR = spec;
 }

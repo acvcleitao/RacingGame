@@ -60,6 +60,13 @@ static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void
 		if def.rain:
 			env.adjustment_saturation *= 0.8
 			env.ambient_light_energy *= 0.85
+		if GameSettings.gt_iter >= 2:
+			# Iteration 2 (D-057): no global boost (colour is restrained per surface instead) and a
+			# deeper haze, so distant scenery greys out into the painted horizon.
+			env.adjustment_saturation = 0.98 if not def.rain else 0.85
+			env.fog_depth_begin *= 0.55
+			env.fog_depth_end *= 0.75
+			env.fog_depth_curve = 0.8
 	if def.street_lights:
 		# Night: bright lamps and neon bloom into soft halos.
 		env.glow_enabled = true

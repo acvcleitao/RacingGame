@@ -69,6 +69,8 @@ static func _convert(m: Material, done: Dictionary) -> Material:
 			s = s.duplicate()
 			s.set_shader_parameter("spec", 0.0)
 			s.set_shader_parameter("rough", 1.0)
+			if GameSettings.gt_iter >= 2:
+				s.set_shader_parameter("saturation", _restraint(s))
 			out = s
 	if m.next_pass:
 		var np := _convert(m.next_pass, done)
@@ -80,11 +82,41 @@ static func _convert(m: Material, done: Dictionary) -> Material:
 	return out
 
 
+## Iteration 2 colour restraint by surface: natural ground is toned down, man-made colour (kerbs,
+## lines, signs) keeps its strength.
+static func _restraint(s: ShaderMaterial) -> float:
+	if s.get_shader_parameter("use_uv") == true:
+		return 1.0
+	var tex: Variant = s.get_shader_parameter("albedo_tex")
+	var path: String = tex.resource_path if tex is Texture2D else ""
+	if "grass" in path:
+		return 0.74
+	if "rock" in path or "sand" in path or "gravel" in path or "snow" in path:
+		return 0.85
+	return 0.92
+
+
+## Iteration 2 panorama for a track: by weather, time of day and scenery.
+static func sky2_for(def: TrackDefinition) -> String:
+	if def.rain:
+		return "res://assets/env/gt/gt2_sky_overcast.png"
+	if def.sun_elevation_deg < 14.0:
+		return "res://assets/env/gt/gt2_sky_dusk.png"
+	match def.scenery:
+		"alpine":
+			return "res://assets/env/gt/gt2_sky_alpine.png"
+		"desert", "rocks", "canyon":
+			return "res://assets/env/gt/gt2_sky_desert.png"
+	return "res://assets/env/gt/gt2_sky_temperate.png"
+
+
 ## The painted panorama shown as the sky (and reflected by the cars) for a track, or "" to keep
 ## the v0.1 sky. Rain uses the overcast panorama; night keeps its own sky for now.
 static func sky_for(def: TrackDefinition) -> String:
 	if not GameSettings.gt_style or def.gt_sky_texture == "" or def.stars or def.street_lights:
 		return ""
+	if GameSettings.gt_iter >= 2:
+		return sky2_for(def)
 	return OVERCAST_SKY if def.rain else def.gt_sky_texture
 
 

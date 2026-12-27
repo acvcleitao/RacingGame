@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-27 (D-056 visual overhaul started)_
+_Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -310,11 +310,14 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | M16-04 | Period world lighting: per-vertex sun and sky light, distance fog, one lighting model for all scenery | In Progress | M16-03 | Benchmark: matt per-vertex scenery, flat warm ambient, full colour, fog matched to the painted horizon |
 | M16-05 | Road and kerb textures laid along the track; softer road–grass transitions | In Progress | M16-04 | Benchmark: asphalt with wear and sealed cracks, ribbed red/white kerbs, chipped edge lines; transitions still to do |
 | M16-06 | Painted sky panorama and distant hills | In Progress | M16-04 | Benchmark: day and overcast panoramas with two hill ranges; puff clouds off |
-| M16-07 | Vegetation: billboard and low-poly trees, tree lines | Not Started | M16-04 | |
-| M16-08 | Faceted terrain, barriers, grandstands, signage pass | Not Started | M16-05 | |
+| M16-07 | Vegetation: billboard and low-poly trees, tree lines | In Progress | M16-04 | Iteration 2 (D-057): low-poly near, cut-outs far, clumps, new tree line |
+| M16-08 | Faceted terrain, barriers, grandstands, signage pass | In Progress | M16-05 | Iteration 2: barrier, fence, stand textures; terrain and signage still to do |
 | M16-09 | Simpler, chunkier rain | In Progress | M16-04 | Benchmark: 1,500 thick streaks near the camera (was 9,000) |
 | M16-10 | Period imperfections tuned last (dither, wobble, swim, CRT) | Not Started | M16-04…09 | |
-| M16-11 | Director comparison on the benchmark; rollout to all tracks and cars | Not Started | M16-04…10 | Only after approval |
+| M16-11 | Director comparison on the benchmark; rollout to all tracks and cars | In Progress | M16-04…10 | Benchmark 1 reviewed (direction approved, D-057); iteration 2 awaiting review |
+| M16-12 | Car materials: per-vertex lighting, simpler reflections, period glass | In Progress | M16-04 | Iteration 2 on the benchmark |
+| M16-13 | CRT independent of presets, off by default, gentler scanlines | In Progress | M16-02 | D-057 |
+| M16-14 | Visual reference library (references/visual_style/) | In Progress | — | Folders and notes created; pictures to be added by the director |
 
 ## Menu look (director request 2026-12-26)
 

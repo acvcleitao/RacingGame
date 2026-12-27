@@ -50,14 +50,17 @@ static func rect_center_uv(r: Rect2) -> Vector2:
 
 
 static func material(texture_path: String) -> ShaderMaterial:
-	if _materials.has(texture_path):
-		return _materials[texture_path]
+	# M16 iteration 2 (D-057): the period paint variant while that look is on.
+	var gt2 := GameSettings.gt_style and GameSettings.gt_iter >= 2
+	var key := texture_path + ("|gt2" if gt2 else "")
+	if _materials.has(key):
+		return _materials[key]
 	var m := ShaderMaterial.new()
-	m.shader = load("res://src/vehicle/car_paint.gdshader")
+	m.shader = load("res://src/vehicle/car_paint_gt2.gdshader" if gt2 else "res://src/vehicle/car_paint.gdshader")
 	m.set_shader_parameter("atlas", load(texture_path))
 	if _env_map:
 		m.set_shader_parameter("env_map", _env_map)
-	_materials[texture_path] = m
+	_materials[key] = m
 	return m
 
 

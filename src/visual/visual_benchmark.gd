@@ -5,11 +5,11 @@ extends Node3D
 ## It switches between the v0.1 look and the GT look being built, and between fixed photo
 ## viewpoints, so the two can be compared before the look reaches the rest of the game.
 ##
-## Keys: F1 look (v0.1 / GT) · F2 picture preset · F3 3D resolution · F4 dithering · F5 colours ·
+## Keys: F1 look (v0.1 / iteration 1 / iteration 2) · F2 picture preset · F3 3D resolution · F4 dithering · F5 colours ·
 ## F6 vertex wobble · F7 texture swim · F8 CRT · F9 weather (clear / rain) · V viewpoint ·
 ## P pause · F12 screenshot · Esc back to the menu.
 ##
-## Command line (screenshots): -- bench <out.png> <look 0|1> <view> [preset] [weather 0|1]
+## Command line (screenshots): -- bench <out.png> <look 0|1|2> <view> [preset] [weather 0|1] [crt 0|1]
 
 const TRACK := "res://data/tracks/hillcrest_circuit.tres"
 const CAR := "res://data/cars/nissun_skyrider.tres"
@@ -24,6 +24,7 @@ const VIEWS := [
 const VIEW_NAMES := ["Chase camera (live)", "Main straight", "First corner", "Back section", "High view"]
 
 static var view := 0
+const LOOK_NAMES := ["v0.1", "Iteration 1", "Iteration 2 (new)"]
 static var rain := false
 
 var track: Track
@@ -41,7 +42,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() >= 4 and args[0] == "bench":
 		_shot_path = args[1]
-		GameSettings.gt_style = args[2] == "1"
+		_set_look(int(args[2]))
 		view = int(args[3])
 		if args.size() > 4:
 			var filter := get_node_or_null("/root/CrtFilter")
@@ -49,6 +50,9 @@ func _ready() -> void:
 			if filter:
 				filter.apply()
 		rain = args.size() > 5 and args[5] == "1"
+		var crt := get_node_or_null("/root/CrtFilter")
+		if crt:
+			crt.set_enabled(args.size() > 6 and args[6] == "1")
 	var look: TrackDefinition = load(TRACK)
 	var kind := Weather.Kind.RAIN if rain else Weather.Kind.CLEAR
 	look = Weather.apply(look, kind)
@@ -134,7 +138,7 @@ func _process(_delta: float) -> void:
 	if _label and _frames % 10 == 0:
 		var lines := GameSettings.render_lines
 		_label.text = "VISUAL BENCHMARK  ·  Hillcrest Circuit  ·  %s\n" % VIEW_NAMES[view] \
-			+ "F1 Look: %s\n" % ("GT look (new)" if GameSettings.gt_style else "v0.1 look") \
+			+ "F1 Look: %s\n" % LOOK_NAMES[_look()] \
 			+ "F2 Picture: %s\n" % GameSettings.PICTURE_PRESET_NAMES[GameSettings.picture_preset] \
 			+ "F3 3D resolution: %s   F4 Dither: %s   F5 Colours: %s\n" % [
 				"Native" if lines == 0 else "%dp" % lines, _on(GameSettings.dither),
@@ -158,7 +162,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var filter := get_node_or_null("/root/CrtFilter")
 	match event.physical_keycode:
 		KEY_F1:
-			GameSettings.gt_style = not GameSettings.gt_style
+			_set_look((_look() + 1) % LOOK_NAMES.size())
 			get_tree().reload_current_scene()
 		KEY_F2:
 			var p := (GameSettings.picture_preset + 1) % GameSettings.PicturePreset.CUSTOM
@@ -194,12 +198,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().paused = not get_tree().paused
 		KEY_F12:
 			var dir := OS.get_user_data_dir()
-			var path := "%s/benchmark_%s_%d.png" % [dir, "gt" if GameSettings.gt_style else "v01", Time.get_unix_time_from_system()]
+			var path := "%s/benchmark_%s_%d.png" % [dir, ["v01", "it1", "it2"][_look()], Time.get_unix_time_from_system()]
 			get_viewport().get_texture().get_image().save_png(path)
 			print("Saved ", path)
 		KEY_ESCAPE:
 			get_tree().paused = false
 			get_tree().change_scene_to_file("res://scenes/menu.tscn")
+
+
+static func _look() -> int:
+	return GameSettings.gt_iter if GameSettings.gt_style else 0
+
+
+static func _set_look(k: int) -> void:
+	GameSettings.gt_style = k > 0
+	if k > 0:
+		GameSettings.gt_iter = k
 
 
 func _changed(filter: Node) -> void:

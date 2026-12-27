@@ -1,8 +1,8 @@
 # Visual Style Guide
 
-_Last updated: 2026-12-27 (M16 visual overhaul: direction, audit, plan, benchmark)_
+_Last updated: 2026-12-27 (iteration 2: director feedback, D-057)_
 
-The authoritative description of how the game should look and how that look is built. Decision record: [DECISIONS.md](DECISIONS.md) D-056. Status of the work: [ROADMAP.md](ROADMAP.md) M16, [TASK_TRACKER.md](TASK_TRACKER.md) M16-xx.
+The authoritative description of how the game should look and how that look is built. Decision record: [DECISIONS.md](DECISIONS.md) D-056, D-057. Picture references: [references/](../references/README.md). Status of the work: [ROADMAP.md](ROADMAP.md) M16, [TASK_TRACKER.md](TASK_TRACKER.md) M16-xx.
 
 ## 1. Direction (director, 2026-12-27)
 
@@ -26,6 +26,7 @@ Realistic and Arcade share one visual identity; tracks may differ in palette, ti
 - Preset **Authentic**: 240p internal resolution (426×240 at 16:9), nearest-neighbour upscale, 15-bit colour with ordered dither, vertex wobble, texture swim.
 - Preset **Modern**: the v0.1 picture (no period lighting) for comparison.
 - Every effect can be changed on its own in Settings. The HUD and menus always render at full resolution.
+- **CRT is separate from the presets** (D-057): the PS1 look must convince with CRT off. CRT is off by default and its scanlines are gentle when on.
 
 ### Geometry (budgets)
 | Element | Budget | Notes |
@@ -102,3 +103,25 @@ Measured (Hillcrest): ~61.5k track triangles (tyre stacks 13.6k, terrain/road ~3
 ## 6. Benchmark protocol
 
 The benchmark is the reference for every visual decision before rollout. It is captured from the same fixed viewpoints in both looks (v0.1 and GT) and with each preset. Changes reach the other tracks only after the director approves the benchmark.
+
+## 7. Iteration 2 (director feedback, 2026-12-27, D-057)
+
+Direction approved; a second iteration on the benchmark only. The F1 key in the benchmark cycles v0.1, iteration 1 and iteration 2 so all three can be compared from the same viewpoints. Priorities, in the director's order: vegetation, sky and atmosphere, barriers and grandstands, road and environment textures, car materials, retro effects.
+
+| Area | Rule (iteration 2) |
+|---|---|
+| Sky | Painted panoramas, softer cloud shapes, slightly less saturated blue, a deep horizon haze and three hill ranges fading into it (far ones almost the haze colour). One palette per environment and weather: temperate, overcast (rain), dusk, desert, alpine. No 3D clouds. |
+| Vegetation | Deliberately constructed: near trees are simple low-poly shapes (tiered pine of 3 faceted cones, slim poplar, round broadleaf of 2–3 faceted crowns, bush) with a small grey leaf texture and per-vertex lighting; beyond ~150 m flat painted cut-outs in 3–4 flat tones. Each kind has its own green, stands share a hue, heights vary ±30 %, and trees are thinned into clumps and clearings. The painted tree line behind is a row of distinct crowns (narrow pines, ragged broad trees) in two-tone clumps, broken into gaps. |
+| Barriers and stands | Detail in textures, not geometry: concrete panels (4 m, joint, lighter lip, grime at the foot); catch fence with posts and rails painted into a coarse mesh texture whose wires blend softly with distance (no sparkle at low resolution); grandstands with simple painted spectators and a solid painted frame instead of a see-through lattice. |
+| Road and kerbs | Red and white kerbs kept. Asphalt at a lower resolution (256 px across the road) with visible grain, faint warm/cool patches, subtle rubber in the tyre lanes and a few faint skid marks. Not dirty, not photographic. The first strip of grass beside the kerb is worn and dusty and blends into the verge by vertex colour. |
+| Cars | Geometry unchanged and still the most detailed objects. Lit per vertex like the scenery; reflections simpler (a soft, banded picture of sky and horizon); glass dark tinted with a gentle sheen; less modern shine. |
+| Colour | Restraint per surface, not a global filter: grass and natural ground less saturated, sky palettes calmer, vegetation varied; kerbs, lines, signs and cars keep their strength; distant scenery greys out into a deeper haze. |
+| Retro rendering | Low resolution, limited colour depth, dithering, nearest filtering on textures (soft filtering only where thin detail would sparkle, such as fence wires), wobble and swim: all in the Authentic preset, independent of CRT. |
+
+**Screenshots for review** come from the benchmark's fixed viewpoints: Enhanced; Authentic with CRT off; Authentic with CRT on; plus v0.1 and iteration 1 for comparison.
+
+**Remaining inconsistencies after iteration 2** (next candidates): clouds can still look smoky near the horizon; the painted tree line reads spiky from high viewpoints; the stand frame and pit building are still the v0.1 shapes; tyre stacks, distance boards and sponsor banners are unchanged; night skies keep the v0.1 look; terrain beyond the verge is still smooth (not yet faceted).
+
+## 8. Reference library
+
+[references/visual_style/](../references/README.md) holds reference pictures by subject (gran_turismo_1, gran_turismo_2, ps1_environments, ps1_cars, ps1_textures, ps1_lighting), each with a NOTES.md saying what to take from each picture. They are for study only (never shipped or copied, ignored by Godot) and kept out of git by default.

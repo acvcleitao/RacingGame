@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-27 (D-056 visual overhaul started)_
+_Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -481,6 +481,14 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Benchmark first:** a dedicated benchmark scene (Hillcrest Circuit, one AI-driven car, chase camera and fixed photo viewpoints, clear or rain) switches between the v0.1 look and the new look and shows frame rate and triangle counts. The new look is built and compared there before it reaches the rest of the game; rollout waits for the director's approval.
 - **Preserved:** physics, controls, AI, racing systems, track generation, HUD and camera.
 - **Consequences:** M16 added to the roadmap; the v0.1 look stays available through the Modern preset until the new look is approved.
+
+## D-057 — Visual overhaul iteration 2 (director feedback)
+- **Date:** 2026-12-27 · **Decided by:** Director ("happy with the direction"; another iteration on the benchmark before rollout; priorities vegetation, sky, barriers and grandstands, road textures, car materials, retro effects). Details are Claude's **Proposals**.
+- **Changes (benchmark only, iteration 2):** painted sky palettes per environment and weather with softer clouds, calmer blue and three hazy hill ranges; low-poly trees near and painted cut-outs far, in clumps with varied greens and heights; a simpler painted tree line; texture-based barriers, fence and grandstands; lower-resolution asphalt with grain and subtle rubber; a worn verge beside the kerbs; restrained colour per surface (no global filter) and deeper distance haze; car paint lit per vertex with simpler reflections and tinted glass.
+- **CRT:** separate from the picture presets and **off by default**, with gentler scanlines; the PS1 look must convince without it. Settings files from before this change start with CRT off once.
+- **Comparison:** the benchmark keeps v0.1 and iteration 1 (F1 cycles all three).
+- **Reference library:** `references/visual_style/` by subject, for study only, ignored by Godot and kept out of git by default (screenshots of commercial games belong to their owners). **Proposal.**
+- **Consequences:** iteration 2 is as fast as or faster than iteration 1 (lower-resolution textures, cut-outs for far trees). Rollout still waits for the director's approval.
 
 ## Open decisions
 

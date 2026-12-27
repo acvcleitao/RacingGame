@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (D-056 visual overhaul started)_
+_Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -237,7 +237,7 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 - **Period techniques (Confirmed, director 2026-12-25, D-025):** use the same shortcuts 90s console developers used — flat images instead of models where possible, blob shadows instead of real shadows, looped sound samples — both to save resources and because it makes the game look and sound like it came from that era. Implemented: sprite trees and shrubs, painted panorama skies, blob car shadows, looped engine/tyre/wind samples.
 - **Palette (Confirmed, director 2026-12-25, D-025):** darker colours with more shades, closer to Gran Turismo's muted, serious look. Implemented: per-track colour grade, darker asphalt, olive grass, muted kerbs and boards, hazier air, darker and more varied trees. Awaiting director approval.
 - **Sky (Confirmed, director 2026-12-25, D-026; Implemented):** a smooth, linear blue-to-white gradient from the top of the sky to the horizon (no visible steps — director correction), with a few low-poly clouds.
-- **Scan lines (director 2026-12-25):** made clearly visible (CRT filter strength raised).
+- **Scan lines (director 2026-12-25):** made clearly visible (CRT filter strength raised). _(Superseded 2026-12-27 by D-057: gentler scanlines, CRT off by default — the director finds them too prominent for the default presentation.)_
 - **Painted images for depth (Confirmed, director 2026-12-25, D-026):** scenery should rely on flat images arranged to create the illusion of depth, as in the GT track viewer: forest walls, crowds and similar.
 
 **Confirmed — future**
@@ -245,12 +245,13 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 
 **Implemented (awaiting director approval)** — see D-015
 - First textured car: the placeholder coupe now has a 90s sports-coupe body with one painted texture (lights, grilles, plates, panel lines, tinted glass with reflections, 5-spoke rims, 15-bit colour with dithering). Body and rim colours can be changed per car. After director feedback the body has rounded, smooth-shaded edges, deep crimson default paint and a soft, blurry reflection closer to Gran Turismo 1 (D-015 revision).
-- **CRT filter (Implemented, D-017; scanlines strengthened 2026-12-25):** scanlines, aperture mask, slight curvature and vignette over the whole game; on by default, can be turned off in the main menu (saved).
+- **CRT filter (Implemented, D-017; scanlines strengthened 2026-12-25):** scanlines, aperture mask, slight curvature and vignette over the whole game; can be turned on or off in Settings (saved). **Off by default and independent of the picture presets since D-057.**
 - **Gran Turismo-like scenery (Implemented, D-020):** director request with PS1 reference screenshots. Flat painted sprite trees that turn to face the player (dense forest walls along the circuit), textured grass, asphalt, gravel, sand and concrete, chain-link catch fences, fictional sponsor boards, a lattice start gantry with a START banner, textured mesas, shrubs and cacti in the desert, and 360° painted skies with distant hills or mesas and clouds.
 - **Semi-realistic car reflections (Implemented, D-020):** the paint reflects the track's own sky, hills and tree line (blurred on paint, sharper on glass and chrome), replacing the single bright band.
 - **Car sound (Implemented, D-021, D-025):** synthesised engine loops pitched with rpm and cross-faded by throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is composed by the director (D-022).
 
 - **Period lighting D-055 (Implemented, awaiting play-test; details Proposal):** with the PS1 picture on: no film tone curve, livelier colour, depth-cue fog (crisp foreground), per-vertex lighting on the track, gentle texture swim; trees and crowds redrawn with more realistic detail at no extra geometry.
+- **Visual overhaul iteration 2 D-057 (Implemented on the benchmark, awaiting review; details Proposal):** calmer painted skies per environment and weather, low-poly and cut-out trees in clumps, texture-based barriers/fence/stands, lower-resolution asphalt with a worn verge, restrained colour per surface, simpler car reflections and tinted glass. Rules: [VISUAL_STYLE_GUIDE.md §7](VISUAL_STYLE_GUIDE.md#7-iteration-2-director-feedback-2026-12-27-d-057).
 - **Visual overhaul D-056 (Planned; director brief, details Proposal):** PS1 Gran Turismo inspired art direction as seen through a modern emulator with texture packs; geometry, textures, lighting and fog first, artefacts optional; one identity for Realistic and Arcade. Picture presets Enhanced (default) / Authentic / Modern / Custom (Implemented). Rules in [VISUAL_STYLE_GUIDE.md](VISUAL_STYLE_GUIDE.md). _(Supersedes the D-054 Sharp/Classic/Off switch 2026-12-27.)_
 - **Sharper picture D-054 (Implemented, awaiting play-test; director feedback, details Proposal):** default Sharp = 480 lines with lighter dithering and finer wobble; Classic 240 lines or Off in Settings; ground and wall textures at four times the detail. _(D-051's 240-line default superseded 2026-12-27.)_
 - **PS1 picture D-051 (Implemented, awaiting play-test; director direction "look basically like GT1 on the PS1", details Proposal):** 240-line square-pixel picture in 15-bit colour with ordered dithering, vertex wobble on cars and track, sharp menus and HUD; on by default, Settings "PS1 picture" switch. Cars: sharp horizon reflection along the sides and stronger shine.

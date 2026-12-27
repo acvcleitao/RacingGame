@@ -366,6 +366,7 @@ func _build_surfaces() -> void:
 	var line_white := Color(0.78, 0.78, 0.76) if definition.scenery != "deep_forest" else Color(0.55, 0.56, 0.52)
 	# M16 (D-056) GT look: road, edge lines and kerbs carry textures laid along the track.
 	var gt := GameSettings.gt_style and not d.town_edge
+	var gt2 := gt and GameSettings.gt_iter >= 2
 	var lines := _Builder.new()
 	for i in n:
 		var j := (i + 1) % n
@@ -403,7 +404,15 @@ func _build_surfaces() -> void:
 					var nrm: Vector3 = (b - a).cross(e - a).normalized()
 					if nrm.dot(ups[i]) < 0.0:
 						nrm = -nrm
-					if side < 0.0:
+					if gt2:
+						# Iteration 2: worn, dusty grass beside the kerb blending into the verge.
+						var c0 := _verge_color(sc, t0)
+						var c1 := _verge_color(sc, t1)
+						if side < 0.0:
+							shoulders.quad_c(e, c, b, a, c1, c1, c0, c0, nrm)
+						else:
+							shoulders.quad_c(a, b, c, e, c0, c0, c1, c1, nrm)
+					elif side < 0.0:
 						shoulders.quad(e, c, b, a, sc, nrm)
 					else:
 						shoulders.quad(a, b, c, e, sc, nrm)
@@ -414,9 +423,18 @@ func _build_surfaces() -> void:
 				var outer_o: float = side * (sh_out + WALL_THICKNESS)
 				var h := d.wall_height
 				var wc := d.wall_color if (i / 4) % 2 == 0 else d.wall_color.darkened(0.08)
-				walls.quad(_point(i, inner_o), _point(j, inner_o), _point(j, inner_o, h), _point(i, inner_o, h), wc, -rights[i] * side)
-				walls.quad(_point(i, inner_o, h), _point(j, inner_o, h), _point(j, outer_o, h), _point(i, outer_o, h), wc, ups[i])
-				walls.quad(_point(i, outer_o, h), _point(j, outer_o, h), _point(j, outer_o), _point(i, outer_o), wc, rights[i] * side)
+				if gt2:
+					# Iteration 2: concrete panels painted in the texture (4 m each), one shade.
+					var w0 := vi / 4.0
+					var w1 := vj / 4.0
+					wc = d.wall_color.lightened(0.15)
+					walls.quad_uv(_point(i, inner_o), _point(j, inner_o), _point(j, inner_o, h), _point(i, inner_o, h), Vector2(w0, 1), Vector2(w1, 1), Vector2(w1, 0), Vector2(w0, 0), wc, -rights[i] * side)
+					walls.quad_uv(_point(i, inner_o, h), _point(j, inner_o, h), _point(j, outer_o, h), _point(i, outer_o, h), Vector2(w0, 0.0), Vector2(w1, 0.0), Vector2(w1, 0.06), Vector2(w0, 0.06), wc, ups[i])
+					walls.quad_uv(_point(i, outer_o, h), _point(j, outer_o, h), _point(j, outer_o), _point(i, outer_o), Vector2(w0, 0), Vector2(w1, 0), Vector2(w1, 1), Vector2(w0, 1), wc, rights[i] * side)
+				else:
+					walls.quad(_point(i, inner_o), _point(j, inner_o), _point(j, inner_o, h), _point(i, inner_o, h), wc, -rights[i] * side)
+					walls.quad(_point(i, inner_o, h), _point(j, inner_o, h), _point(j, outer_o, h), _point(i, outer_o, h), wc, ups[i])
+					walls.quad(_point(i, outer_o, h), _point(j, outer_o, h), _point(j, outer_o), _point(i, outer_o), wc, rights[i] * side)
 			outer = sh_out + WALL_THICKNESS
 		for side in [-1.0, 1.0]:
 			var ei := _point(i, side * outer)
@@ -439,14 +457,14 @@ func _build_surfaces() -> void:
 		asphalt.set_shader_parameter("spec", 0.85)
 	if gt:
 		var wet := d.rain
-		asphalt = gt_strip_material("res://assets/env/gt/gt_road.png", wet)
+		asphalt = gt_strip_material("res://assets/env/gt/gt2_road.png" if gt2 else "res://assets/env/gt/gt_road.png", wet)
 		_finish(lines, "EdgeLines", Surface.TARMAC, false, gt_strip_material("res://assets/env/gt/gt_line.png", wet))
 		_finish(kerbs, "Kerbs", Surface.KERB, true, gt_strip_material("res://assets/env/gt/gt_kerb.png", wet))
 	else:
 		_finish(kerbs, "Kerbs", Surface.KERB, true, asphalt)
 	_finish(road, "Road", Surface.TARMAC, true, asphalt)
 	_finish(shoulders, "Shoulders", d.shoulder_surface, true, surface_material(d.shoulder_texture, 6.0))
-	_finish(walls, "Walls", Surface.TARMAC, true, surface_material(d.wall_texture, 4.0))
+	_finish(walls, "Walls", Surface.TARMAC, true, gt_strip_material("res://assets/env/gt/gt2_barrier.png") if gt2 else surface_material(d.wall_texture, 4.0))
 	_finish(embank, "Embankments", Surface.GRASS, true, surface_material(d.ground_texture, 8.0))
 	if d.walls and d.catch_fence:
 		_build_fence(sh_out + WALL_THICKNESS, d.wall_height)
@@ -476,6 +494,14 @@ func _gt_strips(road: _Builder, lines: _Builder, kerbs: _Builder, i: int, j: int
 		Vector2(0, k0), Vector2(0, k1), Vector2(1, k1), Vector2(1, k0), kc, up)
 	kerbs.quad_uv(_point(i, road_half, 0.01), _point(j, road_half, 0.01), _point(j, kerb_out, 0.01 + KERB_RISE), _point(i, kerb_out, 0.01 + KERB_RISE),
 		Vector2(1, k0), Vector2(1, k1), Vector2(0, k1), Vector2(0, k0), kc, up)
+
+
+## Iteration 2 verge: dusty, worn grass at the kerb (t = 0) to the track's grass colour by a
+## quarter of the way out, easing towards the ground colour at the outer edge.
+func _verge_color(sc: Color, t: float) -> Color:
+	var dust := sc.lerp(Color(0.66, 0.6, 0.46), 0.5)
+	var c := dust.lerp(sc, smoothstep(0.0, 0.3, t))
+	return c.lerp(definition.ground_color, smoothstep(0.6, 1.0, t) * 0.5)
 
 
 ## GT look (M16): a texture laid along the track by the mesh UVs, matt (wet: darker and glossy).
@@ -981,7 +1007,11 @@ func _build_scenery() -> void:
 		else:
 			_build_backdrop_ring("res://assets/env/skyline.png", 110.0, 320.0, true)
 	if definition.scenery in ["trees", "coast", "alpine"] and definition.tree_walls:
-		_build_painted_walls("TreeWalls", "res://assets/env/tree_wall.png", [[10.0, 10.0, 1.0, 16.0, true, false], [30.0, 17.0, 0.78, 24.0, false, false]])
+		if GameSettings.gt_style and GameSettings.gt_iter >= 2:
+			# Iteration 2: a simple painted tree line of distinct crowns, varying in height.
+			_build_painted_walls("TreeWalls", "res://assets/env/gt/gt2_treeline.png", [[14.0, 11.0, 1.0, 22.0, true, true, 0.35], [34.0, 16.0, 0.8, 30.0, false, false, 0.3]])
+		else:
+			_build_painted_walls("TreeWalls", "res://assets/env/tree_wall.png", [[10.0, 10.0, 1.0, 16.0, true, false], [30.0, 17.0, 0.78, 24.0, false, false]])
 	elif definition.scenery == "rocks" and definition.cliff_walls:
 		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, false, 0.4]])
 		_build_backdrop_ring("res://assets/env/cliff_wall.png", 85.0, 200.0)
@@ -1013,6 +1043,10 @@ func _build_forest(density := 1.0, gap := 5.0) -> void:
 		var p := Vector3(_rng.randf_range(bounds.position.x, bounds.end.x), 0.0, _rng.randf_range(bounds.position.y, bounds.end.y))
 		if _add_tree(p, clear + 30.0, pines, broads, pine_tints, broad_tints):
 			placed += 1
+	if GameSettings.gt_style and GameSettings.gt_iter >= 2:
+		# M16 iteration 2 (D-057): low-poly trees near, painted cut-outs far, in clumps.
+		GtTrees.build(self, pines, pine_tints, broads, broad_tints, definition.sun_color, hash(definition.display_name))
+		return
 	_sprites("Pines", "res://assets/env/tree_pine.png", Vector2(1.0, 2.0), pines, pine_tints)
 	_sprites("Broadleaves", "res://assets/env/tree_broad.png", Vector2(1.0, 2.0), broads, broad_tints)
 
@@ -1948,6 +1982,7 @@ func _build_fence(offset: float, wall_h: float) -> void:
 	var uvs := PackedVector2Array()
 	var height := 2.6
 	var n := samples.size()
+	var gt2 := GameSettings.gt_style and GameSettings.gt_iter >= 2
 	for side in [-1.0, 1.0]:
 		for i in n:
 			var j := (i + 1) % n
@@ -1959,7 +1994,7 @@ func _build_fence(offset: float, wall_h: float) -> void:
 			var u1 := u0 + a.distance_to(b) / 4.0
 			for v in [[a, u0, 1.0], [b, u1, 1.0], [b2, u1, 0.0], [a, u0, 1.0], [b2, u1, 0.0], [a2, u0, 0.0]]:
 				verts.append(v[0])
-				uvs.append(Vector2(v[1], v[2] * 1.3))
+				uvs.append(Vector2(v[1], v[2] * (1.0 if gt2 else 1.3)))
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = verts
@@ -1967,7 +2002,7 @@ func _build_fence(offset: float, wall_h: float) -> void:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var mat := StandardMaterial3D.new()
-	mat.albedo_texture = load("res://assets/env/fence.png")
+	mat.albedo_texture = load("res://assets/env/gt/gt2_fence.png" if gt2 else "res://assets/env/fence.png")
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 	mat.alpha_scissor_threshold = 0.5
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -1975,6 +2010,12 @@ func _build_fence(offset: float, wall_h: float) -> void:
 	mat.albedo_color = Color(0.85, 0.85, 0.85)
 	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 	mat.uv1_scale = Vector3(1.0, 1.0, 1.0)
+	if gt2:
+		# Iteration 2: thin wires blend into a soft grey with distance instead of sparkling, which
+		# matters most at the low 3D resolutions of the Authentic picture.
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		mat.albedo_color = Color(0.78, 0.79, 0.8)
 	var mi := MeshInstance3D.new()
 	mi.name = "CatchFence"
 	mi.mesh = mesh
@@ -2266,8 +2307,13 @@ func _build_stands() -> void:
 			_uv_quad(truss, fg, bg, b, f, Vector2(0, (f.y - fg.y) / 4.0), Vector2(wd, (b.y - bg.y) / 4.0), Vector2(wd, 0), Vector2(0, 0), shade)
 	var mesh := seats.commit()
 	truss.commit(mesh)
-	mesh.surface_set_material(0, _strip_material("res://assets/env/crowd.png", false))
-	mesh.surface_set_material(1, _strip_material("res://assets/env/truss.png", true))
+	if GameSettings.gt_style and GameSettings.gt_iter >= 2:
+		# Iteration 2: simple painted crowd and a solid painted frame instead of a see-through lattice.
+		mesh.surface_set_material(0, _strip_material("res://assets/env/gt/gt2_crowd.png", false))
+		mesh.surface_set_material(1, _strip_material("res://assets/env/gt/gt2_stand_side.png", false))
+	else:
+		mesh.surface_set_material(0, _strip_material("res://assets/env/crowd.png", false))
+		mesh.surface_set_material(1, _strip_material("res://assets/env/truss.png", true))
 	var mi := MeshInstance3D.new()
 	mi.name = "Grandstands"
 	mi.mesh = mesh
@@ -4300,6 +4346,15 @@ class _Builder:
 			verts.append(v)
 			normals.append(normal)
 			colors.append(color)
+
+	## A quad with a colour per corner (Gouraud blends between them: soft transitions).
+	func quad_c(a: Vector3, b: Vector3, c: Vector3, d: Vector3, ca: Color, cb: Color, cc: Color, cd: Color, normal: Vector3) -> void:
+		var p := [a, b, c, a, c, d]
+		var k := [ca, cb, cc, ca, cc, cd]
+		for n in 6:
+			verts.append(p[n])
+			normals.append(normal)
+			colors.append(k[n])
 
 	## A quad with texture coordinates (M16: textures laid along the track).
 	func quad_uv(a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2, color: Color, normal: Vector3) -> void:

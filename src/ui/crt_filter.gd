@@ -63,7 +63,8 @@ func apply() -> void:
 	RenderingServer.global_shader_parameter_set("ps1_affine", 0.5 if GameSettings.swim else 0.0)
 	var crt := _rect.material as ShaderMaterial
 	crt.set_shader_parameter("scanline_count", clampf(lines, 240.0, 480.0))
-	crt.set_shader_parameter("scanline_strength", 0.34 if lines <= 300.0 else 0.2)
+	# D-057: gentler scanlines (were 0.34 / 0.2).
+	crt.set_shader_parameter("scanline_strength", 0.2 if lines <= 300.0 else 0.12)
 
 
 ## Applies and saves a picture preset.

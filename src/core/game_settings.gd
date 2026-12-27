@@ -138,7 +138,8 @@ static var laps: int = 3
 static var difficulty: int = 1
 
 const SETTINGS_PATH := "user://settings.cfg"
-static var crt_enabled: bool = true
+## CRT television effect: separate from the picture presets and off by default (D-057).
+static var crt_enabled: bool = false
 ## Picture (D-056, VISUAL_STYLE_GUIDE.md): a preset plus the separate options it sets.
 ## Period lighting (no film tone curve, depth fog, Gouraud surfaces); off only in the Modern preset.
 static var ps1_look: bool = true
@@ -155,6 +156,8 @@ static var swim: bool = false
 ## Art style of the world: false = v0.1 look, true = the GT look being built in the visual
 ## benchmark (M16); the main game switches only after the director approves the benchmark.
 static var gt_style: bool = false
+## Which iteration of the GT look while gt_style is on: 1 = first benchmark, 2 = iteration 2 (D-057).
+static var gt_iter: int = 2
 
 
 ## Sets every picture option from a preset (Custom leaves them as they are).
@@ -205,7 +208,8 @@ static var key_bindings: Dictionary = {}
 static func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
-		crt_enabled = cfg.get_value("video", "crt_filter", true)
+		# D-057: CRT off by default; older settings files (without crt_v2) start with it off once.
+		crt_enabled = cfg.get_value("video", "crt_filter", false) if cfg.has_section_key("video", "crt_v2") else false
 		picture_preset = cfg.get_value("video", "picture_preset", PicturePreset.ENHANCED)
 		apply_picture_preset(picture_preset)
 		if picture_preset == PicturePreset.CUSTOM:
@@ -234,6 +238,7 @@ static func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)
 	cfg.set_value("video", "crt_filter", crt_enabled)
+	cfg.set_value("video", "crt_v2", true)
 	cfg.set_value("video", "picture_preset", picture_preset)
 	cfg.set_value("video", "ps1_look", ps1_look)
 	cfg.set_value("video", "render_lines", render_lines)

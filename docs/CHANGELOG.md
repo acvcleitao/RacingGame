@@ -1,8 +1,25 @@
 # Changelog
 
-_Last updated: 2026-12-27 (D-056 visual overhaul started)_
+_Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-27 — Visual overhaul iteration 2 (D-057, M16)
+
+### Added
+- Benchmark: iteration 2 look (F1 now cycles v0.1 / iteration 1 / iteration 2).
+- Sky panoramas for temperate, overcast, dusk, desert and alpine settings: softer clouds, calmer blue, three hazy hill ranges.
+- Low-poly trees (tiered pines, poplars, round broadleaves, bushes) near the camera and painted cut-outs far away, in clumps with varied greens and heights; simpler painted tree line.
+- Texture-based concrete barriers, catch fence and grandstands; lower-resolution asphalt with grain, subtle rubber and skid marks; worn verge beside the kerbs.
+- Car paint for iteration 2: per-vertex lighting, simpler reflections, tinted glass.
+- Reference library folders (references/visual_style/) with notes on how to use them.
+
+### Changed
+- CRT effect is off by default and independent of the picture presets; gentler scanlines when on.
+- Iteration 2 colour: grass and ground less saturated per surface, deeper distance haze; kerbs and cars keep their contrast.
+
+### Requirements
+- Director feedback on benchmark 1: approve direction, iterate on vegetation, sky, structures, road, cars and colour; CRT separate; compare Enhanced / Authentic with and without CRT before rollout.
 
 ## 2026-12-27 — Visual overhaul started (D-056, M16)
 
