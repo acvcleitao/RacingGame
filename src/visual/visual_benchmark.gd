@@ -58,6 +58,8 @@ func _ready() -> void:
 	track.name = "Track"
 	track.definition = look
 	add_child(track)
+	if GameSettings.gt_style:
+		GtLook.apply(track)
 	car = Vehicle.new()
 	car.name = "BenchCar"
 	car.spec = load(CAR)

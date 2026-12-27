@@ -364,11 +364,19 @@ func _build_surfaces() -> void:
 	var walls := _Builder.new()
 	var embank := _Builder.new()
 	var line_white := Color(0.78, 0.78, 0.76) if definition.scenery != "deep_forest" else Color(0.55, 0.56, 0.52)
+	# M16 (D-056) GT look: road, edge lines and kerbs carry textures laid along the track.
+	var gt := GameSettings.gt_style and not d.town_edge
+	var lines := _Builder.new()
 	for i in n:
 		var j := (i + 1) % n
-		road.quad(_point(i, -road_half), _point(j, -road_half), _point(j, road_half), _point(i, road_half), d.road_color, ups[i])
+		var vi := distances[i]
+		var vj := vi + samples[i].distance_to(samples[j])
+		if gt:
+			_gt_strips(road, lines, kerbs, i, j, vi, vj, road_half, kerb_out)
+		else:
+			road.quad(_point(i, -road_half), _point(j, -road_half), _point(j, road_half), _point(i, road_half), d.road_color, ups[i])
 		# Edge lines
-		if not d.town_edge:
+		if not d.town_edge and not gt:
 			road.quad(_point(i, -road_half, 0.005), _point(j, -road_half, 0.005), _point(j, -road_half + 0.25, 0.005), _point(i, -road_half + 0.25, 0.005), line_white, ups[i])
 			road.quad(_point(i, road_half - 0.25, 0.005), _point(j, road_half - 0.25, 0.005), _point(j, road_half, 0.005), _point(i, road_half, 0.005), line_white, ups[i])
 		var kc := Color(0.6, 0.15, 0.13) if (i / 2) % 2 == 0 else Color(0.78, 0.78, 0.76)
@@ -377,8 +385,9 @@ func _build_surfaces() -> void:
 			kc = Color(0.42, 0.13, 0.11) if (i / 2) % 2 == 0 else Color(0.5, 0.52, 0.48)
 		if d.town_edge:
 			kc = Color(0.7, 0.68, 0.62) if (i / 2) % 2 == 0 else Color(0.62, 0.6, 0.55)
-		kerbs.quad(_point(i, -kerb_out, 0.01 + KERB_RISE), _point(j, -kerb_out, 0.01 + KERB_RISE), _point(j, -road_half, 0.01), _point(i, -road_half, 0.01), kc, ups[i])
-		kerbs.quad(_point(i, road_half, 0.01), _point(j, road_half, 0.01), _point(j, kerb_out, 0.01 + KERB_RISE), _point(i, kerb_out, 0.01 + KERB_RISE), kc, ups[i])
+		if not gt:
+			kerbs.quad(_point(i, -kerb_out, 0.01 + KERB_RISE), _point(j, -kerb_out, 0.01 + KERB_RISE), _point(j, -road_half, 0.01), _point(i, -road_half, 0.01), kc, ups[i])
+			kerbs.quad(_point(i, road_half, 0.01), _point(j, road_half, 0.01), _point(j, kerb_out, 0.01 + KERB_RISE), _point(i, kerb_out, 0.01 + KERB_RISE), kc, ups[i])
 		if d.shoulder_width > 0.0:
 			var sc := d.shoulder_color
 			for side in [-1.0, 1.0]:
@@ -428,14 +437,64 @@ func _build_surfaces() -> void:
 		asphalt.set_shader_parameter("tint", Color(0.72, 0.74, 0.78))
 		asphalt.set_shader_parameter("rough", 0.22)
 		asphalt.set_shader_parameter("spec", 0.85)
+	if gt:
+		var wet := d.rain
+		asphalt = gt_strip_material("res://assets/env/gt/gt_road.png", wet)
+		_finish(lines, "EdgeLines", Surface.TARMAC, false, gt_strip_material("res://assets/env/gt/gt_line.png", wet))
+		_finish(kerbs, "Kerbs", Surface.KERB, true, gt_strip_material("res://assets/env/gt/gt_kerb.png", wet))
+	else:
+		_finish(kerbs, "Kerbs", Surface.KERB, true, asphalt)
 	_finish(road, "Road", Surface.TARMAC, true, asphalt)
-	_finish(kerbs, "Kerbs", Surface.KERB, true, asphalt)
 	_finish(shoulders, "Shoulders", d.shoulder_surface, true, surface_material(d.shoulder_texture, 6.0))
 	_finish(walls, "Walls", Surface.TARMAC, true, surface_material(d.wall_texture, 4.0))
 	_finish(embank, "Embankments", Surface.GRASS, true, surface_material(d.ground_texture, 8.0))
 	if d.walls and d.catch_fence:
 		_build_fence(sh_out + WALL_THICKNESS, d.wall_height)
 
+
+
+## GT look (M16): one sample's road (24 m texture tiles), edge lines (8 m) and kerbs (4 m: red,
+## white) with u across and v along the track.
+func _gt_strips(road: _Builder, lines: _Builder, kerbs: _Builder, i: int, j: int, vi: float, vj: float, road_half: float, kerb_out: float) -> void:
+	var up := ups[i]
+	var r0 := vi / 24.0
+	var r1 := vj / 24.0
+	road.quad_uv(_point(i, -road_half), _point(j, -road_half), _point(j, road_half), _point(i, road_half),
+		Vector2(0, r0), Vector2(0, r1), Vector2(1, r1), Vector2(1, r0), definition.road_color, up)
+	var l0 := vi / 8.0
+	var l1 := vj / 8.0
+	var lw := 0.25
+	var lc := Color.WHITE if definition.scenery != "deep_forest" else Color(0.7, 0.71, 0.66)
+	lines.quad_uv(_point(i, -road_half, 0.005), _point(j, -road_half, 0.005), _point(j, -road_half + lw, 0.005), _point(i, -road_half + lw, 0.005),
+		Vector2(0, l0), Vector2(0, l1), Vector2(1, l1), Vector2(1, l0), lc, up)
+	lines.quad_uv(_point(i, road_half - lw, 0.005), _point(j, road_half - lw, 0.005), _point(j, road_half, 0.005), _point(i, road_half, 0.005),
+		Vector2(0, l0), Vector2(0, l1), Vector2(1, l1), Vector2(1, l0), lc, up)
+	var k0 := vi / 4.0
+	var k1 := vj / 4.0
+	var kc := Color.WHITE if definition.scenery != "deep_forest" else Color(0.62, 0.6, 0.56)
+	kerbs.quad_uv(_point(i, -kerb_out, 0.01 + KERB_RISE), _point(j, -kerb_out, 0.01 + KERB_RISE), _point(j, -road_half, 0.01), _point(i, -road_half, 0.01),
+		Vector2(0, k0), Vector2(0, k1), Vector2(1, k1), Vector2(1, k0), kc, up)
+	kerbs.quad_uv(_point(i, road_half, 0.01), _point(j, road_half, 0.01), _point(j, kerb_out, 0.01 + KERB_RISE), _point(i, kerb_out, 0.01 + KERB_RISE),
+		Vector2(1, k0), Vector2(1, k1), Vector2(0, k1), Vector2(0, k0), kc, up)
+
+
+## GT look (M16): a texture laid along the track by the mesh UVs, matt (wet: darker and glossy).
+static func gt_strip_material(tex_path: String, wet: bool = false) -> ShaderMaterial:
+	var key := "gtstrip|%s|%s" % [tex_path, wet]
+	if _materials.has(key):
+		return _materials[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/track/ps1_surface.gdshader")
+	m.set_shader_parameter("albedo_tex", load(tex_path))
+	m.set_shader_parameter("use_uv", true)
+	m.set_shader_parameter("spec", 0.0)
+	m.set_shader_parameter("rough", 1.0)
+	if wet:
+		m.set_shader_parameter("tint", Color(0.72, 0.74, 0.78))
+		m.set_shader_parameter("rough", 0.22)
+		m.set_shader_parameter("spec", 0.85)
+	_materials[key] = m
+	return m
 
 
 ## Height of the grass beside the track at sample i, t = 0 at the kerb .. 1 at the outer edge:
@@ -807,6 +866,8 @@ func _finish(b: _Builder, node_name: String, surface: String, collide: bool, mat
 	arrays[Mesh.ARRAY_VERTEX] = b.verts
 	arrays[Mesh.ARRAY_NORMAL] = b.normals
 	arrays[Mesh.ARRAY_COLOR] = b.colors
+	if b.uvs.size() == b.verts.size():
+		arrays[Mesh.ARRAY_TEX_UV] = b.uvs
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	var body := StaticBody3D.new()
 	body.name = node_name
@@ -4232,12 +4293,19 @@ class _Builder:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var colors := PackedColorArray()
+	var uvs := PackedVector2Array()
 
 	func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, color: Color, normal: Vector3) -> void:
 		for v in [a, b, c, a, c, d]:
 			verts.append(v)
 			normals.append(normal)
 			colors.append(color)
+
+	## A quad with texture coordinates (M16: textures laid along the track).
+	func quad_uv(a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2, color: Color, normal: Vector3) -> void:
+		quad(a, b, c, d, color, normal)
+		for t in [ua, ub, uc, ua, uc, ud]:
+			uvs.append(t)
 
 
 # --- Gallery: a tunnel cut into the cliff with windows on the valley side ---------------------------

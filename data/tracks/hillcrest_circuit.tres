@@ -23,6 +23,7 @@ ground_color = Color(0.56, 0.62, 0.48, 1)
 scenery = "trees"
 scenery_color = Color(0.15, 0.42, 0.18, 1)
 sky_texture = "res://assets/env/sky_hillcrest.png"
+gt_sky_texture = "res://assets/env/gt/gt_sky_day.png"
 ground_texture = "res://assets/env/grass.png"
 shoulder_texture = "res://assets/env/grass.png"
 wall_texture = "res://assets/env/concrete.png"

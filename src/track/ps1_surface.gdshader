@@ -15,6 +15,9 @@ uniform float uv_scale = 0.125;
 uniform bool use_vcol = true;
 uniform float rough = 0.95;
 uniform float spec = 0.25;
+// M16 (D-056): textures laid along the track (road, kerbs, lines) use the mesh UVs instead of the
+// world projection: u across, v along, in tiles.
+uniform bool use_uv = false;
 
 varying vec3 tri_pos;
 varying vec3 tri_w;
@@ -23,7 +26,7 @@ varying vec4 tri_aff;
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec3 wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
-	tri_pos = wp * uv_scale * vec3(1.0, -1.0, 1.0);
+	tri_pos = use_uv ? vec3(UV, 0.0) : wp * uv_scale * vec3(1.0, -1.0, 1.0);
 	tri_w = abs(wn);
 	tri_w /= dot(tri_w, vec3(1.0));
 	// Always written: once a shader sets POSITION, a vertex left without one is lost.
@@ -43,9 +46,14 @@ vec3 to_linear(vec3 c) {
 
 void fragment() {
 	vec3 tp = mix(tri_pos, tri_aff.xyz / tri_aff.w, ps1_affine);
-	vec4 s = texture(albedo_tex, tp.xy) * tri_w.z
-		+ texture(albedo_tex, tp.xz) * tri_w.y
-		+ texture(albedo_tex, tp.zy * vec2(-1.0, 1.0)) * tri_w.x;
+	vec4 s;
+	if (use_uv) {
+		s = texture(albedo_tex, tp.xy);
+	} else {
+		s = texture(albedo_tex, tp.xy) * tri_w.z
+			+ texture(albedo_tex, tp.xz) * tri_w.y
+			+ texture(albedo_tex, tp.zy * vec2(-1.0, 1.0)) * tri_w.x;
+	}
 	vec3 c = s.rgb * tint.rgb;
 	if (use_vcol) {
 		c *= to_linear(COLOR.rgb);

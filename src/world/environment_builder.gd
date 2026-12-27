@@ -7,7 +7,12 @@ extends RefCounted
 ## `weather` is a Weather.Kind; -1 uses the track's own (rain or clear).
 static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void:
 	var panorama: Texture2D = load(def.sky_texture)
-	var sky_tex := gradient_sky(def.sky_top_color, def.sky_horizon_color, def.stars)
+	var gt_sky := GtLook.sky_for(def)
+	var sky_tex: Texture2D = gradient_sky(def.sky_top_color, def.sky_horizon_color, def.stars)
+	if gt_sky != "":
+		# M16 (D-056): the painted panorama is the visible sky (clouds and distant hills included).
+		panorama = load(gt_sky)
+		sky_tex = panorama
 	var sky_mat := PanoramaSkyMaterial.new()
 	sky_mat.panorama = sky_tex
 	sky_mat.filter = true
@@ -42,6 +47,16 @@ static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void
 		env.fog_depth_curve = 1.0
 		if def.street_lights:
 			env.tonemap_exposure = 0.72
+	if GameSettings.gt_style:
+		# M16 (D-056): full, clean colour as the enhanced period games show it; flat, slightly warm
+		# ambient light (no blue cast from the sky); fog fades into the painted horizon haze.
+		env.adjustment_saturation = maxf(def.grade_saturation, 1.0) * 1.05
+		env.adjustment_brightness = 1.0 if def.grade_brightness < 1.0 else def.grade_brightness
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.86, 0.87, 0.9).lerp(def.sky_horizon_color, 0.25)
+		env.ambient_light_energy = def.ambient_energy * 1.1
+		if gt_sky != "":
+			env.fog_light_color = GtLook.horizon_color(panorama)
 	if def.street_lights:
 		# Night: bright lamps and neon bloom into soft halos.
 		env.glow_enabled = true
@@ -67,7 +82,8 @@ static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void
 	if def.sun_disc:
 		_build_sun_disc(parent, sun.global_transform.basis if sun.is_inside_tree() else sun.transform.basis, def.sun_color)
 	CarModel.set_environment(panorama)
-	_build_clouds(parent, def)
+	if gt_sky == "":
+		_build_clouds(parent, def)
 	var kind: Weather.Kind = Weather.default_for(def) if weather < 0 else weather as Weather.Kind
 	if kind != Weather.Kind.CLEAR:
 		var w := Weather.new()
