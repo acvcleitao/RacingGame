@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (D-046: damage by component, taller waterfall)_
+_Last updated: 2026-12-27 (D-047: weather and hazards)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -163,6 +163,10 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Time of day: day and night.
 - Weather: snow, rain, sandstorm, thunderstorm.
 - Dynamic hazards: earthquakes, volcano eruptions.
+- **Weather and hazards D-047 (Implemented, awaiting play-test; design is a Proposal):**
+  - Quick races offer a weather choice: the track's own, Clear, Rain, Thunderstorm (lightning, thunder, gusts), Snow (white ground, flakes, fog) or Sandstorm (dust haze, blowing sand, gusts). Each lowers grip (rain -15%, storm -21%, snow -30%, sand -10%) and visibility.
+  - Hazards can be switched on: earthquakes (shaking, jolts, boulders rolling onto the road) on every track, and volcano eruptions (lava fountain, ash, lava bombs that throw and damage cars) at Azores and Sunset Canyon Rush.
+  - Careers, story and missions keep the track's own weather with no hazards (D-OPEN-21).
 - Track origins (confirmed 2026-12-25, D-014): **real-world circuits**, original fictional tracks, and **homage tracks** inspired by video games and pop culture (our own names and designs; no copies of another game's tracks, names or assets). Real circuit names are used only if checked or licensed before release, otherwise descriptive names.
 
 **Confirmed — future (track variety, director 2026-12-25)**

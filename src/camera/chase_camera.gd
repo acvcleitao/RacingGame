@@ -38,6 +38,7 @@ func _process(delta: float) -> void:
 	fov = lerpf(70.0, 85.0, clampf(speed / 70.0, 0.0, 1.0))
 	if view == View.BUMPER:
 		global_transform = xf * Transform3D(Basis.IDENTITY, Vector3(0, 0.85, -0.6))
+		_shake()
 		return
 	var dist := 7.0 if view == View.CHASE_FAR else 4.8
 	var height := 2.3 if view == View.CHASE_FAR else 1.6
@@ -46,6 +47,16 @@ func _process(delta: float) -> void:
 	var pos := xf.origin - _cam_fwd * dist + Vector3.UP * height
 	global_position = pos
 	look_at(xf.origin + Vector3.UP * 0.9 + _cam_fwd * 2.0, Vector3.UP)
+	_shake()
+
+
+## Earthquakes and eruptions shake the camera (Hazards.shake).
+func _shake() -> void:
+	var k := Hazards.shake
+	if k <= 0.001:
+		return
+	global_position += Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 0.12 * k
+	rotate_object_local(Vector3.FORWARD, randf_range(-1.0, 1.0) * 0.012 * k)
 
 
 static func _flat_forward(xf: Transform3D) -> Vector3:

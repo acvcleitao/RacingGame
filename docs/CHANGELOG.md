@@ -4,6 +4,13 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Weather and hazards (M13, D-047)
+
+### Added
+- Weather for quick races: the track's own, Clear, Rain, Thunderstorm (lightning, thunder, gusts), Snow (snowy ground, flakes, fog) and Sandstorm (dust haze, blowing sand, gusts), each with less grip and shorter visibility.
+- Hazards for quick races: earthquakes (shaking, jolts, boulders rolling onto the road) and volcano eruptions (lava fountain, ash, lava bombs) at Azores and Sunset Canyon Rush, which now have a volcano on the horizon.
+- Quick Race screen: "Conditions" row with Weather and Hazards.
+
 ## 2026-12-27 — Car damage rework and taller waterfall (D-046)
 
 ### Changed

@@ -9,18 +9,21 @@ extends SceneTree
 ##   new locations: palm (sprite), mountain_wall (snowy peaks strip), facade (lit office windows),
 ##   skyline (night city strip), sky_sunset (evening coast panorama), sky_canyon_sunset (desert
 ##   sunset with mesa silhouettes), sky_overcast (rain), town_facade, roof_tiles, cobbles, stone_paving, old_facade and
-##   hydrangea (flowering hedge sprite)
+##   hydrangea (flowering hedge sprite), snow (snowy ground for the snow weather, D-047)
 ##   (old-town houses, tinted per house). Each has its own random stream so older textures never change.
-## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd
+## Run: godot --headless --path . -s res://tools/generate_environment_textures.gd [-- name ...]
+## (with names after --, only those textures are written).
 
 const DIR := "res://assets/env/"
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 var _rng := RandomNumberGenerator.new()
+var _only := PackedStringArray()
 
 
 func _initialize() -> void:
 	_rng.seed = 1997
+	_only = OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	_save(_grass(), "grass")
 	_save(_asphalt(), "asphalt")
@@ -55,6 +58,7 @@ func _initialize() -> void:
 	_save(_roof_tiles(), "roof_tiles")
 	_save(_stone_paving(), "stone_paving")
 	_save(_old_facade(), "old_facade")
+	_save(_snow(), "snow")
 	print("environment textures written to ", DIR)
 	quit()
 
@@ -85,6 +89,8 @@ func _ring(n: FastNoiseLite, u: float, y: float, radius: float) -> float:
 
 
 func _save(img: Image, file: String) -> void:
+	if not _only.is_empty() and not file in _only:
+		return
 	_dither(img)
 	var path := DIR + file + ".png"
 	img.save_png(path)
@@ -215,6 +221,27 @@ func _gravel() -> Image:
 				c = c.darkened(_rng.randf_range(0.1, 0.35))
 			elif r < 0.3:
 				c = c.lightened(_rng.randf_range(0.1, 0.25))
+			c.a = 1.0
+			img.set_pixel(x, y, c)
+	return img
+
+
+## Snowy ground: near-white with soft blue-grey drifts, footprint-like dimples and sparkle.
+func _snow() -> Image:
+	var s := Vector2i(128, 128)
+	var drift := _tile(141, s, 0.03, 3)
+	var fine := _tile(142, s, 0.45, 1)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
+	var a := Color(0.8, 0.84, 0.9)
+	var b := Color(0.98, 0.98, 1.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 143
+	for y in s.y:
+		for x in s.x:
+			var c := a.lerp(b, _v(drift, x, y) * 0.8 + 0.2)
+			c *= 0.95 + _v(fine, x, y) * 0.07
+			if rng.randf() < 0.012:
+				c = Color(1.0, 1.0, 1.0)
 			c.a = 1.0
 			img.set_pixel(x, y, c)
 	return img

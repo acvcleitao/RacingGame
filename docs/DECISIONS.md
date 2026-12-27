@@ -389,6 +389,21 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
   - **Waterfall:** now 56 m tall, falling off the edge of a wooded plateau that rises behind the cliff (with a stream running to the edge). The cliff forms an amphitheatre round the pool and the rocks in front step down, so the fall can be seen from the approach. The water is wider, in four strands, turned slightly towards drivers coming up the road, with more spray.
 - **Supersedes:** D-044's four-zone damage model, HUD outline and health %, the grey scuffs and the old smoke. D-044's rules (both modes, On/Off setting, repair bills) are unchanged and still await the director (D-OPEN-16).
 
+## D-047 — Weather and hazards (M13)
+- **Date:** 2026-12-27 · **Decided by:** Director ("go ahead with the weather and hazards phase", within D-009: snow, rain, sandstorm, thunderstorm with effects on grip and visibility; earthquakes and volcano eruptions); the design below is Claude's **Proposal**.
+- **Proposal:**
+  - **Weather** (any track, chosen per race, or the track's own):
+    - **Rain:** as before (wet shiny road, about 15% less grip).
+    - **Thunderstorm:** dark sky, heavy slanted rain, lightning bolts with flashes, rolling thunder that arrives after the flash, side wind gusts, about 21% less grip.
+    - **Snow:** white ground and verges, frosted trees, falling flakes, white fog, about 30% less grip.
+    - **Sandstorm:** orange-brown sky and thick dust haze (short visibility), blowing sand, strong gusts, about 10% less grip.
+    - Lights come on in any bad weather.
+  - **Hazards** (switched on per race; events every minute or so, the first about 30 s in, announced on the HUD):
+    - **Earthquake** (every track): the camera shakes, cars are jolted (the shaking itself does no damage), and 3–5 boulders roll off the roadside onto the road ahead of the player. Hitting one damages the car, and they clear after 30 s.
+    - **Volcano eruption** (tracks with a volcano: Azores and Sunset Canyon Rush, which now show a volcano on the horizon): the crater glows, a lava fountain and an ash column rise, ash falls, and lava bombs rain down round the road ahead, bursting into fire and throwing nearby cars about (they take damage).
+  - **Where:** in quick races the Quick Race screen has a "Conditions" row with "Weather" (the track's own, Clear, Rain, Thunderstorm, Snow, Sandstorm) and "Hazards: Off/On". Careers, story events and missions keep each track's own weather with no hazards for now (D-OPEN-21).
+- **Consequences:** M13's weather and hazards are built and await the director's play-test. New open question D-OPEN-21.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -412,6 +427,7 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-15 | ~~How close may real/game/pop-culture tracks be?~~ | — | Resolved by D-014 (homage tracks + real circuits) |
 | D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Built as Proposal D-044: damage in both modes, On/Off setting, repairs cost money in story/career (awaiting the director) |
 | D-OPEN-17 | ~~Story mode design~~ | — | Resolved by D-033 (world tour chapters, light narrative with a rival, separate save) |
+| D-OPEN-21 | Weather and hazards outside quick races: random or set weather in careers, story events and missions? Hazards there? Which tracks get a volcano? | Fairness of timed events and prizes | Built as Proposal D-047: quick races only; volcano at Azores and Sunset Canyon Rush (awaiting the director) |
 | D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Built as Proposal D-045: Arcade quick races only (awaiting the director) |
 | D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | Resolved by D-035: (a) + (b) |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

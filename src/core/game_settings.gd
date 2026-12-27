@@ -118,6 +118,9 @@ static var crt_enabled: bool = true
 static var driving_line: bool = true
 ## Car damage on/off (M11, D-044; on by default).
 static var damage: bool = true
+## Quick races (M13, D-047): weather (-1 = the track's own, else Weather.Kind) and hazards.
+static var weather: int = -1
+static var hazards: bool = false
 ## Volumes, 0..1 (D-027). Effects = engines, tyres, impacts, warnings; Music = the director's tracks.
 static var master_volume: float = 0.8
 static var sfx_volume: float = 1.0

@@ -60,6 +60,9 @@ const SLIPSTREAM_DRAG_CUT := 0.55
 static var headlights_on: bool = false
 ## Tyre grip multiplier for the weather (wet tracks set it below 1 before the race).
 static var weather_grip: float = 1.0
+## Side wind in storms and sandstorms (M13, D-047): peak gust (m/s²) and the direction it blows.
+static var wind_strength: float = 0.0
+static var wind_dir: Vector3 = Vector3.RIGHT
 
 var wheels: Array[Wheel] = []
 var _steer_angle: float = 0.0
@@ -78,6 +81,7 @@ var _crash_cooldown: float = 0.0
 ## Damage zones, wear and lost parts (M11, D-044).
 var damage: CarDamage
 var _dmg_window: float = 0.0
+var _wind_t: float = 0.0
 var _dmg_cool: float = 0.0
 var _dmg_peak: Vector3 = Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
@@ -541,6 +545,12 @@ func _apply_aero(up: Vector3) -> void:
 			apply_central_force(-v * mass * tuning.grass_drag * off * 0.25)
 	if tuning.downforce > 0.0 and grounded_count > 0:
 		apply_central_force(-up * spd * spd * tuning.downforce)
+	if wind_strength > 0.0:
+		# Gusts come and go (two slow waves), stronger at speed when the wind meets the car side-on.
+		_wind_t += get_physics_process_delta_time()
+		var t := _wind_t
+		var gust := clampf(0.55 + 0.45 * sin(t * 0.7 + get_instance_id() % 7) * sin(t * 0.23 + 1.3), 0.0, 1.0)
+		apply_central_force(wind_dir * mass * wind_strength * gust)
 
 
 # --- Construction -----------------------------------------------------------------------------

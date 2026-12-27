@@ -35,6 +35,8 @@ func _run() -> void:
 	_begin("tyre marks: none when cruising, laid by drifting and hard braking"); await _test_skid_marks(); _end()
 	_begin("big crashes throw the car (both modes)"); await _test_crash_launch(); _end()
 	_begin("car damage: components, dents, lost parts, scrapes, weaker car, light bumps harmless, switch off"); await _test_damage(); _end()
+	_begin("weather: looks, grip, lightning, wind"); await _test_weather(); _end()
+	_begin("hazards: earthquake jolts and boulders, volcano and lava bombs"); await _test_hazards(); _end()
 	_begin("wonky cars: rocket, hop and glide, kaboom blast, spikes, Arcade only"); await _test_wonky(); _end()
 	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
 	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
@@ -518,6 +520,129 @@ func _test_damage() -> void:
 	await _steps(2 * TICK)
 	_check(o.damage.health() == 100.0 and o.damage.pieces_left() == opieces and o.damage.scrape_count() == 0 and o.damage.deform.deformation() == 0.0, "damage off: the car stays as new")
 	CarDamage.enabled = true
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+
+
+func _test_weather() -> void:
+	var dry: TrackDefinition = load("res://data/tracks/hillcrest_circuit.tres")
+	var wet: TrackDefinition = load("res://data/tracks/corkscrew_hills.tres")
+	_check(Weather.default_for(dry) == Weather.Kind.CLEAR and Weather.default_for(wet) == Weather.Kind.RAIN, "each track keeps its own weather by default")
+	var snow := Weather.apply(dry, Weather.Kind.SNOW)
+	_check(snow.ground_color.v > 0.8 and snow != dry and dry.ground_color.v < 0.7, "snow whitens the ground (on a copy)")
+	_check(Weather.apply(dry, Weather.Kind.STORM).rain and not Weather.apply(wet, Weather.Kind.CLEAR).rain, "storms are wet, clear skies are dry")
+	_check(Weather.apply(dry, Weather.Kind.SAND).fog_density > dry.fog_density * 3.0, "sandstorms cut visibility")
+	var grips := []
+	for k in [Weather.Kind.CLEAR, Weather.Kind.RAIN, Weather.Kind.STORM, Weather.Kind.SNOW, Weather.Kind.SAND]:
+		grips.append(Weather.grip(dry, k))
+	print("    grip: clear %.2f rain %.2f storm %.2f snow %.2f sand %.2f" % grips)
+	_check(grips[0] == 1.0 and grips[3] < grips[2] and grips[2] < grips[1] and grips[1] < 1.0 and grips[4] < 1.0, "grip: snow < storm < rain < clear")
+	# Every kind builds without errors; the storm flashes.
+	_world = Node3D.new()
+	root.add_child(_world)
+	var env := Environment.new()
+	var sun := DirectionalLight3D.new()
+	_world.add_child(sun)
+	var storm: Weather
+	for k in [Weather.Kind.RAIN, Weather.Kind.SNOW, Weather.Kind.SAND, Weather.Kind.STORM]:
+		var w := Weather.new()
+		w.kind = k
+		w.env = env
+		w.sun = sun
+		_world.add_child(w)
+		storm = w
+	storm._next_flash = 0.1
+	var peak := 0.0
+	for i in 60:
+		await process_frame
+		peak = maxf(peak, sun.light_energy)
+	_check(storm.flashes >= 1 and peak > 2.0, "lightning flashes the scene (%d, peak %.1f)" % [storm.flashes, peak])
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# Side wind pushes a car off a straight line.
+	var drift := []
+	for strength in [0.0, 1.4]:
+		Vehicle.wind_strength = strength
+		Vehicle.wind_dir = Vector3.RIGHT
+		var v := _spawn(Vehicle.Mode.REALISTIC)
+		await _steps(TICK)
+		for i in 4 * TICK:
+			v.throttle_input = 0.6
+			await physics_frame
+		drift.append(v.global_position.x)
+		_world.queue_free()
+		_world = null
+		await _steps(2)
+	Vehicle.wind_strength = 0.0
+	print("    sideways after 4 s: %.2f m calm, %.2f m in wind" % drift)
+	_check(drift[1] > drift[0] + 0.08, "wind pushes the car sideways")
+
+
+func _test_hazards() -> void:
+	# Earthquake on open ground: the camera shakes, cars are jolted but take no damage.
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	var hz := Hazards.new()
+	hz.player = v
+	_world.add_child(hz)
+	await _steps(TICK)
+	var warned := []
+	hz.warning.connect(func(t: String) -> void: warned.append(t))
+	hz.trigger(Hazards.Kind.EARTHQUAKE)
+	var max_up := 0.0
+	var max_shake := 0.0
+	for i in 5 * TICK:
+		await physics_frame
+		max_up = maxf(max_up, v.linear_velocity.y)
+		max_shake = maxf(max_shake, Hazards.shake)
+	print("    quake: shake %.2f, jolt up to %.2f m/s, health %.0f%%, crashes %d" % [max_shake, max_up, v.damage.health(), v.crashes])
+	_check(warned == ["EARTHQUAKE!"] and max_shake > 0.8, "warning and camera shake")
+	_check(max_up > 0.4 and v.damage.health() == 100.0 and v.crashes == 0, "cars are jolted, the quake itself does no damage")
+	# A boulder on the road: driving into it hurts.
+	await _steps(2 * TICK)
+	v.global_transform = Transform3D(Basis.IDENTITY, Vector3(v.global_position.x, 0.6, v.global_position.z))
+	v.angular_velocity = Vector3.ZERO
+	v.linear_velocity = Vector3.ZERO
+	var rock := hz.spawn_boulder(v.global_position + Vector3(0, 0.8, -14), Vector3.ZERO, 1.3)
+	rock.angular_velocity = Vector3.ZERO
+	await _steps(TICK)
+	_check(v.damage.health() == 100.0, "no damage before the boulder hit")
+	v.linear_velocity = Vector3(0, 0, -20)
+	v._vel_history.clear()
+	await _steps(2 * TICK)
+	print("    boulder hit: health %.0f%%" % v.damage.health())
+	_check(v.damage.health() < 97.0, "hitting a boulder damages the car")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# Volcano track: the volcano stands clear of the track, erupts, and a lava bomb throws a car.
+	var tr := _make_track("res://data/tracks/sunset_canyon_rush.tres")
+	var car := Vehicle.new()
+	car.spec = load(CAR)
+	car.transform = tr.spawn_transform
+	_world.add_child(car)
+	var vz := Hazards.new()
+	vz.track = tr
+	vz.player = car
+	_world.add_child(vz)
+	await _steps(TICK)
+	var near := INF
+	for sp in tr.samples:
+		near = minf(near, Vector2(sp.x, sp.z).distance_to(Vector2(vz.volcano_top.x, vz.volcano_top.z)))
+	_check(vz.kinds.has(Hazards.Kind.VOLCANO) and near > 400.0, "the volcano stands well clear of the track (%.0f m)" % near)
+	vz.trigger(Hazards.Kind.VOLCANO)
+	await _steps(3 * TICK)
+	_check(vz.bombs >= 2, "lava bombs fall during the eruption (%d)" % vz.bombs)
+	vz._active = -1
+	vz._next = 999.0
+	var start := car.global_position
+	vz.drop_bomb(start + car.global_transform.basis.x * 2.5)
+	await _steps(3 * TICK)
+	print("    lava bomb: thrown %.1f m, health %.0f%%" % [car.global_position.distance_to(start), car.damage.health()])
+	_check(car.global_position.distance_to(start) > 2.0 and car.damage.health() < 100.0, "a lava bomb throws the car and damages it")
+	_check(_finite(car), "physics values finite")
+	Hazards.shake = 0.0
 
 
 func _test_wonky() -> void:

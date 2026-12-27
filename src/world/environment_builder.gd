@@ -4,7 +4,8 @@ extends RefCounted
 ## visible sky is a coarse gradient with a few low-poly clouds; a painted panorama of the surroundings
 ## is handed to the car paint shader so the cars reflect the scenery around them.
 
-static func build(parent: Node, def: TrackDefinition) -> void:
+## `weather` is a Weather.Kind; -1 uses the track's own (rain or clear).
+static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void:
 	var panorama: Texture2D = load(def.sky_texture)
 	var sky_tex := gradient_sky(def.sky_top_color, def.sky_horizon_color)
 	var sky_mat := PanoramaSkyMaterial.new()
@@ -55,10 +56,14 @@ static func build(parent: Node, def: TrackDefinition) -> void:
 		_build_sun_disc(parent, sun.global_transform.basis if sun.is_inside_tree() else sun.transform.basis, def.sun_color)
 	CarModel.set_environment(panorama)
 	_build_clouds(parent, def)
-	if def.rain:
-		var rain := Rain.new()
-		rain.name = "Rain"
-		parent.add_child(rain)
+	var kind: Weather.Kind = Weather.default_for(def) if weather < 0 else weather as Weather.Kind
+	if kind != Weather.Kind.CLEAR:
+		var w := Weather.new()
+		w.name = "Weather"
+		w.kind = kind
+		w.env = env
+		w.sun = sun
+		parent.add_child(w)
 
 
 ## A smooth gradient panorama: blue at the top, fading linearly to near-white at the horizon.

@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-27 (D-046: damage rework)_
+_Last updated: 2026-12-27 (D-047: weather and hazards)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -70,6 +70,8 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Sectors (D-036) | `Track.sector_checkpoints`: 3 sectors when the lap is ≥ 2.5 km, else 2; `LapTimer` records a split only at those checkpoints | Implemented |
 | Straight-line assist (D-036) | `Vehicle._straight_assist`: after the wheel has been centred 0.25 s (grounded, not drifting, low slip) a torque damps yaw rate; strength `HandlingTuning.straight_assist` (tuning slider) | Implemented |
 | Rain / weather grip (D-036) | `TrackDefinition.rain`, `wet_grip`; `Vehicle.weather_grip` scales max grip (AI profiles include it); `Rain` node: camera-following GPU particle streaks and a synthesised hiss; wet asphalt material; headlights on | Implemented |
+| Weather (M13, D-047) | `Weather` (src/world/weather.gd), `Kind` CLEAR/RAIN/STORM/SNOW/SAND. `Weather.apply(def, kind)` returns a duplicated `TrackDefinition` with sky, sun, fog, ground/shoulder colours and textures (snow.png) changed; main.gd builds both the environment and the track from it. `grip()` sets `Vehicle.weather_grip`, `wind()` sets `Vehicle.wind_strength` (gusting side force in `_apply_aero`, random `wind_dir` per race), `needs_lights()` the headlights. The `Weather` node (added by `EnvironmentBuilder.build(parent, def, kind)`) follows the camera: `Rain` (heavy in storms), GPU snow flakes / sand streaks / dust puffs; storms flash the sun and ambient light, draw a jagged emissive bolt mesh and play synthesised thunder delayed by distance/343 m/s; wind loop. `GameSettings.weather` (-1 = track's own) applies to quick races only (`main._free_choice`) | Implemented |
+| Hazards (M13, D-047) | `Hazards` (src/world/hazards.gd) added by main.gd when `GameSettings.hazards` (quick races). Timer → `trigger(kind)`; `warning` signal → `Hud.flash`. Earthquake: `Hazards.shake` (read by `ChaseCamera._shake`), jolts through `Vehicle.set_assist_velocity` (not counted as crashes), boulders = RigidBody3D spheres (layer 1, 30 s) dropped 40–140 m ahead of the player. Volcano (`TrackDefinition.volcano`, `volcano_bearing`): ridged cone mesh beyond the track, lava-lake disc, OmniLight glow, lava fountain and ash column (`CarDamageFx`), GPU ash fall; lava bombs tween from the sky to points round the road ahead and on impact add a velocity change to cars within 9 m (so `CarDamage` sees an impact) plus fire, smoke, debris and a synthesised boom | Implemented |
 | Night lighting (D-036) | `Flares` (additive camera-facing star sprites, `flare.gdshader`); `Track._build_night_extras` builds board spotlights on arms with beams, lamp flares and light cones; searchlights; glow in the environment when `street_lights` | Implemented |
 | Fence collision (D-036) | Catch fences carry a `CatchFenceBody` static collision on every track | Implemented |
 | Deep forest scenery (D-036) | `scenery = "deep_forest"`: dense, 2× scale trees (`_build_forest`), ferns, mossy rocks, `mist.gdshader` puffs, `Birds` (MultiMesh flocks + synthesised song) | Implemented |
@@ -111,7 +113,7 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Screen filter | `CrtFilter` autoload: top CanvasLayer with a screen-texture shader (scanlines, mask, curvature, vignette); setting saved in `user://settings.cfg` via GameSettings (D-017) | Implemented |
 | Progression (save, currency, garage, shop, missions, story) | See ROADMAP M7–M10 | Confirmed — future |
 | Damage | HP, visual wear, detachable parts, handling penalty | Confirmed — future (M11) |
-| Environment | Time of day, weather, hazards | Confirmed — future (M13) |
+| Environment | Time of day, weather, hazards | Weather and hazards implemented (D-047) |
 | Audio | `CarAudio` per car: looped samples (on the SFX bus) synthesised once per engine type at race load (engine low/high rpm × off/on throttle, pitched by rpm and cross-faded; tyre squeal; wind) plus an impact WAV; 3D positional (D-021, D-025). Music: planned, tracks from the director (D-022) | Implemented (sound effects) |
 | Front-end | Menus, settings, save data | Implemented |
 

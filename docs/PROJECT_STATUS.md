@@ -14,6 +14,12 @@ _Last updated: 2026-12-27_
 
 ## Current active task
 
+M13 weather and hazards (D-047) are built and awaiting play-test. Quick races offer:
+- weather: the track's own, Clear, Rain, Thunderstorm, Snow or Sandstorm, each with less grip and shorter visibility;
+- hazards: earthquakes with boulders rolling onto the road, and volcano eruptions with lava bombs at Azores and Sunset Canyon Rush.
+
+The design is a Proposal; where weather and hazards apply outside quick races is open (D-OPEN-21).
+
 M12 wonky cars (D-045) are built and awaiting play-test: Bonkers Bullet (rocket), Hopper (jump and glide) and Kaboom (explosion, spiked wheels) in Arcade quick races, on the new "Wonky ability" key (F / gamepad B). The design is a Proposal (also answers D-OPEN-18 provisionally).
 
 M11 car damage (D-044, reworked by D-046 after director feedback) is built and awaiting play-test. It covers:
@@ -132,8 +138,8 @@ These are built and covered by automated tests. The M6 items among them were app
 
 ## Next planned task
 
-1. Director play-test of D-042 to D-046: sponsor banners, the Azores fixes, laps and waterfall, car damage (M11, reworked) and wonky cars (M12); answers on D-OPEN-16 (damage rules) and D-OPEN-18 (where wonky cars can be used).
-2. Next roadmap phase: the rest of M13 Track Diversity — more weather (snow, sandstorm, thunderstorm) and hazards (earthquakes, volcano eruptions), then M14 content (needs content targets, D-OPEN-06).
+1. Director play-test of D-042 to D-047: sponsor banners, the Azores fixes, laps and waterfall, car damage (M11, reworked), wonky cars (M12), weather and hazards (M13); answers on D-OPEN-16 (damage rules), D-OPEN-18 (where wonky cars can be used) and D-OPEN-21 (weather and hazards outside quick races).
+2. Next roadmap phase: M14 content expansion (needs content targets, D-OPEN-06); M13 time of day (day/night on any track) if the director wants it.
 3. Damage follow-ups: bonnet and doors that come off, damage in careers carried between races if wanted.
 4. Backlog: the director's music when ready (X-04); new tracks in story mode and missions; a performance rating for AI cars.
 
@@ -143,8 +149,9 @@ See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 - D-OPEN-08: how far to push PS1-style effects beyond the CRT filter;
 - D-OPEN-16: confirm the car damage Proposal (both modes, On/Off setting, repair bills in career and story);
-- D-OPEN-18: confirm where wonky cars can be used (built as Arcade quick races only).
+- D-OPEN-18: confirm where wonky cars can be used (built as Arcade quick races only);
+- D-OPEN-21: weather and hazards outside quick races (built for quick races only).
 
 ## Last documentation update
 
-2026-12-27: damage rework and taller waterfall (D-046); M12 wonky cars (D-045); M11 car damage (D-044); D-043 (fewer banners, Azores laps, waterfall formation); D-042 (sponsor banners on all tracks, Azores corner exits, cliff edges, natural waterfall); D-041 (Azores glen and waterfall, dips fixed, steeper serpentine); D-040 (lamps light cars, softer brake lights, Azores serpentine); D-039 (reflections keep car colour, Azores v4); D-038 (car light reflections, brake lights, Castello aqueducts, Azores v3; Alpine and Ardennes approved); second track feedback round D-037 (Alpine, Neon brands, Ardennes, medieval Borgo with variable width, Azores v2); feedback batch D-036 (sections, rain, track reworks, Castello Borgo, Azores); five new tracks (D-035, resolves D-OPEN-20). Director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-27: weather and hazards (D-047); damage rework and taller waterfall (D-046); M12 wonky cars (D-045); M11 car damage (D-044); D-043 (fewer banners, Azores laps, waterfall formation); D-042 (sponsor banners on all tracks, Azores corner exits, cliff edges, natural waterfall); D-041 (Azores glen and waterfall, dips fixed, steeper serpentine); D-040 (lamps light cars, softer brake lights, Azores serpentine); D-039 (reflections keep car colour, Azores v4); D-038 (car light reflections, brake lights, Castello aqueducts, Azores v3; Alpine and Ardennes approved); second track feedback round D-037 (Alpine, Neon brands, Ardennes, medieval Borgo with variable width, Azores v2); feedback batch D-036 (sections, rain, track reworks, Castello Borgo, Azores); five new tracks (D-035, resolves D-OPEN-20). Director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

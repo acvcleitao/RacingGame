@@ -121,3 +121,7 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 ## Wet weather: falling rain, a shiny wet road, headlights on and less tyre grip (wet_grip x).
 @export var rain: bool = false
 @export var wet_grip: float = 0.85
+## A volcano on the horizon that can erupt when hazards are on (M13, D-047), in this direction
+## (radians, from the track centre).
+@export var volcano: bool = false
+@export var volcano_bearing: float = 0.0

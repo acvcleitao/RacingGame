@@ -13,9 +13,19 @@ func _ready() -> void:
 	var path: String = GameSettings.TRACKS[GameSettings.track_id]["path"]
 	# The test area borrows Hillcrest's sky and lighting.
 	var look: TrackDefinition = load(path if path != "" else "res://data/tracks/hillcrest_circuit.tres")
-	EnvironmentBuilder.build(self, look)
-	Vehicle.headlights_on = path != "" and (look.street_lights or look.rain)
-	Vehicle.weather_grip = look.wet_grip if path != "" and look.rain else 1.0
+	# Weather (M13, D-047): the player's choice in quick races, else the track's own.
+	var kind := Weather.default_for(look)
+	if path != "" and GameSettings.weather >= 0 and _free_choice():
+		kind = GameSettings.weather as Weather.Kind
+	if path == "":
+		kind = Weather.Kind.CLEAR
+	look = Weather.apply(look, kind)
+	EnvironmentBuilder.build(self, look, kind)
+	Vehicle.headlights_on = path != "" and (look.street_lights or Weather.needs_lights(kind))
+	Vehicle.weather_grip = Weather.grip(look, kind)
+	Vehicle.wind_strength = Weather.wind(kind)
+	var wind_ang := randf() * TAU
+	Vehicle.wind_dir = Vector3(cos(wind_ang), 0.0, sin(wind_ang))
 
 	var spawn: Transform3D
 	if path == "":
@@ -27,7 +37,7 @@ func _ready() -> void:
 	else:
 		var track := Track.new()
 		track.name = "Track"
-		track.definition = load(path)
+		track.definition = look
 		track_node = track
 		add_child(track)
 		spawn = track.spawn_transform
@@ -76,6 +86,13 @@ func _ready() -> void:
 	hud.race = race
 	add_child(hud)
 	_setup_career(hud)
+	if track_node is Track and GameSettings.hazards and _free_choice():
+		var hz := Hazards.new()
+		hz.name = "Hazards"
+		hz.track = track_node
+		hz.player = car
+		hz.warning.connect(hud.flash)
+		add_child(hz)
 	var pause := PauseMenu.new()
 	pause.name = "PauseMenu"
 	pause.race = race
@@ -297,3 +314,8 @@ func _setup_career(hud: Hud) -> void:
 				career.earn(bonus)
 				lap_timer.announce("New best lap!  +%s   (balance %s)" % [Economy.format_money(bonus), Economy.format_money(career.money)])
 			SaveGame.save_game())
+
+
+## Quick races only: careers, story events and missions keep the track's own weather, no hazards.
+func _free_choice() -> bool:
+	return GameSettings.career_mode < 0 and GameSettings.mission_id == "" and GameSettings.story_event == ""

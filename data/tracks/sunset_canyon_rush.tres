@@ -42,3 +42,5 @@ sky_horizon_color = Color(1, 0.55, 0.32, 1)
 cloud_count = 6
 tunnel = true
 sun_disc = true
+volcano = true
+volcano_bearing = 0.6

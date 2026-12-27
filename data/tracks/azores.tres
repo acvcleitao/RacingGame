@@ -54,3 +54,5 @@ bridge_at = Vector2(0, 40)
 bridge_half_length = 330.0
 village_at = Vector2(0, 540)
 village_radius = 300.0
+volcano = true
+volcano_bearing = 2.4

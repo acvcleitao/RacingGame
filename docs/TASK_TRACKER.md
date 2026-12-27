@@ -212,6 +212,21 @@ Started 2026-12-27 (D-045, Proposal design).
 | M12-05 | "Wonky ability" key (F / B), HUD gauge, Arcade-only rules in menu and game | In Progress | M12-01 | D-OPEN-18 working assumption |
 | M12-06 | Automated test: rocket 0–100, hop and glide, blast, spikes, Arcade only | In Progress | M12-02…04 | |
 
+## M13 — Weather and hazards
+
+Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked under M10-08 and the feedback rounds.
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M13-01 | Weather system: kinds, look changes per track, grip, wind, lights | In Progress | D-036 rain | `Weather` |
+| M13-02 | Thunderstorm: heavy rain, lightning bolts and flashes, thunder, gusts | In Progress | M13-01 | |
+| M13-03 | Snow: snowy ground texture, frosted trees, flakes, fog | In Progress | M13-01 | snow.png |
+| M13-04 | Sandstorm: dust haze, blowing sand and dust clouds, gusts | In Progress | M13-01 | |
+| M13-05 | Earthquakes: camera shake, jolts, boulders onto the road | In Progress | — | `Hazards` |
+| M13-06 | Volcano: cone on the horizon, eruption with glow, lava fountain, ash, lava bombs that throw and damage cars | In Progress | M11 | Azores, Sunset Canyon Rush |
+| M13-07 | Quick Race "Conditions": weather and hazards choices | In Progress | M13-01 | D-OPEN-21 for other modes |
+| M13-08 | Automated tests: weather looks, grip order, lightning, wind; quake jolts without damage, boulder hit, volcano placement, bombs | In Progress | M13-01…06 | |
+
 ## Director feedback 2026-12-27 (D-034)
 
 | ID | Task | Status | Depends on | Notes |

@@ -10,6 +10,7 @@ var _info: Label
 var _event_buttons: Array[Button] = []
 var _race_options: VBoxContainer
 var _lap_slot: VBoxContainer
+var _conditions: HBoxContainer
 var _car_buttons: Array[Button] = []
 var _car_paths: Array = []
 var _car_info: Label
@@ -343,6 +344,25 @@ func _show_setup() -> void:
 	left.add_child(_choice_row("", ["Time Trial", "Race"], GameSettings.race_type, func(i: int) -> void:
 		GameSettings.race_type = i as GameSettings.RaceType
 		_refresh_race_options(), _event_buttons))
+	if career == null and GameSettings.story_event == "" and GameSettings.mission_id == "":
+		# Weather and hazards (M13, D-047): one compact row of buttons that cycle through the choices.
+		var conds := HBoxContainer.new()
+		conds.alignment = BoxContainer.ALIGNMENT_CENTER
+		var wb := _toggle(_weather_label())
+		wb.toggle_mode = false
+		wb.custom_minimum_size = Vector2(200, 36)
+		wb.pressed.connect(func() -> void:
+			GameSettings.weather = (GameSettings.weather + 2) % (Weather.NAMES.size() + 1) - 1
+			wb.text = _weather_label())
+		conds.add_child(wb)
+		var hb := _toggle(_hazards_label())
+		hb.toggle_mode = false
+		hb.custom_minimum_size = Vector2(170, 36)
+		hb.pressed.connect(func() -> void:
+			GameSettings.hazards = not GameSettings.hazards
+			hb.text = _hazards_label())
+		conds.add_child(hb)
+		_conditions = conds
 	_race_options = VBoxContainer.new()
 	_race_options.add_theme_constant_override("separation", 6)
 	left.add_child(_race_options)
@@ -387,6 +407,10 @@ func _show_setup() -> void:
 	_preview.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	right.add_child(_preview)
 	right.add_child(_car_info)
+	if _conditions:
+		right.add_child(UiTheme.heading("CONDITIONS", 20))
+		right.add_child(_conditions)
+		_conditions = null
 
 
 	var drive := Button.new()
@@ -477,6 +501,14 @@ func _choice_row(title: String, labels: Array, current: int, on_pick: Callable, 
 				buttons[k].button_pressed = k == i
 			on_pick.call(i))
 	return row
+
+
+func _weather_label() -> String:
+	return "Weather: " + ("Track's own" if GameSettings.weather < 0 else Weather.NAMES[GameSettings.weather])
+
+
+func _hazards_label() -> String:
+	return "Hazards: " + ("On" if GameSettings.hazards else "Off")
 
 
 func _refresh_race_options() -> void:

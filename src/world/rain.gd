@@ -7,12 +7,14 @@ const AREA := Vector3(70.0, 34.0, 70.0)
 
 static var _hiss: AudioStreamWAV
 var _particles: GPUParticles3D
+## Thunderstorm: denser, faster, more slanted rain.
+var heavy := false
 
 
 func _ready() -> void:
 	_particles = GPUParticles3D.new()
 	_particles.name = "Drops"
-	_particles.amount = 9000
+	_particles.amount = 15000 if heavy else 9000
 	_particles.lifetime = 1.4
 	_particles.preprocess = 1.4
 	_particles.local_coords = false
@@ -20,10 +22,10 @@ func _ready() -> void:
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
 	pm.emission_box_extents = AREA * 0.5
-	pm.direction = Vector3(0.12, -1.0, 0.05)
+	pm.direction = Vector3(0.3, -1.0, 0.1) if heavy else Vector3(0.12, -1.0, 0.05)
 	pm.spread = 2.0
-	pm.initial_velocity_min = 24.0
-	pm.initial_velocity_max = 28.0
+	pm.initial_velocity_min = 30.0 if heavy else 24.0
+	pm.initial_velocity_max = 36.0 if heavy else 28.0
 	pm.gravity = Vector3.ZERO
 	_particles.process_material = pm
 	var streak := QuadMesh.new()
@@ -44,7 +46,7 @@ func _ready() -> void:
 	var p := AudioStreamPlayer.new()
 	p.name = "Hiss"
 	p.stream = _hiss
-	p.volume_db = -15.0
+	p.volume_db = -10.0 if heavy else -15.0
 	p.bus = "SFX" if AudioServer.get_bus_index("SFX") != -1 else "Master"
 	p.autoplay = true
 	add_child(p)
