@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
+_Last updated: 2026-12-27 (D-052 eight new tracks)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -235,7 +235,8 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | M14-01 | New cars, batch 1 (12 cars, 4 new makers) | In Progress | M8 | D-051; awaiting play-test |
 | M14-02 | New missions, batch 1 (22, every track, own conditions) | In Progress | M9 | Lap targets from measured AI laps |
 | M14-03 | Story season two (5 chapters, 15 events) | In Progress | M10 | D-051 |
-| M14-04 | New tracks | Not Started | M13 | Next |
+| M14-04 | New tracks (8 original layouts, 21 in all) | In Progress | M13 | D-052; awaiting play-test |
+| M14-06 | Missions for the new tracks (8 races) | In Progress | M14-04 | D-052; 38 missions |
 | M14-05 | Balance prices, prizes and targets for the larger roster | Not Started | M14-01…04 | D-031 |
 
 ## Director feedback 2026-12-27 (D-034)

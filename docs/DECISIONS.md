@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
+_Last updated: 2026-12-27 (D-052 eight new tracks)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -444,6 +444,13 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **PS1 picture (resolves D-OPEN-08):** on by default, switchable in Settings ("PS1 picture"). The 3D view is shown at 240 lines with square, unsmoothed pixels in 15-bit colour with the 4×4 ordered dither of the period; car and track vertices snap to that coarse grid (the PS1 wobble). Menus and the HUD stay sharp. Car sides now catch a sharp horizon reflection (sky above the shoulder line, road below) and the paint shine is stronger. Not copied from Gran Turismo: no names, menus, assets or layouts (IP rule).
 - **Content targets (resolves D-OPEN-06 as "as many as manageable"):** first batch: 12 new cars (22 in the shop; new parody makers Subaro, Dodgy, Lotos, Peugeut under D-013), 22 new missions (30 in all, every track used) and a second story season of 5 chapters (10 chapters, 30 events). Names and prices are Proposals. New tracks are next.
 - **Consequences:** M14 starts. Car prices, prizes and targets still need balancing (D-031). The final car-name list still needs the trademark check noted in D-013 before any release.
+
+## D-052 — Eight new original tracks
+- **Date:** 2026-12-27 · **Decided by:** Director ("Go ahead with the new tracks", within D-051 "as many as you can manage"). Names, layouts and settings are Claude's **Proposals**.
+- **Tracks (21 in all):** Palm Bay Seafront (seaside, day), Redrock Mesa (desert with tunnel and volcano), Harbour Lights (night city), Greenvale Park (pine parkland, rain), Vineyard Hills (hill town), Frostpeak Ring (snowy mountains), Dusty Ridge (open desert, sunset) and Nightwood (forest at dusk). Lengths 2.5–4.8 km.
+- **Layouts:** produced by a layout generator from random smooth shapes, checked for corner radius, length, number of corners, gradient (max 7.5%) and no near-crossings; the start goes on the straightest stretch. None is a copy of a real or Gran Turismo circuit (IP rule). Scenery reuses the existing themes (seaside, canyon, city, forest, old town, mountains) with their own colours, time of day and weather.
+- **Missions:** 8 new races, one per new track, with their own conditions (38 missions in all). Lap targets from measured AI laps.
+- **Consequences:** every new track drives a full AI lap without leaving the road. The new tracks are not yet in story mode. Balancing still pending (D-031).
 
 ## Open decisions
 

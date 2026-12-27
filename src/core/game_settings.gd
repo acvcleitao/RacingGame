@@ -20,6 +20,14 @@ const TRACKS := {
 	"royal_parkland": {"name": "Royal Parkland Autodrome", "path": "res://data/tracks/royal_parkland.tres"},
 	"ardennes_forest": {"name": "Ardennes Forest Circuit", "path": "res://data/tracks/ardennes_forest.tres"},
 	"azores": {"name": "Azores", "path": "res://data/tracks/azores.tres", "laps": [2, 3]},
+	"palm_bay": {"name": "Palm Bay Promenade", "path": "res://data/tracks/palm_bay.tres"},
+	"redrock_mesa": {"name": "Redrock Mesa Raceway", "path": "res://data/tracks/redrock_mesa.tres"},
+	"harbour_lights": {"name": "Harbour Lights", "path": "res://data/tracks/harbour_lights.tres"},
+	"greenvale_park": {"name": "Greenvale Park", "path": "res://data/tracks/greenvale_park.tres"},
+	"vineyard_hills": {"name": "Vineyard Hills", "path": "res://data/tracks/vineyard_hills.tres"},
+	"frostpeak_ring": {"name": "Frostpeak Ring", "path": "res://data/tracks/frostpeak_ring.tres"},
+	"dusty_ridge": {"name": "Dusty Ridge", "path": "res://data/tracks/dusty_ridge.tres"},
+	"nightwood": {"name": "Nightwood Circuit", "path": "res://data/tracks/nightwood.tres"},
 }
 ## Selectable cars (fictional parody makers, D-013).
 const CARS := [

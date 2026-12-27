@@ -1668,8 +1668,18 @@ func _test_auto_laps() -> void:
 		await _steps(1)
 
 
+## Themed and real-circuit tracks checked by _test_new_tracks (track id, mode for the AI lap).
+var new_track_runs := [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC],
+	["corkscrew_hills", Vehicle.Mode.REALISTIC], ["velocity_speedway", Vehicle.Mode.REALISTIC], ["pine_ridge", Vehicle.Mode.REALISTIC],
+	["castello_old_town", Vehicle.Mode.ARCADE], ["royal_parkland", Vehicle.Mode.REALISTIC], ["ardennes_forest", Vehicle.Mode.REALISTIC],
+	["castello_borgo", Vehicle.Mode.ARCADE], ["azores", Vehicle.Mode.REALISTIC],
+	["palm_bay", Vehicle.Mode.REALISTIC], ["redrock_mesa", Vehicle.Mode.ARCADE], ["harbour_lights", Vehicle.Mode.REALISTIC],
+	["greenvale_park", Vehicle.Mode.REALISTIC], ["vineyard_hills", Vehicle.Mode.ARCADE], ["frostpeak_ring", Vehicle.Mode.ARCADE],
+	["dusty_ridge", Vehicle.Mode.ARCADE], ["nightwood", Vehicle.Mode.REALISTIC]]
+
+
 func _test_new_tracks() -> void:
-	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC], ["corkscrew_hills", Vehicle.Mode.REALISTIC], ["velocity_speedway", Vehicle.Mode.REALISTIC], ["pine_ridge", Vehicle.Mode.REALISTIC], ["castello_old_town", Vehicle.Mode.ARCADE], ["royal_parkland", Vehicle.Mode.REALISTIC], ["ardennes_forest", Vehicle.Mode.REALISTIC], ["castello_borgo", Vehicle.Mode.ARCADE], ["azores", Vehicle.Mode.REALISTIC]]:
+	for c in new_track_runs:
 		var tr := _make_track(GameSettings.TRACKS[c[0]]["path"])
 		var name := tr.definition.display_name
 		_check(tr.length > 1200.0 and tr.length < 11000.0, name + ": length plausible (%.0f m)" % tr.length)

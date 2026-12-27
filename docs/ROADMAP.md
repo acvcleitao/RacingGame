@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
+_Last updated: 2026-12-27 (D-052 eight new tracks)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -166,7 +166,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** as much content as manageable (D-051, director): cars, tracks, missions, story chapters.
 - **Dependencies:** M7–M13.
 - **Completion criteria:** director satisfied with the amount and balance of content.
-- **Status:** In Progress — first batch 2026-12-27 (D-051): 12 new cars (22), 22 new missions (30), story season two (10 chapters). Next: new tracks.
+- **Status:** In Progress — first batch 2026-12-27 (D-051): 12 new cars (22), 22 new missions (30), story season two (10 chapters); 8 new tracks (21) and 8 more missions (38) (D-052). Next: balancing.
 
 ## M15 — Polish and Release Preparation
 

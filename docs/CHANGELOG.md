@@ -1,8 +1,17 @@
 # Changelog
 
-_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
+_Last updated: 2026-12-27 (D-052 eight new tracks)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-27 — Eight new tracks (D-052)
+
+### Added
+- Palm Bay Seafront (seaside, day), Redrock Mesa (desert with tunnel and volcano), Harbour Lights (night city), Greenvale Park (pine parkland, rain), Vineyard Hills (hill town), Frostpeak Ring (snowy mountains), Dusty Ridge (open desert, sunset) and Nightwood (forest at dusk) (21 tracks).
+- 8 new race missions, one per new track, with their own conditions (38 missions).
+
+### Technical
+- Track layout generator (original smooth layouts checked for corners, gradient and spacing); build-and-lap test covers the new tracks.
 
 ## 2026-12-27 — Swinging doors, event conditions, PS1 picture, more content (D-051)
 

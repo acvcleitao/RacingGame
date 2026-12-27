@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Greenvale Park"
+description = "Rainy parkland circuit: rolling green hills, fast sweepers and puddles in the braking zones."
+intended_mode = 0
+points = PackedVector3Array(50.7, 9.1, -482.7, 151.4, 6.5, -465.9, 257.1, 4.3, -445.3, 357.3, 2.6, -396.8, 416.2, 1.5, -302.4, 407.8, 1, -181.6, 354.7, 1, -75.4, 317.5, 1.2, 0, 337, 1.5, 71.6, 393.2, 1.6, 175.1, 427, 1.6, 310.2, 396.7, 1.3, 440.6, 307.3, 0.9, 532.2, 188.1, 0.3, 579, 61.7, 0, 587.4, -58.1, 0, 553.2, -152.2, 0.6, 468.5, -202.7, 1.8, 351.1, -220.6, 3.6, 245, -250.6, 6.1, 182.1, -330.7, 8.9, 147.3, -446.2, 11.8, 94.8, -536.1, 14.5, 0, -550, 16.7, -116.9, -492.2, 18.1, -219.1, -406.3, 18.6, -295.2, -325.1, 18, -361, -246.1, 16.6, -426.3, -154.8, 14.5, -476.3, -51.8, 11.9, -493.2)
+banking_deg = PackedFloat32Array(2, 2, 4.7, 7.2, 7.3, 6.2, 4.3, 9, 4.8, 4.3, 5, 5.8, 4.9, 2, 4.1, 5.1, 4.4, 5, 5.3, 9, 4.2, 5.8, 7.1, 7.1, 5.2, 3.8, 2, 4.2, 5.1, 4.8)
+road_width = 12.0
+kerb_width = 1.2
+shoulder_width = 5.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.0
+checkpoints = 8
+road_color = Color(0.34, 0.34, 0.36, 1)
+shoulder_color = Color(0.4, 0.52, 0.3, 1)
+wall_color = Color(0.7, 0.7, 0.68, 1)
+ground_color = Color(0.36, 0.5, 0.28, 1)
+scenery = "trees"
+scenery_color = Color(0.42, 0.42, 0.44, 1)
+sky_texture = "res://assets/env/sky_overcast.png"
+catch_fence = false
+hoardings = true
+sky_top_color = Color(0.38, 0.42, 0.48, 1)
+sky_horizon_color = Color(0.7, 0.72, 0.74, 1)
+cloud_count = 16
+sun_elevation_deg = 38.0
+sun_azimuth_deg = -60.0
+sun_energy = 0.8
+ambient_energy = 0.7
+fog_color = Color(0.74, 0.8, 0.82, 1)
+fog_density = 0.0024
+terrain_height = 40.0
+grandstands = 2
+pit_building = true
+sponsor_bridge = true
+terrain_follows_road = true
+rain = true
+wet_grip = 0.85

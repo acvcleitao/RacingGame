@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
+_Last updated: 2026-12-27 (D-052 eight new tracks)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -93,7 +93,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 
 - **Wonky cars D-045 (Implemented, awaiting play-test; design is a Proposal):** Bonkers Bullet (absurd power + rocket booster), Bonkers Hopper (jump and glide), Bonkers Kaboom (spiked wheels, explodes to blast nearby cars away); "Wonky ability" key (F / B) with a HUD gauge; Arcade quick races only.
 
-- **Content batch D-051 (Implemented, awaiting play-test; names and prices Proposal):** 22 cars in the shop (12 new), 30 missions (22 new, all 13 tracks, each with its own conditions), story season two (5 chapters: forest, old towns, speed kings, royal grounds, volcano island). More tracks next.
+- **Content batch D-051 (Implemented, awaiting play-test; names and prices Proposal):** 22 cars in the shop (12 new), 30 missions (22 new, all 13 tracks, each with its own conditions), story season two (5 chapters: forest, old towns, speed kings, royal grounds, volcano island).
+- **New tracks D-052 (Implemented, awaiting play-test; names and layouts Proposal):** Palm Bay Seafront (seaside, day), Redrock Mesa (desert with tunnel and volcano), Harbour Lights (night city), Greenvale Park (pine parkland, rain), Vineyard Hills (hill town), Frostpeak Ring (snowy mountains), Dusty Ridge (open desert, sunset) and Nightwood (forest at dusk); generated original layouts, each with its own race mission (21 tracks, 38 missions).
 
 **Confirmed (D-050, director):** damage rules of D-044 (both modes, On/Off, repair bills in career and story); wonky cars Arcade only.
 

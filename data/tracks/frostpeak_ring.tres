@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Frostpeak Ring"
+description = "Winter mountain ring: a cold, high circuit with snow on the ground and long climbing curves."
+intended_mode = 1
+points = PackedVector3Array(-465.7, 5.1, 429.8, -507.5, 6.7, 322.3, -546.2, 8.4, 218.7, -588.5, 10.1, 114.2, -622.7, 11.8, 0, -623.3, 13.5, -120.9, -571.1, 15.3, -228.7, -472.8, 17.1, -300.2, -359.3, 19.1, -331.6, -265.2, 21.2, -347.6, -203.2, 23.4, -387.2, -157, 25.6, -474.6, -96.1, 27.8, -599.6, -0, 29.8, -723.7, 129, 31.4, -804.6, 271.4, 32.7, -820.3, 405.8, 33.3, -773.2, 517.1, 33.3, -677.9, 594.1, 32.5, -548.4, 624.3, 31, -396.5, 597.9, 28.8, -239.4, 520.3, 25.9, -100.9, 420.6, 22.6, 0, 341.5, 19, 66.2, 314.5, 15.3, 125.9, 338.2, 11.6, 214.8, 377.7, 8.3, 348.6, 388.2, 5.4, 508.9, 343.3, 3, 654.1, 247.4, 1.4, 747.7, 125.1, 0.4, 780.5, 0, 0, 768.6, -117.7, 0.2, 734, -227.1, 1, 686.2, -326, 2.1, 621.1, -407.1, 3.5, 533.7)
+banking_deg = PackedFloat32Array(2, 2, 2, 2, 4.5, 4.8, 5, 4.3, 7.6, 8.1, 2, 2, 4.3, 4.6, 4.6, 4, 2, 2, 2, 3.9, 4, 2, 2, 6.7, 9, 2, 2, 4.3, 5, 4.7, 4.5, 2, 2, 2, 2, 3.8)
+road_width = 15.0
+kerb_width = 1.4
+shoulder_width = 2.0
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.3
+checkpoints = 12
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.78, 0.8, 0.84, 1)
+wall_color = Color(0.75, 0.75, 0.72, 1)
+ground_color = Color(0.86, 0.88, 0.92, 1)
+scenery = "alpine"
+scenery_color = Color(0.4, 0.4, 0.43, 1)
+sky_texture = "res://assets/env/sky_overcast.png"
+ground_texture = "res://assets/env/grass.png"
+shoulder_texture = "res://assets/env/gravel.png"
+sky_top_color = Color(0.4, 0.48, 0.6, 1)
+sky_horizon_color = Color(0.82, 0.86, 0.9, 1)
+cloud_count = 12
+sun_elevation_deg = 32.0
+sun_azimuth_deg = 10.0
+sun_color = Color(1, 0.97, 0.92, 1)
+sun_energy = 1.0
+ambient_energy = 0.8
+fog_color = Color(0.85, 0.88, 0.92, 1)
+fog_density = 0.0014
+terrain_height = 30.0
+shoulder_bump = 0.3
+grandstands = 1
+tree_walls = false
+hoardings = true
+pit_building = false
+sponsor_bridge = true
+tunnel = false
+tunnel_windows = false
+terrain_follows_road = true
+mountain_radius = 0.0
+grade_saturation = 0.6

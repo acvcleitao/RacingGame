@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Harbour Lights"
+description = "Night street circuit around the docks: tight corners between warehouses and cranes, under the glow of the city."
+intended_mode = 0
+points = PackedVector3Array(-184, 0.9, 298.6, -282.7, 0.8, 252, -373.6, 0.8, 203.7, -434.5, 0.7, 140.3, -442.7, 0.6, 67.1, -412.5, 0.5, -0, -381, 0.4, -57.8, -364.1, 0.3, -117.6, -344.6, 0.2, -187.9, -295.3, 0.1, -263.2, -202.3, 0.1, -328.3, -72, 0, -364.7, 70.9, 0, -359.3, 194.2, 0, -315.1, 283.6, 0, -252.9, 353, 0.1, -192.4, 415.8, 0.1, -134.3, 454.8, 0.2, -69, 442.5, 0.3, 0, 389.5, 0.4, 59.1, 343.1, 0.5, 110.8, 325.4, 0.6, 177.4, 298.4, 0.7, 266.1, 212.8, 0.8, 345.3, 73.8, 0.8, 374.1, -68.6, 0.9, 347.9)
+banking_deg = PackedFloat32Array(2, 2, 5.4, 9, 9, 6.8, 4.9, 5.6, 4.2, 4.4, 3.9, 2, 4.1, 4.5, 2, 2, 6.8, 9, 5.5, 9, 7.7, 5.3, 6.3, 4.7, 3.8, 4)
+road_width = 13.0
+kerb_width = 1.0
+shoulder_width = 1.5
+shoulder_surface = "gravel"
+walls = true
+wall_height = 2.2
+checkpoints = 8
+road_color = Color(0.2, 0.2, 0.23, 1)
+shoulder_color = Color(0.35, 0.35, 0.37, 1)
+wall_color = Color(0.7, 0.7, 0.72, 1)
+ground_color = Color(0.18, 0.18, 0.2, 1)
+scenery = "city"
+scenery_color = Color(0.3, 0.3, 0.35, 1)
+sky_texture = "res://assets/env/sky_city.png"
+ground_texture = "res://assets/env/concrete.png"
+shoulder_texture = "res://assets/env/concrete.png"
+catch_fence = true
+sky_top_color = Color(0.02, 0.03, 0.14, 1)
+sky_horizon_color = Color(0.14, 0.16, 0.36, 1)
+cloud_count = 0
+sun_elevation_deg = 40.0
+sun_azimuth_deg = 60.0
+sun_color = Color(0.5, 0.6, 0.95, 1)
+sun_energy = 0.35
+ambient_energy = 0.55
+fog_color = Color(0.07, 0.08, 0.2, 1)
+fog_density = 0.0014
+grade_saturation = 1.0
+grade_brightness = 1.0
+grade_contrast = 1.1
+terrain_height = 0.0
+shoulder_bump = 0.0
+grandstands = 2
+tree_walls = false
+pit_building = false
+sponsor_bridge = true
+street_lights = true

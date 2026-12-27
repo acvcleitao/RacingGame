@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Redrock Mesa Raceway"
+description = "Desert circuit among red mesas: fast flowing bends, a tunnel through the rock and a sleeping volcano on the horizon."
+intended_mode = 1
+points = PackedVector3Array(533.8, 5.4, 380.9, 439.5, 3.8, 455.5, 333.3, 2.1, 523.8, 209.6, 0.7, 576.5, 69.7, 0, 588.4, -64.9, 0.2, 548.3, -173.4, 1.1, 477, -259, 2.6, 407, -335.6, 4.2, 347.8, -397.4, 5.4, 283.5, -421.5, 5.9, 204.2, -409.5, 5.7, 124.2, -409.2, 4.8, 59.9, -474.4, 3.6, 0, -602.3, 2.5, -88.1, -724.1, 2, -219.5, -762.8, 2.2, -369.6, -694.2, 3.2, -495.3, -549.7, 4.8, -569.7, -375.1, 6.5, -589.6, -203.2, 7.9, -559, -57.4, 8.6, -484.5, 46.1, 8.4, -389.7, 115.2, 7.5, -316.9, 188.4, 6, -296.2, 301.6, 4.4, -312.6, 443.5, 3.2, -316.4, 559.6, 2.7, -271.2, 609, 2.9, -184.6, 607, 3.8, -88.8, 602.6, 5, 0, 618.9, 6.1, 90.5, 631.2, 6.6, 191.4, 604.5, 6.4, 292.9)
+banking_deg = PackedFloat32Array(3.8, 2, 2, 4.3, 4.2, 3.8, 4.1, 2, 3.9, 7.6, 9, 9, 4.2, 4, 4.7, 4.9, 6.8, 5.5, 2, 2, 2, 2, 2, 3.8, 5.9, 8.8, 4.2, 5.3, 7.6, 8.7, 4.2, 5.1, 6.3, 5.6)
+road_width = 16.0
+kerb_width = 1.5
+shoulder_width = 1.5
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.5
+checkpoints = 8
+road_color = Color(0.43, 0.4, 0.4, 1)
+shoulder_color = Color(0.78, 0.72, 0.66, 1)
+wall_color = Color(0.58, 0.4, 0.27, 1)
+ground_color = Color(0.76, 0.7, 0.64, 1)
+scenery = "rocks"
+scenery_color = Color(0.55, 0.33, 0.22, 1)
+sky_texture = "res://assets/env/sky_canyon.png"
+ground_texture = "res://assets/env/sand.png"
+shoulder_texture = "res://assets/env/gravel.png"
+wall_texture = "res://assets/env/concrete.png"
+catch_fence = false
+hoardings = true
+sun_elevation_deg = 45.0
+sun_azimuth_deg = 95.0
+sun_color = Color(1, 0.93, 0.82, 1)
+sun_energy = 1.35
+ambient_energy = 0.75
+fog_color = Color(0.85, 0.72, 0.6, 1)
+fog_density = 0.0007
+terrain_height = 3.0
+shoulder_bump = 0.3
+sky_top_color = Color(0.12, 0.32, 0.75, 1)
+sky_horizon_color = Color(0.95, 0.85, 0.7, 1)
+cloud_count = 6
+tunnel = true
+sun_disc = false
+volcano = true
+volcano_bearing = 0.6
