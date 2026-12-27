@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (D-047: weather and hazards)_
+_Last updated: 2026-12-27 (D-048 damage and menus, D-049 time of day)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -86,6 +86,10 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **Wonky cars:** deliberately absurd cars — e.g. 0–100 km/h in 0.01 s and nearly uncontrollable, cosmetic wheel spikes, cars that fly, cars that explode, etc.
 
 - **Car damage D-044 / D-046 (Implemented, awaiting play-test; component design is a Proposal):** damage by component (engine, radiator, gearbox, four wheels, four bodywork sides) from real impacts only. Engine: less power and top speed. Radiator: overheating and steam. Gearbox: slow and missed shifts, lost top gears. Wheels: grip, pull and shake. Bodywork: drag. The body bends and dents where hit; mirrors, wing and scoop break off and bumpers hang then drop. Every contact leaves scrape marks (light contacts only scratch). Steam, smoke and fire. HUD component diagram green → yellow → orange → red with messages. Both modes and AI cars; Settings On/Off; repairs cost money after career and story races. _(D-044's four zones, outline and health % superseded by D-046, 2026-12-27.)_
+- **More damage D-048 (Implemented, awaiting play-test; Proposal):**
+  - Hood and trunk lid spring open and flap, then tear off in a big crash (engine bay shows); windows crack and shatter (windscreen crazes); lamps smash (night lamps go dark); mirrors dangle, then fall.
+  - Wheels much harsher: up to 55% less grip, drag, a strong pull and shaking steering. A broken wheel comes off and the car grinds on the hub.
+  - Doors still to do.
 
 - **Wonky cars D-045 (Implemented, awaiting play-test; design is a Proposal):** Bonkers Bullet (absurd power + rocket booster), Bonkers Hopper (jump and glide), Bonkers Kaboom (spiked wheels, explodes to blast nearby cars away); "Wonky ability" key (F / B) with a HUD gauge; Arcade quick races only.
 
@@ -167,6 +171,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
   - Quick races offer a weather choice: the track's own, Clear, Rain, Thunderstorm (lightning, thunder, gusts), Snow (white ground, flakes, fog) or Sandstorm (dust haze, blowing sand, gusts). Each lowers grip (rain -15%, storm -21%, snow -30%, sand -10%) and visibility.
   - Hazards can be switched on: earthquakes (shaking, jolts, boulders rolling onto the road) on every track, and volcano eruptions (lava fountain, ash, lava bombs that throw and damage cars) at Azores and Sunset Canyon Rush.
   - Careers, story and missions keep the track's own weather with no hazards (D-OPEN-21).
+- **Time of day D-049 (Implemented, awaiting play-test; Proposal):** quick races offer the track's own, Day, Dusk (low orange sun) or Night (starry sky, moonlight, street lamps along the road that light the cars, glowing signs); lights on at dusk and night; combines with any weather.
 - Track origins (confirmed 2026-12-25, D-014): **real-world circuits**, original fictional tracks, and **homage tracks** inspired by video games and pop culture (our own names and designs; no copies of another game's tracks, names or assets). Real circuit names are used only if checked or licensed before release, otherwise descriptive names.
 
 **Confirmed — future (track variety, director 2026-12-25)**
@@ -206,7 +211,12 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 **Confirmed**
 - **Wrong-way warning** (director, 2026-12-25): after driving against the track direction for a while, show an arrow at the top of the screen and play a warning sound. Implemented: after 2 s, a flashing red U-turn arrow (pointing the way to turn) with "WRONG WAY" and a two-tone beep; it clears as soon as the car is going the right way again.
 
-**Implemented (prototype):** one-screen menu in two columns: track, driving mode, event (Time Trial or Race) and race options (opponents, laps, difficulty) on the left; car choice with a short spec line, description and a turning 3D showroom preview on the right.
+**Implemented (D-048, awaiting play-test; layout is a Proposal):** the setup screen has three tabs (Q / E or shoulder buttons):
+- **Track:** scrolling list with lap lengths, circuit map, facts and description.
+- **Car:** list grouped by maker; showroom with turntable, power, weight and power-to-weight bars, description.
+- **Race:** driving mode, event, opponents, laps, difficulty; in quick races also time of day, weather and hazards.
+
+A summary line and the Drive button stay visible. The Car Shop is one list grouped by maker with the same showroom. Every screen fits 1280×720. _(The one-screen two-column layout was superseded by D-048, 2026-12-27: it no longer fitted 13 tracks and 13 cars.)_
 
 **Proposed**
 - Main menu → mode select (Realistic / Arcade) → car select → track select → race.

@@ -1,22 +1,26 @@
 class_name CarDamage
 extends Node
-## Car damage (M11, D-044; reworked by D-046). The car is made of components, each from 0 (as new)
-## to 1 (broken): engine, radiator, gearbox, the four wheels (with their suspension) and the four
-## sides of the bodywork. Real impacts (light racing contacts stay below the threshold) damage the
-## bodywork where the car was hit and the components close to the hit, more once the bodywork in
+## Car damage (M11, D-044; reworked by D-046 and D-048). The car is made of components, each from 0
+## (as new) to 1 (broken): engine, radiator, gearbox, the four wheels (with their suspension) and the
+## four sides of the bodywork. Real impacts (light racing contacts stay below the threshold) damage
+## the bodywork where the car was hit and the components close to the hit, more once the bodywork in
 ## front of them is already crushed. What each component does when damaged:
 ##   engine    less power, and much less near the top of the rev range (lower top speed)
 ##   radiator  the engine overheats under load and loses power; steam
 ##   gearbox   slower shifts, missed shifts, lost top gears
-##   wheels    less grip, the car pulls to that side, a bent front wheel shakes the steering
+##   wheels    much less grip, drag, a strong pull to that side, shaking steering; a broken wheel
+##             comes off and the car grinds along on the hub
 ##   bodywork  drag (lower top speed); bits fall off
-## The body physically dents and bends where it was hit (CarDeform), mirrors, wing, scoop and
-## bumpers hang off and fall away, any contact leaves scrape marks (cosmetic, car_scrape.gdshader),
-## and the engine steams, smokes and finally burns (CarDamageFx).
+## What it looks like: the body dents and bends where it was hit (CarDeform); the hood and trunk lid
+## spring open and flap, then tear off in a big crash, showing the engine bay; mirrors dangle, then
+## fall off; wing, scoop and bumpers hang off and fall away; windows crack and shatter and lamps smash
+## (car_scrape.gdshader); any contact leaves scrape marks; the engine steams, smokes and burns.
 
 signal damaged(part: int, amount: float)
 signal condition_changed(part: int, level: int)
 signal piece_lost(piece_name: String)
+signal lamp_broken(index: int)
+signal wheel_lost(index: int)
 
 enum Part { ENGINE, RADIATOR, GEARBOX, WHEEL_FL, WHEEL_FR, WHEEL_RL, WHEEL_RR, BODY_FRONT, BODY_REAR, BODY_LEFT, BODY_RIGHT }
 const PART_COUNT := 11
@@ -27,6 +31,7 @@ const WEIGHTS := [0.22, 0.08, 0.14, 0.06, 0.06, 0.06, 0.06, 0.08, 0.08, 0.08, 0.
 ## How easily each inner component is damaged by a hit close to it.
 const FRAGILITY := [1.3, 2.2, 0.8, 1.3, 1.3, 1.3, 1.3]
 const LEVEL_NAMES := ["OK", "Damaged", "Badly damaged", "Failing", "Broken"]
+const GLASS_NAMES := ["windscreen", "rear window", "left windows", "right windows"]
 
 ## Speed change in one impact (m/s, horizontal, over ~1/30 s) below which nothing is damaged.
 const THRESHOLD := 3.5
@@ -38,6 +43,8 @@ const PART_LAYER := 1 << 5
 const PART_LIFETIME := 14.0
 const MAX_SCRAPES := 24
 const MAX_SCRAPE_LEN := 1.6
+## Grip left at a corner whose wheel came off (the hub grinding on the road).
+const HUB_GRIP := 0.2
 
 static var enabled: bool = true
 
@@ -46,20 +53,30 @@ var comp := PackedFloat32Array()
 var overheat := 0.0
 var vehicle: Vehicle
 var deform: CarDeform
+## Wheels that came off (FL, FR, RL, RR).
+var wheel_off: Array[bool] = [false, false, false, false]
+## Crack level of each window (GLASS_NAMES order; 1 = shattered) and of each lamp (FL, FR, RL, RR).
+var glass := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
+var lamps := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var _body_mesh: MeshInstance3D
 var _paint := Color.WHITE
 var _pieces: Array = []
+var _bays: Array[CarDeform] = []
 var _positions: Array[Vector3] = []
 var _levels := PackedInt32Array()
 var _wheel_bend: Array[Vector2] = []
+var _glass_info: Array = []
+var _lamp_pos: Array[Vector3] = []
 var _steam: CPUParticles3D
 var _smoke: CPUParticles3D
 var _fire: CPUParticles3D
 var _sparks: CPUParticles3D
+var _hub_sparks: Array = [null, null, null, null]
 var _spark_time := 0.0
 var _overlay: ShaderMaterial
 var _scrapes: Array = []
 var _scrapes_dirty := false
+var _glass_dirty := false
 var _contact_point := Vector3.INF
 var _contact_imp := 0.0
 var _contact_age := 9.0
@@ -84,15 +101,17 @@ func setup(v: Vehicle, body_mesh: MeshInstance3D, paint_color: Color) -> void:
 	_rng.seed = hash(v.name) ^ int(Time.get_ticks_usec())
 	deform = CarDeform.new()
 	deform.setup(body_mesh)
-	_place_components()
-	_build_pieces()
-	_build_fx()
 	_overlay = ShaderMaterial.new()
 	_overlay.shader = load("res://src/vehicle/car_scrape.gdshader")
 	var base := body_mesh.material_override as ShaderMaterial
 	if base:
 		_overlay.set_shader_parameter("atlas", base.get_shader_parameter("atlas"))
 	body_mesh.material_overlay = _overlay
+	_place_components()
+	_build_pieces()
+	_build_bays()
+	_build_glass()
+	_build_fx()
 
 
 # --- Condition ------------------------------------------------------------------------------------
@@ -139,7 +158,18 @@ func power_factor(rev_frac: float = 0.5) -> float:
 func wheel_grip(i: int) -> float:
 	if not enabled:
 		return 1.0
-	return 1.0 - 0.32 * pow(comp[Part.WHEEL_FL + i], 1.5)
+	if wheel_off[i]:
+		return HUB_GRIP
+	return 1.0 - 0.55 * pow(comp[Part.WHEEL_FL + i], 1.1)
+
+
+## Extra rolling drag at one wheel (share of its load): a bent wheel scrubs, a lost one grinds.
+func wheel_drag(i: int) -> float:
+	if not enabled:
+		return 0.0
+	if wheel_off[i]:
+		return 0.45
+	return 0.12 * pow(comp[Part.WHEEL_FL + i], 1.5)
 
 
 ## Average grip left over the four wheels.
@@ -153,7 +183,12 @@ func grip_factor() -> float:
 func drag_mult() -> float:
 	if not enabled:
 		return 1.0
-	return 1.0 + 0.35 * (comp[Part.BODY_FRONT] + comp[Part.BODY_REAR] + comp[Part.BODY_LEFT] + comp[Part.BODY_RIGHT]) * 0.25
+	var body := (comp[Part.BODY_FRONT] + comp[Part.BODY_REAR] + comp[Part.BODY_LEFT] + comp[Part.BODY_RIGHT]) * 0.25
+	var lids := 0.0
+	for piece: Dictionary in _pieces:
+		if piece["kind"] == "hood" or piece["kind"] == "trunk":
+			lids += float(piece.get("k", 0.0)) * 0.08
+	return 1.0 + 0.35 * body + lids
 
 
 func shift_mult() -> float:
@@ -168,21 +203,24 @@ func max_gear(n: int) -> int:
 	return maxi(n - (2 if g >= 0.9 else 1), 2)
 
 
-## Steering offset in radians: bent wheels pull the car towards their side, a bent front wheel
+## Steering offset in radians: bent wheels pull the car hard towards their side, a bent front wheel
 ## shakes the steering at speed.
 func steer_pull(speed: float = 30.0) -> float:
 	if not enabled:
 		return 0.0
-	var pull := (comp[Part.WHEEL_FL] - comp[Part.WHEEL_FR]) * 0.05 + (comp[Part.WHEEL_RL] - comp[Part.WHEEL_RR]) * 0.025
-	var front := maxf(comp[Part.WHEEL_FL], comp[Part.WHEEL_FR])
-	var wobble := front * front * 0.035 * sin(_time * 11.0) * clampf(speed / 30.0, 0.0, 1.0)
+	var w := PackedFloat32Array()
+	for i in 4:
+		w.append(1.0 if wheel_off[i] else comp[Part.WHEEL_FL + i])
+	var pull := (w[0] - w[1]) * 0.13 + (w[2] - w[3]) * 0.065
+	var front := maxf(w[0], w[1])
+	var wobble := front * front * 0.07 * sin(_time * 11.0) * clampf(speed / 30.0, 0.0, 1.0)
 	return pull + wobble
 
 
 ## Visual toe (y) and camber (z) of a bent wheel, in radians.
 func wheel_tilt(i: int) -> Vector2:
 	var d := comp[Part.WHEEL_FL + i]
-	return _wheel_bend[i] * pow(d, 1.3)
+	return _wheel_bend[i] * pow(d, 1.1) * 1.4
 
 
 # --- Impacts --------------------------------------------------------------------------------------
@@ -219,19 +257,32 @@ func impact(dv_local: Vector3) -> void:
 	for i in PART_COUNT:
 		if comp[i] - before[i] > comp[best] - before[best]:
 			best = i
-	deform.dent(point, Vector3(dv_local.x, 0.0, dv_local.z).normalized(), clampf(amount * 0.35, 0.03, 0.28), clampf(0.35 + amount * 0.5, 0.35, 0.8))
+	var dir := Vector3(dv_local.x, 0.0, dv_local.z).normalized()
+	_dent_all(point, dir, clampf(amount * 0.35, 0.03, 0.28), clampf(0.35 + amount * 0.5, 0.35, 0.8))
 	_contact_age = 9.0
+	_hit_glass(point, amount, -dir, weights)
 	damaged.emit(best, amount)
 	_check_levels()
-	_check_pieces()
+	_check_pieces(amount, weights)
+	_check_wheels()
 	_place_pieces()
-	_body_mesh.set_instance_shader_parameter("wear", 1.0 - health() / 100.0)
+	_set_wear()
 	if vehicle.is_inside_tree():
 		CarDamageFx.debris_burst(vehicle.get_parent(), vehicle.to_global(point), vehicle.global_basis * Vector3(-dv_local.x, 0.0, -dv_local.z), _paint, amount)
 
 
 func _add(part: int, amount: float) -> void:
 	comp[part] = minf(comp[part] + amount, 1.0)
+
+
+## A dent in the body and in everything bolted to it (lids, engine bay).
+func _dent_all(point: Vector3, dir: Vector3, depth: float, radius: float) -> void:
+	deform.dent(point, dir, depth, radius)
+	for piece: Dictionary in _pieces:
+		if piece["deform"] != null:
+			(piece["deform"] as CarDeform).dent(point, dir, depth, radius)
+	for b in _bays:
+		b.dent(point, dir, depth * 0.8, radius)
 
 
 func _check_levels() -> void:
@@ -275,95 +326,206 @@ func repair() -> void:
 	for i in 4:
 		_wheel_bend[i] = Vector2.ZERO
 	deform.reset()
+	for piece: Dictionary in _pieces:
+		if piece["deform"] != null:
+			(piece["deform"] as CarDeform).reset()
+	for b in _bays:
+		b.reset()
+	glass.fill(0.0)
+	lamps.fill(0.0)
+	_glass_dirty = true
 	_scrapes.clear()
 	_scrapes_dirty = true
 	_check_levels()
 	_place_pieces()
-	_body_mesh.set_instance_shader_parameter("wear", 0.0)
+	_set_wear()
+
+
+func _set_wear() -> void:
+	var w := 1.0 - health() / 100.0
+	_body_mesh.set_instance_shader_parameter("wear", w)
+	for m in piece_meshes():
+		m.set_instance_shader_parameter("wear", w)
 
 
 # --- Loose pieces ---------------------------------------------------------------------------------
 
-## Mirrors, hood scoop and rear wing (separate meshes of the body) and the two bumpers: they bend,
-## hang off, then come away when the part of the body they sit on is hit hard enough.
+## Body pieces that can open, hang and come off. Each hangs from a pivot at its hinge:
+##   hood, trunk lid  spring open and flap from their hinge, torn off by a big crash (dent with the body)
+##   mirrors          dangle down the door, then fall off
+##   rear wing        rides on the trunk lid; falls off when the rear is crushed
+##   bumpers          sag and swing down from one end, then drop off
 func _build_pieces() -> void:
 	var shape := vehicle.spec.shape()
 	var p := shape.profile
 	var hw := shape.half_width
 	var body: Node3D = _body_mesh.get_parent()
 	var made: Dictionary = _body_mesh.get_meta("parts", {})
-	var specs := {"mirror_l": [Part.BODY_LEFT, 0.3, "left mirror"], "mirror_r": [Part.BODY_RIGHT, 0.3, "right mirror"],
-		"scoop": [Part.BODY_FRONT, 0.65, "hood scoop"], "wing": [Part.BODY_REAR, 0.5, "rear wing"]}
-	for key: String in made:
+	var trunk_mesh: MeshInstance3D = null
+	if made.has("hood"):
+		_add_piece(made["hood"], body, Vector3(0.0, p[4].y, p[4].x), {"name": "hood", "kind": "hood",
+			"part": Part.BODY_FRONT, "open": 0.28, "at": 0.62, "big": 0.55}, true)
+	if made.has("trunk"):
+		trunk_mesh = made["trunk"]
+		_add_piece(trunk_mesh, body, Vector3(0.0, p[7].y, p[7].x), {"name": "trunk lid", "kind": "trunk",
+			"part": Part.BODY_REAR, "open": 0.32, "at": 0.68, "big": 0.5}, true)
+	for key: String in ["mirror_l", "mirror_r"]:
+		if not made.has(key):
+			continue
+		var side := -1.0 if key == "mirror_l" else 1.0
 		var m: MeshInstance3D = made[key]
-		var aabb := m.mesh.get_aabb()
-		_pieces.append({"name": specs[key][2], "node": m, "part": specs[key][0], "at": specs[key][1],
-			"size": aabb.size, "center": aabb.get_center(), "base": m.position, "hang": -1.0})
+		var c := m.mesh.get_aabb().get_center()
+		_add_piece(m, body, Vector3(side * (hw - 0.03), c.y, c.z), {"name": "left mirror" if side < 0.0 else "right mirror",
+			"kind": "mirror", "side": side, "part": Part.BODY_LEFT if side < 0.0 else Part.BODY_RIGHT,
+			"open": 0.12, "at": 0.34, "big": 0.3}, false)
+	if made.has("wing"):
+		var wm: MeshInstance3D = made["wing"]
+		var c := wm.mesh.get_aabb().get_center()
+		_add_piece(wm, trunk_mesh if trunk_mesh else body, c, {"name": "rear wing", "kind": "wing",
+			"part": Part.BODY_REAR, "open": -1.0, "at": 0.5, "big": 0.6}, false)
 	var dark := LowPoly.material(Color(0.12, 0.12, 0.13))
 	for end in [0, 1]:
 		var k := 1 if end == 0 else 10
 		var size := Vector3(hw * shape.width_factor[k] * 1.9, 0.13, 0.16)
-		var pivot := Node3D.new()
 		var side := 1.0 if _rng.randf() < 0.5 else -1.0
 		var center := Vector3(0.0, p[k].y + 0.06, p[k].x + (-0.04 if end == 0 else 0.04))
-		pivot.position = center + Vector3(side * size.x * 0.5, 0.0, 0.0)
-		body.add_child(pivot)
 		var m := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = size
 		m.mesh = bm
 		m.material_override = dark
-		m.position = Vector3(-side * size.x * 0.5, 0.0, 0.0)
-		pivot.add_child(m)
-		_pieces.append({"name": "front bumper" if end == 0 else "rear bumper", "node": pivot, "mesh": m,
-			"part": Part.BODY_FRONT if end == 0 else Part.BODY_REAR, "at": 0.55, "size": size,
-			"center": center, "base": pivot.position, "hang": 0.3, "side": side})
+		m.position = center
+		body.add_child(m)
+		_add_piece(m, body, center + Vector3(side * size.x * 0.5, 0.0, 0.0), {"name": "front bumper" if end == 0 else "rear bumper",
+			"kind": "bumper", "side": side, "part": Part.BODY_FRONT if end == 0 else Part.BODY_REAR,
+			"open": 0.3, "at": 0.55, "big": 0.6, "paint": false}, false)
+
+
+## Hangs mesh `m` (car-local vertices, a child of the body) from a pivot at `hinge` under `parent`
+## (the body or a body-space mesh such as the trunk lid).
+func _add_piece(m: MeshInstance3D, parent: Node3D, hinge: Vector3, info: Dictionary, deformable: bool) -> void:
+	var pivot := Node3D.new()
+	pivot.name = String(info["name"]).replace(" ", "_")
+	parent.add_child(pivot)
+	pivot.position = hinge
+	var mesh_pos := m.position
+	m.get_parent().remove_child(m)
+	pivot.add_child(m)
+	m.position = mesh_pos - hinge
+	var piece := info.duplicate()
+	piece["node"] = pivot
+	piece["mesh"] = m
+	piece["base"] = hinge
+	piece["center"] = m.mesh.get_aabb().get_center() + mesh_pos
+	piece["size"] = m.mesh.get_aabb().size
+	piece["k"] = 0.0
+	piece["phase"] = _rng.randf() * TAU
+	if not piece.has("side"):
+		piece["side"] = 1.0
+	if not piece.has("paint"):
+		piece["paint"] = true
+	piece["deform"] = null
+	if deformable:
+		var d := CarDeform.new()
+		d.setup(m)
+		piece["deform"] = d
+		m.material_overlay = _overlay
+	_pieces.append(piece)
 
 
 func pieces_left() -> int:
 	return _pieces.size()
 
 
+func has_piece(piece_name: String) -> bool:
+	for piece: Dictionary in _pieces:
+		if piece["name"] == piece_name:
+			return true
+	return false
+
+
+## How far a lid or mirror has sprung open or dropped (0..1), -1 when it is gone.
+func piece_open(piece_name: String) -> float:
+	for piece: Dictionary in _pieces:
+		if piece["name"] == piece_name:
+			return piece["k"]
+	return -1.0
+
+
 ## Meshes still on the car that take the car's paint and light.
 func piece_meshes() -> Array[MeshInstance3D]:
 	var out: Array[MeshInstance3D] = []
 	for piece: Dictionary in _pieces:
-		if piece.has("mesh"):
-			continue
-		out.append(piece["node"])
+		if piece["paint"]:
+			out.append(piece["mesh"])
 	return out
 
 
-func _check_pieces() -> void:
+## Pieces come off when their side of the body is crushed enough, or at once in a big enough hit
+## on that side (a hood torn off by one heavy crash).
+func _check_pieces(amount: float = 0.0, weights: Array = [0.0, 0.0, 0.0, 0.0]) -> void:
 	for piece: Dictionary in _pieces.duplicate():
-		if comp[piece["part"]] >= piece["at"]:
-			_detach(piece)
+		if not _pieces.has(piece):
+			continue
+		var part: int = piece["part"]
+		var hit := amount * float(weights[part - Part.BODY_FRONT]) if part >= Part.BODY_FRONT else 0.0
+		var big := hit >= float(piece["big"]) and comp[part] >= maxf(float(piece["open"]), 0.0)
+		if comp[part] >= piece["at"] or big:
+			_detach(piece, hit)
 
 
-## Pieces follow the dented body; bumpers sag and swing down from one end before they drop off.
+## Lids and mirrors spring open as their side is damaged; pieces follow the dented body.
 func _place_pieces() -> void:
 	for piece: Dictionary in _pieces:
 		var node: Node3D = piece["node"]
-		node.position = piece["base"] + deform.offset_at(piece["center"])
-		var hang: float = piece["hang"]
-		if hang > 0.0:
-			var k := clampf((comp[piece["part"]] - hang) / (float(piece["at"]) - hang), 0.0, 1.0)
-			node.rotation = Vector3(-0.25 * k, 0.12 * k * float(piece["side"]), -0.55 * k * float(piece["side"]))
+		var open: float = piece["open"]
+		var k := 0.0
+		if open > 0.0:
+			k = clampf((comp[piece["part"]] - open) / (float(piece["at"]) - open), 0.0, 1.0)
+			if comp[piece["part"]] >= open:
+				k = maxf(k, 0.25)
+		piece["k"] = k
+		if piece["deform"] == null:
+			node.position = piece["base"] + deform.offset_at(piece["center"])
+		_pose_piece(piece, 0.0)
 
 
-## The piece flies off as a loose physics body that bounces down the road, then disappears.
-func _detach(piece: Dictionary) -> void:
+## Pose of a piece: open angle from its damage plus flapping in the wind at speed.
+func _pose_piece(piece: Dictionary, speed: float) -> void:
+	var node: Node3D = piece["node"]
+	var k: float = piece["k"]
+	var side: float = piece["side"]
+	var flap := 0.0
+	if k > 0.0:
+		flap = sin(_time * (13.0 + k * 6.0) + float(piece["phase"])) * clampf(speed / 40.0, 0.0, 1.0) * 0.5
+	match piece["kind"]:
+		"hood":
+			node.rotation = Vector3((0.12 + 0.55 * k) * signf(k) + flap * 0.12 * k, 0.0, 0.0)
+		"trunk":
+			node.rotation = Vector3(-(0.15 + 0.75 * k) * signf(k) - flap * 0.15 * k, 0.0, 0.0)
+		"mirror":
+			node.rotation = Vector3(flap * 0.4 * k, 0.0, -side * (0.25 + 1.1 * k) * signf(k) + flap * 0.3 * k)
+		"bumper":
+			node.rotation = Vector3(-0.25 * k, 0.12 * k * side, -0.55 * k * side + flap * 0.08 * k)
+
+
+## The piece flies off as a loose physics body that bounces down the road, then disappears; anything
+## riding on it (the wing on the trunk lid) goes with it.
+func _detach(piece: Dictionary, hit: float = 0.0) -> void:
 	_pieces.erase(piece)
 	var node: Node3D = piece["node"]
-	var m: MeshInstance3D = piece.get("mesh", node)
+	var m: MeshInstance3D = piece["mesh"]
+	for other: Dictionary in _pieces.duplicate():
+		if m.is_ancestor_of(other["node"]):
+			_pieces.erase(other)
 	var world := vehicle.get_parent()
 	if world == null:
 		node.queue_free()
 		return
-	var center: Vector3 = piece["center"]
+	var local_center := m.mesh.get_aabb().get_center()
 	var xf := m.global_transform
 	var rb := RigidBody3D.new()
-	rb.mass = 6.0
+	rb.mass = 14.0 if piece["kind"] == "hood" or piece["kind"] == "trunk" else 6.0
 	rb.collision_layer = PART_LAYER
 	rb.collision_mask = 1
 	var cs := CollisionShape3D.new()
@@ -371,20 +533,180 @@ func _detach(piece: Dictionary) -> void:
 	box.size = (piece["size"] as Vector3).max(Vector3(0.05, 0.05, 0.05))
 	cs.shape = box
 	rb.add_child(cs)
-	var local_center := Vector3.ZERO if piece.has("mesh") else center
-	m.get_parent().remove_child(m)
+	node.remove_child(m)
 	m.transform = Transform3D(Basis.IDENTITY, -local_center)
 	rb.add_child(m)
 	world.add_child(rb)
 	rb.global_transform = Transform3D(xf.basis, xf * local_center)
-	if piece.has("mesh"):
-		node.queue_free()
+	node.queue_free()
 	var out := rb.global_position - vehicle.global_position
 	out.y = 0.0
-	rb.linear_velocity = vehicle.linear_velocity * 0.7 + out.normalized() * 3.0 + Vector3.UP * 3.5
+	var up := 3.5 + hit * 6.0 if piece["kind"] == "hood" or piece["kind"] == "trunk" else 3.5
+	rb.linear_velocity = vehicle.linear_velocity * 0.7 + out.normalized() * 3.0 + Vector3.UP * up
 	rb.angular_velocity = Vector3(_rng.randf_range(-8, 8), _rng.randf_range(-8, 8), _rng.randf_range(-8, 8))
 	world.get_tree().create_timer(PART_LIFETIME).timeout.connect(rb.queue_free)
 	piece_lost.emit(String(piece["name"]))
+
+
+## The engine bay under the hood and the boot under the trunk lid (seen once a lid opens or is
+## gone): a dark well, the engine block in the one that holds the engine. They dent with the body.
+func _build_bays() -> void:
+	var shape := vehicle.spec.shape()
+	var p := shape.profile
+	var body: Node3D = _body_mesh.get_parent()
+	var front_engine := _positions[Part.ENGINE].z < 0.0
+	var black := CarModel.rect_center_uv(CarModel.BLACK_RECT)
+	var metal := LowPoly.material(Color(0.42, 0.43, 0.46))
+	for end in [0, 1]:
+		var a: Vector2 = p[3] if end == 0 else p[7]
+		var b: Vector2 = p[4] if end == 0 else p[8]
+		var z0 := minf(a.x, b.x) + 0.12
+		var z1 := maxf(a.x, b.x) - 0.06
+		if z1 - z0 < 0.2:
+			continue
+		var hwb := shape.half_width_at(3 if end == 0 else 7) - 0.22
+		var top := minf(a.y, b.y) - 0.07
+		var well := SurfaceTool.new()
+		well.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var zc := (z0 + z1) * 0.5
+		CarModel._box(well, Vector3(0.0, top - 0.17, zc), Vector3(hwb * 2.0, 0.06, z1 - z0), black)
+		for side in [-1.0, 1.0]:
+			CarModel._box(well, Vector3(side * hwb, top - 0.09, zc), Vector3(0.04, 0.16, z1 - z0), black)
+		var engine_here: bool = (end == 0) == front_engine
+		if engine_here:
+			CarModel._box(well, Vector3(0.0, top - 0.02, zc + 0.05), Vector3(0.3, 0.05, 0.2), black)
+		var wm := MeshInstance3D.new()
+		wm.name = "Bay%d" % end
+		wm.mesh = well.commit()
+		wm.material_override = _body_mesh.material_override
+		body.add_child(wm)
+		var d := CarDeform.new()
+		d.setup(wm)
+		_bays.append(d)
+		if engine_here:
+			var est := SurfaceTool.new()
+			est.begin(Mesh.PRIMITIVE_TRIANGLES)
+			var len := minf(z1 - z0 - 0.1, 0.55)
+			CarModel._box(est, Vector3(0.0, top - 0.09, zc), Vector3(minf(hwb * 1.4, 0.6), 0.13, len), black)
+			for k in 3:
+				CarModel._box(est, Vector3(-0.15 + k * 0.15, top - 0.04, zc - len * 0.25), Vector3(0.06, 0.03, 0.06), black)
+			var em := MeshInstance3D.new()
+			em.name = "Engine%d" % end
+			em.mesh = est.commit()
+			em.material_override = metal
+			body.add_child(em)
+			var de := CarDeform.new()
+			de.setup(em)
+			_bays.append(de)
+
+
+# --- Wheels ---------------------------------------------------------------------------------------
+
+## A broken wheel comes off: the car drops onto that corner and grinds along on the hub.
+func _check_wheels() -> void:
+	for i in 4:
+		if not wheel_off[i] and comp[Part.WHEEL_FL + i] >= 0.95:
+			lose_wheel(i)
+
+
+func lose_wheel(i: int) -> void:
+	if wheel_off[i]:
+		return
+	wheel_off[i] = true
+	comp[Part.WHEEL_FL + i] = 1.0
+	vehicle.drop_wheel(i)
+	_hub_sparks[i] = CarDamageFx.sparks(vehicle)
+	wheel_lost.emit(i)
+	piece_lost.emit(PART_NAMES[Part.WHEEL_FL + i].to_lower())
+
+
+# --- Glass and lamps ------------------------------------------------------------------------------
+
+## Where the windows and lamps are (car-local), for cracking them where the car was hit.
+func _build_glass() -> void:
+	var shape := vehicle.spec.shape()
+	var p := shape.profile
+	var seg := func(i: int) -> Dictionary:
+		var a: Vector2 = p[i]
+		var b: Vector2 = p[i + 1]
+		var d := b - a
+		var n := Vector2(-d.y, d.x).normalized()
+		return {"c": Vector3(0.0, (a.y + b.y) * 0.5, (a.x + b.x) * 0.5), "n": Vector3(0.0, n.y, n.x)}
+	_glass_info = [seg.call(4), seg.call(6)]
+	var gw := shape.half_width_at(5) - CarModel.BEVEL
+	for side in [-1.0, 1.0]:
+		var y := 0.0
+		var z := 0.0
+		for k in CarModel.GREENHOUSE:
+			y += p[k].y * 0.25
+			z += p[k].x * 0.25
+		_glass_info.append({"c": Vector3(side * gw, y, z), "n": Vector3(side, 0.0, 0.0)})
+	for g: Dictionary in _glass_info:
+		g["crack"] = g["c"]
+	var front := p[2]
+	var low := p[1]
+	var rear := p[9]
+	var y_front := (front.y + low.y) * 0.5 + 0.06
+	var hw := shape.half_width * 0.7
+	_lamp_pos = [Vector3(-hw, y_front, front.x), Vector3(hw, y_front, front.x),
+		Vector3(-hw, rear.y - 0.12, rear.x), Vector3(hw, rear.y - 0.12, rear.x)]
+	_glass_dirty = true
+
+
+## A hit near a window cracks it from the point closest to the hit (a big one shatters it), and the
+## body flexing in a hit on its side cracks the window on that side too; a hit on a corner smashes
+## that lamp.
+func _hit_glass(point: Vector3, amount: float, push: Vector3, flex: Array = [0.0, 0.0, 0.0, 0.0]) -> void:
+	for i in 4:
+		var g: Dictionary = _glass_info[i]
+		var c: Vector3 = g["c"]
+		var prox := clampf(1.0 - point.distance_to(c) / 1.9, 0.0, 1.0)
+		var add := amount * (prox * 2.6 + float(flex[i]) * 0.9)
+		if add < 0.02:
+			continue
+		if glass[i] <= 0.0:
+			var n: Vector3 = g["n"]
+			var rel := point - c
+			rel -= n * rel.dot(n)
+			g["crack"] = c + rel.limit_length(0.32)
+		var was := glass[i]
+		glass[i] = minf(glass[i] + add, 1.0)
+		_glass_dirty = true
+		if was < 1.0 and glass[i] >= 1.0:
+			_burst(c, push)
+			piece_lost.emit(GLASS_NAMES[i])
+	for i in 4:
+		var prox := clampf(1.0 - point.distance_to(_lamp_pos[i]) / 0.9, 0.0, 1.0)
+		var add := amount * prox * 4.0
+		if add < 0.03:
+			continue
+		var was := lamps[i]
+		lamps[i] = minf(lamps[i] + add, 1.0)
+		_glass_dirty = true
+		if was < 0.5 and lamps[i] >= 0.5:
+			_burst(_lamp_pos[i], push, Color(1.0, 0.95, 0.8, 0.8) if i < 2 else Color(0.9, 0.15, 0.1, 0.8))
+			lamp_broken.emit(i)
+
+
+func _burst(local: Vector3, push: Vector3, tint := Color(0.8, 0.9, 0.95, 0.85)) -> void:
+	if vehicle.is_inside_tree():
+		CarDamageFx.glass_burst(vehicle.get_parent(), vehicle.to_global(local), vehicle.global_basis * push, tint)
+
+
+func _upload_glass() -> void:
+	var gc := PackedVector4Array()
+	var gn := PackedVector4Array()
+	var lc := PackedVector4Array()
+	for i in 4:
+		var g: Dictionary = _glass_info[i]
+		var c: Vector3 = g["crack"]
+		var n: Vector3 = g["n"]
+		gc.append(Vector4(c.x, c.y, c.z, glass[i]))
+		gn.append(Vector4(n.x, n.y, n.z, 0.0))
+		lc.append(Vector4(_lamp_pos[i].x, _lamp_pos[i].y, _lamp_pos[i].z, lamps[i]))
+	_overlay.set_shader_parameter("glass_c", gc)
+	_overlay.set_shader_parameter("glass_n", gn)
+	_overlay.set_shader_parameter("lamp_c", lc)
 
 
 # --- Effects --------------------------------------------------------------------------------------
@@ -404,6 +726,13 @@ func _process(delta: float) -> void:
 	if vehicle == null:
 		return
 	deform.update(delta)
+	for piece: Dictionary in _pieces:
+		if piece["deform"] != null:
+			(piece["deform"] as CarDeform).update(delta)
+		if piece["k"] > 0.0:
+			_pose_piece(piece, absf(vehicle.speed_forward))
+	for b in _bays:
+		b.update(delta)
 	var light := clampf(vehicle.shade, 0.25, 1.0)
 	var r := maxf(comp[Part.RADIATOR], overheat)
 	_steam.emitting = enabled and r > 0.35
@@ -415,6 +744,16 @@ func _process(delta: float) -> void:
 	_fire.emitting = enabled and e >= 0.95
 	_spark_time -= delta
 	_sparks.emitting = _spark_time > 0.0
+	# A hub grinding on the road throws sparks.
+	for i in 4:
+		var hs: CPUParticles3D = _hub_sparks[i]
+		if hs == null:
+			continue
+		var w: Wheel = vehicle.wheels[i]
+		hs.emitting = w.grounded and absf(vehicle.speed_forward) > 3.0
+		if hs.emitting:
+			hs.global_position = w.contact_point + Vector3.UP * 0.05
+			hs.direction = (vehicle.linear_velocity.normalized() * -1.0 + Vector3.UP * 0.5).normalized()
 	# A bent suspension leaves the body sitting lower at that corner.
 	var fl := comp[Part.WHEEL_FL]
 	var fr := comp[Part.WHEEL_FR]
@@ -425,6 +764,9 @@ func _process(delta: float) -> void:
 	if _scrapes_dirty:
 		_scrapes_dirty = false
 		_upload_scrapes()
+	if _glass_dirty:
+		_glass_dirty = false
+		_upload_glass()
 
 
 func _physics_process(delta: float) -> void:
@@ -483,7 +825,9 @@ func _read_contacts(delta: float) -> void:
 			var away := -rel.normalized()
 			_sparks.direction = (away + Vector3.UP * 0.6).normalized()
 		if imp > 2.5 and p.y > 0.8:
-			deform.dent(p, -n, clampf(imp * 0.02, 0.02, 0.12), 0.45)
+			# Landing on the roof: it caves in and the glass next to it cracks.
+			_dent_all(p, -n, clampf(imp * 0.02, 0.02, 0.12), 0.45)
+			_hit_glass(p, imp * 0.03, n)
 	for s: Dictionary in _scrapes:
 		s["idle"] = float(s["idle"]) + delta
 

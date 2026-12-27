@@ -1,6 +1,6 @@
 # Project Overview
 
-_Last updated: 2026-12-27 (weather and hazards)_
+_Last updated: 2026-12-27 (time of day, damage, menus)_
 
 ## Game concept and vision
 
@@ -59,7 +59,7 @@ Implemented (awaiting play-test): **Story mode** (main aspect), **Missions** wit
 | Story mode (main aspect) | Implemented (M10, awaiting play-test) |
 | Car damage (HP, detachable parts, handling penalty) | Confirmed — future (M11) |
 | Wonky cars | Confirmed — future (M12) |
-| Diverse tracks: day/night, weather, hazards, themed origins | In progress (M13): sunset, night city, mountain, old town, real circuits; weather (rain, thunderstorm, snow, sandstorm) and hazards (earthquakes, volcano eruptions) built, awaiting play-test |
+| Diverse tracks: day/night, weather, hazards, themed origins | In progress (M13): sunset, night city, mountain, old town, real circuits; day, dusk and night on any track, weather (rain, thunderstorm, snow, sandstorm) and hazards (earthquakes, volcano eruptions) built, awaiting play-test |
 | Textured PS1-style car models | Implemented |
 | Multiplayer | Not discussed |
 

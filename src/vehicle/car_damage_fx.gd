@@ -204,3 +204,37 @@ static func debris_burst(world: Node, at: Vector3, push: Vector3, paint: Color, 
 	s.global_position = at
 	s.emitting = true
 	s.finished.connect(s.queue_free)
+
+
+## A window or lamp lens bursting: a spray of small glittering glass crumbs; frees itself.
+static func glass_burst(world: Node, at: Vector3, push: Vector3, tint: Color = Color(0.8, 0.9, 0.95, 0.85)) -> void:
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.explosiveness = 0.9
+	p.amount = 40
+	p.lifetime = 1.2
+	p.local_coords = false
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	p.emission_sphere_radius = 0.25
+	p.direction = (push.normalized() + Vector3.UP * 0.7).normalized()
+	p.spread = 70.0
+	p.initial_velocity_min = 1.5
+	p.initial_velocity_max = 5.0
+	p.gravity = Vector3(0.0, -9.8, 0.0)
+	p.angular_velocity_min = -900.0
+	p.angular_velocity_max = 900.0
+	p.scale_amount_min = 0.4
+	p.scale_amount_max = 1.2
+	var box := BoxMesh.new()
+	box.size = Vector3(0.035, 0.008, 0.03)
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = tint
+	mat.roughness = 0.05
+	mat.metallic_specular = 1.0
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	box.material = mat
+	p.mesh = box
+	world.add_child(p)
+	p.global_position = at
+	p.emitting = true
+	p.finished.connect(p.queue_free)

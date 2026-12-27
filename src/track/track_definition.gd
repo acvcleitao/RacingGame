@@ -103,6 +103,8 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var sea_shore_x: float = 60.0
 ## Night: street lights along the road with pools of light (city scenery).
 @export var street_lights: bool = false
+## A starry night sky (set by TimeOfDay for night races).
+@export var stars: bool = false
 ## Volcanic crater (Azores): a flat floor out to crater_floor_radius, steep walls up to a rim
 ## crater_rim_height high at crater_radius, falling gently outside; centred on crater_center (x, z).
 @export var crater_radius: float = 0.0

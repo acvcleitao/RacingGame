@@ -4,6 +4,20 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — More damage, new menus, time of day (D-048, D-049)
+
+### Added
+- Hood and trunk lid spring open, flap and tear off in big crashes (engine bay underneath); windows crack and shatter; head and tail lamps smash (and go dark at night); mirrors dangle before falling; broken wheels come off and roll away.
+- Time of day for quick races: the track's own, Day, Dusk or Night (stars, moonlight, street lamps along any track).
+
+### Changed
+- Damaged wheels hurt much more: less grip, drag, a strong pull and shaking steering.
+- Setup screen rebuilt as Track / Car / Race tabs with a circuit map, a car list grouped by maker with stat bars, and a summary line; the Car Shop is one list grouped by maker.
+
+### Fixed
+- Race options hidden under the footer on a 1280×720 screen.
+- Two flaky automated tests (wind gusts tied to the clock, boulder test timing) and a test leaving its scene behind.
+
 ## 2026-12-27 — Weather and hazards (M13, D-047)
 
 ### Added

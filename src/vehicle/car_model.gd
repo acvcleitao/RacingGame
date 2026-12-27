@@ -68,8 +68,8 @@ static func set_environment(panorama: Texture2D) -> void:
 		m.set_shader_parameter("env_map", panorama)
 
 
-## With split_parts the mirrors, hood scoop and rear wing are built as separate meshes (so car damage
-## can knock them off), listed by name in the body's "parts" meta.
+## With split_parts the hood (with its scoop), trunk lid, mirrors and rear wing are built as separate
+## meshes (so car damage can open and knock them off), listed by name in the body's "parts" meta.
 static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_parts: bool = false) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -115,7 +115,20 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_pa
 		var uv_rb := strip_uv(dist[i + 1], total, 1.0)
 		var pts := [Vector3(-ia, a.y, a.x), Vector3(ia, a.y, a.x), Vector3(ib, b.y, b.x), Vector3(-ib, b.y, b.x)]
 		var nrm := [_n3(na, -1.0, 0.3), _n3(na, 1.0, 0.3), _n3(nb, 1.0, 0.3), _n3(nb, -1.0, 0.3)]
-		_quad_n(st, pts, nrm, [uv_la, uv_ra, uv_rb, uv_lb], _n3(seg_n[i], 0.0, 0.0))
+		var seg_st := st
+		if i == Seg.HOOD:
+			seg_st = part_st.call("hood")
+		elif i == Seg.TRUNK:
+			seg_st = part_st.call("trunk")
+		_quad_n(seg_st, pts, nrm, [uv_la, uv_ra, uv_rb, uv_lb], _n3(seg_n[i], 0.0, 0.0))
+		if seg_st != st:
+			# Underside of a lid, seen when it is sprung open.
+			var inward := -_n3(seg_n[i], 0.0, 0.0)
+			var blk := rect_center_uv(BLACK_RECT)
+			var low: Array = []
+			for q: Vector3 in pts:
+				low.append(q + inward * 0.02)
+			_quad_n(seg_st, low, [inward, inward, inward, inward], [blk, blk, blk, blk], inward)
 		for side in [-1.0, 1.0]:
 			var sa := _side_point(shape, i, side, point_n)
 			var sb := _side_point(shape, i + 1, side, point_n)
@@ -123,7 +136,7 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_pa
 			var uvb := strip_uv(dist[i + 1], total, side * 0.94)
 			var inner_a := Vector3(side * ia, a.y, a.x)
 			var inner_b := Vector3(side * ib, b.y, b.x)
-			_quad_n(st, [inner_a, inner_b, sb, sa], [_n3(na, side, 0.3), _n3(nb, side, 0.3), _n3(nb, side, 1.6), _n3(na, side, 1.6)],
+			_quad_n(seg_st, [inner_a, inner_b, sb, sa], [_n3(na, side, 0.3), _n3(nb, side, 0.3), _n3(nb, side, 1.6), _n3(na, side, 1.6)],
 				[uva, uvb, uvb, uva], _n3(seg_n[i], side, 1.0))
 
 	# Underside and its chamfers.
@@ -179,7 +192,7 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_pa
 		var hood_a: Vector2 = prof[3]
 		var sz := lerpf(hood_a.x, cowl.x, 0.55)
 		var sy := lerpf(hood_a.y, cowl.y, 0.55)
-		var ss: SurfaceTool = part_st.call("scoop")
+		var ss: SurfaceTool = part_st.call("hood")
 		_box(ss, Vector3(0.0, sy + 0.05, sz), Vector3(0.5, 0.07, 0.42), paint)
 		_box(ss, Vector3(0.0, sy + 0.05, sz - 0.215), Vector3(0.38, 0.045, 0.02), black)
 	if shape.rear_wing:

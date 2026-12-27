@@ -53,6 +53,7 @@ func _run() -> void:
 	_begin("controls can be remapped in Settings; swaps, refusals and reset"); await _test_rebinding(); _end()
 	_begin("careers: starter car, prizes and bonuses, saving, damaged-file recovery, separate modes"); await _test_career(); _end()
 	_begin("car shop: prices, makers, buying, test drive"); await _test_shop(); _end()
+	_begin("setup menu: track, car and race tabs, summary, fits a 720p screen"); await _test_setup_menu(); _end()
 	_begin("missions: catalogue, medals, rewards, saving, menu start and return"); await _test_missions(); _end()
 	_begin("story mode: chapters, unlocks, prizes, separate save, menu flow, rival"); await _test_story(); _end()
 	_begin("auto driver laps: Hillcrest (realistic + arcade), Canyon (arcade)"); await _test_auto_laps(); _end()
@@ -432,6 +433,10 @@ func _test_damage() -> void:
 	_check(d.health() < 95.0 and d.power_factor(0.9) < 1.0, "health and power drop")
 	_check(d.deform.deformation() > 1.0, "the body mesh is dented")
 	_check(d.pieces_left() < pieces, "the front bumper came off")
+	print("    hood open %.2f, windscreen %.2f, lamps %s" % [d.piece_open("hood"), d.glass[0], d.lamps])
+	_check(d.piece_open("hood") > 0.0 or not d.has_piece("hood"), "the hood springs open or tears off")
+	_check(d.glass[0] > 0.0 and d.glass[1] == 0.0, "the windscreen cracks, the rear window does not")
+	_check(d.lamps[0] + d.lamps[1] >= 1.0 and d.lamps[2] + d.lamps[3] == 0.0, "the headlights smash, the tail lights do not")
 	_check(d.scrape_count() >= 1, "the hit left scrape marks (%d)" % d.scrape_count())
 	var loose := 0
 	for n in _world.get_children():
@@ -439,6 +444,18 @@ func _test_damage() -> void:
 			loose += 1
 	_check(loose >= 1, "the lost part lies in the world (%d)" % loose)
 	_check(_finite(v), "physics values finite")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# A big crash tears the hood off.
+	var bv := _spawn(Vehicle.Mode.REALISTIC)
+	_damage_wall(Vector3(0, 0.6, -40), Vector3(30, 1.2, 1))
+	await _steps(TICK)
+	bv.linear_velocity = Vector3(0, 0, -36)
+	bv._vel_history.clear()
+	await _steps(2 * TICK)
+	print("    big crash: health %.0f%%, hood %s, windscreen %.2f" % [bv.damage.health(), "on" if bv.damage.has_piece("hood") else "off", bv.damage.glass[0]])
+	_check(not bv.damage.has_piece("hood"), "a big crash tears the hood off")
 	_world.queue_free()
 	_world = null
 	await _steps(2)
@@ -509,6 +526,29 @@ func _test_damage() -> void:
 		await _steps(2)
 	print("    speed after 6 s: %.0f km/h as new, %.0f km/h with a broken engine" % speeds)
 	_check(speeds[1] < speeds[0] * 0.9, "a broken engine makes the car slower")
+	# A broken wheel comes off: much slower, and the car drags to that side.
+	var runs := []
+	for lost in [false, true]:
+		var c := _spawn(Vehicle.Mode.REALISTIC)
+		await _steps(TICK)
+		if lost:
+			c.damage.lose_wheel(1)
+		for i in 5 * TICK:
+			c.throttle_input = 1.0
+			await physics_frame
+		runs.append([c.speed_kmh(), c.global_position.x])
+		if lost:
+			var rolling := 0
+			for n in _world.get_children():
+				if n is RigidBody3D and (n as RigidBody3D).collision_layer == CarDamage.PART_LAYER:
+					rolling += 1
+			_check(rolling == 1 and c.damage.wheel_grip(1) < 0.3, "the wheel rolls away and the corner has almost no grip")
+			_check(_finite(c), "physics values finite with a wheel off")
+		_world.queue_free()
+		_world = null
+		await _steps(2)
+	print("    after 5 s: %.0f km/h, drift %.1f m with four wheels; %.0f km/h, drift %.1f m with the front-right wheel off" % [runs[0][0], runs[0][1], runs[1][0], runs[1][1]])
+	_check(runs[1][0] < runs[0][0] * 0.85 and runs[1][1] > runs[0][1] + 1.0, "a lost wheel slows the car and pulls it to that side")
 	# Switched off: no damage.
 	CarDamage.enabled = false
 	var o := _spawn(Vehicle.Mode.REALISTIC)
@@ -529,6 +569,15 @@ func _test_weather() -> void:
 	var dry: TrackDefinition = load("res://data/tracks/hillcrest_circuit.tres")
 	var wet: TrackDefinition = load("res://data/tracks/corkscrew_hills.tres")
 	_check(Weather.default_for(dry) == Weather.Kind.CLEAR and Weather.default_for(wet) == Weather.Kind.RAIN, "each track keeps its own weather by default")
+	# Time of day (D-048): each track keeps its own; night adds street lamps and stars, on a copy.
+	var neon: TrackDefinition = load("res://data/tracks/neon_boulevard.tres")
+	var coast: TrackDefinition = load("res://data/tracks/seaside_highway.tres")
+	_check(TimeOfDay.default_for(dry) == TimeOfDay.Kind.DAY and TimeOfDay.default_for(neon) == TimeOfDay.Kind.NIGHT and TimeOfDay.default_for(coast) == TimeOfDay.Kind.DUSK, "each track keeps its own time of day")
+	var night := TimeOfDay.apply(dry, TimeOfDay.Kind.NIGHT)
+	_check(night != dry and night.street_lights and night.stars and night.sun_energy < 0.5 and not dry.street_lights, "night: street lamps, stars and moonlight (on a copy)")
+	var day := TimeOfDay.apply(neon, TimeOfDay.Kind.DAY)
+	_check(not day.street_lights and day.sun_energy > 1.0 and TimeOfDay.apply(dry, TimeOfDay.Kind.DAY) == dry, "day on a night track; the track's own time leaves it as it is")
+	_check(TimeOfDay.needs_lights(TimeOfDay.Kind.DUSK) and not TimeOfDay.needs_lights(TimeOfDay.Kind.DAY), "lights on at dusk")
 	var snow := Weather.apply(dry, Weather.Kind.SNOW)
 	_check(snow.ground_color.v > 0.8 and snow != dry and dry.ground_color.v < 0.7, "snow whitens the ground (on a copy)")
 	_check(Weather.apply(dry, Weather.Kind.STORM).rain and not Weather.apply(wet, Weather.Kind.CLEAR).rain, "storms are wet, clear skies are dry")
@@ -1186,6 +1235,50 @@ func _test_career() -> void:
 	SaveGame.reset_cache()
 
 
+func _test_setup_menu() -> void:
+	var saved := [GameSettings.career_mode, GameSettings.track_id, GameSettings.car_path, GameSettings.race_type, GameSettings.mode, GameSettings.weather]
+	GameSettings.career_mode = -1
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu._show_setup()
+	await process_frame
+	_check(menu._tab_buttons.size() == 3, "three tabs")
+	menu._show_tab(0)
+	await process_frame
+	_check(menu._track_buttons.size() == GameSettings.TRACKS.size(), "every track is listed (%d)" % menu._track_buttons.size())
+	menu._select_track("azores")
+	_check(menu._outline.length_m > 5000.0 and "Azores" in menu._summary.text, "track map, lap length and summary follow the track (%.0f m)" % menu._outline.length_m)
+	menu._show_tab(1)
+	await process_frame
+	_check(menu._car_buttons.size() == GameSettings.CARS.size() + GameSettings.WONKY_CARS.size(), "every car is listed")
+	menu._select_car(GameSettings.WONKY_CARS[0])
+	_check(GameSettings.mode == Vehicle.Mode.ARCADE and "Arcade" in menu._summary.text, "a wonky car switches to Arcade")
+	menu._show_tab(2)
+	await process_frame
+	_check(menu._event_buttons.size() == 2 and menu._mode_buttons.size() == 2, "race tab: driving mode and event")
+	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+	menu._refresh_race_options()
+	_check(menu._race_options.modulate.a < 1.0, "race-only options are greyed out for a time trial")
+	var tallest := 0.0
+	for t in 3:
+		menu._show_tab(t)
+		await process_frame
+		await process_frame
+		var panel: Control = menu._center.get_child(0)
+		tallest = maxf(tallest, panel.get_combined_minimum_size().y)
+	_check(tallest <= 720.0 - 34.0, "the setup screen fits above the footer at 720p (%.0f px)" % tallest)
+	menu.queue_free()
+	await process_frame
+	GameSettings.career_mode = saved[0]
+	GameSettings.track_id = saved[1]
+	GameSettings.car_path = saved[2]
+	GameSettings.race_type = saved[3]
+	GameSettings.mode = saved[4]
+	GameSettings.weather = saved[5]
+	GameSettings.menu_screen = "title"
+
+
 func _test_shop() -> void:
 	var real_path := SaveGame.path
 	SaveGame.path = "user://test_shop.json"
@@ -1214,7 +1307,7 @@ func _test_shop() -> void:
 	await process_frame
 	menu.show_shop()
 	await process_frame
-	_check(GameSettings.menu_screen == "shop" and menu._maker_buttons.size() == Economy.makers().size(), "shop screen opens with one tab per maker")
+	_check(GameSettings.menu_screen == "shop" and menu._car_buttons.size() == Economy.catalogue().size(), "shop screen lists every car on sale")
 	_check(menu.buy_car(lancet), "menu buys the car")
 	_check(c.owns(lancet) and c.active_car == lancet and c.money == Economy.STARTING_MONEY, "bought car is in the garage, active, and paid for")
 	SaveGame.reset_cache()

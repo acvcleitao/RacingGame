@@ -404,6 +404,31 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
   - **Where:** in quick races the Quick Race screen has a "Conditions" row with "Weather" (the track's own, Clear, Rain, Thunderstorm, Snow, Sandstorm) and "Hazards: Off/On". Careers, story events and missions keep each track's own weather with no hazards for now (D-OPEN-21).
 - **Consequences:** M13's weather and hazards are built and await the director's play-test. New open question D-OPEN-21.
 
+## D-048 — More car damage, steeper wheel damage, menus rebuilt for the content (director feedback)
+- **Date:** 2026-12-27 · **Decided by:** Director ("more car damage: broken windows and mirrors, the hood must come off on a big crash, etc."; "the damaged wheels debuff can be a lot steeper"; "revamp the menus to fit our amount of resources"). How it is done is Claude's **Proposal**.
+- **Proposal:**
+  - **Damage, more of it:**
+    - The hood and trunk lid are separate pieces that dent with the body. They spring open and flap as their end is damaged, and tear off in a big crash: the hood in a head-on hit from about 70 km/h, or once the front is badly damaged. An engine bay (and a boot) shows underneath.
+    - Windows crack from the point nearest the hit, with radial cracks and a spider web, and the body flexing in a hard hit cracks them too. Side and rear windows shatter into a hole; the windscreen crazes all over and stays in place. Glass crumbs burst out.
+    - Head and tail lamps smash (dark broken lens). At night a smashed lamp goes dark and the headlight beam dims, then goes out.
+    - Mirrors dangle down the door before they fall off. The rear wing rides on the trunk lid.
+  - **Wheels, much harsher:** a damaged wheel loses up to 55% of its grip (was 32%), scrubs speed away, pulls the car to its side about 2.6 times harder and shakes the steering twice as much. A broken wheel comes off and rolls away; the car drops onto the hub, grinds along with sparks and drags hard to that side. In testing it ran at 43 km/h after 5 s, against 98 km/h with four wheels.
+  - **Menus:**
+    - The Quick Race and career setup screen is now three tabs: **Track** (scrolling list with lap lengths, a map of the circuit, facts and description), **Car** (list grouped by maker with power, plus a showroom with power, weight and power-to-weight bars) and **Race** (driving mode, event, opponents, laps, difficulty, time of day, weather, hazards).
+    - A one-line summary of every choice and the Drive button stay on screen. Q / E or the shoulder buttons switch tabs.
+    - The Car Shop is one scrolling list grouped by maker, with prices, and the same showroom.
+    - Every screen fits a 1280×720 window. This fixes the Race options hidden under the footer.
+- **Consequences:** M11 and the menus await the director's play-test. A lost wheel makes a car very hard to drive, which is intended ("a lot steeper"). Doors coming off are still not built.
+
+## D-049 — Time of day on any track (M13)
+- **Date:** 2026-12-27 · **Decided by:** Director (M13 objective "day/night", D-009; "continue with implementation"); the design is Claude's **Proposal**.
+- **Proposal:** quick races have a "Time of day" choice: the track's own, Day, Dusk or Night.
+  - **Dusk:** low orange sun with a visible disc, purple-to-orange sky, warm haze.
+  - **Night:** dark blue starry sky, faint moonlight, and street lamps along the road with pools of light, which light the cars. Signs and banners glow.
+  - Cars run with their lights on at dusk and night. Weather can be combined with any time of day.
+  - Careers, story events and missions keep each track's own time of day (as with weather, D-OPEN-21).
+- **Consequences:** M13's day/night objective is built and awaits play-test. What remains in M13 is homage tracks (D-OPEN-15) and any more weather or hazard ideas.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -427,7 +452,7 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-15 | ~~How close may real/game/pop-culture tracks be?~~ | — | Resolved by D-014 (homage tracks + real circuits) |
 | D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Built as Proposal D-044: damage in both modes, On/Off setting, repairs cost money in story/career (awaiting the director) |
 | D-OPEN-17 | ~~Story mode design~~ | — | Resolved by D-033 (world tour chapters, light narrative with a rival, separate save) |
-| D-OPEN-21 | Weather and hazards outside quick races: random or set weather in careers, story events and missions? Hazards there? Which tracks get a volcano? | Fairness of timed events and prizes | Built as Proposal D-047: quick races only; volcano at Azores and Sunset Canyon Rush (awaiting the director) |
+| D-OPEN-21 | Weather, time of day and hazards outside quick races: random or set in careers, story events and missions? Hazards there? Which tracks get a volcano? | Fairness of timed events and prizes | Built as Proposal D-047/D-049: quick races only; volcano at Azores and Sunset Canyon Rush (awaiting the director) |
 | D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Built as Proposal D-045: Arcade quick races only (awaiting the director) |
 | D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | Resolved by D-035: (a) + (b) |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

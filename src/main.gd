@@ -13,6 +13,11 @@ func _ready() -> void:
 	var path: String = GameSettings.TRACKS[GameSettings.track_id]["path"]
 	# The test area borrows Hillcrest's sky and lighting.
 	var look: TrackDefinition = load(path if path != "" else "res://data/tracks/hillcrest_circuit.tres")
+	# Time of day (M13, D-048): the player's choice in quick races, else the track's own.
+	var tod := TimeOfDay.default_for(look)
+	if path != "" and GameSettings.time_of_day >= 0 and _free_choice():
+		tod = GameSettings.time_of_day as TimeOfDay.Kind
+	look = TimeOfDay.apply(look, tod)
 	# Weather (M13, D-047): the player's choice in quick races, else the track's own.
 	var kind := Weather.default_for(look)
 	if path != "" and GameSettings.weather >= 0 and _free_choice():
@@ -21,7 +26,7 @@ func _ready() -> void:
 		kind = Weather.Kind.CLEAR
 	look = Weather.apply(look, kind)
 	EnvironmentBuilder.build(self, look, kind)
-	Vehicle.headlights_on = path != "" and (look.street_lights or Weather.needs_lights(kind))
+	Vehicle.headlights_on = path != "" and (look.street_lights or Weather.needs_lights(kind) or TimeOfDay.needs_lights(tod))
 	Vehicle.weather_grip = Weather.grip(look, kind)
 	Vehicle.wind_strength = Weather.wind(kind)
 	var wind_ang := randf() * TAU

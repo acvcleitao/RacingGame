@@ -7,7 +7,7 @@ extends RefCounted
 ## `weather` is a Weather.Kind; -1 uses the track's own (rain or clear).
 static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void:
 	var panorama: Texture2D = load(def.sky_texture)
-	var sky_tex := gradient_sky(def.sky_top_color, def.sky_horizon_color)
+	var sky_tex := gradient_sky(def.sky_top_color, def.sky_horizon_color, def.stars)
 	var sky_mat := PanoramaSkyMaterial.new()
 	sky_mat.panorama = sky_tex
 	sky_mat.filter = true
@@ -67,9 +67,11 @@ static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void
 
 
 ## A smooth gradient panorama: blue at the top, fading linearly to near-white at the horizon.
-static func gradient_sky(top: Color, horizon: Color) -> ImageTexture:
+## With `stars` the upper sky is sprinkled with stars (night races).
+static func gradient_sky(top: Color, horizon: Color, stars: bool = false) -> ImageTexture:
 	var h := 512
-	var img := Image.create(4, h, false, Image.FORMAT_RGB8)
+	var w := 2048 if stars else 4
+	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
 	for y in h:
 		var e := 1.0 - (float(y) + 0.5) / (h * 0.5)
 		var c: Color
@@ -78,8 +80,17 @@ static func gradient_sky(top: Color, horizon: Color) -> ImageTexture:
 		else:
 			var t := clampf(e / 0.55, 0.0, 1.0)
 			c = horizon.lerp(top, t)
-		for x in 4:
-			img.set_pixel(x, y, c)
+		img.fill_rect(Rect2i(0, y, w, 1), c)
+	if stars:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 11
+		for s in 1400:
+			var y := int(pow(rng.randf(), 1.4) * h * 0.46)
+			var x := rng.randi() % w
+			var b := rng.randf_range(0.45, 1.0)
+			img.set_pixel(x, y, Color(b, b, b * 1.05))
+			if b > 0.93:
+				img.set_pixel((x + 1) % w, y, Color(b * 0.6, b * 0.6, b * 0.65))
 	return ImageTexture.create_from_image(img)
 
 

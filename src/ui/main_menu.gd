@@ -10,20 +10,17 @@ var _info: Label
 var _event_buttons: Array[Button] = []
 var _race_options: VBoxContainer
 var _lap_slot: VBoxContainer
-var _conditions: HBoxContainer
 var _car_buttons: Array[Button] = []
 var _car_paths: Array = []
 var _car_info: Label
 var _preview: CarPreview
 var _center: CenterContainer
 var _starter := ""
-var _shop_maker := ""
 var _shop_car := ""
 var _shop_list: VBoxContainer
 var _shop_status: Label
 var _shop_money: Label
 var _buy_button: Button
-var _maker_buttons: Dictionary = {}
 var _confirming := false
 var _story_chapter := -1
 var _story_event := ""
@@ -40,6 +37,15 @@ var _mission_detail: Label
 var _mission_targets: VBoxContainer
 var _footer_hint: Label
 var _footer_info: Label
+var _tab := 0
+var _tab_buttons: Array[Button] = []
+var _tab_area: Control
+var _summary: Label
+var _outline: TrackOutline
+var _track_name: Label
+var _track_facts: Label
+var _car_name: Label
+var _car_stats: VBoxContainer
 
 
 func _ready() -> void:
@@ -272,197 +278,355 @@ func start_career(mode: int, starter: String) -> void:
 		_show_setup()
 
 
-## The event setup screen: Quick Race (any car, any track, no money) or a career (owned cars only,
-## prizes paid). Reached from the title screen.
+## The event setup screen (D-048): three tabs, Track, Car and Race, above a one-line summary of
+## the choices and the Drive button. Quick Race (any car, any track, no money) or a career (owned
+## cars only, prizes paid). Q / E or the shoulder buttons switch tabs.
 func _show_setup() -> void:
 	_clear()
 	GameSettings.menu_screen = "setup"
-	_track_buttons = {}
-	_mode_buttons = {}
-	_event_buttons = []
-	_car_buttons = []
-	var box := _page()
 	var career := _career()
 	_set_footer("Back")
-	box.add_child(UiTheme.title("QUICK RACE" if career == null else ("REALISTIC CAREER" if career.mode == Vehicle.Mode.REALISTIC else "ARCADE CAREER"), 40))
-	if career:
-		box.add_child(UiTheme.heading("%s   ·   %s   ·   %s   ·   %s" % [Economy.format_money(career.money), Economy.count(career.races, "race"), Economy.count(career.wins, "win"), Economy.count(career.podiums, "podium")], 18, UiTheme.MONEY))
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 48)
-	cols.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(cols)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 8)
-	left.custom_minimum_size = Vector2(620, 0)
-	cols.add_child(left)
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 8)
-	right.custom_minimum_size = Vector2(380, 0)
-	cols.add_child(right)
-
-	left.add_child(_heading("TRACK"))
-	var tracks := GridContainer.new()
-	tracks.columns = 4
-	tracks.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	left.add_child(tracks)
-	for id in GameSettings.TRACKS:
-		if career and id == GameSettings.TEST_AREA:
-			continue
-		var b := _toggle(GameSettings.TRACKS[id]["name"])
-		b.custom_minimum_size = Vector2(150, 44)
-		b.add_theme_font_size_override("font_size", 14)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.pressed.connect(_select_track.bind(id))
-		tracks.add_child(b)
-		_track_buttons[id] = b
-	_info = Label.new()
-	_info.custom_minimum_size = Vector2(620, 52)
-	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	left.add_child(_info)
-
-	var modes := HBoxContainer.new()
-	modes.alignment = BoxContainer.ALIGNMENT_CENTER
-	if career == null:
-		left.add_child(_heading("DRIVING MODE"))
-		left.add_child(modes)
-	else:
-		var rules := Label.new()
-		rules.text = "Races pay prize money by finishing position. Time trials pay a bonus for a new best lap."
-		rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		rules.custom_minimum_size = Vector2(620, 0)
-		rules.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		rules.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
-		left.add_child(rules)
-	for m in [Vehicle.Mode.REALISTIC, Vehicle.Mode.ARCADE]:
-		var b := _toggle("Realistic" if m == Vehicle.Mode.REALISTIC else "Arcade")
-		b.pressed.connect(_select_mode.bind(m))
-		modes.add_child(b)
-		_mode_buttons[m] = b
-
-	left.add_child(_heading("EVENT"))
-	left.add_child(_choice_row("", ["Time Trial", "Race"], GameSettings.race_type, func(i: int) -> void:
-		GameSettings.race_type = i as GameSettings.RaceType
-		_refresh_race_options(), _event_buttons))
-	if career == null and GameSettings.story_event == "" and GameSettings.mission_id == "":
-		# Weather and hazards (M13, D-047): one compact row of buttons that cycle through the choices.
-		var conds := HBoxContainer.new()
-		conds.alignment = BoxContainer.ALIGNMENT_CENTER
-		var wb := _toggle(_weather_label())
-		wb.toggle_mode = false
-		wb.custom_minimum_size = Vector2(200, 36)
-		wb.pressed.connect(func() -> void:
-			GameSettings.weather = (GameSettings.weather + 2) % (Weather.NAMES.size() + 1) - 1
-			wb.text = _weather_label())
-		conds.add_child(wb)
-		var hb := _toggle(_hazards_label())
-		hb.toggle_mode = false
-		hb.custom_minimum_size = Vector2(170, 36)
-		hb.pressed.connect(func() -> void:
-			GameSettings.hazards = not GameSettings.hazards
-			hb.text = _hazards_label())
-		conds.add_child(hb)
-		_conditions = conds
-	_race_options = VBoxContainer.new()
-	_race_options.add_theme_constant_override("separation", 6)
-	left.add_child(_race_options)
-	var opp_labels: Array = []
-	for c in GameSettings.OPPONENT_CHOICES:
-		opp_labels.append(str(c))
-	_race_options.add_child(_choice_row("Opponents", opp_labels, GameSettings.OPPONENT_CHOICES.find(GameSettings.opponents),
-		func(i: int) -> void: GameSettings.opponents = GameSettings.OPPONENT_CHOICES[i]))
-	_lap_slot = VBoxContainer.new()
-	_race_options.add_child(_lap_slot)
-	_build_lap_row()
-	_race_options.add_child(_choice_row("Difficulty", GameSettings.DIFFICULTY_NAMES, GameSettings.difficulty,
-		func(i: int) -> void: GameSettings.difficulty = i))
-
-	right.add_child(_heading("CAR" if career == null else "GARAGE"))
-	_car_paths = GameSettings.CARS.duplicate() if career == null else career.cars.duplicate()
-	if career == null and GameSettings.story_event == "" and GameSettings.mission_id == "":
-		_car_paths.append_array(GameSettings.WONKY_CARS)
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.follow_focus = true
-	scroll.custom_minimum_size = Vector2(400, mini(4, ceili(_car_paths.size() / 2.0)) * 40)
-	right.add_child(scroll)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("v_separation", 6)
-	scroll.add_child(grid)
-	for path in _car_paths:
-		var spec: CarSpec = load(path)
-		var b := _toggle(spec.display_name)
-		b.custom_minimum_size = Vector2(196, 34)
-		b.add_theme_font_size_override("font_size", 15)
-		b.pressed.connect(_select_car.bind(path))
-		grid.add_child(b)
-		_car_buttons.append(b)
-	_car_info = Label.new()
-	_car_info.custom_minimum_size = Vector2(380, 70)
-	_car_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_car_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_car_info.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
-	_preview = CarPreview.new()
-	_preview.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	right.add_child(_preview)
-	right.add_child(_car_info)
-	if _conditions:
-		right.add_child(UiTheme.heading("CONDITIONS", 20))
-		right.add_child(_conditions)
-		_conditions = null
-
-
-	var drive := Button.new()
-	drive.text = "DRIVE"
-	drive.custom_minimum_size = Vector2(240, 56)
-	drive.add_theme_font_size_override("font_size", 28)
-	drive.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	drive.pressed.connect(_drive)
-	box.add_child(drive)
-	var bottom := HBoxContainer.new()
-	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
-	bottom.add_theme_constant_override("separation", 16)
-	box.add_child(bottom)
-	var back := Button.new()
-	back.text = "Back"
-	back.custom_minimum_size = Vector2(100, 0)
-	back.pressed.connect(_show_title)
-	bottom.add_child(back)
-	if career:
-		var shop := Button.new()
-		shop.text = "Car Shop"
-		shop.custom_minimum_size = Vector2(160, 0)
-		shop.pressed.connect(show_shop)
-		bottom.add_child(shop)
-		var missions := Button.new()
-		missions.text = "Missions"
-		missions.custom_minimum_size = Vector2(160, 0)
-		missions.pressed.connect(show_missions)
-		bottom.add_child(missions)
-	var settings := Button.new()
-	settings.text = "Settings"
-	settings.custom_minimum_size = Vector2(160, 0)
-	settings.pressed.connect(_open_settings)
-	bottom.add_child(settings)
-	var quit := Button.new()
-	quit.text = "Quit"
-	quit.custom_minimum_size = Vector2(100, 0)
-	quit.pressed.connect(func() -> void: get_tree().quit())
-	bottom.add_child(quit)
-
+	_footer_hint.text += "      Q / E  Tabs"
 	if career:
 		GameSettings.mode = career.mode as Vehicle.Mode
 		GameSettings.car_path = career.active_car
 		if GameSettings.track_id == GameSettings.TEST_AREA:
 			GameSettings.track_id = "hillcrest_circuit"
-	elif not GameSettings.car_path in _car_paths:
-		GameSettings.car_path = _car_paths[0]
-	_select_track(GameSettings.track_id)
-	_select_mode(GameSettings.mode)
-	_select_car(GameSettings.car_path)
-	_refresh_race_options()
+	else:
+		var cars := _setup_cars()
+		if not GameSettings.car_path in cars:
+			GameSettings.car_path = cars[0]
+		if GameSettings.mode == Vehicle.Mode.REALISTIC and (load(GameSettings.car_path) as CarSpec).wonky:
+			GameSettings.mode = Vehicle.Mode.ARCADE
+	var box := _page()
+	box.custom_minimum_size = Vector2(1120, 0)
+	var head := HBoxContainer.new()
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_theme_constant_override("separation", 24)
+	box.add_child(head)
+	head.add_child(UiTheme.title("QUICK RACE" if career == null else ("REALISTIC CAREER" if career.mode == Vehicle.Mode.REALISTIC else "ARCADE CAREER"), 34))
+	if career:
+		head.add_child(UiTheme.heading("%s   ·   %s   ·   %s" % [Economy.format_money(career.money), Economy.count(career.races, "race"), Economy.count(career.wins, "win")], 18, UiTheme.MONEY))
+	var tabs := HBoxContainer.new()
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs.add_theme_constant_override("separation", 10)
+	box.add_child(tabs)
+	_tab_buttons = []
+	for i in 3:
+		var b := _toggle(["1   TRACK", "2   CAR", "3   RACE"][i])
+		b.custom_minimum_size = Vector2(250, 40)
+		b.pressed.connect(_show_tab.bind(i))
+		tabs.add_child(b)
+		_tab_buttons.append(b)
+	_tab_area = Control.new()
+	_tab_area.custom_minimum_size = Vector2(1100, 404)
+	box.add_child(_tab_area)
+	_summary = Label.new()
+	_summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_summary.add_theme_font_size_override("font_size", 17)
+	_summary.add_theme_color_override("font_color", UiTheme.CYAN)
+	_summary.clip_text = true
+	_summary.custom_minimum_size = Vector2(1100, 0)
+	box.add_child(_summary)
+	var bottom := HBoxContainer.new()
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+	bottom.add_theme_constant_override("separation", 14)
+	box.add_child(bottom)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(110, 48)
+	back.pressed.connect(_show_title)
+	bottom.add_child(back)
+	if career:
+		var shop := Button.new()
+		shop.text = "Car Shop"
+		shop.custom_minimum_size = Vector2(150, 48)
+		shop.pressed.connect(show_shop)
+		bottom.add_child(shop)
+		var missions := Button.new()
+		missions.text = "Missions"
+		missions.custom_minimum_size = Vector2(150, 48)
+		missions.pressed.connect(show_missions)
+		bottom.add_child(missions)
+	var settings := Button.new()
+	settings.text = "Settings"
+	settings.custom_minimum_size = Vector2(150, 48)
+	settings.pressed.connect(_open_settings)
+	bottom.add_child(settings)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(40, 0)
+	bottom.add_child(gap)
+	var drive := Button.new()
+	drive.text = "DRIVE"
+	drive.custom_minimum_size = Vector2(260, 52)
+	drive.add_theme_font_size_override("font_size", 28)
+	drive.pressed.connect(_drive)
+	bottom.add_child(drive)
+	_fix_event()
+	_show_tab(_tab, false)
 	drive.grab_focus()
+
+
+## Cars offered on the setup screen: every car in Quick Race (wonky ones too, outside story events
+## and missions), the garage in a career.
+func _setup_cars() -> Array:
+	var career := _career()
+	if career:
+		return career.cars.duplicate()
+	var cars: Array = GameSettings.CARS.duplicate()
+	if GameSettings.story_event == "" and GameSettings.mission_id == "":
+		cars.append_array(GameSettings.WONKY_CARS)
+	return cars
+
+
+func _show_tab(i: int, focus := true) -> void:
+	_tab = i
+	for k in _tab_buttons.size():
+		_tab_buttons[k].button_pressed = k == i
+	for c in _tab_area.get_children():
+		c.queue_free()
+		_tab_area.remove_child(c)
+	_track_buttons = {}
+	_car_buttons = []
+	_event_buttons = []
+	_mode_buttons = {}
+	_info = null
+	_car_info = null
+	_preview = null
+	_race_options = null
+	_lap_slot = null
+	_outline = null
+	var row := HBoxContainer.new()
+	row.set_anchors_preset(Control.PRESET_FULL_RECT)
+	row.add_theme_constant_override("separation", 30)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_tab_area.add_child(row)
+	match i:
+		0:
+			_build_track_tab(row)
+		1:
+			_build_car_tab(row)
+		_:
+			_build_race_tab(row)
+	_refresh_summary()
+	_scroll_to_selected()
+	if focus:
+		var first := _first_button(row)
+		if i == 0 and _track_buttons.has(GameSettings.track_id):
+			first = _track_buttons[GameSettings.track_id]
+		elif i == 1 and GameSettings.car_path in _car_paths:
+			first = _car_buttons[_car_paths.find(GameSettings.car_path)]
+		if first:
+			first.grab_focus()
+
+
+## Scrolls a list so its selected row shows.
+func _scroll_to_selected() -> void:
+	for b in _car_buttons + _track_buttons.values():
+		if (b as Button).button_pressed:
+			var s := (b as Button).get_parent().get_parent() as ScrollContainer
+			if s:
+				s.ensure_control_visible.call_deferred(b)
+
+
+func _first_button(n: Node) -> Button:
+	for c in n.get_children():
+		if c is Button and not (c as Button).disabled:
+			return c
+		var b := _first_button(c)
+		if b:
+			return b
+	return null
+
+
+## Track tab: every track in a list (with its lap length), the selected one's map and facts.
+func _build_track_tab(row: HBoxContainer) -> void:
+	var career := _career()
+	var l := MenuWidgets.scroll_list(Vector2(360, 404))
+	row.add_child(l[0])
+	var col: VBoxContainer = l[1]
+	for id: String in GameSettings.TRACKS:
+		if career and id == GameSettings.TEST_AREA:
+			continue
+		var path: String = GameSettings.TRACKS[id]["path"]
+		var tag := "free roam" if path == "" else "%.1f km" % (TrackOutline.course_length(load(path)) / 1000.0)
+		var b := MenuWidgets.row(GameSettings.TRACKS[id]["name"], tag, 340)
+		b.pressed.connect(_select_track.bind(id))
+		col.add_child(b)
+		_track_buttons[id] = b
+	_outline = TrackOutline.new()
+	_outline.custom_minimum_size = Vector2(330, 330)
+	_outline.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(_outline)
+	var info := VBoxContainer.new()
+	info.add_theme_constant_override("separation", 8)
+	info.custom_minimum_size = Vector2(340, 0)
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(info)
+	_track_name = UiTheme.heading("", 24, UiTheme.YELLOW)
+	_track_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	info.add_child(_track_name)
+	_track_facts = MenuWidgets.wrap_label("", 340, 15, UiTheme.DIM)
+	info.add_child(_track_facts)
+	_info = MenuWidgets.wrap_label("", 340)
+	info.add_child(_info)
+	_select_track(GameSettings.track_id)
+
+
+## Car tab: the cars grouped by maker (wonky cars last), the selected one in the showroom.
+func _build_car_tab(row: HBoxContainer) -> void:
+	var l := MenuWidgets.scroll_list(Vector2(360, 404))
+	row.add_child(l[0])
+	var col: VBoxContainer = l[1]
+	_car_paths = _sorted_cars(_setup_cars())
+	var last := ""
+	for path: String in _car_paths:
+		var spec: CarSpec = load(path)
+		var group := "Wonky cars  ·  Arcade only" if spec.wonky else spec.maker
+		if group != last:
+			col.add_child(MenuWidgets.group_heading(group))
+			last = group
+		var b := MenuWidgets.row(spec.display_name, "%d hp" % roundi(spec.peak_power_hp()), 340)
+		b.pressed.connect(_select_car.bind(path))
+		col.add_child(b)
+		_car_buttons.append(b)
+	row.add_child(_showroom(_career() != null))
+	_select_car(GameSettings.car_path)
+
+
+## Cars ordered by maker then name, wonky cars last.
+func _sorted_cars(paths: Array) -> Array:
+	var out := paths.duplicate()
+	out.sort_custom(func(a: String, b: String) -> bool:
+		var sa: CarSpec = load(a)
+		var sb: CarSpec = load(b)
+		if sa.wonky != sb.wonky:
+			return sb.wonky
+		if sa.maker != sb.maker:
+			return sa.maker < sb.maker
+		return sa.display_name < sb.display_name)
+	return out
+
+
+## The showroom column: turntable, name, stat bars and description of the selected car.
+func _showroom(garage_note: bool) -> VBoxContainer:
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 6)
+	right.custom_minimum_size = Vector2(440, 0)
+	_preview = CarPreview.new()
+	_preview.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	right.add_child(_preview)
+	_car_name = UiTheme.heading("", 22, UiTheme.YELLOW)
+	right.add_child(_car_name)
+	_car_stats = VBoxContainer.new()
+	_car_stats.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	right.add_child(_car_stats)
+	_car_info = MenuWidgets.wrap_label("", 440, 15)
+	_car_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	right.add_child(_car_info)
+	if garage_note:
+		var note := MenuWidgets.wrap_label("Your garage. Buy more cars in the Car Shop.", 440, 14, UiTheme.DIM)
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		right.add_child(note)
+	return right
+
+
+func _show_car_details(path: String) -> void:
+	var spec: CarSpec = load(path)
+	if _preview:
+		_preview.show_car(path)
+	if _car_name:
+		_car_name.text = spec.display_name
+	if _car_stats:
+		for c in _car_stats.get_children():
+			c.queue_free()
+		_car_stats.add_child(MenuWidgets.car_stats(spec))
+	if _car_info:
+		_car_info.text = spec.description
+
+
+## Race tab: driving mode, event, opponents, laps, difficulty and (Quick Race) weather and hazards.
+func _build_race_tab(row: HBoxContainer) -> void:
+	var career := _career()
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 12)
+	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(col)
+	if career == null:
+		var mb: Array[Button] = []
+		col.add_child(_choice_row("Driving mode", ["Realistic", "Arcade"], GameSettings.mode, func(i: int) -> void:
+			_select_mode(i as Vehicle.Mode), mb))
+		_mode_buttons = {Vehicle.Mode.REALISTIC: mb[0], Vehicle.Mode.ARCADE: mb[1]}
+	else:
+		var rules := MenuWidgets.wrap_label("Races pay prize money by finishing position. Time trials pay a bonus for a new best lap.", 760)
+		rules.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(rules)
+	col.add_child(_choice_row("Event", ["Time Trial", "Race"], GameSettings.race_type, func(i: int) -> void:
+		GameSettings.race_type = i as GameSettings.RaceType
+		_refresh_race_options(), _event_buttons))
+	_race_options = VBoxContainer.new()
+	_race_options.add_theme_constant_override("separation", 12)
+	col.add_child(_race_options)
+	var opp_labels: Array = []
+	for c in GameSettings.OPPONENT_CHOICES:
+		opp_labels.append(str(c))
+	_race_options.add_child(_choice_row("Opponents", opp_labels, GameSettings.OPPONENT_CHOICES.find(GameSettings.opponents),
+		func(i: int) -> void:
+			GameSettings.opponents = GameSettings.OPPONENT_CHOICES[i]
+			_refresh_summary()))
+	_lap_slot = VBoxContainer.new()
+	_race_options.add_child(_lap_slot)
+	_build_lap_row()
+	_race_options.add_child(_choice_row("Difficulty", GameSettings.DIFFICULTY_NAMES, GameSettings.difficulty,
+		func(i: int) -> void:
+			GameSettings.difficulty = i
+			_refresh_summary()))
+	if career == null and GameSettings.story_event == "" and GameSettings.mission_id == "":
+		# Weather and hazards (M13, D-047).
+		var names: Array = ["Track's own"]
+		names.append_array(Weather.NAMES)
+		var times: Array = ["Track's own"]
+		times.append_array(TimeOfDay.NAMES)
+		col.add_child(_choice_row("Time of day", times, GameSettings.time_of_day + 1, func(i: int) -> void:
+			GameSettings.time_of_day = i - 1
+			_refresh_summary()))
+		col.add_child(_choice_row("Weather", names, GameSettings.weather + 1, func(i: int) -> void:
+			GameSettings.weather = i - 1
+			_refresh_summary()))
+		col.add_child(_choice_row("Hazards", ["Off", "On"], 1 if GameSettings.hazards else 0, func(i: int) -> void:
+			GameSettings.hazards = i == 1
+			_refresh_summary()))
+	_align_rows(col)
+	_refresh_race_options()
+
+
+## Lines the option rows up on their labels.
+func _align_rows(n: Node) -> void:
+	for c in n.get_children():
+		if c is HBoxContainer:
+			(c as HBoxContainer).alignment = BoxContainer.ALIGNMENT_BEGIN
+		elif c is VBoxContainer:
+			_align_rows(c)
+
+
+## One line with everything chosen on the three tabs.
+func _refresh_summary() -> void:
+	if _summary == null:
+		return
+	var parts: Array[String] = [GameSettings.TRACKS[GameSettings.track_id]["name"], (load(GameSettings.car_path) as CarSpec).display_name,
+		"Realistic" if GameSettings.mode == Vehicle.Mode.REALISTIC else "Arcade"]
+	if GameSettings.race_type == GameSettings.RaceType.RACE:
+		parts.append("Race, %d laps, %d opponents, %s" % [GameSettings.laps_for(GameSettings.track_id), GameSettings.opponents, GameSettings.DIFFICULTY_NAMES[GameSettings.difficulty]])
+	else:
+		parts.append("Time Trial")
+	if _career() == null and GameSettings.story_event == "" and GameSettings.mission_id == "":
+		if GameSettings.time_of_day >= 0:
+			parts.append(TimeOfDay.NAMES[GameSettings.time_of_day])
+		if GameSettings.weather >= 0:
+			parts.append(Weather.NAMES[GameSettings.weather])
+		if GameSettings.hazards:
+			parts.append("Hazards on")
+	_summary.text = "   ·   ".join(parts)
 
 
 func _heading(text: String) -> Label:
@@ -482,15 +646,17 @@ func _toggle(text: String) -> Button:
 func _choice_row(title: String, labels: Array, current: int, on_pick: Callable, store: Array[Button] = []) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
 	if title != "":
 		var l := Label.new()
 		l.text = title
-		l.custom_minimum_size = Vector2(120, 0)
+		l.custom_minimum_size = Vector2(150, 0)
 		row.add_child(l)
 	var buttons: Array[Button] = []
 	for i in labels.size():
 		var b := _toggle(labels[i])
 		b.custom_minimum_size = Vector2(130 if title != "" else 200, 36)
+		b.add_theme_font_size_override("font_size", 16)
 		b.button_pressed = i == current
 		row.add_child(b)
 		buttons.append(b)
@@ -503,23 +669,31 @@ func _choice_row(title: String, labels: Array, current: int, on_pick: Callable, 
 	return row
 
 
-func _weather_label() -> String:
-	return "Weather: " + ("Track's own" if GameSettings.weather < 0 else Weather.NAMES[GameSettings.weather])
-
-
-func _hazards_label() -> String:
-	return "Hazards: " + ("On" if GameSettings.hazards else "Off")
+## Tracks without lap timing (the test area) only offer a time trial.
+func _fix_event() -> void:
+	if GameSettings.TRACKS[GameSettings.track_id]["path"] == "" and GameSettings.race_type == GameSettings.RaceType.RACE:
+		GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
 
 
 func _refresh_race_options() -> void:
+	_fix_event()
 	var has_laps: bool = GameSettings.TRACKS[GameSettings.track_id]["path"] != ""
-	if not has_laps and GameSettings.race_type == GameSettings.RaceType.RACE:
-		GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
 	for i in _event_buttons.size():
 		_event_buttons[i].button_pressed = i == GameSettings.race_type
 		_event_buttons[i].disabled = i == GameSettings.RaceType.RACE and not has_laps
-	_race_options.visible = GameSettings.race_type == GameSettings.RaceType.RACE
+	if _race_options:
+		var race := GameSettings.race_type == GameSettings.RaceType.RACE
+		_race_options.modulate.a = 1.0 if race else 0.4
+		_set_buttons_disabled(_race_options, not race)
 	_build_lap_row()
+	_refresh_summary()
+
+
+func _set_buttons_disabled(n: Node, off: bool) -> void:
+	for c in n.get_children():
+		if c is Button:
+			(c as Button).disabled = off
+		_set_buttons_disabled(c, off)
 
 
 ## The lap choices of the selected track (Azores offers 2 or 3, D-043).
@@ -528,37 +702,62 @@ func _build_lap_row() -> void:
 		return
 	for c in _lap_slot.get_children():
 		c.queue_free()
+		_lap_slot.remove_child(c)
 	var choices := GameSettings.lap_choices(GameSettings.track_id)
 	GameSettings.laps = GameSettings.laps_for(GameSettings.track_id)
 	var labels: Array = []
 	for c in choices:
 		labels.append(str(c))
-	_lap_slot.add_child(_choice_row("Laps", labels, choices.find(GameSettings.laps),
-		func(i: int) -> void: GameSettings.laps = choices[i]))
+	var lap_row := _choice_row("Laps", labels, choices.find(GameSettings.laps),
+		func(i: int) -> void:
+			GameSettings.laps = choices[i]
+			_refresh_summary())
+	lap_row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	_lap_slot.add_child(lap_row)
+	if _race_options and GameSettings.race_type != GameSettings.RaceType.RACE:
+		_set_buttons_disabled(_lap_slot, true)
 
 
 func _select_track(id: String) -> void:
 	GameSettings.track_id = id
 	for k in _track_buttons:
 		_track_buttons[k].button_pressed = k == id
-	if _race_options:
-		_refresh_race_options()
+	_fix_event()
 	var path: String = GameSettings.TRACKS[id]["path"]
-	if path == "":
-		_info.text = "Open test area: road loop, skid pad, cone slalom and jump ramps. No lap timing."
+	var def: TrackDefinition = load(path) if path != "" else null
+	if _outline:
+		_outline.show_track(def)
+		_track_name.text = GameSettings.TRACKS[id]["name"]
+	if def == null:
+		if _info:
+			_info.text = "Open test area: road loop, skid pad, cone slalom and jump ramps. No lap timing."
+			_track_facts.text = "Free driving  ·  time trial only"
 	else:
-		var def: TrackDefinition = load(path)
-		_info.text = def.description
+		if _info:
+			var facts: Array[String] = ["%.2f km lap" % (_outline.length_m / 1000.0)]
+			var laps: Array[String] = []
+			for c in GameSettings.lap_choices(id):
+				laps.append(str(c))
+			facts.append("races of %s laps" % " / ".join(laps))
+			facts.append(Weather.NAMES[Weather.default_for(def)].to_lower() + " weather")
+			if def.intended_mode != TrackDefinition.IntendedMode.ANY:
+				facts.append("made for %s" % ("Realistic" if def.intended_mode == TrackDefinition.IntendedMode.REALISTIC else "Arcade"))
+			if def.volcano:
+				facts.append("volcano")
+			_track_facts.text = "  ·  ".join(facts)
+			_info.text = def.description
 		if _career() == null and def.intended_mode != TrackDefinition.IntendedMode.ANY:
 			_select_mode(Vehicle.Mode.REALISTIC if def.intended_mode == TrackDefinition.IntendedMode.REALISTIC else Vehicle.Mode.ARCADE)
+	_refresh_summary()
 
 
 func _select_mode(m: Vehicle.Mode) -> void:
 	GameSettings.mode = m
-	if m == Vehicle.Mode.REALISTIC and GameSettings.car_path in GameSettings.WONKY_CARS and _car_buttons.size() > 0:
+	if m == Vehicle.Mode.REALISTIC and GameSettings.car_path in GameSettings.WONKY_CARS:
 		_select_car(GameSettings.CARS[0])
 	for k in _mode_buttons:
 		_mode_buttons[k].button_pressed = k == m
+	_refresh_summary()
 
 
 func _drive() -> void:
@@ -566,6 +765,18 @@ func _drive() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if GameSettings.menu_screen == "setup" and _tab_area and event.is_pressed() and not event.is_echo():
+		var step := 0
+		if event is InputEventKey:
+			var k := (event as InputEventKey).physical_keycode
+			step = -1 if k == KEY_Q else (1 if k == KEY_E else 0)
+		elif event is InputEventJoypadButton:
+			var jb := (event as InputEventJoypadButton).button_index
+			step = -1 if jb == JOY_BUTTON_LEFT_SHOULDER else (1 if jb == JOY_BUTTON_RIGHT_SHOULDER else 0)
+		if step != 0:
+			_show_tab(posmod(_tab + step, 3))
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("quit"):
 		if GameSettings.menu_screen == "title":
 			get_tree().quit()
@@ -587,108 +798,88 @@ func _select_car(path: String) -> void:
 	for i in _car_buttons.size():
 		_car_buttons[i].button_pressed = _car_paths[i] == path
 	var spec: CarSpec = load(path)
-	_car_info.text = "%s\n%s" % [spec.summary(), spec.description]
-	_preview.show_car(path)
+	_show_car_details(path)
 	if spec.wonky and GameSettings.mode != Vehicle.Mode.ARCADE:
 		_select_mode(Vehicle.Mode.ARCADE)
+	_refresh_summary()
 
 
-## Career car shop (M8): makers along the top, their cars on the left, the showroom on the right.
-## Any car can be test driven for free; buying needs a second press to confirm.
+## Career car shop (M8; D-048 layout): every car on sale in one list grouped by maker, the showroom
+## on the right. Any car can be test driven for free; buying needs a second press to confirm.
 func show_shop() -> void:
 	_clear()
 	GameSettings.menu_screen = "shop"
-	_maker_buttons = {}
 	var career := _career()
 	_set_footer("Back")
+	_summary = null
+	_tab_area = null
+	_car_name = null
+	_car_stats = null
 	var box := _page()
-	box.add_child(UiTheme.title("CAR SHOP", 40))
+	box.custom_minimum_size = Vector2(1040, 0)
+	box.add_child(UiTheme.title("CAR SHOP", 34))
 	_shop_money = Label.new()
-	_shop_money.add_theme_font_size_override("font_size", 20)
-	_shop_money.add_theme_color_override("font_color", Color(0.55, 0.95, 0.55))
+	_shop_money.add_theme_font_size_override("font_size", 18)
+	_shop_money.add_theme_color_override("font_color", UiTheme.MONEY)
 	_shop_money.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_shop_money)
-	var makers := HBoxContainer.new()
-	makers.alignment = BoxContainer.ALIGNMENT_CENTER
-	makers.add_theme_constant_override("separation", 6)
-	box.add_child(makers)
-	for m in Economy.makers():
-		var b := _toggle(m)
-		b.custom_minimum_size = Vector2(170, 40)
-		b.pressed.connect(_pick_maker.bind(m))
-		makers.add_child(b)
-		_maker_buttons[m] = b
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 40)
-	cols.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(cols)
-	_shop_list = VBoxContainer.new()
-	_shop_list.add_theme_constant_override("separation", 8)
-	_shop_list.custom_minimum_size = Vector2(420, 0)
-	cols.add_child(_shop_list)
-	var right := VBoxContainer.new()
-	right.add_theme_constant_override("separation", 8)
-	right.custom_minimum_size = Vector2(420, 0)
-	cols.add_child(right)
-	_preview = CarPreview.new()
-	_preview.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	right.add_child(_preview)
-	_car_info = Label.new()
-	_car_info.custom_minimum_size = Vector2(420, 70)
-	_car_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_car_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_car_info.add_theme_color_override("font_color", Color(0.8, 0.85, 1.0))
-	right.add_child(_car_info)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 36)
+	box.add_child(row)
+	var l := MenuWidgets.scroll_list(Vector2(440, 430))
+	row.add_child(l[0])
+	_shop_list = l[1]
+	row.add_child(_showroom(false))
 	_shop_status = Label.new()
 	_shop_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_shop_status.add_theme_color_override("font_color", Color(1.0, 0.85, 0.15))
+	_shop_status.add_theme_color_override("font_color", UiTheme.YELLOW)
 	box.add_child(_shop_status)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
 	box.add_child(buttons)
 	_buy_button = Button.new()
-	_buy_button.custom_minimum_size = Vector2(300, 52)
+	_buy_button.custom_minimum_size = Vector2(300, 50)
 	_buy_button.add_theme_font_size_override("font_size", 22)
 	_buy_button.pressed.connect(_press_buy)
 	buttons.add_child(_buy_button)
 	var test := Button.new()
 	test.text = "Test drive (free)"
-	test.custom_minimum_size = Vector2(220, 52)
+	test.custom_minimum_size = Vector2(220, 50)
 	test.add_theme_font_size_override("font_size", 20)
 	test.pressed.connect(func() -> void: test_drive(_shop_car))
 	buttons.add_child(test)
 	var back := Button.new()
 	back.text = "Back"
-	back.custom_minimum_size = Vector2(120, 52)
+	back.custom_minimum_size = Vector2(120, 50)
 	back.pressed.connect(_back_from_shop)
 	buttons.add_child(back)
 	var start_car := _shop_car if _shop_car in Economy.catalogue() else career.active_car
-	_pick_maker((load(start_car) as CarSpec).maker, start_car)
+	_fill_shop(start_car)
 	test.grab_focus()
 
 
-func _pick_maker(maker: String, car := "") -> void:
-	_shop_maker = maker
-	for k in _maker_buttons:
-		_maker_buttons[k].button_pressed = k == maker
+func _fill_shop(car: String) -> void:
 	for c in _shop_list.get_children():
 		c.queue_free()
 		_shop_list.remove_child(c)
 	_car_buttons = []
 	_car_paths = []
 	var career := _career()
-	for path in Economy.catalogue():
-		var spec: CarSpec = load(path)
-		if spec.maker != maker:
-			continue
-		var b := _toggle("%s      %s" % [spec.display_name, "Owned" if career.owns(path) else Economy.format_money(spec.price)])
-		b.custom_minimum_size = Vector2(420, 44)
-		b.pressed.connect(_pick_shop_car.bind(path))
-		_shop_list.add_child(b)
-		_car_buttons.append(b)
-		_car_paths.append(path)
+	for maker: String in Economy.makers():
+		_shop_list.add_child(MenuWidgets.group_heading(maker))
+		for path: String in Economy.catalogue():
+			var spec: CarSpec = load(path)
+			if spec.maker != maker:
+				continue
+			var b := MenuWidgets.row(spec.display_name, "Owned" if career.owns(path) else Economy.format_money(spec.price), 420)
+			b.pressed.connect(_pick_shop_car.bind(path))
+			_shop_list.add_child(b)
+			_car_buttons.append(b)
+			_car_paths.append(path)
 	_pick_shop_car(car if car in _car_paths else _car_paths[0])
+	_scroll_to_selected()
 
 
 func _pick_shop_car(path: String) -> void:
@@ -697,9 +888,7 @@ func _pick_shop_car(path: String) -> void:
 	_shop_status.text = ""
 	for i in _car_buttons.size():
 		_car_buttons[i].button_pressed = _car_paths[i] == path
-	var spec: CarSpec = load(path)
-	_car_info.text = "%s\n%s" % [spec.summary(), spec.description]
-	_preview.show_car(path)
+	_show_car_details(path)
 	_refresh_shop()
 
 
@@ -742,7 +931,7 @@ func buy_car(path: String) -> bool:
 	GameSettings.car_path = path
 	SaveGame.save_game()
 	if _shop_list:
-		_pick_maker(_shop_maker, path)
+		_fill_shop(path)
 		_shop_status.text = "%s is now in your garage." % spec.display_name
 	return true
 

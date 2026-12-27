@@ -72,6 +72,12 @@ var _body_visual: Node3D
 var _visual_meshes: Array[MeshInstance3D] = []
 var _paint_mat: ShaderMaterial
 var _brake_lamps: Array[Node3D] = []
+## Night lamps per corner (FL, FR, RL, RR), the brake lamp boxes (L, R) and the headlight beam.
+var _lamp_boxes: Array[MeshInstance3D] = []
+var _brake_boxes: Array[MeshInstance3D] = []
+var _beam: SpotLight3D
+var _lamps_node: Node3D
+var _lamp_points: Array = []
 var _brake_on := false
 var _vel_history: Array[Vector3] = []
 var _shadow: MeshInstance3D
@@ -463,6 +469,8 @@ func _apply_tyre(w: Wheel, delta: float, drive_force: float, com: Vector3, up: V
 
 	var nominal := spec.mass * GRAVITY * 0.25
 	var rolling := spec.rolling_resistance + (Surface.rolling(w.surface) - Surface.rolling(Surface.TARMAC)) * tuning.offroad_penalty
+	if damage:
+		rolling += damage.wheel_drag(wheels.find(w))
 	var max_f := _max_grip(w)
 
 	# Longitudinal demand: drive, foot brake (with optional ABS), handbrake, rolling resistance.
@@ -621,6 +629,7 @@ func _build_visuals() -> void:
 	damage.name = "Damage"
 	add_child(damage)
 	damage.setup(self, _visual_meshes[0], paint_color)
+	damage.lamp_broken.connect(_on_lamp_broken)
 	set_colors(paint_color, trim_color)
 	_build_blob_shadow()
 	if headlights_on:
@@ -678,15 +687,19 @@ func _build_lamps() -> void:
 	var lamps := Node3D.new()
 	lamps.name = "Lamps"
 	_body_visual.add_child(lamps)
+	_lamps_node = lamps
+	var heads: Array[MeshInstance3D] = []
+	var tails: Array[MeshInstance3D] = []
 	for side in [-1.0, 1.0]:
-		LowPoly.box(lamps, Vector3(0.32, 0.1, 0.04), Vector3(side * hw, y, front.x - 0.01), head)
-		LowPoly.box(lamps, Vector3(0.3, 0.08, 0.04), Vector3(side * hw, rear.y - 0.12, rear.x + 0.01), tail)
+		heads.append(LowPoly.box(lamps, Vector3(0.32, 0.1, 0.04), Vector3(side * hw, y, front.x - 0.01), head))
+		tails.append(LowPoly.box(lamps, Vector3(0.3, 0.08, 0.04), Vector3(side * hw, rear.y - 0.12, rear.x + 0.01), tail))
+	_lamp_boxes = [heads[0], heads[1], tails[0], tails[1]]
 	var brake_group := Node3D.new()
 	brake_group.name = "BrakeLamps"
 	brake_group.visible = false
 	lamps.add_child(brake_group)
 	for side in [-1.0, 1.0]:
-		LowPoly.box(brake_group, Vector3(0.34, 0.11, 0.04), Vector3(side * hw, rear.y - 0.12, rear.x + 0.025), stop)
+		_brake_boxes.append(LowPoly.box(brake_group, Vector3(0.34, 0.11, 0.04), Vector3(side * hw, rear.y - 0.12, rear.x + 0.025), stop))
 	_brake_lamps.append(brake_group)
 	var beam := SpotLight3D.new()
 	beam.name = "Headlights"
@@ -699,17 +712,10 @@ func _build_lamps() -> void:
 	beam.spot_attenuation = 0.8
 	beam.shadow_enabled = false
 	lamps.add_child(beam)
-	var pts := PackedVector3Array()
-	var cols := PackedColorArray()
-	var sizes := PackedFloat32Array()
-	for side in [-1.0, 1.0]:
-		pts.append(Vector3(side * hw, y, front.x - 0.1))
-		cols.append(Color(1.0, 0.95, 0.82))
-		sizes.append(1.1)
-		pts.append(Vector3(side * hw, rear.y - 0.12, rear.x + 0.1))
-		cols.append(Color(0.7, 0.08, 0.05))
-		sizes.append(0.5)
-	Flares.build(lamps, "LampFlares", pts, cols, 1.0, sizes)
+	_beam = beam
+	_lamp_points = [[Vector3(-hw, y, front.x - 0.1), Color(1.0, 0.95, 0.82), 1.1], [Vector3(hw, y, front.x - 0.1), Color(1.0, 0.95, 0.82), 1.1],
+		[Vector3(-hw, rear.y - 0.12, rear.x + 0.1), Color(0.7, 0.08, 0.05), 0.5], [Vector3(hw, rear.y - 0.12, rear.x + 0.1), Color(0.7, 0.08, 0.05), 0.5]]
+	_build_lamp_flares()
 	var stop_light := OmniLight3D.new()
 	stop_light.name = "BrakeGlow"
 	stop_light.position = Vector3(0, rear.y - 0.1, rear.x + 0.6)
@@ -718,6 +724,71 @@ func _build_lamps() -> void:
 	stop_light.omni_range = 3.0
 	stop_light.shadow_enabled = false
 	brake_group.add_child(stop_light)
+
+
+func _build_lamp_flares() -> void:
+	var old := _lamps_node.get_node_or_null("LampFlares")
+	if old:
+		_lamps_node.remove_child(old)
+		old.queue_free()
+	var pts := PackedVector3Array()
+	var cols := PackedColorArray()
+	var sizes := PackedFloat32Array()
+	for i in 4:
+		if _lamp_boxes[i].visible:
+			pts.append(_lamp_points[i][0])
+			cols.append(_lamp_points[i][1])
+			sizes.append(_lamp_points[i][2])
+	if not pts.is_empty():
+		Flares.build(_lamps_node, "LampFlares", pts, cols, 1.0, sizes)
+
+
+## A smashed lamp goes dark (and the headlight beam dims, then goes out).
+func _on_lamp_broken(i: int) -> void:
+	if _lamp_boxes.is_empty() or not _lamp_boxes[i].visible:
+		return
+	_lamp_boxes[i].visible = false
+	if i >= 2:
+		_brake_boxes[i - 2].visible = false
+	var heads := int(_lamp_boxes[0].visible) + int(_lamp_boxes[1].visible)
+	_beam.light_energy = 4.0 * heads * 0.5
+	_beam.visible = heads > 0
+	_build_lamp_flares()
+
+
+## A broken wheel comes off and rolls away; the corner drops onto the hub.
+func drop_wheel(i: int) -> void:
+	var w := wheels[i]
+	if w.visual == null:
+		return
+	var spin: Node3D = w.visual.get_meta("spin")
+	var world := get_parent()
+	if world:
+		var rb := RigidBody3D.new()
+		rb.mass = 18.0
+		rb.collision_layer = CarDamage.PART_LAYER
+		rb.collision_mask = 1
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = w.radius
+		cyl.height = 0.22
+		cs.shape = cyl
+		cs.rotation.z = PI * 0.5
+		rb.add_child(cs)
+		var xf := spin.global_transform
+		for c in spin.get_children():
+			spin.remove_child(c)
+			rb.add_child(c)
+			if c is MeshInstance3D:
+				_visual_meshes.erase(c)
+		world.add_child(rb)
+		rb.global_transform = xf
+		var out := global_basis.x * (-1.0 if w.is_left else 1.0)
+		rb.linear_velocity = linear_velocity * 0.9 + out * 2.5 + Vector3.UP * 1.5
+		rb.angular_velocity = global_basis.x * (-speed_forward / w.radius)
+		world.get_tree().create_timer(CarDamage.PART_LIFETIME).timeout.connect(rb.queue_free)
+	LowPoly.cylinder(spin, 0.13, 0.1, 8, LowPoly.material(Color(0.22, 0.22, 0.24)))
+	w.radius = 0.13
 
 
 ## Night tracks: the nearest lights (world xyz + brightness, and colour) for the paint to reflect.

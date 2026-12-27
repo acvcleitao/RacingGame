@@ -120,6 +120,8 @@ static var driving_line: bool = true
 static var damage: bool = true
 ## Quick races (M13, D-047): weather (-1 = the track's own, else Weather.Kind) and hazards.
 static var weather: int = -1
+## Time of day (TimeOfDay.Kind) chosen for a quick race, -1 = the track's own (M13, D-048).
+static var time_of_day: int = -1
 static var hazards: bool = false
 ## Volumes, 0..1 (D-027). Effects = engines, tyres, impacts, warnings; Music = the director's tracks.
 static var master_volume: float = 0.8

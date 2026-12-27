@@ -193,7 +193,7 @@ Started 2026-12-27 (D-044, Proposal design).
 |---|---|---|---|---|
 | M11-01 | Damage model: components (engine, radiator, gearbox, 4 wheels, 4 bodywork sides) from real impacts (light contacts harmless) | In Progress | M5 | `CarDamage`; reworked D-046 |
 | M11-02 | Visible wear: body bends and dents at the hit (CarDeform), scrape marks from every contact, steam/smoke/fire, debris and sparks | In Progress | M11-01 | D-046 |
-| M11-03 | Parts that come off: mirrors, rear wing, hood scoop; bumpers hang then drop; bent wheels lean | In Progress | M11-01 | Bonnet/doors later |
+| M11-03 | Parts that come off: hood and trunk lid (open, flap, tear off; engine bay), mirrors (dangle), rear wing, bumpers; wheels come off; windows crack and shatter; lamps smash | In Progress | M11-01 | D-048; doors later |
 | M11-04 | Handling per component: power and top speed (engine, overheating radiator), shifts and gears (gearbox), grip, pull and shake (wheels), drag (bodywork) | In Progress | M11-01 | D-046 |
 | M11-05 | HUD component diagram (green → yellow → orange → red) with condition messages; Settings "Car damage: On/Off" | In Progress | M11-01 | D-046 |
 | M11-06 | Repairs cost money after career and story races | In Progress | M7 | 30 per health point (Proposal) |
@@ -226,6 +226,7 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | M13-06 | Volcano: cone on the horizon, eruption with glow, lava fountain, ash, lava bombs that throw and damage cars | In Progress | M11 | Azores, Sunset Canyon Rush |
 | M13-07 | Quick Race "Conditions": weather and hazards choices | In Progress | M13-01 | D-OPEN-21 for other modes |
 | M13-08 | Automated tests: weather looks, grip order, lightning, wind; quake jolts without damage, boulder hit, volcano placement, bombs | In Progress | M13-01…06 | |
+| M13-09 | Time of day: day, dusk, night (stars, moonlight, street lamps) on any track, quick races | In Progress | M13-01 | D-049 |
 
 ## Director feedback 2026-12-27 (D-034)
 
@@ -275,6 +276,9 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | FB-43 | Azores waterfall: natural water, large rock formation starting before the fall | In Progress | D-043 | |
 | FB-44 | Car damage: body bends and loses parts over time, better smoke, scratches from light contacts, damage by component affecting handling/top speed/acceleration, component diagram on the HUD | In Progress | D-046 | Component design Proposal |
 | FB-45 | Azores waterfall taller and more majestic (was hidden) | In Progress | D-046 | 56 m, plateau behind |
+| FB-46 | More car damage: broken windows and mirrors, hood comes off in a big crash, etc. | In Progress | D-048 | Also trunk lid, lamps, wheels off |
+| FB-47 | Damaged wheels: much steeper handling penalty | In Progress | D-048 | Broken wheel comes off |
+| FB-48 | Menus rebuilt to fit the amount of content (13 tracks, 13 cars) | In Progress | D-048 | Setup tabs, grouped shop list |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
 
 ## Menu look (director request 2026-12-26)
