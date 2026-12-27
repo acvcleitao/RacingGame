@@ -892,6 +892,8 @@ func _build_scenery() -> void:
 			_build_azores()
 		_:
 			_build_forest()
+	if definition.sea and definition.scenery != "coast":
+		_build_sea()
 	if definition.hoardings:
 		_build_hoardings()
 	if definition.walls:
@@ -908,9 +910,15 @@ func _build_scenery() -> void:
 		_build_street_lights()
 	if definition.scenery == "alpine":
 		var ring_h := 430.0 if definition.mountain_radius > 0.0 else 120.0
-		_build_backdrop_ring("res://assets/env/mountain_wall.png", ring_h, ring_h * 2.2)
+		if definition.backdrop_height > 0.0:
+			ring_h = definition.backdrop_height
+		var wall_tex := definition.backdrop_texture if definition.backdrop_texture != "" else "res://assets/env/mountain_wall.png"
+		_build_backdrop_ring(wall_tex, ring_h, ring_h * 2.2)
 	elif definition.scenery == "city":
-		_build_backdrop_ring("res://assets/env/skyline.png", 110.0, 320.0, true)
+		if TimeOfDay.default_for(definition) == TimeOfDay.Kind.DAY:
+			_build_backdrop_ring("res://assets/env/skyline_day.png", 110.0, 320.0)
+		else:
+			_build_backdrop_ring("res://assets/env/skyline.png", 110.0, 320.0, true)
 	if definition.scenery in ["trees", "coast", "alpine"] and definition.tree_walls:
 		_build_painted_walls("TreeWalls", "res://assets/env/tree_wall.png", [[10.0, 10.0, 1.0, 16.0, true, false], [30.0, 17.0, 0.78, 24.0, false, false]])
 	elif definition.scenery == "rocks" and definition.cliff_walls:

@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-27 (D-052 eight new tracks)_
+_Last updated: 2026-12-27 (D-053 Tribute tracks)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -452,6 +452,14 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Missions:** 8 new races, one per new track, with their own conditions (38 missions in all). Lap targets from measured AI laps.
 - **Consequences:** every new track drives a full AI lap without leaving the road. The new tracks are not yet in story mode. Balancing still pending (D-031).
 
+## D-053 — Tribute tracks
+- **Date:** 2026-12-27 · **Decided by:** Director ("Go ahead with the Tribute set"; tribute tracks labelled on the track screen with a symbol at the bottom right of the track overview). Names, layouts and settings are Claude's **Proposals**.
+- **Tracks (26 in all):** Lakeshore Grand Prix (sunny lakeside circuit with big grandstands), Bayview Heights (daytime hillside city, square corners and crests), Sentinel Valley (glacier valley under granite cliffs, tunnel), Via Notturna (night streets of an old capital) and Midtown Grid (city blocks between skyscrapers at dusk). Each is set in the mood of a classic PS1-era racing location the director listed under D-OPEN-20 (Mid-Field, Seattle, El Capitan, Rome, New York), with an original layout and name; no layouts, names or assets copied (IP rule, D-035).
+- **Label:** the track list has a "Tribute tracks" group; a tribute track's overview shows a TRIBUTE badge (bottom right) and its facts line says "Tribute track".
+- **Not carried out (conflict, explained to the director):** the director asked for "the symbol of the game (GT)" on the badge. Gran Turismo's logo is its branding, which CLAUDE.md forbids using. The badge is the game's own emblem instead (a chequered shield and laurel). See D-OPEN-22.
+- **Also:** 5 race missions, one per tribute track, with their own conditions (43 missions). Daytime city tracks now show a daylit skyline (also Neon Boulevard when raced by day); alpine tracks can set their rock-wall picture and height; any track can have a lake/sea beside it.
+- **Consequences:** M14 continues. Tribute tracks are not in story mode yet.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -478,4 +486,5 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-21 | ~~Weather, time of day and hazards outside quick races~~ | — | Resolved by D-051 (set per mission and story event) |
 | D-OPEN-18 | ~~Where wonky cars can be used?~~ | — | Resolved by D-050 (Arcade only) |
 | D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | Resolved by D-035: (a) + (b) |
+| D-OPEN-22 | GT logo on the Tribute badge: the director asked for it; the IP rule forbids GT branding. Options: (a) keep the game's own Tribute emblem (current); (b) a text-only credit such as "inspired by PS1-era racers" without names or logos; (c) change the IP rule to allow the GT name/logo (not recommended: trademark risk, would need permission before any release) | Track menu; legal exposure | Open |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

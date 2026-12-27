@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Lakeshore Grand Prix"
+description = "Sunny resort circuit on the shore of a big blue lake: a long main straight past packed grandstands, fast sweepers along the water and a tight hairpin back to the pits."
+intended_mode = 2
+points = PackedVector3Array(424.6, 1.4, -0, 391.5, 2.2, 137.8, 360.2, 2.9, 276.7, 318.8, 3.4, 421, 252.2, 3.6, 549.4, 160.3, 3.4, 624.3, 61.4, 3, 623, -21.9, 2.3, 560.8, -82.6, 1.5, 483.4, -133.8, 0.8, 433.8, -196.4, 0.4, 420.8, -278.8, 0.2, 416.7, -368.9, 0.4, 381.4, -443.1, 1, 293, -482.9, 2, 158.2, -484.9, 3, -0.1, -455.7, 4.1, -160.3, -402.3, 5, -309, -327.7, 5.6, -432.8, -236.1, 5.9, -514.3, -138.8, 5.6, -540.9, -51.2, 5, -519.7, 18.9, 4, -481.8, 79.2, 2.9, -463.6, 147.7, 1.8, -478.6, 235.3, 0.9, -504.3, 332.8, 0.2, -497.5, 414.1, 0, -428.2, 455.3, 0.2, -301.1, 453, 0.6, -148.4)
+banking_deg = PackedFloat32Array(2, 2, 2, 2, 2, 4.8, 8.1, 8.4, 5.6, 9, 6.1, 7, 4.8, 3.9, 2, 2, 2, 2, 2, 3.8, 5.7, 7.6, 6.4, 9, 6.1, 8.6, 6.2, 4, 2, 2)
+road_width = 12.0
+kerb_width = 1.2
+shoulder_width = 8.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.0
+checkpoints = 8
+road_color = Color(0.4, 0.4, 0.42, 1)
+shoulder_color = Color(0.6, 0.66, 0.52, 1)
+wall_color = Color(0.68, 0.69, 0.7, 1)
+ground_color = Color(0.56, 0.62, 0.48, 1)
+scenery = "trees"
+scenery_color = Color(0.15, 0.42, 0.18, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+ground_texture = "res://assets/env/grass.png"
+shoulder_texture = "res://assets/env/grass.png"
+wall_texture = "res://assets/env/concrete.png"
+catch_fence = true
+hoardings = true
+sun_elevation_deg = 40.0
+sun_azimuth_deg = -35.0
+sun_color = Color(1, 0.97, 0.9, 1)
+sun_energy = 1.2
+ambient_energy = 0.75
+fog_color = Color(0.66, 0.69, 0.72, 1)
+fog_density = 0.0009
+grade_saturation = 0.8
+grade_brightness = 0.9
+grandstands = 8
+sky_top_color = Color(0.05, 0.25, 0.85, 1)
+cloud_count = 6
+tribute = true
+sea = true
+sea_shore_x = 493.3
+pit_side = 1.0

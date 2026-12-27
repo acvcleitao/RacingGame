@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Sentinel Valley"
+description = "Circuit on the floor of a deep glacier valley: sheer granite walls tower over the pines, the road sweeps between them and dives through a tunnel in the rock."
+intended_mode = 2
+points = PackedVector3Array(-200.6, 17.3, -479.3, -75.6, 18.2, -554.5, 82.8, 19.3, -607.4, 262.5, 20.3, -627.4, 438.8, 21, -599.3, 571.2, 21.2, -514.4, 621.4, 20.7, -385.2, 583.4, 19.4, -245.6, 497.3, 17.3, -131, 427.3, 14.5, -54.3, 418.9, 11.4, 0, 468.4, 8.1, 59.5, 531.4, 5, 140, 559.8, 2.5, 235.7, 532.5, 0.7, 330.1, 456.9, 0, 411.4, 349.7, 0.4, 477.6, 220.6, 1.8, 527.3, 75.3, 4.1, 552.6, -74, 7.1, 543.2, -209, 10.5, 499.5, -320.3, 13.9, 437.5, -418.6, 17, 376.9, -523.2, 19.5, 324.3, -636.8, 21.3, 268.1, -730.6, 22.2, 192.5, -761.7, 22.4, 96.8, -709.2, 21.8, 0, -596.6, 20.8, -75.8, -477, 19.5, -125.7, -394.5, 18.3, -166.1, -355.1, 17.3, -220.1, -330.4, 16.8, -297.5, -285.2, 16.8, -389.5)
+banking_deg = PackedFloat32Array(3.8, 2, 2, 2, 2, 2, 4.1, 5.8, 6.5, 5.1, 2, 9, 9, 6.3, 7.3, 5.7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4.1, 7, 9, 5.8, 4, 2, 8.8, 5.3, 5)
+road_width = 13.0
+kerb_width = 1.4
+shoulder_width = 2.0
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.3
+checkpoints = 8
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.6, 0.6, 0.6, 1)
+wall_color = Color(0.75, 0.75, 0.72, 1)
+ground_color = Color(0.4, 0.52, 0.3, 1)
+scenery = "alpine"
+scenery_color = Color(0.55, 0.55, 0.56, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+ground_texture = "res://assets/env/grass.png"
+shoulder_texture = "res://assets/env/gravel.png"
+sky_top_color = Color(0.08, 0.24, 0.78, 1)
+sky_horizon_color = Color(0.84, 0.9, 0.99, 1)
+cloud_count = 12
+sun_elevation_deg = 32.0
+sun_azimuth_deg = 10.0
+sun_color = Color(1, 0.97, 0.92, 1)
+sun_energy = 1.25
+ambient_energy = 0.8
+fog_color = Color(0.8, 0.86, 0.95, 1)
+fog_density = 0.00025
+terrain_height = 14.0
+shoulder_bump = 0.3
+grandstands = 2
+tree_walls = true
+hoardings = true
+pit_building = false
+sponsor_bridge = true
+tunnel = true
+tunnel_windows = false
+terrain_follows_road = true
+mountain_radius = 0.0
+backdrop_height = 210.0
+backdrop_texture = "res://assets/env/granite_wall.png"
+tribute = true

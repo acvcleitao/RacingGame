@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Midtown Grid"
+description = "City-block circuit at dusk: long avenues between skyscrapers, ninety-degree corners at every crossing and a flat-out run down the main avenue to the line."
+intended_mode = 2
+points = PackedVector3Array(240, 0, 0, 40, 0, 0, 0, 0, -40, 0, 0, -440, 40, 0, -480, 200, 0, -480, 240, 0, -440, 240, 0, -400, 280, 0, -360, 440, 0, -360, 480, 0, -400, 480, 0, -560, 520, 0, -600, 680, 0, -600, 720, 0, -560, 720, 0, -160, 680, 0, -120, 520, 0, -120, 480, 0, -80, 480, 0, -40, 440, 0, 0)
+banking_deg = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+road_width = 13.0
+kerb_width = 1.0
+shoulder_width = 1.5
+shoulder_surface = "gravel"
+walls = true
+wall_height = 2.4
+checkpoints = 8
+road_color = Color(0.2, 0.2, 0.23, 1)
+shoulder_color = Color(0.35, 0.35, 0.37, 1)
+wall_color = Color(0.7, 0.7, 0.72, 1)
+ground_color = Color(0.18, 0.18, 0.2, 1)
+scenery = "city"
+scenery_color = Color(0.3, 0.3, 0.35, 1)
+sky_texture = "res://assets/env/sky_sunset.png"
+ground_texture = "res://assets/env/concrete.png"
+shoulder_texture = "res://assets/env/concrete.png"
+catch_fence = true
+sky_top_color = Color(0.16, 0.12, 0.4, 1)
+sky_horizon_color = Color(1, 0.6, 0.36, 1)
+cloud_count = 4
+sun_elevation_deg = 9.0
+sun_azimuth_deg = 60.0
+sun_color = Color(1, 0.64, 0.38, 1)
+sun_energy = 1.35
+ambient_energy = 0.5
+fog_color = Color(0.92, 0.62, 0.5, 1)
+fog_density = 0.0014
+grade_saturation = 0.95
+grade_brightness = 0.95
+grade_contrast = 1.1
+terrain_height = 0.0
+shoulder_bump = 0.0
+grandstands = 2
+tree_walls = false
+pit_building = false
+sponsor_bridge = true
+street_lights = false
+stars = false
+sun_disc = true
+tribute = true

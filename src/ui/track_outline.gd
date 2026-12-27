@@ -6,6 +6,7 @@ extends Control
 const MARGIN := 18.0
 
 var length_m := 0.0
+var tribute := false
 var _pts := PackedVector2Array()
 
 
@@ -18,6 +19,7 @@ func _init() -> void:
 func show_track(def: TrackDefinition) -> void:
 	_pts = PackedVector2Array()
 	length_m = 0.0
+	tribute = def != null and def.tribute
 	if def != null and def.points.size() >= 3:
 		var p := def.points
 		var n := p.size()
@@ -59,6 +61,31 @@ func _draw() -> void:
 	var across := Vector2(-dir.y, dir.x) * 9.0
 	draw_line(a - across, a + across, UiTheme.YELLOW, 4.0)
 	draw_circle(a + dir * 14.0, 4.0, UiTheme.YELLOW)
+	if tribute:
+		_draw_tribute_badge(size - Vector2(10, 10))
+
+
+## The game's own Tribute badge, bottom right corner at `br`: a chequered-flag shield and a laurel
+## sprig beside the word TRIBUTE on a dark plate.
+func _draw_tribute_badge(br: Vector2) -> void:
+	var font := get_theme_default_font()
+	var fs := 15
+	var tw := font.get_string_size("TRIBUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var plate := Rect2(br - Vector2(tw + 62.0, 30.0), Vector2(tw + 62.0, 30.0))
+	draw_rect(plate, Color(0.0, 0.0, 0.0, 0.75))
+	draw_rect(plate, UiTheme.YELLOW, false, 2.0)
+	var o := plate.position + Vector2(8, 5)
+	var shield := PackedVector2Array([o, o + Vector2(20, 0), o + Vector2(20, 12), o + Vector2(10, 20), o + Vector2(0, 12)])
+	draw_colored_polygon(shield, UiTheme.YELLOW)
+	for r in 3:
+		for c in 4:
+			if (r + c) % 2 == 0:
+				draw_rect(Rect2(o + Vector2(2 + c * 4, 2 + r * 4), Vector2(4, 4)), Color(0.05, 0.05, 0.1))
+	for k in 3:
+		var leaf := o + Vector2(26, 16 - k * 5)
+		draw_line(leaf, leaf + Vector2(5, -3), UiTheme.YELLOW, 2.0)
+	draw_line(o + Vector2(26, 18), o + Vector2(26, 4), UiTheme.YELLOW, 1.5)
+	draw_string(font, plate.position + Vector2(52, 21), "TRIBUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.YELLOW)
 
 
 ## Lap length of a track's course (m), from its control points.

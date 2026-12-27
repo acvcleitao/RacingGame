@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-27 (D-052 eight new tracks)_
+_Last updated: 2026-12-27 (D-053 Tribute tracks)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -237,6 +237,7 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | M14-03 | Story season two (5 chapters, 15 events) | In Progress | M10 | D-051 |
 | M14-04 | New tracks (8 original layouts, 21 in all) | In Progress | M13 | D-052; awaiting play-test |
 | M14-06 | Missions for the new tracks (8 races) | In Progress | M14-04 | D-052; 38 missions |
+| M14-07 | Tribute tracks (5) with Tribute badge and missions | In Progress | M14-04 | D-053; awaiting play-test; GT logo not used (D-OPEN-22) |
 | M14-05 | Balance prices, prizes and targets for the larger roster | Not Started | M14-01…04 | D-031 |
 
 ## Director feedback 2026-12-27 (D-034)

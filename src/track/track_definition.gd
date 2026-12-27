@@ -9,6 +9,9 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 @export var display_name: String = "Track"
 @export_multiline var description: String = ""
 @export var intended_mode: IntendedMode = IntendedMode.ANY
+## A Tribute track (D-053): an original layout made in the mood of the classic PS1-era racers;
+## shown with the Tribute badge in the menus.
+@export var tribute: bool = false
 @export var points: PackedVector3Array = PackedVector3Array()
 ## Road width multiplier at each control point (empty = constant width); the road, kerbs, shoulders
 ## and barriers narrow and widen smoothly between points.
@@ -98,7 +101,11 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 ## other side. mountain_radius 0 = no mountain.
 @export var mountain_peak: Vector3 = Vector3.ZERO
 @export var mountain_radius: float = 0.0
-## A sea beyond a beach on the +x side, from this x coordinate (coast scenery).
+## Height of the distant rock walls around alpine tracks (0 = the standard height).
+@export var backdrop_height: float = 0.0
+## Picture for those rock walls (empty = the snowy mountain range).
+@export_file("*.png") var backdrop_texture: String = ""
+## A sea (or a big lake) beyond a beach on the +x side, from this x coordinate.
 @export var sea: bool = false
 @export var sea_shore_x: float = 60.0
 ## Night: street lights along the road with pools of light (city scenery).

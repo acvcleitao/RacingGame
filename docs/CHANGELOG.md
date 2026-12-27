@@ -1,8 +1,21 @@
 # Changelog
 
-_Last updated: 2026-12-27 (D-052 eight new tracks)_
+_Last updated: 2026-12-27 (D-053 Tribute tracks)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-27 — Tribute tracks (D-053)
+
+### Added
+- Lakeshore Grand Prix (sunny lakeside circuit with big grandstands), Bayview Heights (daytime hillside city, square corners and crests), Sentinel Valley (glacier valley under granite cliffs, tunnel), Via Notturna (night streets of an old capital) and Midtown Grid (city blocks between skyscrapers at dusk) (26 tracks).
+- "Tribute tracks" group in the track list and a TRIBUTE badge on their overview.
+- 5 race missions, one per Tribute track (43 missions).
+
+### Changed
+- Daytime city tracks show a daylit skyline.
+
+### Requirements
+- The GT logo requested for the badge was not used (IP rule); the game's own emblem is shown (D-OPEN-22).
 
 ## 2026-12-27 — Eight new tracks (D-052)
 

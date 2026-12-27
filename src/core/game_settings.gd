@@ -28,6 +28,11 @@ const TRACKS := {
 	"frostpeak_ring": {"name": "Frostpeak Ring", "path": "res://data/tracks/frostpeak_ring.tres"},
 	"dusty_ridge": {"name": "Dusty Ridge", "path": "res://data/tracks/dusty_ridge.tres"},
 	"nightwood": {"name": "Nightwood Circuit", "path": "res://data/tracks/nightwood.tres"},
+	"lakeshore_gp": {"name": "Lakeshore Grand Prix", "path": "res://data/tracks/lakeshore_gp.tres"},
+	"bayview_heights": {"name": "Bayview Heights", "path": "res://data/tracks/bayview_heights.tres"},
+	"sentinel_valley": {"name": "Sentinel Valley", "path": "res://data/tracks/sentinel_valley.tres"},
+	"via_notturna": {"name": "Via Notturna", "path": "res://data/tracks/via_notturna.tres"},
+	"midtown_grid": {"name": "Midtown Grid", "path": "res://data/tracks/midtown_grid.tres"},
 }
 ## Selectable cars (fictional parody makers, D-013).
 const CARS := [

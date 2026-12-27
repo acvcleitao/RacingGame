@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Via Notturna"
+description = "Night street race through an old capital: stone-paved avenues between palaces and arches, tight squares and a fast run along the old walls under the street lamps."
+intended_mode = 2
+points = PackedVector3Array(196.6, 4, 319.5, 97.3, 4.8, 333.8, 0, 5.2, 350.9, -106.6, 5.2, 365.3, -221.8, 4.9, 360.4, -323.7, 4.5, 317.7, -376.4, 4.3, 234.9, -364.7, 4.4, 137.4, -325.9, 5, 58.2, -323.8, 6.1, 0, -379, 7.7, -67.7, -442.3, 9.5, -166.7, -446.6, 11.2, -278.7, -370.3, 12.7, -363.4, -243.8, 13.5, -396.2, -111.2, 13.5, -381.4, -0, 12.7, -342.3, 88.8, 11.2, -304.5, 172.5, 9, -280.3, 262.7, 6.6, -257.8, 345.5, 4.2, -215.6, 397.2, 2.1, -149.7, 419.6, 0.7, -74.9, 437.9, 0, 0, 459.3, 0, 82, 455.5, 0.7, 171.7, 400.1, 1.7, 249.7, 303.3, 2.9, 297.6)
+banking_deg = PackedFloat32Array(2, 2, 2, 3.8, 5, 7.4, 9, 6.4, 9, 9, 3.9, 7.4, 8.9, 6.3, 4.4, 4.4, 4.1, 2, 4, 2, 5, 6.7, 7, 4, 6.1, 8.4, 6.5, 4.6)
+road_width = 10.0
+kerb_width = 0.5
+shoulder_width = 1.2
+shoulder_surface = "tarmac"
+walls = true
+wall_height = 3.0
+checkpoints = 6
+road_color = Color(0.88, 0.89, 0.9, 1)
+shoulder_color = Color(0.72, 0.7, 0.66, 1)
+wall_color = Color(0.9, 0.84, 0.74, 1)
+ground_color = Color(0.56, 0.58, 0.38, 1)
+scenery = "town"
+scenery_color = Color(0.3, 0.42, 0.2, 1)
+sky_texture = "res://assets/env/sky_city.png"
+shoulder_texture = "res://assets/env/concrete.png"
+wall_texture = "res://assets/env/old_facade.png"
+road_texture = "res://assets/env/stone_paving.png"
+road_tile = 12.0
+hoardings = false
+catch_fence = false
+sky_top_color = Color(0.01, 0.015, 0.06, 1)
+sky_horizon_color = Color(0.08, 0.1, 0.22, 1)
+cloud_count = 0
+sun_elevation_deg = 40.0
+sun_azimuth_deg = 35.0
+sun_color = Color(0.5, 0.6, 0.95, 1)
+sun_energy = 0.3
+ambient_energy = 0.7
+fog_color = Color(0.06, 0.07, 0.17, 1)
+fog_density = 0.0014
+terrain_height = 10.0
+grandstands = 0
+tree_walls = false
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true
+town_edge = true
+medieval = true
+street_lights = true
+stars = true
+sun_disc = false
+grade_saturation = 0.95
+grade_brightness = 1.1
+tribute = true

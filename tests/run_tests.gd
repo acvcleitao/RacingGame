@@ -1675,7 +1675,9 @@ var new_track_runs := [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pas
 	["castello_borgo", Vehicle.Mode.ARCADE], ["azores", Vehicle.Mode.REALISTIC],
 	["palm_bay", Vehicle.Mode.REALISTIC], ["redrock_mesa", Vehicle.Mode.ARCADE], ["harbour_lights", Vehicle.Mode.REALISTIC],
 	["greenvale_park", Vehicle.Mode.REALISTIC], ["vineyard_hills", Vehicle.Mode.ARCADE], ["frostpeak_ring", Vehicle.Mode.ARCADE],
-	["dusty_ridge", Vehicle.Mode.ARCADE], ["nightwood", Vehicle.Mode.REALISTIC]]
+	["dusty_ridge", Vehicle.Mode.ARCADE], ["nightwood", Vehicle.Mode.REALISTIC],
+	["lakeshore_gp", Vehicle.Mode.REALISTIC], ["bayview_heights", Vehicle.Mode.ARCADE], ["sentinel_valley", Vehicle.Mode.REALISTIC],
+	["via_notturna", Vehicle.Mode.ARCADE], ["midtown_grid", Vehicle.Mode.REALISTIC]]
 
 
 func _test_new_tracks() -> void:

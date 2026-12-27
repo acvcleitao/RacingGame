@@ -1,6 +1,6 @@
 # Project Overview
 
-_Last updated: 2026-12-27 (D-052)_
+_Last updated: 2026-12-27 (D-053)_
 
 ## Game concept and vision
 
@@ -39,7 +39,7 @@ Confirmed — future: textured low-poly cars in the spirit of PS1-era Gran Turis
 | Realistic Mode | Confirmed requirement | Grounded physics, traditional circuits, structured racing |
 | Arcade Mode | Confirmed requirement | Exaggerated physics, drifting, creative/spectacular tracks |
 
-Implemented (awaiting play-test): **Story mode** (main aspect), **Missions** with medals, **Careers**, **Quick Race** (time trial or race against AI) on 21 tracks. Other sub-modes are not defined yet — see [GAME_DESIGN.md](GAME_DESIGN.md).
+Implemented (awaiting play-test): **Story mode** (main aspect), **Missions** with medals, **Careers**, **Quick Race** (time trial or race against AI) on 26 tracks (5 of them Tribute tracks). Other sub-modes are not defined yet — see [GAME_DESIGN.md](GAME_DESIGN.md).
 
 ## High-level features
 
@@ -65,4 +65,4 @@ Implemented (awaiting play-test): **Story mode** (main aspect), **Missions** wit
 
 ## Current project status
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md). Summary: playable game with two driving modes, 22 cars, 21 tracks, quick races, careers, 38 missions and a two-season story mode; awaiting director play-test.
+See [PROJECT_STATUS.md](PROJECT_STATUS.md). Summary: playable game with two driving modes, 22 cars, 26 tracks, quick races, careers, 43 missions and a two-season story mode; awaiting director play-test.

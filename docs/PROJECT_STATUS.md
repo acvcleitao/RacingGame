@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-27 (D-052 eight new tracks)_
+_Last updated: 2026-12-27 (D-053 Tribute tracks)_
 
 ## Current development phase
 
@@ -13,6 +13,8 @@ _Last updated: 2026-12-27 (D-052 eight new tracks)_
 
 
 ## Current active task
+
+D-053 is built and awaiting play-test: 5 Tribute tracks (26 in all) — Lakeshore Grand Prix (sunny lakeside circuit with big grandstands), Bayview Heights (daytime hillside city, square corners and crests), Sentinel Valley (glacier valley under granite cliffs, tunnel), Via Notturna (night streets of an old capital) and Midtown Grid (city blocks between skyscrapers at dusk) — in their own "Tribute tracks" group with a TRIBUTE badge on the overview, and a race mission each (43 missions). The GT logo was not used on the badge (IP rule); see D-OPEN-22.
 
 D-052 is built and awaiting play-test: 8 new original tracks (21 in all) — Palm Bay Seafront (seaside, day), Redrock Mesa (desert with tunnel and volcano), Harbour Lights (night city), Greenvale Park (pine parkland, rain), Vineyard Hills (hill town), Frostpeak Ring (snowy mountains), Dusty Ridge (open desert, sunset) and Nightwood (forest at dusk) — each with a race mission (38 missions).
 
@@ -139,7 +141,7 @@ These are built and covered by automated tests. The M6 items among them were app
 - Car sound is now made of looped samples (D-025) and needs the director's ear; it may sound slightly different from before. Music will come from the director (D-022).
 - Live tuning in F2 changes the shared car data, so AI cars of the same model change too.
 - Corkscrew Hills Raceway, Royal Parkland Autodrome and Ardennes Forest Circuit follow real circuits from memory and public descriptions only; they should be checked against real maps.
-- The D-052 tracks have missions but are not in story mode yet.
+- The D-052 and D-053 tracks have missions but are not in story mode yet.
 - Mission medal times were measured before the heavier Realistic feel and new grass drag; Realistic targets may now be a little harder (balancing deferred, D-031).
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
 
@@ -154,7 +156,7 @@ These are built and covered by automated tests. The M6 items among them were app
 
 ## Next planned task
 
-1. Director play-test of D-042 to D-052 (including the 8 new tracks, the PS1 picture, swinging doors, new cars, missions and story season two): sponsor banners, the Azores fixes, laps and waterfall, car damage (M11, reworked twice), wonky cars (M12), weather, hazards and time of day (M13), the new menus, doors and driving assists; an answer on D-OPEN-21 (weather, time of day and hazards outside quick races).
+1. Director play-test of D-042 to D-053 (including the Tribute tracks, the 8 new tracks, the PS1 picture, swinging doors, new cars, missions and story season two): sponsor banners, the Azores fixes, laps and waterfall, car damage (M11, reworked twice), wonky cars (M12), weather, hazards and time of day (M13), the new menus, doors and driving assists; an answer on D-OPEN-21 (weather, time of day and hazards outside quick races).
 2. M14 content expansion continues: balancing of prices, prizes and targets; more cars if wanted.
 3. Damage follow-ups: damage in careers carried between races if wanted.
 4. Backlog: the director's music when ready (X-04); new tracks in story mode; a performance rating for AI cars.
@@ -164,8 +166,10 @@ These are built and covered by automated tests. The M6 items among them were app
 See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 - D-OPEN-19: car prices and rewards for the larger roster (balancing, M14-05);
-- D-OPEN-20: GT homage tracks (still open).
+- D-OPEN-22: GT logo on the Tribute badge (IP rule forbids it; own emblem used for now).
+
+(D-OPEN-20, GT homage tracks, was resolved by D-035: original tracks in GT-style settings plus real circuits; no copied layouts.)
 
 ## Last documentation update
 
-2026-12-27: eight new tracks (D-052); swinging doors, event conditions, PS1 picture, content batch 1 (D-051); doors, assists, damage rules and wonky cars confirmed (D-050); more damage and new menus (D-048), time of day (D-049); weather and hazards (D-047); damage rework and taller waterfall (D-046); M12 wonky cars (D-045); M11 car damage (D-044); D-043 (fewer banners, Azores laps, waterfall formation); D-042 (sponsor banners on all tracks, Azores corner exits, cliff edges, natural waterfall); D-041 (Azores glen and waterfall, dips fixed, steeper serpentine); D-040 (lamps light cars, softer brake lights, Azores serpentine); D-039 (reflections keep car colour, Azores v4); D-038 (car light reflections, brake lights, Castello aqueducts, Azores v3; Alpine and Ardennes approved); second track feedback round D-037 (Alpine, Neon brands, Ardennes, medieval Borgo with variable width, Azores v2); feedback batch D-036 (sections, rain, track reworks, Castello Borgo, Azores); five new tracks (D-035, resolves D-OPEN-20). Director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-27: Tribute tracks (D-053); eight new tracks (D-052); swinging doors, event conditions, PS1 picture, content batch 1 (D-051); doors, assists, damage rules and wonky cars confirmed (D-050); more damage and new menus (D-048), time of day (D-049); weather and hazards (D-047); damage rework and taller waterfall (D-046); M12 wonky cars (D-045); M11 car damage (D-044); D-043 (fewer banners, Azores laps, waterfall formation); D-042 (sponsor banners on all tracks, Azores corner exits, cliff edges, natural waterfall); D-041 (Azores glen and waterfall, dips fixed, steeper serpentine); D-040 (lamps light cars, softer brake lights, Azores serpentine); D-039 (reflections keep car colour, Azores v4); D-038 (car light reflections, brake lights, Castello aqueducts, Azores v3; Alpine and Ardennes approved); second track feedback round D-037 (Alpine, Neon brands, Ardennes, medieval Borgo with variable width, Azores v2); feedback batch D-036 (sections, rain, track reworks, Castello Borgo, Azores); five new tracks (D-035, resolves D-OPEN-20). Director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

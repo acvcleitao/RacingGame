@@ -445,10 +445,14 @@ func _build_track_tab(row: HBoxContainer) -> void:
 	var l := MenuWidgets.scroll_list(Vector2(360, 404))
 	row.add_child(l[0])
 	var col: VBoxContainer = l[1]
+	var tribute_head := false
 	for id: String in GameSettings.TRACKS:
 		if career and id == GameSettings.TEST_AREA:
 			continue
 		var path: String = GameSettings.TRACKS[id]["path"]
+		if not tribute_head and path != "" and (load(path) as TrackDefinition).tribute:
+			col.add_child(MenuWidgets.group_heading("Tribute tracks"))
+			tribute_head = true
 		var tag := "free roam" if path == "" else "%.1f km" % (TrackOutline.course_length(load(path)) / 1000.0)
 		var b := MenuWidgets.row(GameSettings.TRACKS[id]["name"], tag, 340)
 		b.pressed.connect(_select_track.bind(id))
@@ -744,6 +748,8 @@ func _select_track(id: String) -> void:
 				facts.append("made for %s" % ("Realistic" if def.intended_mode == TrackDefinition.IntendedMode.REALISTIC else "Arcade"))
 			if def.volcano:
 				facts.append("volcano")
+			if def.tribute:
+				facts.append("Tribute track")
 			_track_facts.text = "  ·  ".join(facts)
 			_info.text = def.description
 		if _career() == null and def.intended_mode != TrackDefinition.IntendedMode.ANY:
