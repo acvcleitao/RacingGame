@@ -4,6 +4,14 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Car damage (M11, D-044)
+
+### Added
+- Car damage in both modes and for AI cars: real impacts dent and scuff the body where it was hit, knock off mirrors and bumpers, make the engine smoke, and cost power and grip; a bent car pulls to one side.
+- HUD damage outline with health %.
+- Settings: "Car damage: On/Off".
+- Repair bill after career and story races.
+
 ## 2026-12-27 — Fewer banners, Azores laps and waterfall formation (D-043)
 
 ### Changed

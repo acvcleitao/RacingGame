@@ -199,13 +199,26 @@ func _setup_story(hud: Hud) -> void:
 	if race:
 		race.car_finished.connect(func(e: RaceManager.Entry) -> void:
 			if e.is_player:
-				hud.reward_text = judge.call(float(race.finish_order.find(e) + 1)))
+				hud.reward_text = judge.call(float(race.finish_order.find(e) + 1)) + _repair_bill(career, e.vehicle))
 	elif lap_timer:
 		lap_timer.lap_completed.connect(func(_n: int, time: float, valid: bool) -> void:
 			if valid:
 				lap_timer.announce(judge.call(time), 5.0)
 			else:
 				lap_timer.announce("Lap invalid", 3.0))
+
+
+## Career and story races (M11, D-044): the player pays to fix the damage the car took, 30 per
+## point of health lost. Returns the line for the results screen ("" when there is nothing to pay).
+func _repair_bill(career: Career, v: Vehicle) -> String:
+	if not CarDamage.enabled or v == null or v.damage == null:
+		return ""
+	var cost := roundi((100.0 - v.damage.health()) * 3.0) * 10
+	if cost <= 0:
+		return ""
+	career.earn(-cost)
+	SaveGame.save_game()
+	return "   ·   Repairs -%s" % Economy.format_money(cost)
 
 
 ## Mission (M9): show the targets, give a medal for a valid lap (time attack) or the finishing
@@ -270,7 +283,8 @@ func _setup_career(hud: Hud) -> void:
 				return
 			var place := race.finish_order.find(e) + 1
 			var prize := career.record_race(place, race.entries.size(), race.laps, GameSettings.difficulty)
-			hud.reward_text = "Prize %s   ·   Balance %s" % [Economy.format_money(prize), Economy.format_money(career.money)]
+			var repairs := _repair_bill(career, e.vehicle)
+			hud.reward_text = "Prize %s%s   ·   Balance %s" % [Economy.format_money(prize), repairs, Economy.format_money(career.money)]
 			SaveGame.save_game())
 	elif lap_timer:
 		lap_timer.lap_completed.connect(func(_n: int, time: float, valid: bool) -> void:

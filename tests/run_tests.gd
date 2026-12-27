@@ -34,6 +34,7 @@ func _run() -> void:
 	_begin("quick drift taps and direction switches never count as a crash"); await _test_drift_taps(); _end()
 	_begin("tyre marks: none when cruising, laid by drifting and hard braking"); await _test_skid_marks(); _end()
 	_begin("big crashes throw the car (both modes)"); await _test_crash_launch(); _end()
+	_begin("car damage: zones, dents, lost parts, weaker car, light bumps harmless, switch off"); await _test_damage(); _end()
 	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
 	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
 	_begin("keyboard steering taps never spin the car (both modes, 40-130 km/h)"); await _test_keyboard_taps(); _end()
@@ -395,6 +396,93 @@ func _test_crash_launch() -> void:
 	g.linear_velocity = Vector3(0, 0, -4)
 	await _steps(2 * TICK)
 	_check(g.crashes == 0, "slow bump does not launch the car")
+
+
+func _damage_wall(at: Vector3, size: Vector3) -> void:
+	var wall := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	wall.add_child(shape)
+	wall.position = at
+	_world.add_child(wall)
+
+
+func _test_damage() -> void:
+	# Head-on into a wall at about 80 km/h.
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	_damage_wall(Vector3(0, 0.6, -40), Vector3(30, 1.2, 1))
+	await _steps(TICK)
+	var first := []
+	v.damage.damaged.connect(func(zone: int, _amount: float) -> void: first.append(zone))
+	v.linear_velocity = Vector3(0, 0, -22)
+	v._vel_history.clear()
+	await _steps(2 * TICK)
+	var d := v.damage
+	print("    front hit: zones %s, health %.0f%%, parts left %d" % [d.zones, d.health(), d.parts_left()])
+	_check(d.zones[CarDamage.Zone.FRONT] > 0.3, "front zone damaged")
+	_check(not first.is_empty() and first[0] == CarDamage.Zone.FRONT, "the first hit lands on the front")
+	_check(d.health() < 90.0 and d.power_factor() < 1.0, "health and power drop")
+	_check(d.parts_left() < 4, "the front bumper came off")
+	var loose := 0
+	for n in _world.get_children():
+		if n is RigidBody3D and not n is Vehicle and (n as RigidBody3D).collision_layer == CarDamage.PART_LAYER:
+			loose += 1
+	_check(loose >= 1, "the lost part lies in the world (%d)" % loose)
+	_check(_finite(v), "physics values finite")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# Side swipe into a wall on the right.
+	var sv := _spawn(Vehicle.Mode.ARCADE)
+	_damage_wall(Vector3(2.5, 0.6, 0), Vector3(1, 1.2, 30))
+	await _steps(TICK)
+	sv.linear_velocity = Vector3(10.0, 0, 0)
+	sv._vel_history.clear()
+	await _steps(2 * TICK)
+	print("    side hit: zones %s" % [sv.damage.zones])
+	_check(sv.damage.zones[CarDamage.Zone.RIGHT] > 0.05 and sv.damage.zones[CarDamage.Zone.RIGHT] > sv.damage.zones[CarDamage.Zone.LEFT], "right side damaged")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# A light bump does nothing.
+	var g := _spawn(Vehicle.Mode.REALISTIC)
+	_damage_wall(Vector3(0, 0.6, -15), Vector3(30, 1.2, 1))
+	await _steps(TICK)
+	g.linear_velocity = Vector3(0, 0, -2.8)
+	g._vel_history.clear()
+	await _steps(2 * TICK)
+	_check(g.damage.health() == 100.0, "light bump: no damage (health %.1f)" % g.damage.health())
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# A wrecked front costs speed.
+	var speeds := []
+	for wrecked in [false, true]:
+		var c := _spawn(Vehicle.Mode.REALISTIC)
+		await _steps(TICK)
+		if wrecked:
+			c.damage.zones[CarDamage.Zone.FRONT] = 1.0
+		for i in 6 * TICK:
+			c.throttle_input = 1.0
+			await physics_frame
+		speeds.append(c.speed_kmh())
+		_world.queue_free()
+		_world = null
+		await _steps(2)
+	print("    speed after 6 s: %.0f km/h as new, %.0f km/h with a wrecked front" % speeds)
+	_check(speeds[1] < speeds[0] * 0.92, "a damaged car is slower")
+	# Switched off: no damage.
+	CarDamage.enabled = false
+	var o := _spawn(Vehicle.Mode.REALISTIC)
+	_damage_wall(Vector3(0, 0.6, -40), Vector3(30, 1.2, 1))
+	await _steps(TICK)
+	o.linear_velocity = Vector3(0, 0, -22)
+	o._vel_history.clear()
+	await _steps(2 * TICK)
+	_check(o.damage.health() == 100.0 and o.damage.parts_left() == 4, "damage off: the car stays as new")
+	CarDamage.enabled = true
 
 
 func _test_realistic_no_drift() -> void:

@@ -185,6 +185,20 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 | M10-07 | New cars: three makers (Nissun, Mazdo, Chevrolay), six cars | In Progress | M8 | Names, prices and specs are Proposals |
 | M10-08 | New tracks: Seaside Highway (coast), Alpine Pass (mountains, tunnel), Neon Boulevard (night city) | In Progress | M6 | Covers part of X-03; reworked after feedback (FB-02…04) |
 
+## M11 — Car Damage
+
+Started 2026-12-27 (D-044, Proposal design).
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M11-01 | Damage model: four zones from real impacts (light contacts harmless), health % | In Progress | M5 | `CarDamage` |
+| M11-02 | Visible wear: dents, scuffs, duller paint where hit; engine smoke | In Progress | M11-01 | car_paint.gdshader |
+| M11-03 | Parts that come off: mirrors and bumpers fly off and bounce down the road | In Progress | M11-01 | Bonnet/panels later (one-piece body) |
+| M11-04 | Handling: less power and grip, pull towards the damaged side | In Progress | M11-01 | |
+| M11-05 | HUD damage outline and health; Settings "Car damage: On/Off" | In Progress | M11-01 | |
+| M11-06 | Repairs cost money after career and story races | In Progress | M7 | 30 per health point (Proposal) |
+| M11-07 | Automated test: front and side hits, lost part, light bump harmless, damaged car slower, switch off | In Progress | M11-01…04 | |
+
 ## Director feedback 2026-12-27 (D-034)
 
 | ID | Task | Status | Depends on | Notes |

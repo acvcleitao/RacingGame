@@ -14,6 +14,12 @@ instance uniform vec4 trim_color : source_color = vec4(0.85, 0.85, 0.88, 1.0);
 // Light reaching the car: 1 in the open, lower in tunnels (period trick instead of real shadows).
 instance uniform float shade = 1.0;
 
+// Damage per zone (front, rear, left, right; 0..1), set on the body only (M11, D-044): panels are
+// pushed in, the paint is scratched down to grey primer and loses its shine.
+instance uniform vec4 damage = vec4(0.0);
+varying vec3 obj;
+varying float dmg;
+
 // Paint finish: 0 = satin, 1 = freshly waxed.
 uniform float gloss : hint_range(0.0, 1.0) = 0.7;
 // Overall reflection strength (scale down for night tracks).
@@ -40,6 +46,26 @@ vec3 environment(vec3 r, float lod) {
 	return mix(c, road_reflection, smoothstep(0.02, -0.15, r.y) * 0.7);
 }
 
+float hash3(vec3 p) {
+	return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+}
+
+void vertex() {
+	obj = VERTEX;
+	float zf = smoothstep(-0.6, -2.0, VERTEX.z);
+	float zr = smoothstep(0.6, 2.0, VERTEX.z);
+	float xl = smoothstep(0.25, 0.85, -VERTEX.x);
+	float xr = smoothstep(0.25, 0.85, VERTEX.x);
+	vec4 w = damage * vec4(zf, zr, xl, xr);
+	dmg = clamp(w.x + w.y + w.z + w.w, 0.0, 1.0);
+	if (dmg > 0.0) {
+		// Same displacement for every copy of a vertex (no cracks at hard edges): inwards from the
+		// hit side, a little sag, varied per spot.
+		float n = 0.35 + 0.65 * hash3(floor(VERTEX * 3.0));
+		VERTEX += vec3(w.z - w.w, -0.35 * dmg, w.x - w.y) * 0.16 * n;
+	}
+}
+
 void fragment() {
 	vec4 t = texture(atlas, UV);
 	float paint = smoothstep(0.82, 0.95, t.a);
@@ -48,13 +74,22 @@ void fragment() {
 	vec3 col = t.rgb;
 	col = mix(col, clamp(t.rgb / NOMINAL * paint_color.rgb, 0.0, 1.0), paint);
 	col = mix(col, clamp(t.rgb / NOMINAL * trim_color.rgb, 0.0, 1.0), trim);
+	float dmg_paint = 0.0;
+	if (dmg > 0.01) {
+		// thin horizontal scuffs, denser where the hit was harder, and dull grime
+		float scr = hash3(floor(obj * vec3(12.0, 70.0, 1.6)));
+		float scratches = step(1.0 - smoothstep(0.2, 1.0, dmg) * 0.12, scr);
+		col = mix(col, vec3(0.55, 0.55, 0.53), scratches * (paint + trim) * 0.7);
+		col *= 1.0 - dmg * 0.18 * (paint + trim);
+		dmg_paint = dmg;
+	}
 
 	vec3 n_w = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec3 v_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	vec3 r = reflect(-v_w, n_w);
 	float fres = pow(1.0 - clamp(dot(n_w, v_w), 0.0, 1.0), 4.0);
 
-	float k_paint = paint * (0.05 + fres * 0.55) * gloss;
+	float k_paint = paint * (0.05 + fres * 0.55) * gloss * (1.0 - dmg_paint * 0.7);
 	float k_glass = glass * (0.3 + fres * 0.6);
 	float k_trim = trim * (0.35 + fres * 0.3);
 	float k = (k_paint + k_glass + k_trim) * reflection;

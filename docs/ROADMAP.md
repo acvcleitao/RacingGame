@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-27 (M13: D-042 sponsor banners)_
+_Last updated: 2026-12-27 (M11: car damage built, D-044)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -21,7 +21,7 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | M8 | Car Shop and Test Drives | In Progress |
 | M9 | Missions and Medals | Completed |
 | M10 | Story Mode | In Progress |
-| M11 | Car Damage | Not Started |
+| M11 | Car Damage | Awaiting Validation |
 | M12 | Wonky Cars | Not Started |
 | M13 | Track Diversity (time of day, weather, hazards, themes) | In Progress |
 | M14 | Content Expansion | Not Started |
@@ -139,7 +139,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** damage on all car models.
 - **Dependencies:** M6 car model pipeline (models must be built in separable parts); M5 collisions.
 - **Completion criteria:** damage is visible, parts come off, damaged cars handle measurably worse; director approves feel.
-- **Status:** Not Started.
+- **Status:** Awaiting Validation — first version built 2026-12-27 (D-044, Proposal design): damage zones, dents and scuffs, mirrors and bumpers come off, smoke, power/grip loss and pull, HUD outline, On/Off setting, repair bills in career and story. Bonnet and other panels coming off still to do (one-piece body).
 
 ## M12 — Wonky Cars
 

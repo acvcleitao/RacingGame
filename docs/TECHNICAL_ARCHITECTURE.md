@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-27 (D-042: sponsor banners, Azores cliff edges)_
+_Last updated: 2026-12-27 (D-044: car damage)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -82,6 +82,7 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Sponsor banners (D-042) | `BannerBrands` (src/track/banner_brands.gd) lists the brands; `tools/generate_banners.gd` (run with a renderer) draws them into `assets/env/banners.png` (2×16 strips of 512×64). `_build_trackside_banners` adds one `TracksideBanners` mesh of atlas quads on the inner wall faces (span ≈ 8× banner height; D-043: only a group each side past the start line and on the outside of the 3–8 highest-curvature corners ≥ 250 m apart; skips tunnels and the pits side); hoardings use `_board_material` (atlas offset per brand); emission on night tracks | Implemented |
 | Azores cliff edges (D-042) | `_glen_edge` marks 42.5–47% and 53–57.5% of the lap; on the lake side `_crater_ground` drops ~32 m within 14 m of the barrier and tree placement skips that side; waterfall built from `_prism` basalt columns | Implemented |
 | Per-track lap choices (D-043) | `GameSettings.TRACKS[id].laps` (Azores `[2, 3]`); `lap_choices(id)` / `laps_for(id)` fit the chosen count; the menu rebuilds the Laps row on track change; `main.gd` uses `laps_for` | Implemented |
+| Car damage (M11, D-044) | `CarDamage` (src/vehicle/car_damage.gd) child of each `Vehicle`: zones front/rear/left/right 0..1; `Vehicle._track_damage` takes the peak horizontal speed change over 0.1 s once per impact (threshold 3.5 m/s, 0.3 s cool-down) in the car's frame; `power_factor` scales engine torque, `grip_factor` tyre grip, `steer_pull` biases steering; body mesh instance uniform `damage` drives dents (vertex push per zone, same for every copy of a vertex) and scuffs in car_paint.gdshader; mirrors/bumpers are separate meshes that become RigidBody3D pieces on layer 6 (wheel rays ignore it via the collision mask); smoke `CPUParticles3D`; `DamageIndicator` on the HUD; `GameSettings.damage` sets `CarDamage.enabled`; `main._repair_bill` charges career/story | Implemented |
 | Aqueducts (D-038) | `_street_arches` → `_aqueduct`/`_arch_span`: lower piers skip the road (spans widen), upper arcade, channel; `stone_paving.png` material; positions in `arch_samples` | Implemented |
 | Variable road width (D-037) | `TrackDefinition.width_scale` (one value per control point, smoothed per sample); `Track.width_scale_at(i)` scales road, kerbs, walls and start line; `RacingLine` limits, `AutoDriver` road limit and `LapTimer` off-track test follow it | Implemented |
 | Nearby-road lookup (D-037) | `Track._samples_near(p, r)`: 40 m spatial hash of samples, used by `_too_close` and crater ground | Implemented |

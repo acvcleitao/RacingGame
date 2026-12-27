@@ -24,6 +24,13 @@ func _ready() -> void:
 		GameSettings.driving_line = not GameSettings.driving_line
 		GameSettings.save_settings()
 		guide.text = _guide_text())
+	var dmg := _switch()
+	dmg.text = _damage_text()
+	dmg.pressed.connect(func() -> void:
+		GameSettings.damage = not GameSettings.damage
+		CarDamage.enabled = GameSettings.damage
+		GameSettings.save_settings()
+		dmg.text = _damage_text())
 	var crt := _switch()
 	crt.text = _crt_text()
 	crt.pressed.connect(func() -> void:
@@ -181,6 +188,10 @@ func _switch() -> Button:
 
 static func _guide_text() -> String:
 	return "Driving line (Realistic): " + ("On" if GameSettings.driving_line else "Off")
+
+
+static func _damage_text() -> String:
+	return "Car damage: " + ("On" if GameSettings.damage else "Off")
 
 
 static func _crt_text() -> String:

@@ -71,6 +71,11 @@ var _shadow: MeshInstance3D
 var _shadow_size: Vector2 = Vector2(2.2, 4.8)
 static var _shadow_mesh: PlaneMesh
 var _crash_cooldown: float = 0.0
+## Damage zones, wear and lost parts (M11, D-044).
+var damage: CarDamage
+var _dmg_window: float = 0.0
+var _dmg_cool: float = 0.0
+var _dmg_peak: Vector3 = Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
 
 
@@ -160,6 +165,7 @@ func reset_to(xform: Transform3D) -> void:
 	handling.is_drifting = false
 	crash_timer = 0.0
 	_vel_history.clear()
+	_dmg_window = 0.0
 	for w in wheels:
 		w.grounded = false
 		w.compression = 0.0
@@ -261,10 +267,16 @@ func _detect_crash(delta: float) -> void:
 	_vel_history.append(linear_velocity)
 	if _vel_history.size() > 4:
 		_vel_history.pop_front()
-	if _vel_history.size() < 4 or _crash_cooldown > 0.0 or tuning.crash_launch <= 0.0:
+	if _vel_history.size() < 4:
+		return
+	if _crash_cooldown > 0.0 or tuning.crash_launch <= 0.0:
+		var dvd := _vel_history[3] - _vel_history[0]
+		dvd.y = 0.0
+		_track_damage(dvd, delta)
 		return
 	var dv := _vel_history[3] - _vel_history[0]
 	dv.y = 0.0
+	_track_damage(dv, delta)
 	var excess := dv.length() - spec.crash_threshold
 	if excess <= 0.0:
 		return
@@ -280,8 +292,28 @@ func _detect_crash(delta: float) -> void:
 	handling.is_drifting = false
 
 
+## One impact spans a few physics frames: take the strongest speed change in a short window and
+## hand it to the damage model once, then ignore the rest of that impact.
+func _track_damage(dv: Vector3, delta: float) -> void:
+	if damage == null:
+		return
+	_dmg_cool = maxf(_dmg_cool - delta, 0.0)
+	if _dmg_window > 0.0:
+		_dmg_window -= delta
+		if dv.length() > _dmg_peak.length():
+			_dmg_peak = dv
+		if _dmg_window <= 0.0:
+			damage.impact(global_transform.basis.inverse() * _dmg_peak)
+			_dmg_cool = 0.3
+	elif _dmg_cool <= 0.0 and dv.length() > CarDamage.THRESHOLD:
+		_dmg_window = 0.1
+		_dmg_peak = dv
+
+
 func _update_steering(delta: float) -> void:
 	var target := -steer_input * handling.steer_limit(self, linear_velocity.length())
+	if damage and absf(speed_forward) > 3.0:
+		target += damage.steer_pull()
 	var rate := deg_to_rad(tuning.steer_rate_deg) * delta
 	if absf(target) < absf(_steer_angle) and signf(target) != -signf(_steer_angle):
 		rate *= 2.0
@@ -379,7 +411,7 @@ func _update_drivetrain(delta: float) -> float:
 		return 0.0
 	var force := 0.0
 	if eff_throttle > 0.02:
-		var torque := spec.torque_at(rpm) * eff_throttle * tuning.power_mult * power_scale
+		var torque := spec.torque_at(rpm) * eff_throttle * tuning.power_mult * power_scale * (damage.power_factor() if damage else 1.0)
 		if rpm >= spec.redline_rpm:
 			torque = 0.0
 		force = torque * total_ratio * spec.drivetrain_efficiency / spec.wheel_radius
@@ -548,6 +580,10 @@ func _build_visuals() -> void:
 		w.visual = holder
 		holder.set_meta("spin", spin)
 	set_colors(paint_color if paint_color.a > 0.0 else spec.body_color, trim_color if trim_color.a > 0.0 else spec.trim_color)
+	damage = CarDamage.new()
+	damage.name = "Damage"
+	add_child(damage)
+	damage.setup(self, _visual_meshes[0], paint_color)
 	_build_blob_shadow()
 	if headlights_on:
 		_build_lamps()
@@ -734,7 +770,7 @@ func _max_grip(w: Wheel) -> float:
 	var nominal := spec.mass * GRAVITY * 0.25
 	var load_factor := clampf(1.0 - tuning.load_sensitivity * (w.load / nominal - 1.0), 0.6, 1.3)
 	var surface_grip := 1.0 - (1.0 - Surface.grip(w.surface)) * tuning.offroad_penalty
-	return w.load * tuning.grip * load_factor * surface_grip * weather_grip
+	return w.load * tuning.grip * load_factor * surface_grip * weather_grip * (damage.grip_factor() if damage else 1.0)
 
 
 ## Traction-control drive limit for a wheel: leaves room for the cornering force it is using.

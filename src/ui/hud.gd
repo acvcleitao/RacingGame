@@ -103,6 +103,9 @@ func _ready() -> void:
 	_results.visible = false
 	_wrong_way = WrongWayIndicator.new()
 	add_child(_wrong_way)
+	var dmg := DamageIndicator.new()
+	dmg.vehicle = vehicle
+	add_child(dmg)
 
 
 ## Shows a short message in the middle of the screen.
