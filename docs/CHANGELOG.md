@@ -4,6 +4,15 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Reflections fix, Azores v4 (D-039)
+
+### Changed
+- Car reflections on night tracks are now small sharp highlights only; the paint keeps its own colour.
+- Azores: 9.8 km layout with a clear climb (floor to about 188 m, S-bends, two switchbacks), a short crest, a long descent round the blue lake, a right-left flick at the town's edge and a double bend on the pastures.
+
+### Requirements
+- Feedback recorded as D-039.
+
 ## 2026-12-27 — Night car lights, Castello aqueducts, Azores v3 (D-038)
 
 ### Added

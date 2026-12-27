@@ -221,7 +221,8 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 | FB-30 | Castello Borgo: stone road (grey flagstones, D-038), medieval buildings as edges, aqueducts over the street (D-038) | In Progress | D-037 | |
 | FB-31 | Road width that changes over the lap (first on Castello Borgo) | In Progress | D-037 | Widths Proposal |
 | FB-32 | Azores: gentle corners, bigger denser village, tall stone bridge, farms, taller crater walls; v3 route (D-038): start before a long curved bridge, outskirts, climb, top, descent round the lake, through the town | In Progress | D-037 | v3 layout Proposal |
-| FB-33 | Cars reflect neon signs and lamps on night tracks | In Progress | D-038 | Glint method Proposal |
+| FB-33 | Cars reflect neon signs and lamps on night tracks (small highlights, car colour kept, D-039) | In Progress | D-038 | Glint method Proposal |
+| FB-35 | Azores v4: clear climb and descent, more elevation, S-bends, sharper corners | In Progress | D-039 | Layout Proposal |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
 
 ## Menu look (director request 2026-12-26)

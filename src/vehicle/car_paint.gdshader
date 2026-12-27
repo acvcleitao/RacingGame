@@ -61,9 +61,11 @@ void fragment() {
 	vec3 env = environment(r, paint_blur) * (k_paint * reflection)
 		+ environment(r, glass_blur) * ((k_glass + k_trim) * reflection);
 	if (glint_count > 0) {
+		// Small, sharp highlights only (no coloured wash), so the paint keeps its own colour.
 		vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		float sharp = mix(mix(30.0, 90.0, gloss), 300.0, clamp(glass + trim, 0.0, 1.0));
-		float spec_k = paint * (0.35 + fres * 1.2) * gloss + glass * 1.4 + trim * 1.1;
+		float sharp = mix(mix(160.0, 420.0, gloss), 700.0, clamp(glass + trim, 0.0, 1.0));
+		float spec_k = paint * (0.15 + fres * 0.6) * gloss + glass * 0.9 + trim * 0.8;
+		vec3 glint = vec3(0.0);
 		for (int i = 0; i < MAX_GLINTS; i++) {
 			if (i >= glint_count) {
 				break;
@@ -71,11 +73,11 @@ void fragment() {
 			vec3 l = glint_pos[i].xyz - wp;
 			float d = length(l);
 			vec3 dir = l / max(d, 0.001);
-			float fall = glint_pos[i].w / (1.0 + d * d * 0.002);
-			float s = pow(max(dot(r, dir), 0.0), sharp) * (0.4 + sharp * 0.03);
-			float spill = max(dot(n_w, dir), 0.0) * 0.07 * (1.0 - glass);
-			env += glint_col[i].rgb * fall * (s * spec_k + spill);
+			float fall = glint_pos[i].w / (1.0 + d * d * 0.003);
+			float s = smoothstep(0.35, 1.0, pow(max(dot(r, dir), 0.0), sharp));
+			glint += mix(glint_col[i].rgb, vec3(1.0), 0.35) * fall * s;
 		}
+		env += min(glint * spec_k, vec3(0.8));
 	}
 
 	// What is reflected is not also diffusely lit (keeps bright sky reflections from washing out).

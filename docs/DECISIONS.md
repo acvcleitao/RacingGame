@@ -336,6 +336,12 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Proposals (Claude):** reflections are done the period way: the nearest twelve signs and lamps are reflected as moving glints and a soft coloured spill on paint, glass and chrome, instead of a full mirror image; brake lights are a brighter lamp, glow and a little red light behind the car; two two-tier aqueducts on Castello Borgo; grey flagstone paving; the Azores v3 layout (7.6 km, bridge about 650 m long and up to 28 m high, crater floor 800 m, rim 420 m).
 - **Consequences:** every night track (and rain track with lamps) gets brake lights; tracks with street lights get reflections.
 
+## D-039 — Reflections keep the car colour; Azores v4 with a clear climb and descent
+- **Date:** 2026-12-27 · **Decided by:** Director (feedback message), with Claude's Proposals marked
+- **Decided by the director:** the D-038 reflections spoiled the car colours and must not. Azores is better but should be more interesting: one clear uphill part and one clear downhill part, more elevation, double bends / S-bends, and sharper turns along some of the straights.
+- **Proposals (Claude):** reflections reduced to small sharp highlights (no coloured glow over the paint); the Azores v4 layout: 9.8 km, a climb from the floor to about 188 m with S-bends and two switchbacks (about 60 m radius), a short crest, a 2.4 km descent round the far side of the blue lake, a right-left flick at the town's edge and a double bend on the west-shore pastures. The AI lap is about 4 min 16 s, the longest in the game.
+- **Consequences:** Azores races take much longer than other tracks; lap counts may need to be lower there (open for the director).
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
