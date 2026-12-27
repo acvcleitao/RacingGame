@@ -57,6 +57,7 @@ func _ready() -> void:
 	if car.spec.wonky:
 		GameSettings.mode = Vehicle.Mode.ARCADE
 	car.mode = GameSettings.mode
+	car.uses_player_assists = true
 	car.transform = spawn
 	add_child(car)
 	_add_audio(car, true)

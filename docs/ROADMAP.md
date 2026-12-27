@@ -67,7 +67,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** same car drivable in both modes, switchable in the test scene.
 - **Dependencies:** M2.
 - **Completion criteria:** director confirms each mode matches its intent (Realistic: grounded, traction/braking matter; Arcade: fast, forgiving, satisfying drifts).
-- **Status:** In Progress — both handling models, mode switch and live tuning panel (F2) built; assist options menu remains; needs director approval of feel.
+- **Status:** In Progress — both handling models, mode switch and live tuning panel (F2) built; assist options (ABS / traction control) built in Settings (D-050); needs director approval of feel.
 
 ## M4 — Tracks and Timing
 
@@ -146,7 +146,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Purpose:** absurd, chaotic cars for fun (confirmed, D-009).
 - **Objectives:** extreme performance cars (e.g. 0–100 km/h in 0.01 s); cosmetic extras (wheel spikes); special abilities (flying, exploding, etc.).
 - **Deliverables:** a first set of wonky cars.
-- **Dependencies:** M11 (explosions/damage), vehicle core stability at extreme values; where they may be used (D-OPEN-18).
+- **Dependencies:** M11 (explosions/damage), vehicle core stability at extreme values; where they may be used: Arcade only (D-050).
 - **Completion criteria:** each wonky car works without breaking the game; director approves.
 - **Status:** Awaiting Validation — first set built 2026-12-27 (D-045, Proposal design): Bonkers Bullet (rocket), Hopper (jump and glide), Kaboom (explosion, wheel spikes); Arcade quick races only.
 

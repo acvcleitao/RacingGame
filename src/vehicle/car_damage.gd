@@ -186,7 +186,7 @@ func drag_mult() -> float:
 	var body := (comp[Part.BODY_FRONT] + comp[Part.BODY_REAR] + comp[Part.BODY_LEFT] + comp[Part.BODY_RIGHT]) * 0.25
 	var lids := 0.0
 	for piece: Dictionary in _pieces:
-		if piece["kind"] == "hood" or piece["kind"] == "trunk":
+		if piece["kind"] == "hood" or piece["kind"] == "trunk" or piece["kind"] == "door":
 			lids += float(piece.get("k", 0.0)) * 0.08
 	return 1.0 + 0.35 * body + lids
 
@@ -352,6 +352,7 @@ func _set_wear() -> void:
 
 ## Body pieces that can open, hang and come off. Each hangs from a pivot at its hinge:
 ##   hood, trunk lid  spring open and flap from their hinge, torn off by a big crash (dent with the body)
+##   doors            swing open from the front hinge and flap, then come off (with their mirror)
 ##   mirrors          dangle down the door, then fall off
 ##   rear wing        rides on the trunk lid; falls off when the rear is crushed
 ##   bumpers          sag and swing down from one end, then drop off
@@ -369,13 +370,24 @@ func _build_pieces() -> void:
 		trunk_mesh = made["trunk"]
 		_add_piece(trunk_mesh, body, Vector3(0.0, p[7].y, p[7].x), {"name": "trunk lid", "kind": "trunk",
 			"part": Part.BODY_REAR, "open": 0.32, "at": 0.68, "big": 0.5}, true)
+	var doors := {}
+	for key: String in ["door_l", "door_r"]:
+		if not made.has(key):
+			continue
+		var side := -1.0 if key == "door_l" else 1.0
+		var dm: MeshInstance3D = made[key]
+		var box := dm.mesh.get_aabb()
+		var hinge := Vector3(box.end.x if side > 0.0 else box.position.x, box.get_center().y, box.position.z)
+		_add_piece(dm, body, hinge, {"name": "left door" if side < 0.0 else "right door", "kind": "door", "side": side,
+			"part": Part.BODY_LEFT if side < 0.0 else Part.BODY_RIGHT, "open": 0.3, "at": 0.64, "big": 0.5}, true)
+		doors[side] = dm
 	for key: String in ["mirror_l", "mirror_r"]:
 		if not made.has(key):
 			continue
 		var side := -1.0 if key == "mirror_l" else 1.0
 		var m: MeshInstance3D = made[key]
 		var c := m.mesh.get_aabb().get_center()
-		_add_piece(m, body, Vector3(side * (hw - 0.03), c.y, c.z), {"name": "left mirror" if side < 0.0 else "right mirror",
+		_add_piece(m, doors.get(side, body), Vector3(side * (hw - 0.03), c.y, c.z), {"name": "left mirror" if side < 0.0 else "right mirror",
 			"kind": "mirror", "side": side, "part": Part.BODY_LEFT if side < 0.0 else Part.BODY_RIGHT,
 			"open": 0.12, "at": 0.34, "big": 0.3}, false)
 	if made.has("wing"):
@@ -503,6 +515,8 @@ func _pose_piece(piece: Dictionary, speed: float) -> void:
 			node.rotation = Vector3((0.12 + 0.55 * k) * signf(k) + flap * 0.12 * k, 0.0, 0.0)
 		"trunk":
 			node.rotation = Vector3(-(0.15 + 0.75 * k) * signf(k) - flap * 0.15 * k, 0.0, 0.0)
+		"door":
+			node.rotation = Vector3(0.0, side * ((0.1 + 0.85 * k) * signf(k) + absf(flap) * 0.25 * k), 0.0)
 		"mirror":
 			node.rotation = Vector3(flap * 0.4 * k, 0.0, -side * (0.25 + 1.1 * k) * signf(k) + flap * 0.3 * k)
 		"bumper":
@@ -525,7 +539,7 @@ func _detach(piece: Dictionary, hit: float = 0.0) -> void:
 	var local_center := m.mesh.get_aabb().get_center()
 	var xf := m.global_transform
 	var rb := RigidBody3D.new()
-	rb.mass = 14.0 if piece["kind"] == "hood" or piece["kind"] == "trunk" else 6.0
+	rb.mass = 14.0 if piece["kind"] in ["hood", "trunk", "door"] else 6.0
 	rb.collision_layer = PART_LAYER
 	rb.collision_mask = 1
 	var cs := CollisionShape3D.new()
@@ -548,14 +562,37 @@ func _detach(piece: Dictionary, hit: float = 0.0) -> void:
 	piece_lost.emit(String(piece["name"]))
 
 
-## The engine bay under the hood and the boot under the trunk lid (seen once a lid opens or is
-## gone): a dark well, the engine block in the one that holds the engine. They dent with the body.
+## The engine bay under the hood, the boot under the trunk lid and the cabin behind the doors
+## (seen once a lid or door opens or is gone): dark wells with the engine block in the one that holds
+## the engine, and seats in the cabin. They dent with the body.
 func _build_bays() -> void:
 	var shape := vehicle.spec.shape()
 	var p := shape.profile
 	var body: Node3D = _body_mesh.get_parent()
 	var front_engine := _positions[Part.ENGINE].z < 0.0
 	var black := CarModel.rect_center_uv(CarModel.BLACK_RECT)
+	var cab := SurfaceTool.new()
+	cab.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var cz0: float = p[4].x + 0.08
+	var cz1: float = lerpf(p[4].x, p[7].x, 0.62)
+	var belt := minf(p[4].y, p[7].y) - 0.04
+	var floor_y: float = p[0].y + 0.12
+	var chw := shape.half_width - 0.1
+	var czc := (cz0 + cz1) * 0.5
+	CarModel._box(cab, Vector3(0.0, floor_y, czc), Vector3(chw * 2.0, 0.04, cz1 - cz0), black)
+	CarModel._box(cab, Vector3(0.0, (floor_y + belt) * 0.5, cz0), Vector3(chw * 2.0, belt - floor_y, 0.04), black)
+	CarModel._box(cab, Vector3(0.0, (floor_y + belt) * 0.5, cz1), Vector3(chw * 2.0, belt - floor_y, 0.04), black)
+	for side in [-1.0, 1.0]:
+		CarModel._box(cab, Vector3(side * chw * 0.45, floor_y + 0.14, czc + 0.12), Vector3(0.45, 0.22, 0.45), black)
+		CarModel._box(cab, Vector3(side * chw * 0.45, floor_y + 0.38, czc + 0.36), Vector3(0.45, 0.5, 0.1), black)
+	var cm := MeshInstance3D.new()
+	cm.name = "Cabin"
+	cm.mesh = cab.commit()
+	cm.material_override = _body_mesh.material_override
+	body.add_child(cm)
+	var dcab := CarDeform.new()
+	dcab.setup(cm)
+	_bays.append(dcab)
 	var metal := LowPoly.material(Color(0.42, 0.43, 0.46))
 	for end in [0, 1]:
 		var a: Vector2 = p[3] if end == 0 else p[7]

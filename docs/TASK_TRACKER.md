@@ -59,7 +59,7 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 | M3-09 | Fix: loss of control above 40 km/h (director report) | Completed | M3-02 | D-010; regression test for keyboard steering 40–130 km/h |
 | M3-10 | Fix: spins when braking into corners | Completed | M3-02 | Rear brake limiting + tyre load sensitivity |
 | M3-11 | Fix: car kept turning after releasing steering under power | Completed | M3-02 | Even axle drive split; axle-level traction control |
-| M3-07 | Driving assists options (ABS/TCS toggles in menu) | Not Started | M3-02 | Currently fixed in tuning data |
+| M3-07 | Driving assists options (ABS/TCS toggles in menu) | In Progress | M3-02 | D-050: Settings Car default / On / Off, player car only; awaiting play-test |
 | M3-08 | Director approval of both modes' feel | Not Started | M3-01..05 | Completion criterion for M3 |
 
 ## M4 — Tracks and Timing
@@ -193,7 +193,7 @@ Started 2026-12-27 (D-044, Proposal design).
 |---|---|---|---|---|
 | M11-01 | Damage model: components (engine, radiator, gearbox, 4 wheels, 4 bodywork sides) from real impacts (light contacts harmless) | In Progress | M5 | `CarDamage`; reworked D-046 |
 | M11-02 | Visible wear: body bends and dents at the hit (CarDeform), scrape marks from every contact, steam/smoke/fire, debris and sparks | In Progress | M11-01 | D-046 |
-| M11-03 | Parts that come off: hood and trunk lid (open, flap, tear off; engine bay), mirrors (dangle), rear wing, bumpers; wheels come off; windows crack and shatter; lamps smash | In Progress | M11-01 | D-048; doors later |
+| M11-03 | Parts that come off: hood and trunk lid (open, flap, tear off; engine bay), mirrors (dangle), rear wing, bumpers; wheels come off; windows crack and shatter; lamps smash | In Progress | M11-01 | D-048; doors added D-050 (spring ajar, flap, come off; cabin) |
 | M11-04 | Handling per component: power and top speed (engine, overheating radiator), shifts and gears (gearbox), grip, pull and shake (wheels), drag (bodywork) | In Progress | M11-01 | D-046 |
 | M11-05 | HUD component diagram (green → yellow → orange → red) with condition messages; Settings "Car damage: On/Off" | In Progress | M11-01 | D-046 |
 | M11-06 | Repairs cost money after career and story races | In Progress | M7 | 30 per health point (Proposal) |
@@ -209,7 +209,7 @@ Started 2026-12-27 (D-045, Proposal design).
 | M12-02 | Bonkers Bullet: absurd power + rocket booster | In Progress | M12-01 | |
 | M12-03 | Bonkers Hopper: jump and glide | In Progress | M12-01 | |
 | M12-04 | Bonkers Kaboom: explosion that blasts nearby cars, spiked wheels | In Progress | M12-01, M11 | |
-| M12-05 | "Wonky ability" key (F / B), HUD gauge, Arcade-only rules in menu and game | In Progress | M12-01 | D-OPEN-18 working assumption |
+| M12-05 | "Wonky ability" key (F / B), HUD gauge, Arcade-only rules in menu and game | In Progress | M12-01 | Arcade only confirmed (D-050) |
 | M12-06 | Automated test: rocket 0–100, hop and glide, blast, spikes, Arcade only | In Progress | M12-02…04 | |
 
 ## M13 — Weather and hazards
@@ -279,6 +279,7 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | FB-46 | More car damage: broken windows and mirrors, hood comes off in a big crash, etc. | In Progress | D-048 | Also trunk lid, lamps, wheels off |
 | FB-47 | Damaged wheels: much steeper handling penalty | In Progress | D-048 | Broken wheel comes off |
 | FB-48 | Menus rebuilt to fit the amount of content (13 tracks, 13 cars) | In Progress | D-048 | Setup tabs, grouped shop list |
+| FB-49 | Doors come off too | In Progress | D-050 | Awaiting play-test |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
 
 ## Menu look (director request 2026-12-26)

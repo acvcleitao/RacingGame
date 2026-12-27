@@ -19,6 +19,8 @@ var trim_color: Color = Color(0, 0, 0, 0)
 var shade: float = 1.0
 var handling: HandlingModel
 var tuning: HandlingTuning
+## The player's car follows the ABS / traction control choices of the settings (M3-07).
+var uses_player_assists := false
 
 # Controls (set by player or AI controller)
 var throttle_input: float = 0.0
@@ -146,6 +148,20 @@ func _apply_mass_properties() -> void:
 			size.x * size.x + size.z * size.z, size.x * size.x + size.y * size.y)
 
 
+## ABS: the car's own setting for its mode, unless the player chose On or Off in the settings.
+func abs_on() -> bool:
+	if uses_player_assists and GameSettings.abs_assist >= 0:
+		return GameSettings.abs_assist == 1
+	return tuning.abs_enabled
+
+
+## Traction control, likewise.
+func tcs_on() -> bool:
+	if uses_player_assists and GameSettings.tcs_assist >= 0:
+		return GameSettings.tcs_assist == 1
+	return tuning.tcs_enabled
+
+
 func set_mode(m: Mode) -> void:
 	mode = m
 	if m == Mode.ARCADE:
@@ -266,7 +282,7 @@ func _physics_process(delta: float) -> void:
 	# Engine force is split evenly across each driven axle (open differential). Traction control
 	# limits the axle as a whole, to what the weaker wheel can take.
 	var axle_drive := [drive * front_share * 0.5, drive * (1.0 - front_share) * 0.5]
-	if tuning.tcs_enabled:
+	if tcs_on():
 		for axle in 2:
 			var cap := minf(_tcs_cap(wheels[axle * 2]), _tcs_cap(wheels[axle * 2 + 1]))
 			if absf(axle_drive[axle]) > cap:
@@ -475,7 +491,7 @@ func _apply_tyre(w: Wheel, delta: float, drive_force: float, com: Vector3, up: V
 
 	# Longitudinal demand: drive, foot brake (with optional ABS), handbrake, rolling resistance.
 	var brake := eff_brake * spec.brake_force * (spec.brake_bias_front if w.is_front else 1.0 - spec.brake_bias_front) * 0.5
-	if tuning.abs_enabled:
+	if abs_on():
 		var brake_cap := 0.95 if w.is_front else 0.55
 		brake = minf(brake, max_f * brake_cap)
 	if not w.is_front:

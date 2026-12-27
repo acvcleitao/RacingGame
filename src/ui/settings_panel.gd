@@ -1,7 +1,7 @@
 class_name SettingsPanel
 extends VBoxContainer
 ## Game options, shared by the main menu and the pause menu: volume sliders (master, effects,
-## music), the driving-line and CRT-filter switches, and a Controls page to change the main key of
+## music), the driving-line, damage, ABS, traction-control and CRT-filter switches, and a Controls page to change the main key of
 ## each driving action. Every change applies at once and is saved.
 
 signal controls_toggled(controls_open: bool)
@@ -31,6 +31,18 @@ func _ready() -> void:
 		CarDamage.enabled = GameSettings.damage
 		GameSettings.save_settings()
 		dmg.text = _damage_text())
+	var abs_b := _switch()
+	abs_b.text = _assist_text("ABS", GameSettings.abs_assist)
+	abs_b.pressed.connect(func() -> void:
+		GameSettings.abs_assist = _next_assist(GameSettings.abs_assist)
+		GameSettings.save_settings()
+		abs_b.text = _assist_text("ABS", GameSettings.abs_assist))
+	var tcs_b := _switch()
+	tcs_b.text = _assist_text("Traction control", GameSettings.tcs_assist)
+	tcs_b.pressed.connect(func() -> void:
+		GameSettings.tcs_assist = _next_assist(GameSettings.tcs_assist)
+		GameSettings.save_settings()
+		tcs_b.text = _assist_text("Traction control", GameSettings.tcs_assist))
 	var crt := _switch()
 	crt.text = _crt_text()
 	crt.pressed.connect(func() -> void:
@@ -192,6 +204,15 @@ static func _guide_text() -> String:
 
 static func _damage_text() -> String:
 	return "Car damage: " + ("On" if GameSettings.damage else "Off")
+
+
+## Car default → On → Off → car default.
+static func _next_assist(v: int) -> int:
+	return 1 if v < 0 else (0 if v == 1 else -1)
+
+
+static func _assist_text(name: String, v: int) -> String:
+	return "%s: %s" % [name, "Car default" if v < 0 else ("On" if v == 1 else "Off")]
 
 
 static func _crt_text() -> String:

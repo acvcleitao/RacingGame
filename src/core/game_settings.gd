@@ -118,6 +118,9 @@ static var crt_enabled: bool = true
 static var driving_line: bool = true
 ## Car damage on/off (M11, D-044; on by default).
 static var damage: bool = true
+## Driving assists for the player's car (M3-07): -1 = the car's own setting for the mode, 0 off, 1 on.
+static var abs_assist: int = -1
+static var tcs_assist: int = -1
 ## Quick races (M13, D-047): weather (-1 = the track's own, else Weather.Kind) and hazards.
 static var weather: int = -1
 ## Time of day (TimeOfDay.Kind) chosen for a quick race, -1 = the track's own (M13, D-048).
@@ -137,6 +140,8 @@ static func load_settings() -> void:
 		crt_enabled = cfg.get_value("video", "crt_filter", true)
 		driving_line = cfg.get_value("gameplay", "driving_line", true)
 		damage = cfg.get_value("gameplay", "damage", true)
+		abs_assist = cfg.get_value("gameplay", "abs", -1)
+		tcs_assist = cfg.get_value("gameplay", "tcs", -1)
 		master_volume = cfg.get_value("audio", "master", 0.8)
 		sfx_volume = cfg.get_value("audio", "effects", 1.0)
 		music_volume = cfg.get_value("audio", "music", 0.8)
@@ -154,6 +159,8 @@ static func save_settings() -> void:
 	cfg.set_value("video", "crt_filter", crt_enabled)
 	cfg.set_value("gameplay", "driving_line", driving_line)
 	cfg.set_value("gameplay", "damage", damage)
+	cfg.set_value("gameplay", "abs", abs_assist)
+	cfg.set_value("gameplay", "tcs", tcs_assist)
 	cfg.set_value("audio", "master", master_volume)
 	cfg.set_value("audio", "effects", sfx_volume)
 	cfg.set_value("audio", "music", music_volume)

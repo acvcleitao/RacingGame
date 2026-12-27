@@ -429,6 +429,14 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
   - Careers, story events and missions keep each track's own time of day (as with weather, D-OPEN-21).
 - **Consequences:** M13's day/night objective is built and awaits play-test. What remains in M13 is homage tracks (D-OPEN-15) and any more weather or hazard ideas.
 
+## D-050 — Doors come off, damage rules and wonky cars confirmed, driving assist options
+- **Date:** 2026-12-27 · **Decided by:** Director ("make the doors come off too", "wonky cars only on arcade", "those dmg rules sound nice"); the assist options are Claude's **Proposal** (M3-07).
+- **Doors:** each side's door is its own panel. A side hit springs it ajar; it flaps while driving and comes off in a hard hit (the mirror goes with it), showing the cabin with seats.
+- **Damage rules confirmed (resolves D-OPEN-16):** damage in both Realistic and Arcade, an On/Off setting, repair bills after career and story races (as built by D-044).
+- **Wonky cars confirmed (resolves D-OPEN-18):** Arcade only, as built (Arcade quick races).
+- **Assists (Proposal):** Settings has ABS and Traction control, each "Car default", "On" or "Off". They apply to the player's car only; AI cars keep each car's own setting.
+- **Consequences:** M11-03 doors done; M3-07 built and awaiting play-test. M11 and M12 still need the director's play-test to be Completed.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -450,9 +458,9 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-13 | Distribution/commercial intent (personal, free release, commercial)? | Licensing — especially for real circuits and pop-culture-inspired tracks | None |
 | D-OPEN-14 | ~~Music direction~~ | — | Resolved by D-022 (the director composes the music) |
 | D-OPEN-15 | ~~How close may real/game/pop-culture tracks be?~~ | — | Resolved by D-014 (homage tracks + real circuits) |
-| D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Built as Proposal D-044: damage in both modes, On/Off setting, repairs cost money in story/career (awaiting the director) |
+| D-OPEN-16 | ~~Damage rules per mode, On/Off, repairs~~ | — | Resolved by D-050 (D-044 rules confirmed) |
 | D-OPEN-17 | ~~Story mode design~~ | — | Resolved by D-033 (world tour chapters, light narrative with a rival, separate save) |
 | D-OPEN-21 | Weather, time of day and hazards outside quick races: random or set in careers, story events and missions? Hazards there? Which tracks get a volcano? | Fairness of timed events and prizes | Built as Proposal D-047/D-049: quick races only; volcano at Azores and Sunset Canyon Rush (awaiting the director) |
-| D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Built as Proposal D-045: Arcade quick races only (awaiting the director) |
+| D-OPEN-18 | ~~Where wonky cars can be used?~~ | — | Resolved by D-050 (Arcade only) |
 | D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | Resolved by D-035: (a) + (b) |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

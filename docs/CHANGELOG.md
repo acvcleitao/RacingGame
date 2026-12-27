@@ -4,6 +4,15 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Doors, driving assists, decisions confirmed (D-050)
+
+### Added
+- Doors spring ajar in side hits, flap while driving and come off in hard hits, showing the cabin.
+- Settings: ABS and Traction control (Car default / On / Off) for the player's car.
+
+### Requirements
+- Director confirmed the damage rules (both modes, On/Off, repair bills) and wonky cars in Arcade only (D-OPEN-16 and D-OPEN-18 resolved).
+
 ## 2026-12-27 — More damage, new menus, time of day (D-048, D-049)
 
 ### Added

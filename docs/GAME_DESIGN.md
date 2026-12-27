@@ -32,7 +32,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **Fast and responsive** (director play-test, 2026-12-25): cars must turn convincingly at speed without slowing to a crawl for moderate corners. Implemented: more tyre grip, quicker steering and more steering lock at speed (D-018).
 
 **Proposed**
-- Driving assists as options (traction control, ABS, braking line) — off by default or selectable.
+- Driving assists as options (traction control, ABS, braking line) — off by default or selectable. ABS and traction control built in Settings as Car default / On / Off, player car only (D-050, Proposal); braking line not built.
 - **Driving line (Confirmed, director 2026-12-25, D-026; Implemented):** a dashed guide line along the racing line, blue by default; where the car is too fast to make the corner it turns red, blending blue → red by how much too fast, the red glowing brighter and more vivid the harder you would need to brake (director, D-027), and back to blue as the car slows. On/off in the menu, on by default (saved).
 - Manual/automatic gearbox choice.
 - Car differences that matter: drivetrain (FF / FR / MR / 4WD), power, weight, tyres.
@@ -89,11 +89,11 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **More damage D-048 (Implemented, awaiting play-test; Proposal):**
   - Hood and trunk lid spring open and flap, then tear off in a big crash (engine bay shows); windows crack and shatter (windscreen crazes); lamps smash (night lamps go dark); mirrors dangle, then fall.
   - Wheels much harsher: up to 55% less grip, drag, a strong pull and shaking steering. A broken wheel comes off and the car grinds on the hub.
-  - Doors still to do.
+  - Doors spring ajar in side hits, flap, and come off in hard hits (cabin shows) — D-050, director request.
 
 - **Wonky cars D-045 (Implemented, awaiting play-test; design is a Proposal):** Bonkers Bullet (absurd power + rocket booster), Bonkers Hopper (jump and glide), Bonkers Kaboom (spiked wheels, explodes to blast nearby cars away); "Wonky ability" key (F / B) with a HUD gauge; Arcade quick races only.
 
-**Open (future):** confirm D-044's answers on damage per mode, switching off and repair costs (D-OPEN-16); whether wonky cars can be used everywhere or only in specific modes/events (D-OPEN-18).
+**Confirmed (D-050, director):** damage rules of D-044 (both modes, On/Off, repair bills in career and story); wonky cars Arcade only.
 
 ## 4. Racing mechanics
 

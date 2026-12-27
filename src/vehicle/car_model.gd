@@ -161,22 +161,36 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_pa
 				var sp := _side_point(shape, k, side, point_n)
 				poly.append(Vector2(sp.z, sp.y))
 			var tris := Geometry2D.triangulate_polygon(poly)
+			var side_tris: Array = []
 			for t in range(0, tris.size(), 3):
 				var verts: Array = []
-				var uvs: Array = []
 				var nrms: Array = []
 				for j in 3:
 					var k: int = poly_idx[tris[t + j]]
-					var sp := _side_point(shape, k, side, point_n)
-					verts.append(sp)
-					uvs.append(side_uv(sp.z, sp.y))
+					verts.append(_side_point(shape, k, side, point_n))
 				var face: Vector3 = (verts[1] - verts[0]).cross(verts[2] - verts[0]).normalized()
 				if face.x * side < 0.0:
 					face = -face
 				for j in 3:
 					var k: int = poly_idx[tris[t + j]]
 					nrms.append((face + _n3(point_n[k], 0.0, 0.0) * 0.18).normalized())
-				_tri_n(st, verts, nrms, uvs, Vector3(side, 0.0, 0.0))
+				side_tris.append([verts, nrms])
+			if not split_parts or poly_idx != LOWER_BODY:
+				for tri: Array in side_tris:
+					var uvs: Array = []
+					for v: Vector3 in tri[0]:
+						uvs.append(side_uv(v.z, v.y))
+					_tri_n(st, tri[0], tri[1], uvs, Vector3(side, 0.0, 0.0))
+				continue
+			# Split: the door (from the windscreen pillar back) is a part of its own.
+			var cowl_z: float = prof[4].x
+			var door := PackedVector2Array([Vector2(cowl_z + 0.04, -2.0), Vector2(lerpf(cowl_z, prof[7].x, 0.62), -2.0),
+				Vector2(lerpf(cowl_z, prof[7].x, 0.62), 3.0), Vector2(cowl_z + 0.04, 3.0)])
+			var door_st: SurfaceTool = part_st.call("door_l" if side < 0.0 else "door_r")
+			for pg in Geometry2D.clip_polygons(poly, door):
+				_side_fill(st, pg, side_tris, side, false)
+			for pg in Geometry2D.intersect_polygons(poly, door):
+				_side_fill(door_st, pg, side_tris, side, true)
 
 	var paint := rect_center_uv(PAINT_RECT)
 	var black := rect_center_uv(BLACK_RECT)
@@ -229,6 +243,56 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_pa
 		parts[key] = pm
 	mi.set_meta("parts", parts)
 	return mi
+
+
+## Fills a piece `pg` (z, y) of a body side, lying on the side's triangles `tris` (each [verts,
+## normals]): x and normals are interpolated from them so the piece sits exactly on the panel. A
+## door also gets a dark inner face.
+static func _side_fill(st: SurfaceTool, pg: PackedVector2Array, tris: Array, side: float, inner: bool) -> void:
+	var idx := Geometry2D.triangulate_polygon(pg)
+	var blk := rect_center_uv(BLACK_RECT)
+	for t in range(0, idx.size(), 3):
+		var verts: Array = []
+		var nrms: Array = []
+		var uvs: Array = []
+		for j in 3:
+			var q: Vector2 = pg[idx[t + j]]
+			var at := _side_lookup(q, tris)
+			verts.append(Vector3(at[0], q.y, q.x))
+			nrms.append(at[1])
+			uvs.append(side_uv(q.x, q.y))
+		_tri_n(st, verts, nrms, uvs, Vector3(side, 0.0, 0.0))
+		if inner:
+			var iv: Array = []
+			for v: Vector3 in verts:
+				iv.append(v - Vector3(side * 0.03, 0.0, 0.0))
+			var n_in := Vector3(-side, 0.0, 0.0)
+			_tri_n(st, iv, [n_in, n_in, n_in], [blk, blk, blk], n_in)
+
+
+## x and normal of the body side at (z, y), from the side's triangles.
+static func _side_lookup(q: Vector2, tris: Array) -> Array:
+	var best := [0.0, Vector3.RIGHT]
+	var best_err := INF
+	for tri: Array in tris:
+		var v: Array = tri[0]
+		var a := Vector2(v[0].z, v[0].y)
+		var b := Vector2(v[1].z, v[1].y)
+		var c := Vector2(v[2].z, v[2].y)
+		var d := (b - a).cross(c - a)
+		if absf(d) < 1e-9:
+			continue
+		var w1 := (q - a).cross(c - a) / d
+		var w2 := (b - a).cross(q - a) / d
+		var w0 := 1.0 - w1 - w2
+		var err := maxf(0.0, -minf(w0, minf(w1, w2)))
+		if err < best_err:
+			best_err = err
+			var n: Array = tri[1]
+			best = [v[0].x * w0 + v[1].x * w1 + v[2].x * w2, ((n[0] as Vector3) * w0 + (n[1] as Vector3) * w1 + (n[2] as Vector3) * w2).normalized()]
+			if err == 0.0:
+				break
+	return best
 
 
 ## Wheel with its axle along X; outer face at +X (rotate 180° about Y for left-side wheels).

@@ -50,6 +50,7 @@ func _run() -> void:
 	_begin("wrong-way warning after driving against the track direction"); await _test_wrong_way(); _end()
 	_begin("realistic driving line: blue when slow, red where the car is too fast"); await _test_driving_line(); _end()
 	_begin("pause menu freezes the car and resumes; volume settings apply"); await _test_pause(); _end()
+	_begin("driving assists: ABS and traction control settings for the player's car"); await _test_assists(); _end()
 	_begin("controls can be remapped in Settings; swaps, refusals and reset"); await _test_rebinding(); _end()
 	_begin("careers: starter car, prizes and bonuses, saving, damaged-file recovery, separate modes"); await _test_career(); _end()
 	_begin("car shop: prices, makers, buying, test drive"); await _test_shop(); _end()
@@ -470,6 +471,18 @@ func _test_damage() -> void:
 	print("    side hit: %s" % [sd.comp])
 	_check(sd.comp[CarDamage.Part.BODY_RIGHT] > 0.05 and sd.comp[CarDamage.Part.BODY_RIGHT] > sd.comp[CarDamage.Part.BODY_LEFT], "right side damaged")
 	_check(sd.comp[CarDamage.Part.WHEEL_FR] + sd.comp[CarDamage.Part.WHEEL_RR] >= sd.comp[CarDamage.Part.WHEEL_FL] + sd.comp[CarDamage.Part.WHEEL_RL], "right wheels take more than left")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# A hard hit on the right: that door swings open or comes off, the left one stays shut.
+	var dv := _spawn(Vehicle.Mode.REALISTIC)
+	_damage_wall(Vector3(2.5, 0.6, 0), Vector3(1, 1.2, 30))
+	await _steps(TICK)
+	dv.linear_velocity = Vector3(20.0, 0, 0)
+	dv._vel_history.clear()
+	await _steps(2 * TICK)
+	print("    hard side hit: right door %.2f, left door %.2f, right side %.2f" % [dv.damage.piece_open("right door"), dv.damage.piece_open("left door"), dv.damage.comp[CarDamage.Part.BODY_RIGHT]])
+	_check(dv.damage.piece_open("right door") != 0.0 and dv.damage.piece_open("left door") == 0.0, "the hit door opens or comes off, the other stays shut")
 	_world.queue_free()
 	_world = null
 	await _steps(2)
@@ -1277,6 +1290,35 @@ func _test_setup_menu() -> void:
 	GameSettings.mode = saved[4]
 	GameSettings.weather = saved[5]
 	GameSettings.menu_screen = "title"
+
+
+func _test_assists() -> void:
+	var saved := [GameSettings.abs_assist, GameSettings.tcs_assist]
+	var v := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(2)
+	GameSettings.abs_assist = 0
+	GameSettings.tcs_assist = 1
+	_check(v.abs_on() == v.tuning.abs_enabled, "AI cars keep the car's own ABS")
+	_check(v.tcs_on() == v.tuning.tcs_enabled, "AI cars keep the car's own traction control")
+	v.uses_player_assists = true
+	_check(not v.abs_on(), "ABS off from the settings")
+	_check(v.tcs_on(), "traction control on from the settings")
+	GameSettings.abs_assist = 1
+	GameSettings.tcs_assist = 0
+	_check(v.abs_on() and not v.tcs_on(), "settings flip both assists")
+	GameSettings.abs_assist = -1
+	GameSettings.tcs_assist = -1
+	_check(v.abs_on() == v.tuning.abs_enabled and v.tcs_on() == v.tuning.tcs_enabled, "car default restores the car's own setting")
+	GameSettings.tcs_assist = 0
+	for i in 2 * TICK:
+		v.throttle_input = 1.0
+		await physics_frame
+	_check(v.linear_velocity.length() > 5.0, "car still drives with traction control off")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	GameSettings.abs_assist = saved[0]
+	GameSettings.tcs_assist = saved[1]
 
 
 func _test_shop() -> void:
