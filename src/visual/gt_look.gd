@@ -6,6 +6,7 @@ extends RefCounted
 
 const SURFACE_SHADER := "res://src/track/ps1_surface.gdshader"
 const DAY_SKY := "res://assets/env/gt/gt_sky_day.png"
+const OVERCAST_SKY := "res://assets/env/gt/gt_sky_overcast.png"
 
 
 ## Converts the materials under `root` (meshes and multimeshes). Shared materials are duplicated
@@ -80,11 +81,11 @@ static func _convert(m: Material, done: Dictionary) -> Material:
 
 
 ## The painted panorama shown as the sky (and reflected by the cars) for a track, or "" to keep
-## the v0.1 sky. Rain and night keep their own skies for now.
+## the v0.1 sky. Rain uses the overcast panorama; night keeps its own sky for now.
 static func sky_for(def: TrackDefinition) -> String:
-	if not GameSettings.gt_style or def.rain or def.stars or def.street_lights:
+	if not GameSettings.gt_style or def.gt_sky_texture == "" or def.stars or def.street_lights:
 		return ""
-	return def.gt_sky_texture
+	return OVERCAST_SKY if def.rain else def.gt_sky_texture
 
 
 ## Average colour of the panorama just above the horizon: the haze the fog fades into.

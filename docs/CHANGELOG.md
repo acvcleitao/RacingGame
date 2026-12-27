@@ -11,6 +11,8 @@ Newest first. Categories: Added · Changed · Removed · Technical · Fixed · R
 - Picture presets Enhanced (default), Authentic, Modern and Custom; Picture options page (3D resolution, colours, dithering, vertex wobble, texture swim, period lighting).
 - Visual benchmark scene (from Picture options) to compare the v0.1 look with the new look.
 
+- New look on the benchmark (switch with F1): painted sky with clouds and distant hills (overcast in rain), asphalt, kerbs and edge lines textured along the track, matt period lighting in full colour, chunkier rain.
+
 ### Changed
 - Low-resolution 3D is now rendered at that resolution (faster) while menus and HUD stay sharp; replaces Sharp / Classic / Off.
 

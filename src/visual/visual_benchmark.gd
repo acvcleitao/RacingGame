@@ -33,6 +33,7 @@ var photo: Camera3D
 var _label: Label
 var _shot_path := ""
 var _frames := 0
+var _t0 := 0
 
 
 func _ready() -> void:
@@ -121,7 +122,13 @@ func _build_overlay() -> void:
 
 func _process(_delta: float) -> void:
 	_frames += 1
-	if _shot_path != "" and _frames == (240 if view == 0 else 60):
+	if _frames == 120:
+		_t0 = Time.get_ticks_usec()
+	if _shot_path != "" and _frames == 480:
+		var avg := 360.0 / maxf((Time.get_ticks_usec() - _t0) / 1000000.0, 0.001)
+		print("BENCH fps=%d tris=%d draws=%d" % [avg,
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)])
 		get_viewport().get_texture().get_image().save_png(_shot_path)
 		get_tree().quit()
 	if _label and _frames % 10 == 0:

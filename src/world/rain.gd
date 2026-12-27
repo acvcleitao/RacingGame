@@ -4,6 +4,8 @@ extends Node3D
 ## and a looped rain hiss on the SFX bus. Grip is handled separately (Vehicle.weather_grip).
 
 const AREA := Vector3(70.0, 34.0, 70.0)
+## GT look: a box turned with the camera, starting a few metres ahead so no drop passes the lens.
+const GT_AREA := Vector3(34.0, 20.0, 22.0)
 
 static var _hiss: AudioStreamWAV
 var _particles: GPUParticles3D
@@ -16,12 +18,18 @@ func _ready() -> void:
 	_particles.name = "Drops"
 	_particles.amount = 15000 if heavy else 9000
 	_particles.lifetime = 1.4
-	_particles.preprocess = 1.4
+	var area := AREA
+	if GameSettings.gt_style:
+		# M16 (D-056): period rain: fewer, thicker, brighter streaks close to the camera.
+		_particles.amount = 2400 if heavy else 1500
+		_particles.lifetime = 0.8
+		area = GT_AREA
+	_particles.preprocess = _particles.lifetime
 	_particles.local_coords = false
-	_particles.visibility_aabb = AABB(-AREA, AREA * 2.0)
+	_particles.visibility_aabb = AABB(-area, area * 2.0)
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = AREA * 0.5
+	pm.emission_box_extents = area * 0.5
 	pm.direction = Vector3(0.3, -1.0, 0.1) if heavy else Vector3(0.12, -1.0, 0.05)
 	pm.spread = 2.0
 	pm.initial_velocity_min = 30.0 if heavy else 24.0
@@ -37,6 +45,10 @@ func _ready() -> void:
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	m.billboard_keep_scale = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if GameSettings.gt_style:
+		streak.size = Vector2(0.05, 1.3)
+		m.albedo_color = Color(0.84, 0.88, 0.93, 0.3)
+		m.disable_fog = true
 	streak.material = m
 	_particles.draw_pass_1 = streak
 	add_child(_particles)
@@ -57,7 +69,12 @@ func _process(_delta: float) -> void:
 	if cam:
 		var ahead := -cam.global_transform.basis.z
 		ahead.y = 0.0
-		_particles.global_position = cam.global_position + ahead.normalized() * 18.0 + Vector3.UP * 10.0
+		if GameSettings.gt_style:
+			ahead = ahead.normalized()
+			_particles.global_basis = Basis.looking_at(ahead, Vector3.UP)
+			_particles.global_position = cam.global_position + ahead * 15.0 + Vector3.UP * 5.0
+		else:
+			_particles.global_position = cam.global_position + ahead.normalized() * 18.0 + Vector3.UP * 10.0
 
 
 ## Rain hiss: high-passed noise with soft random droplet ticks.

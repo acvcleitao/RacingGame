@@ -57,6 +57,9 @@ static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void
 		env.ambient_light_energy = def.ambient_energy * 1.1
 		if gt_sky != "":
 			env.fog_light_color = GtLook.horizon_color(panorama)
+		if def.rain:
+			env.adjustment_saturation *= 0.8
+			env.ambient_light_energy *= 0.85
 	if def.street_lights:
 		# Night: bright lamps and neon bloom into soft halos.
 		env.glow_enabled = true
@@ -75,6 +78,8 @@ static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void
 	sun.rotation_degrees = Vector3(-def.sun_elevation_deg, def.sun_azimuth_deg, 0.0)
 	sun.light_color = def.sun_color
 	sun.light_energy = def.sun_energy
+	if GameSettings.gt_style and def.rain:
+		sun.light_energy *= 0.5
 	sun.shadow_enabled = false
 	sun.directional_shadow_max_distance = 150.0
 	parent.add_child(sun)

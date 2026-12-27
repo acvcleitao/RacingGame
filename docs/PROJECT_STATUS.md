@@ -14,7 +14,7 @@ _Last updated: 2026-12-27 (D-056 visual overhaul started)_
 
 ## Current active task
 
-**M16 Visual Overhaul (D-056)** is in progress: the style guide, picture presets (Enhanced default, Authentic, Modern, Custom) and the visual benchmark scene are built. Next: the new period lighting, road textures, sky, vegetation and rain on the benchmark, for the director to compare with v0.1 before rollout.
+**M16 Visual Overhaul (D-056)** is in progress: the style guide, picture presets (Enhanced default, Authentic, Modern, Custom) and the visual benchmark scene are built. The first pass of the new look is on the benchmark (F1 switches v0.1 / new): painted sky and distant hills (overcast in rain), textured road, kerbs and edge lines, matt period lighting in full colour, chunkier rain; as fast as v0.1 (Authentic preset faster). Awaiting the director's comparison; next: vegetation, terrain, barriers and transitions, then period imperfections.
 
 D-055 is built and awaiting play-test: period lighting with the PS1 picture on (no film tone curve, livelier colour, depth-cue fog with a crisp foreground, per-vertex lighting on the track, gentle texture swim) and more realistic trees and crowds.
 

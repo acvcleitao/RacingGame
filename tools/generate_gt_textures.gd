@@ -3,6 +3,7 @@ extends SceneTree
 ## the period look as a modern emulator with high-quality texture packs shows it: painted, sharp,
 ## full colour (no 15-bit dithering), lighting partly painted in.
 ##   gt_sky_day     360° day panorama: deep blue sky, painted cumulus band, two ranges of hazy hills
+##   gt_sky_overcast  rain panorama: low grey cloud deck rolling in from the horizon, hills in mist
 ##   gt_road        asphalt laid along the track: u across the road, v along (24 m a tile); grain,
 ##                  lengthwise wear, darker tyre lanes, sealed cracks
 ##   gt_kerb        kerb along the track: u across (outer edge → road), v along (4 m a tile: 2 m red,
@@ -20,6 +21,7 @@ func _initialize() -> void:
 	_only = OS.get_cmdline_user_args()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
 	_save(_sky_day, "gt_sky_day")
+	_save(_sky_overcast, "gt_sky_overcast")
 	_save(_road, "gt_road")
 	_save(_kerb, "gt_kerb")
 	_save(_line, "gt_line")
@@ -190,6 +192,48 @@ func _cloud(c: Color, u: float, elev: float, big: FastNoiseLite, fine: FastNoise
 	# Far clouds near the horizon fade into the haze.
 	cc = cc.lerp(haze, clampf(1.0 - elev / 6.0, 0.0, 0.6))
 	return c.lerp(cc, dens)
+
+
+## Rain: a low deck of grey cloud with darker rolls, brighter thin patches, hills fading into mist.
+func _sky_overcast() -> Image:
+	var w := 4096
+	var h := 2048
+	var hz := h / 2
+	var img := Image.create(w, h, false, Image.FORMAT_RGB8)
+	var zenith := Color(0.42, 0.45, 0.5)
+	var haze := Color(0.66, 0.68, 0.71)
+	var rolls := _noise(321, 1.0, 5)
+	var fine := _noise(322, 5.0, 3)
+	var ridge_far := _noise(311, 1.0, 4)
+	var ridge_near := _noise(312, 1.0, 5)
+	var px_deg := float(h) / 180.0
+	for y in h:
+		var elev := (hz - y - 0.5) / px_deg
+		if elev < -8.0:
+			img.fill_rect(Rect2i(0, y, w, 1), Color(0.3, 0.34, 0.3))
+			continue
+		var t := clampf(elev / 70.0, 0.0, 1.0)
+		var base := haze.lerp(zenith, smoothstep(0.0, 1.0, t))
+		var depth := 1.0 / maxf(sin(deg_to_rad(maxf(elev, 0.3))), 0.05)
+		var vy := depth * 0.5 + elev * 0.3
+		for x in w:
+			var u := float(x) / w
+			var c := base
+			if elev > 0.0:
+				var r := _ring(rolls, u, vy * 0.12, 2.0) * 0.8 + _ring(fine, u, vy * 0.4, 2.0) * 0.3
+				var k := clampf((r - 0.55) * 1.6, -0.5, 0.6)
+				var fade := clampf(elev / 10.0, 0.0, 1.0)
+				c = c.darkened(maxf(k, 0.0) * 0.32 * fade).lightened(maxf(-k, 0.0) * 0.18 * fade)
+			var far_top := 1.2 + _ring(ridge_far, u, 0.0, 2.2) * 4.6 + _ring(ridge_far, u, 9.0, 9.0) * 0.8
+			if elev < far_top:
+				c = c.lerp(Color(0.56, 0.59, 0.62), 0.45)
+			var near_top := 0.3 + pow(_ring(ridge_near, u, 3.0, 3.4), 1.6) * 3.4
+			if elev < near_top:
+				c = Color(0.4, 0.45, 0.42).lerp(haze, 0.35 * clampf(1.0 - (near_top - elev) / 2.0, 0.0, 1.0))
+			if elev < 0.0:
+				c = c.lerp(Color(0.36, 0.4, 0.36), clampf(-elev / 3.0, 0.0, 1.0))
+			img.set_pixel(x, y, c)
+	return img
 
 
 # --- road ------------------------------------------------------------------------------------------
