@@ -4,6 +4,17 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Azores glen and waterfall, steeper serpentine (D-041)
+
+### Added
+- Azores glen (checkpoints 8–12): dense giant forest on both sides, ferns, mossy boulders, mist, and a waterfall falling down a rock face into a pool beside the road.
+
+### Changed
+- Azores serpentine steeper (11.5%, top about 212 m); switchbacks wider.
+
+### Fixed
+- Azores: the deep dips in the ground between the serpentine's stretches of road.
+
 ## 2026-12-27 — Lamps light the cars, Azores serpentine (D-040)
 
 ### Changed

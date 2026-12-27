@@ -559,7 +559,8 @@ func _crater_ground(p: Vector2, pts: PackedVector2Array, outer: float, hills: Fa
 		base = minf(base, lerpf(-7.0, base, smoothstep(l.z - 15.0, l.z + 25.0, dl)))
 	var near_i := -1
 	var d := INF
-	for i in _samples_near(Vector3(p.x, 0.0, p.y), outer + 100.0):
+	var cands := _samples_near(Vector3(p.x, 0.0, p.y), outer + 150.0)
+	for i in cands:
 		var dk := p.distance_squared_to(Vector2(samples[i].x, samples[i].z))
 		if dk < d:
 			d = dk
@@ -568,6 +569,26 @@ func _crater_ground(p: Vector2, pts: PackedVector2Array, outer: float, hills: Fa
 		return base
 	var flat_d := sqrt(d) - (outer + 16.0)
 	var road_y := samples[near_i].y - 2.5
+	# Between two stacked stretches of road (switchbacks) the ground ramps straight from one to
+	# the other instead of sagging towards the crater wall in between.
+	var n := samples.size()
+	var near2 := -1
+	var d2 := INF
+	for i in cands:
+		var gap := absi(i - near_i)
+		if mini(gap, n - gap) < 60:
+			continue
+		var dk := p.distance_squared_to(Vector2(samples[i].x, samples[i].z))
+		if dk < d2:
+			d2 = dk
+			near2 = i
+	if near2 >= 0:
+		var da := sqrt(d)
+		var db := sqrt(d2)
+		var between := (1.0 - smoothstep(outer + 100.0, outer + 140.0, db)) * smoothstep(0.0, 25.0, flat_d) * smoothstep(outer + 16.0, outer + 40.0, db)
+		if between > 0.0:
+			var ramp := lerpf(road_y, samples[near2].y - 2.5, da / maxf(da + db, 0.001))
+			return lerpf(lerpf(road_y, base, smoothstep(0.0, 70.0, flat_d)), ramp, between)
 	return lerpf(road_y, base, smoothstep(0.0, 70.0, flat_d))
 
 
@@ -948,6 +969,157 @@ func _build_deep_forest() -> void:
 	add_child(birds)
 
 
+## The glen along the top of the crater wall (the middle fifth of the lap): giant trees packed up to
+## the barriers on both sides, ferns, mossy boulders and low mist, and a waterfall dropping down a
+## rock face into a pool beside the road on the uphill side.
+## Where the glen waterfall's pool sits (flat x, z), so other scenery can keep clear of it.
+func _glen_fall_spot(outer: float) -> Vector2:
+	var fi := int(samples.size() * 0.5)
+	var up := _flat_out(fi, 1.0)
+	var road := samples[fi]
+	if ground_height(road.x - up.x * 60.0, road.z - up.z * 60.0) > ground_height(road.x + up.x * 60.0, road.z + up.z * 60.0):
+		up = -up
+	var c := road + up * (outer + 20.0)
+	return Vector2(c.x, c.z)
+
+
+func _azores_glen(outer: float) -> void:
+	var n := samples.size()
+	var i0 := int(n * 0.4)
+	var i1 := int(n * 0.6)
+	var keep_scale := _tree_scale
+	var keep_share := _pine_share
+	_tree_scale = 2.0
+	_pine_share = 0.75
+	var pines: Array[Transform3D] = []
+	var broads: Array[Transform3D] = []
+	var pt := PackedColorArray()
+	var bt := PackedColorArray()
+	var ferns: Array[Transform3D] = []
+	var fern_tints := PackedColorArray()
+	var rocks := SurfaceTool.new()
+	rocks.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var moss := Color(0.34, 0.47, 0.25)
+	var mist: Array[Transform3D] = []
+	var fall_i := int(n * 0.5)
+	for i in range(i0, i1, 2):
+		if absi(i - fall_i) < 14:
+			continue
+		for side in [-1.0, 1.0]:
+			for c in _rng.randi_range(2, 6):
+				var p := samples[i] + _flat_out(i, side) * (outer + 1.5 + _rng.randf_range(0.0, 40.0)) + tangents[i] * _rng.randf_range(-3.0, 3.0)
+				_add_tree(p, outer + 1.5, pines, broads, pt, bt)
+			for c in _rng.randi_range(1, 3):
+				var p := samples[i] + _flat_out(i, side) * (outer + _rng.randf_range(1.6, 9.0))
+				p.y = ground_height(p.x, p.z) - 0.1
+				if _too_close(p, outer + 1.4):
+					continue
+				var sc := _rng.randf_range(0.8, 1.7)
+				ferns.append(Transform3D(Basis.from_scale(Vector3(sc, sc, 1.0)), p))
+				var g := _rng.randf_range(0.55, 0.85)
+				fern_tints.append(Color(g * 0.8, g, g * 0.7))
+			if _rng.randf() < 0.08:
+				var p := samples[i] + _flat_out(i, side) * (outer + _rng.randf_range(2.0, 7.0))
+				var gy := ground_height(p.x, p.z)
+				if not _too_close(p, outer + 1.5):
+					var r := _rng.randf_range(0.8, 2.4)
+					var shape := PackedFloat32Array()
+					for k in 6:
+						shape.append(_rng.randf_range(0.7, 1.1))
+					_prism(rocks, Vector3(p.x, gy, p.z), shape, r, gy - 0.4, gy + r * _rng.randf_range(0.7, 1.2), 0.55, moss * _rng.randf_range(0.8, 1.1))
+		if i % 20 == 0:
+			for side in [-1.0, 1.0]:
+				var p := samples[i] + _flat_out(i, side) * (outer + _rng.randf_range(4.0, 26.0))
+				p.y = ground_height(p.x, p.z) + _rng.randf_range(0.5, 3.0)
+				var w := _rng.randf_range(24.0, 44.0)
+				mist.append(Transform3D(Basis.from_scale(Vector3(w, w * 0.22, 1.0)), p))
+	for k in pt.size():
+		pt[k] = Color(pt[k].r * 0.62, pt[k].g * 0.82, pt[k].b * 0.64)
+	_tree_scale = keep_scale
+	_pine_share = keep_share
+	# The waterfall, on whichever side the wall rises.
+	var up := _flat_out(fall_i, 1.0)
+	var road := samples[fall_i]
+	if ground_height(road.x - up.x * 60.0, road.z - up.z * 60.0) > ground_height(road.x + up.x * 60.0, road.z + up.z * 60.0):
+		up = -up
+	var along := tangents[fall_i]
+	along.y = 0.0
+	along = along.normalized()
+	var face_basis := Basis(along, Vector3.UP, -up)
+	var pool_c := road + up * (outer + 13.0)
+	var water_y := road.y - 1.9
+	var cliff_c := road + up * (outer + 30.0)
+	var hill := road + up * (outer + 48.0)
+	var drop := clampf(ground_height(hill.x, hill.z) - water_y + 3.0, 16.0, 34.0)
+	_box_st(rocks, Vector3(cliff_c.x, water_y + drop * 0.5 - 4.0, cliff_c.z), Vector3(22.0, drop * 0.5 + 5.0, 9.0), face_basis, Color(0.36, 0.37, 0.35))
+	for side in [-1.0, 1.0]:
+		var wing: Vector3 = cliff_c + along * (side * 24.0) + up * 3.0
+		_box_st(rocks, Vector3(wing.x, water_y + drop * 0.35 - 3.0, wing.z), Vector3(8.0, drop * 0.35 + 3.0, 9.0), face_basis, Color(0.33, 0.35, 0.31))
+	for k in 5:
+		var off := float(k - 2) * 7.0
+		var lc := cliff_c + along * off - up * 6.0
+		var hh := _rng.randf_range(4.0, 14.0) if absf(off) > 4.0 else 1.0
+		_box_st(rocks, Vector3(lc.x, water_y + hh * 0.5 - 1.0, lc.z), Vector3(3.6, hh * 0.5 + 1.0, 3.0), face_basis, moss * 0.9)
+	var rm := MeshInstance3D.new()
+	rm.name = "GlenRocks"
+	rm.mesh = rocks.commit()
+	rm.material_override = surface_material("res://assets/env/rock.png", 11.0, true)
+	rm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(rm)
+	var fall := SurfaceTool.new()
+	fall.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var top_c := cliff_c - up * 9.2
+	top_c.y = water_y + drop
+	var foot_c := cliff_c - up * 12.5 + Vector3.UP * water_y
+	foot_c.y = water_y
+	var rows := 8
+	for r in rows:
+		var t0 := float(r) / rows
+		var t1 := float(r + 1) / rows
+		var c0 := top_c.lerp(foot_c, t0)
+		var c1 := top_c.lerp(foot_c, t1)
+		var w0 := lerpf(6.0, 9.5, t0)
+		var w1 := lerpf(6.0, 9.5, t1)
+		var quad := [c0 - along * w0, c0 + along * w0, c1 + along * w1, c1 - along * w1]
+		var uvs := [Vector2(0, t0), Vector2(1, t0), Vector2(1, t1), Vector2(0, t1)]
+		for v in [0, 1, 2, 0, 2, 3]:
+			fall.set_normal(-up)
+			fall.set_uv(uvs[v])
+			fall.add_vertex(quad[v])
+	var fm := MeshInstance3D.new()
+	fm.name = "Waterfall"
+	fm.mesh = fall.commit()
+	var wmat := ShaderMaterial.new()
+	wmat.shader = load("res://src/track/waterfall.gdshader")
+	fm.material_override = wmat
+	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(fm)
+	var pool := MeshInstance3D.new()
+	pool.name = "FallPool"
+	var disc := CylinderMesh.new()
+	disc.top_radius = 11.0
+	disc.bottom_radius = 11.0
+	disc.height = 0.2
+	disc.radial_segments = 20
+	pool.mesh = disc
+	var pm := StandardMaterial3D.new()
+	pm.albedo_color = Color(0.16, 0.34, 0.36)
+	pm.roughness = 0.15
+	pm.metallic_specular = 0.8
+	pool.material_override = pm
+	pool.position = Vector3(pool_c.x, water_y, pool_c.z)
+	add_child(pool)
+	for k in 5:
+		var mp := foot_c + along * _rng.randf_range(-6.0, 6.0) + up * _rng.randf_range(-6.0, 2.0)
+		mp.y = water_y + _rng.randf_range(0.0, 2.0)
+		var w := _rng.randf_range(10.0, 18.0)
+		mist.append(Transform3D(Basis.from_scale(Vector3(w, w * 0.4, 1.0)), mp))
+	_sprites("GlenTrees", "res://assets/env/tree_pine.png", Vector2(0.7, 2.0), pines, pt)
+	_sprites("GlenBroadleaves", "res://assets/env/tree_broad.png", Vector2(1.0, 2.0), broads, bt)
+	_sprites("GlenFerns", "res://assets/env/shrub.png", Vector2(1.0, 1.0), ferns, fern_tints)
+	_build_mist(mist)
+
+
 ## Banks of mist (mist.gdshader) from per-bank transforms: position and width/height in the scale.
 func _build_mist(xforms: Array[Transform3D]) -> void:
 	if xforms.is_empty():
@@ -1091,11 +1263,14 @@ func _build_azores() -> void:
 			if Vector2(p.x - q.x, p.z - q.y).length() < q.z * 1.5 + 3.0:
 				crowded = true
 				break
+		if Vector2(p.x, p.z).distance_to(_glen_fall_spot(outer)) < 55.0:
+			continue
 		if not crowded and _add_tree(p, outer + 6.0, pines, broads, pt, bt):
 			made += 1
 	for k in pt.size():
 		pt[k] = Color(pt[k].r * 0.6, pt[k].g * 0.8, pt[k].b * 0.62)
 	_sprites("Cedars", "res://assets/env/tree_pine.png", Vector2(0.7, 2.0), pines, pt)
+	_azores_glen(outer)
 	_sprites("PastureTrees", "res://assets/env/tree_broad.png", Vector2(1.0, 2.0), broads, bt)
 	# Pastures: low basalt stone walls in a patchwork on the crater floor and outside the rim.
 	var stone := SurfaceTool.new()

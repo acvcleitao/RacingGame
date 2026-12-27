@@ -348,6 +348,11 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Proposals (Claude):** lamp light on the car body takes the car's own colour (no tint), reaching about 26 m from each lamp; the Azores climb rebuilt as a serpentine of four switchbacks (about 58 m radius, road 35% wider there) at 10% between switchbacks and 6.5% in them, up to about 190 m; a rolling run along the top; then a steady 8% drop of about 2.4 km to the lake floor; banking smoothed and capped at 6° (the source of the bumps). 12% climbs were tried and dropped: the AI stalls after switchbacks. The lap is now 10.3 km (about 4 min 43 s for the AI); the length limit in the checks was raised to 11 km.
 - **Consequences:** Azores is the longest track by far; lap counts there remain an open question for the director (D-039).
 
+## D-041 — Azores: no dips, the glen with a waterfall, a steeper serpentine
+- **Date:** 2026-12-27 · **Decided by:** Director (feedback message), with Claude's Proposals marked
+- **Decided by the director:** fix the major terrain dips around checkpoints 4–7; make the almost-straight stretch from checkpoints 8 to 12 more interesting with a waterfall at the side and a dense forest like the Ardennes, only around that section; make the serpentine a bit steeper all the way up so the highest point is higher; the road down is perfect (unchanged).
+- **Proposals (Claude):** the ground between stacked stretches of road now ramps straight from one to the next; the glen: giant trees up to the barriers on both sides, ferns, mossy boulders and mist from checkpoint 8 to 12, with a waterfall (about 16–34 m, sized to the hillside) dropping down a rock face into a pool beside the road at checkpoint 10; serpentine climb at 11.5% (7% in the switchbacks, road 45% wider there), top about 212 m.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.

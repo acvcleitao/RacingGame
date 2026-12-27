@@ -224,6 +224,7 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 | FB-33 | Cars reflect neon signs and lamps on night tracks (small highlights, car colour kept, D-039) | In Progress | D-038 | Glint method Proposal |
 | FB-35 | Azores: clear climb (serpentine, D-040) and descent to the village, S-bends, sharper corners, no bumps | In Progress | D-039 | v5 layout Proposal |
 | FB-36 | Street lamps light the cars; softer brake lights without flare | In Progress | D-040 | |
+| FB-37 | Azores: no terrain dips on the serpentine, glen with waterfall and dense forest (CP 8–12), steeper serpentine | In Progress | D-041 | |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
 
 ## Menu look (director request 2026-12-26)
