@@ -13,6 +13,9 @@ const KERB_RISE := 0.07
 const SHOULDER_STRIPS := 4
 const TERRAIN_CELL := 24.0
 
+## Height of the Azores glen waterfall (m).
+const FALL_DROP := 56.0
+var _fall_frame_cache: Array = []
 var definition: TrackDefinition
 var samples: PackedVector3Array = PackedVector3Array()
 var tangents: PackedVector3Array = PackedVector3Array()
@@ -480,7 +483,7 @@ func _build_terrain() -> void:
 				_terrain_h[gz * _terrain_size.x + gx] = _mountain_ground(p, pts, outer, hills, track_box) * smoothstep(0.0, 120.0, edge_m)
 				continue
 			if crater:
-				_terrain_h[gz * _terrain_size.x + gx] = _crater_ground(p, pts, outer, hills)
+				_terrain_h[gz * _terrain_size.x + gx] = _fall_plateau(p, _crater_ground(p, pts, outer, hills), outer)
 				continue
 			var d := INF
 			var near_k := 0
@@ -543,6 +546,47 @@ func _build_terrain() -> void:
 
 ## Crater ground at p: flat floor, steep walls up to the rim and a gentle fall outside, basins
 ## under the lakes and under the bridge; near the road it sits just below the road.
+## Azores glen: the road point at the waterfall, the flat direction away from the crater (towards
+## the fall) and the flat direction of travel.
+func _fall_frame() -> Array:
+	if _fall_frame_cache.is_empty():
+		var fi := int(samples.size() * 0.5)
+		var up := _flat_out(fi, 1.0)
+		var road := samples[fi]
+		var c := definition.crater_center
+		if up.dot(Vector3(c.x - road.x, 0.0, c.y - road.z)) > 0.0:
+			up = -up
+		var along := tangents[fi]
+		along.y = 0.0
+		_fall_frame_cache = [road, up, along.normalized()]
+	return _fall_frame_cache
+
+
+## Azores glen: a wooded plateau rises behind the waterfall so the basalt cliff is the edge of high
+## ground (not a lone tower); a stream runs across it in a shallow channel to the lip of the fall.
+func _fall_plateau(p: Vector2, g: float, outer: float) -> float:
+	if definition.scenery != "azores":
+		return g
+	var f := _fall_frame()
+	var road: Vector3 = f[0]
+	var rel := Vector3(p.x - road.x, 0.0, p.y - road.z)
+	var uo := rel.dot(f[1])
+	var ao := rel.dot(f[2])
+	if uo < outer + 22.0 or uo > outer + 320.0 or absf(ao + 20.0) > 150.0:
+		return g
+	var w := smoothstep(outer + 22.0, outer + 34.0, uo) * (1.0 - smoothstep(55.0, 140.0, absf(ao + 20.0))) \
+		* (1.0 - smoothstep(170.0, 300.0, uo))
+	if w <= 0.0:
+		return g
+	# keep clear of any other stretch of road
+	for i in _samples_near(Vector3(p.x, 0.0, p.y), outer + 45.0):
+		w *= smoothstep(outer + 20.0, outer + 45.0, Vector2(samples[i].x, samples[i].z).distance_to(p))
+	var top := road.y - 1.9 + FALL_DROP - 1.0
+	var channel := (1.0 - smoothstep(3.0, 9.0, absf(ao))) * smoothstep(outer + 30.0, outer + 45.0, uo)
+	top -= channel * 2.2
+	return maxf(g, lerpf(g, top, w))
+
+
 func _crater_ground(p: Vector2, pts: PackedVector2Array, outer: float, hills: FastNoiseLite) -> float:
 	var r := p.distance_to(definition.crater_center)
 	var big_r := definition.crater_radius
@@ -1077,6 +1121,15 @@ func _azores_glen(outer: float) -> void:
 				p.y = ground_height(p.x, p.z) + _rng.randf_range(0.5, 3.0)
 				var w := _rng.randf_range(24.0, 44.0)
 				mist.append(Transform3D(Basis.from_scale(Vector3(w, w * 0.22, 1.0)), p))
+	# Forest on the plateau behind the fall, either side of the stream.
+	var ff := _fall_frame()
+	for k in 220:
+		var ao := _rng.randf_range(-110.0, 70.0)
+		if absf(ao) < 11.0:
+			continue
+		var uo := _rng.randf_range(outer + 40.0, outer + 190.0)
+		var tp: Vector3 = (ff[0] as Vector3) + (ff[1] as Vector3) * uo + (ff[2] as Vector3) * ao
+		_add_tree(tp, outer + 1.5, pines, broads, pt, bt)
 	for k in pt.size():
 		pt[k] = Color(pt[k].r * 0.62, pt[k].g * 0.82, pt[k].b * 0.64)
 	_tree_scale = keep_scale
@@ -1094,17 +1147,18 @@ func _azores_glen(outer: float) -> void:
 	var water_y := road.y - 1.9
 	var cliff_c := road + up * (outer + 30.0)
 	var hill := road + up * (outer + 48.0)
-	var drop := clampf(ground_height(hill.x, hill.z) - water_y + 3.0, 16.0, 34.0)
+	var drop := FALL_DROP
 	# A basalt escarpment along the hillside: it rises out of the slope about 75 m before the fall,
-	# stepped in three rows of columns, tallest round the cleft the water drops through, and sinks
-	# back into the hill after it.
+	# stepped in three rows of columns and sinks back into the hill after it. Round the fall it opens
+	# into an amphitheatre: the front rows step down so the water is seen from the approach, and the
+	# back wall towers over the pool with the fall dropping out of its cleft.
 	var sgn := 1.0 if up.dot(_flat_out(fall_i, 1.0)) > 0.0 else -1.0
 	var off := -78.0
 	while off <= 36.0:
 		var si := clampi(fall_i + int(off / SPACING), 0, n - 1)
 		var dir := _flat_out(si, sgn)
 		var prof := smoothstep(-78.0, -14.0, off) * (1.0 - smoothstep(6.0, 36.0, off))
-		var cleft := absf(off) < 13.0
+		var cleft := absf(off) < 15.0
 		for row in 3:
 			if cleft and row < 2:
 				continue
@@ -1115,8 +1169,10 @@ func _azores_glen(outer: float) -> void:
 			if _too_close(cc, outer + 10.0):
 				continue
 			var gy := ground_height(cc.x, cc.z)
-			var h: float = drop * [0.5, 0.8, 1.06][row] * lerpf(0.22, 1.0, prof) * _rng.randf_range(0.85, 1.12)
-			var top := maxf(water_y + h, gy + 1.2 + prof * 3.0)
+			var near := 1.0 - (smoothstep(14.0, 64.0, -off) if off < 0.0 else smoothstep(14.0, 34.0, off))
+			var base: float = [lerpf(0.32, 0.1, near), lerpf(0.55, 0.18, near), lerpf(0.8, 1.04, near)][row]
+			var h: float = drop * base * lerpf(0.22, 1.0, prof) * _rng.randf_range(0.85, 1.12)
+			var top := minf(maxf(water_y + h, gy + 1.2 + prof * 3.0), water_y + drop + 3.0)
 			var shape := PackedFloat32Array()
 			for k in 6:
 				shape.append(_rng.randf_range(0.8, 1.1))
@@ -1135,9 +1191,9 @@ func _azores_glen(outer: float) -> void:
 					fern_tints.append(Color(0.5, 0.62, 0.4))
 		off += _rng.randf_range(3.6, 4.8)
 	# Fallen blocks and boulders round the pool and at the foot of the escarpment.
-	for k in 14:
-		var ang := PI * (k / 13.0) + _rng.randf_range(-0.15, 0.15)
-		var bc := pool_c + (along * cos(ang) * 1.25 + up * sin(ang) * 0.8) * _rng.randf_range(10.0, 13.0)
+	for k in 18:
+		var ang := PI * (k / 17.0) + _rng.randf_range(-0.15, 0.15)
+		var bc := pool_c + (along * cos(ang) * 1.25 + up * sin(ang) * 0.8) * _rng.randf_range(12.5, 15.5)
 		if _too_close(bc, outer + 1.0):
 			continue
 		var shape := PackedFloat32Array()
@@ -1151,19 +1207,23 @@ func _azores_glen(outer: float) -> void:
 	rm.material_override = surface_material("res://assets/env/rock.png", 11.0, true)
 	rm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(rm)
-	# The water: three strands of different width falling out of the cleft, hugging the rock and
-	# curving out a little, each with its own pattern, and a ring of foam where they land.
+	# The water: a broad main curtain and three side strands falling out of the cleft, hugging the
+	# rock and curving out a little, each with its own pattern, a ring of foam and a cloud of spray
+	# where they land.
 	var lip := road + up * (outer + 31.0)
-	lip.y = water_y + drop * 1.0
+	lip.y = water_y + drop - 2.2
 	var foot := road + up * (outer + 27.0)
 	foot.y = water_y + 0.05
-	var strands := [[0.0, 1.4, 3.4, 0.0, 0.0], [-3.2, 0.5, 1.4, 0.15, 3.7], [2.8, 0.6, 1.8, 0.08, 7.1]]
+	# The curtain is turned a little towards drivers coming up the road.
+	var face := (-up - along * 0.5).normalized()
+	var wdir := (along - up * 0.5).normalized()
+	var strands := [[0.0, 2.2, 5.2, 0.0, 0.0], [-4.6, 0.7, 2.0, 0.1, 3.7], [4.2, 0.9, 2.6, 0.05, 7.1], [7.4, 0.35, 1.2, 0.28, 9.3]]
 	for sd in strands:
 		var fall := SurfaceTool.new()
 		fall.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var rows := 18
-		var top_c: Vector3 = lip + along * float(sd[0]) - Vector3.UP * drop * float(sd[3])
-		var foot_c: Vector3 = foot + along * float(sd[0]) * 1.4
+		var rows := 32
+		var top_c: Vector3 = lip + wdir * float(sd[0]) - Vector3.UP * drop * float(sd[3])
+		var foot_c: Vector3 = foot + wdir * float(sd[0]) * 1.4
 		for r in rows:
 			var t0 := float(r) / rows
 			var t1 := float(r + 1) / rows
@@ -1172,14 +1232,14 @@ func _azores_glen(outer: float) -> void:
 			for t in [t0, t1]:
 				var c := top_c.lerp(foot_c, t)
 				# fall clings to the rock at first, then arcs outwards
-				c -= up * (t * (1.0 - t) * 2.0)
-				c += along * sin(t * 9.0 + float(sd[4])) * 0.35
+				c -= up * (t * (1.0 - t) * 3.0)
+				c += wdir * sin(t * 13.0 + float(sd[4])) * 0.4
 				pts.append(c)
 				ws.append(lerpf(float(sd[1]), float(sd[2]), sqrt(t)))
-			var quad := [pts[0] - along * ws[0], pts[0] + along * ws[0], pts[1] + along * ws[1], pts[1] - along * ws[1]]
+			var quad := [pts[0] - wdir * ws[0], pts[0] + wdir * ws[0], pts[1] + wdir * ws[1], pts[1] - wdir * ws[1]]
 			var uvs := [Vector2(0, t0), Vector2(1, t0), Vector2(1, t1), Vector2(0, t1)]
 			for v in [0, 1, 2, 0, 2, 3]:
-				fall.set_normal(-up)
+				fall.set_normal(face)
 				fall.set_uv(uvs[v])
 				fall.add_vertex(quad[v])
 		var fm := MeshInstance3D.new()
@@ -1191,11 +1251,29 @@ func _azores_glen(outer: float) -> void:
 		fm.material_override = wmat
 		fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(fm)
+	# The stream on the plateau, running to the lip.
+	var river := SurfaceTool.new()
+	river.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var ry := lip.y + 0.05
+	var rp := [lip - wdir * 5.5 + up * 2.0, lip + wdir * 5.5 + up * 2.0, lip + wdir * 4.0 + up * 90.0, lip - wdir * 4.0 + up * 90.0]
+	for v in [0, 2, 1, 0, 3, 2]:
+		var q: Vector3 = rp[v]
+		river.set_normal(Vector3.UP)
+		river.add_vertex(Vector3(q.x, ry, q.z))
+	var rmesh := MeshInstance3D.new()
+	rmesh.name = "FallStream"
+	rmesh.mesh = river.commit()
+	var rmat := StandardMaterial3D.new()
+	rmat.albedo_color = Color(0.2, 0.38, 0.4)
+	rmat.roughness = 0.15
+	rmat.metallic_specular = 0.8
+	rmesh.material_override = rmat
+	add_child(rmesh)
 	var foam := MeshInstance3D.new()
 	foam.name = "FallFoam"
 	var fdisc := CylinderMesh.new()
-	fdisc.top_radius = 5.5
-	fdisc.bottom_radius = 5.5
+	fdisc.top_radius = 8.0
+	fdisc.bottom_radius = 8.0
 	fdisc.height = 0.05
 	fdisc.radial_segments = 16
 	foam.mesh = fdisc
@@ -1209,8 +1287,8 @@ func _azores_glen(outer: float) -> void:
 	var pool := MeshInstance3D.new()
 	pool.name = "FallPool"
 	var disc := CylinderMesh.new()
-	disc.top_radius = 11.0
-	disc.bottom_radius = 11.0
+	disc.top_radius = 13.0
+	disc.bottom_radius = 13.0
 	disc.height = 0.2
 	disc.radial_segments = 20
 	pool.mesh = disc
@@ -1221,10 +1299,10 @@ func _azores_glen(outer: float) -> void:
 	pool.material_override = pm
 	pool.position = Vector3(pool_c.x, water_y, pool_c.z)
 	add_child(pool)
-	for k in 5:
-		var mp := foot + along * _rng.randf_range(-6.0, 6.0) + up * _rng.randf_range(-6.0, 2.0)
-		mp.y = water_y + _rng.randf_range(0.0, 2.0)
-		var w := _rng.randf_range(10.0, 18.0)
+	for k in 9:
+		var mp := foot + along * _rng.randf_range(-8.0, 8.0) + up * _rng.randf_range(-8.0, 2.0)
+		mp.y = water_y + _rng.randf_range(0.0, 7.0)
+		var w := _rng.randf_range(12.0, 24.0)
 		mist.append(Transform3D(Basis.from_scale(Vector3(w, w * 0.4, 1.0)), mp))
 	_sprites("GlenTrees", "res://assets/env/tree_pine.png", Vector2(0.7, 2.0), pines, pt)
 	_sprites("GlenBroadleaves", "res://assets/env/tree_broad.png", Vector2(1.0, 2.0), broads, bt)

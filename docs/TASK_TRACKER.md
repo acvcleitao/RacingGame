@@ -191,13 +191,13 @@ Started 2026-12-27 (D-044, Proposal design).
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M11-01 | Damage model: four zones from real impacts (light contacts harmless), health % | In Progress | M5 | `CarDamage` |
-| M11-02 | Visible wear: dents, scuffs, duller paint where hit; engine smoke | In Progress | M11-01 | car_paint.gdshader |
-| M11-03 | Parts that come off: mirrors and bumpers fly off and bounce down the road | In Progress | M11-01 | Bonnet/panels later (one-piece body) |
-| M11-04 | Handling: less power and grip, pull towards the damaged side | In Progress | M11-01 | |
-| M11-05 | HUD damage outline and health; Settings "Car damage: On/Off" | In Progress | M11-01 | |
+| M11-01 | Damage model: components (engine, radiator, gearbox, 4 wheels, 4 bodywork sides) from real impacts (light contacts harmless) | In Progress | M5 | `CarDamage`; reworked D-046 |
+| M11-02 | Visible wear: body bends and dents at the hit (CarDeform), scrape marks from every contact, steam/smoke/fire, debris and sparks | In Progress | M11-01 | D-046 |
+| M11-03 | Parts that come off: mirrors, rear wing, hood scoop; bumpers hang then drop; bent wheels lean | In Progress | M11-01 | Bonnet/doors later |
+| M11-04 | Handling per component: power and top speed (engine, overheating radiator), shifts and gears (gearbox), grip, pull and shake (wheels), drag (bodywork) | In Progress | M11-01 | D-046 |
+| M11-05 | HUD component diagram (green → yellow → orange → red) with condition messages; Settings "Car damage: On/Off" | In Progress | M11-01 | D-046 |
 | M11-06 | Repairs cost money after career and story races | In Progress | M7 | 30 per health point (Proposal) |
-| M11-07 | Automated test: front and side hits, lost part, light bump harmless, damaged car slower, switch off | In Progress | M11-01…04 | |
+| M11-07 | Automated test: front and side hits by component, dents, lost part, wall scrape, light bump harmless, broken engine/gearbox/wheel/body effects, switch off | In Progress | M11-01…04 | |
 
 ## M12 — Wonky Cars
 
@@ -258,6 +258,8 @@ Started 2026-12-27 (D-045, Proposal design).
 | FB-41 | Azores: smooth exit of the last switchback before checkpoint 8 | In Progress | D-043 | |
 | FB-42 | Azores races: fewer laps, 2 minimum | In Progress | D-043 | 2 or 3 laps offered |
 | FB-43 | Azores waterfall: natural water, large rock formation starting before the fall | In Progress | D-043 | |
+| FB-44 | Car damage: body bends and loses parts over time, better smoke, scratches from light contacts, damage by component affecting handling/top speed/acceleration, component diagram on the HUD | In Progress | D-046 | Component design Proposal |
+| FB-45 | Azores waterfall taller and more majestic (was hidden) | In Progress | D-046 | 56 m, plateau behind |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
 
 ## Menu look (director request 2026-12-26)

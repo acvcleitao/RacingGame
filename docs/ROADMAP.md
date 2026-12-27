@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-27 (M11 car damage D-044, M12 wonky cars D-045)_
+_Last updated: 2026-12-27 (M11 damage rework D-046, M12 wonky cars D-045)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -139,7 +139,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** damage on all car models.
 - **Dependencies:** M6 car model pipeline (models must be built in separable parts); M5 collisions.
 - **Completion criteria:** damage is visible, parts come off, damaged cars handle measurably worse; director approves feel.
-- **Status:** Awaiting Validation — first version built 2026-12-27 (D-044, Proposal design): damage zones, dents and scuffs, mirrors and bumpers come off, smoke, power/grip loss and pull, HUD outline, On/Off setting, repair bills in career and story. Bonnet and other panels coming off still to do (one-piece body).
+- **Status:** Awaiting Validation — built 2026-12-27 (D-044), reworked the same day after director feedback (D-046): damage by component (engine, radiator, gearbox, wheels, bodywork) each changing the car, a body that bends and dents where hit, mirrors/wing/scoop/bumpers that come off, scrape marks from every contact, steam/smoke/fire, HUD component diagram, On/Off setting, repair bills in career and story. The bonnet and doors coming off are still to do.
 
 ## M12 — Wonky Cars
 

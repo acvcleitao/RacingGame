@@ -68,9 +68,20 @@ static func set_environment(panorama: Texture2D) -> void:
 		m.set_shader_parameter("env_map", panorama)
 
 
-static func build_body(parent: Node3D, mat: Material, shape: BodyShape) -> MeshInstance3D:
+## With split_parts the mirrors, hood scoop and rear wing are built as separate meshes (so car damage
+## can knock them off), listed by name in the body's "parts" meta.
+static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_parts: bool = false) -> MeshInstance3D:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var part_tools := {}
+	var part_st := func(key: String) -> SurfaceTool:
+		if not split_parts:
+			return st
+		if not part_tools.has(key):
+			var s := SurfaceTool.new()
+			s.begin(Mesh.PRIMITIVE_TRIANGLES)
+			part_tools[key] = s
+		return part_tools[key]
 	var center := Vector3(0.0, 0.45, 0.0)
 	var prof := shape.profile
 	var dist := shape.strip_distances()
@@ -161,37 +172,49 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape) -> MeshI
 	var mz := cowl.x + 0.2
 	var my := cowl.y + 0.09
 	for side in [-1.0, 1.0]:
-		_box(st, Vector3(side * (hw + 0.04), my, mz), Vector3(0.1, 0.08, 0.13), paint)
-		_box(st, Vector3(side * (hw - 0.02), my - 0.04, mz), Vector3(0.08, 0.03, 0.05), black)
+		var ms: SurfaceTool = part_st.call("mirror_l" if side < 0.0 else "mirror_r")
+		_box(ms, Vector3(side * (hw + 0.04), my, mz), Vector3(0.1, 0.08, 0.13), paint)
+		_box(ms, Vector3(side * (hw - 0.02), my - 0.04, mz), Vector3(0.08, 0.03, 0.05), black)
 	if shape.hood_scoop:
 		var hood_a: Vector2 = prof[3]
 		var sz := lerpf(hood_a.x, cowl.x, 0.55)
 		var sy := lerpf(hood_a.y, cowl.y, 0.55)
-		_box(st, Vector3(0.0, sy + 0.05, sz), Vector3(0.5, 0.07, 0.42), paint)
-		_box(st, Vector3(0.0, sy + 0.05, sz - 0.215), Vector3(0.38, 0.045, 0.02), black)
+		var ss: SurfaceTool = part_st.call("scoop")
+		_box(ss, Vector3(0.0, sy + 0.05, sz), Vector3(0.5, 0.07, 0.42), paint)
+		_box(ss, Vector3(0.0, sy + 0.05, sz - 0.215), Vector3(0.38, 0.045, 0.02), black)
 	if shape.rear_wing:
 		var tail: Vector2 = prof[8]
 		var wz := tail.x - 0.1
+		var ws: SurfaceTool = part_st.call("wing")
 		match shape.wing_style:
 			1:
 				for side in [-1.0, 1.0]:
-					_box(st, Vector3(side * hw * 0.55, tail.y + 0.2, wz + 0.02), Vector3(0.05, 0.34, 0.14), black)
-				_box(st, Vector3(0.0, tail.y + 0.38, wz + 0.04), Vector3(hw * 2.02, 0.045, 0.34), paint)
+					_box(ws, Vector3(side * hw * 0.55, tail.y + 0.2, wz + 0.02), Vector3(0.05, 0.34, 0.14), black)
+				_box(ws, Vector3(0.0, tail.y + 0.38, wz + 0.04), Vector3(hw * 2.02, 0.045, 0.34), paint)
 				for side in [-1.0, 1.0]:
-					_box(st, Vector3(side * (hw + 0.02), tail.y + 0.34, wz + 0.04), Vector3(0.03, 0.16, 0.4), black)
+					_box(ws, Vector3(side * (hw + 0.02), tail.y + 0.34, wz + 0.04), Vector3(0.03, 0.16, 0.4), black)
 			2:
-				_box(st, Vector3(0.0, tail.y + 0.045, tail.x - 0.06), Vector3(hw * 1.8, 0.06, 0.16), paint)
+				_box(ws, Vector3(0.0, tail.y + 0.045, tail.x - 0.06), Vector3(hw * 1.8, 0.06, 0.16), paint)
 			_:
 				for side in [-1.0, 1.0]:
-					_box(st, Vector3(side * hw * 0.61, tail.y + 0.11, wz - 0.02), Vector3(0.05, 0.16, 0.12), black)
-				_box(st, Vector3(0.0, tail.y + 0.2, wz), Vector3(hw * 1.84, 0.04, 0.26), paint)
+					_box(ws, Vector3(side * hw * 0.61, tail.y + 0.11, wz - 0.02), Vector3(0.05, 0.16, 0.12), black)
+				_box(ws, Vector3(0.0, tail.y + 0.2, wz), Vector3(hw * 1.84, 0.04, 0.26), paint)
 				for side in [-1.0, 1.0]:
-					_box(st, Vector3(side * (hw - 0.06), tail.y + 0.17, wz), Vector3(0.03, 0.12, 0.3), paint)
+					_box(ws, Vector3(side * (hw - 0.06), tail.y + 0.17, wz), Vector3(0.03, 0.12, 0.3), paint)
 
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	mi.material_override = mat
 	parent.add_child(mi)
+	var parts := {}
+	for key: String in part_tools:
+		var pm := MeshInstance3D.new()
+		pm.name = key
+		pm.mesh = (part_tools[key] as SurfaceTool).commit()
+		pm.material_override = mat
+		parent.add_child(pm)
+		parts[key] = pm
+	mi.set_meta("parts", parts)
 	return mi
 
 

@@ -154,17 +154,27 @@ func toggle_mode() -> void:
 
 
 func shift_up() -> void:
-	if gear < spec.gear_ratios.size():
+	if gear < _top_gear():
 		gear = 1 if gear == -1 else gear + 1
-		shift_timer = spec.shift_time
+		shift_timer = _shift_time()
 
 
 func shift_down() -> void:
 	if gear > 1:
 		gear -= 1
-		shift_timer = spec.shift_time
+		shift_timer = _shift_time()
 	elif gear == 1 and absf(speed_forward) < 1.0:
 		gear = -1
+
+
+## Highest gear available (a damaged gearbox loses its top gears).
+func _top_gear() -> int:
+	var n := spec.gear_ratios.size()
+	return damage.max_gear(n) if damage else n
+
+
+func _shift_time() -> float:
+	return spec.shift_time * (damage.shift_mult() if damage else 1.0)
 
 
 func reset_to(xform: Transform3D) -> void:
@@ -325,7 +335,7 @@ func _track_damage(dv: Vector3, delta: float) -> void:
 func _update_steering(delta: float) -> void:
 	var target := -steer_input * handling.steer_limit(self, linear_velocity.length())
 	if damage and absf(speed_forward) > 3.0:
-		target += damage.steer_pull()
+		target += damage.steer_pull(absf(speed_forward))
 	var rate := deg_to_rad(tuning.steer_rate_deg) * delta
 	if absf(target) < absf(_steer_angle) and signf(target) != -signf(_steer_angle):
 		rate *= 2.0
@@ -402,11 +412,14 @@ func _update_drivetrain(delta: float) -> float:
 	rpm = lerpf(rpm, minf(target_rpm, spec.redline_rpm * 1.02), 1.0 - exp(-delta * 20.0))
 	_since_shift += delta
 
+	var top := _top_gear()
+	if gear > top:
+		gear = top
+		shift_timer = _shift_time()
 	if automatic and gear >= 1 and shift_timer <= 0.0:
-		var n := spec.gear_ratios.size()
-		if rpm > spec.redline_rpm * 0.93 and gear < n:
+		if rpm > spec.redline_rpm * 0.93 and gear < top:
 			gear += 1
-			shift_timer = spec.shift_time
+			shift_timer = _shift_time()
 			_since_shift = 0.0
 		elif gear > 1 and _since_shift > 0.5:
 			# Judge downshifts on road speed, not engine rpm: spinning or sliding wheels (drifts)
@@ -416,14 +429,14 @@ func _update_drivetrain(delta: float) -> float:
 			var down_rpm := road_rpm * spec.gear_ratios[gear - 2] / spec.gear_ratios[gear - 1]
 			if road_rpm < spec.redline_rpm * 0.5 and down_rpm < spec.redline_rpm * 0.85:
 				gear -= 1
-				shift_timer = spec.shift_time * 0.6
+				shift_timer = _shift_time() * 0.6
 				_since_shift = 0.0
 
 	if gear == 0 or shift_timer > 0.0:
 		return 0.0
 	var force := 0.0
 	if eff_throttle > 0.02:
-		var torque := spec.torque_at(rpm) * eff_throttle * tuning.power_mult * power_scale * (damage.power_factor() if damage else 1.0)
+		var torque := spec.torque_at(rpm) * eff_throttle * tuning.power_mult * power_scale * (damage.power_factor(rpm / spec.redline_rpm) if damage else 1.0)
 		if rpm >= spec.redline_rpm:
 			torque = 0.0
 		force = torque * total_ratio * spec.drivetrain_efficiency / spec.wheel_radius
@@ -518,7 +531,7 @@ func _apply_aero(up: Vector3) -> void:
 	var spd := v.length()
 	if spd < 0.01:
 		return
-	apply_central_force(-v * spd * spec.drag * tuning.drag_mult * (1.0 - SLIPSTREAM_DRAG_CUT * slipstream))
+	apply_central_force(-v * spd * spec.drag * tuning.drag_mult * (damage.drag_mult() if damage else 1.0) * (1.0 - SLIPSTREAM_DRAG_CUT * slipstream))
 	if tuning.grass_drag > 0.0:
 		var off := 0
 		for w in wheels:
@@ -578,7 +591,7 @@ func _build_visuals() -> void:
 	_visual_meshes.clear()
 	_body_visual = Node3D.new()
 	add_child(_body_visual)
-	_visual_meshes.append(CarModel.build_body(_body_visual, mat, spec.shape()))
+	_visual_meshes.append(CarModel.build_body(_body_visual, mat, spec.shape(), true))
 	for w in wheels:
 		var holder := Node3D.new()
 		add_child(holder)
@@ -598,6 +611,7 @@ func _build_visuals() -> void:
 	damage.name = "Damage"
 	add_child(damage)
 	damage.setup(self, _visual_meshes[0], paint_color)
+	set_colors(paint_color, trim_color)
 	_build_blob_shadow()
 	if headlights_on:
 		_build_lamps()
@@ -710,7 +724,7 @@ func set_glints(pos: PackedVector4Array, col: PackedVector4Array) -> void:
 func set_colors(paint: Color, trim: Color) -> void:
 	paint_color = paint
 	trim_color = trim
-	for mi in _visual_meshes:
+	for mi in _all_paint_meshes():
 		mi.set_instance_shader_parameter("paint_color", paint)
 		mi.set_instance_shader_parameter("trim_color", trim)
 
@@ -720,8 +734,16 @@ func set_shade(amount: float) -> void:
 	if is_equal_approx(amount, shade):
 		return
 	shade = amount
-	for mi in _visual_meshes:
+	for mi in _all_paint_meshes():
 		mi.set_instance_shader_parameter("shade", amount)
+
+
+## Body, wheels and the body pieces (mirrors, wing, scoop) still attached.
+func _all_paint_meshes() -> Array[MeshInstance3D]:
+	var out := _visual_meshes.duplicate()
+	if damage:
+		out.append_array(damage.piece_meshes())
+	return out
 
 
 
@@ -800,6 +822,11 @@ func _update_wheel_visuals(delta: float) -> void:
 			continue
 		w.visual.position = w.position - Vector3.UP * w.suspension_length()
 		w.visual.rotation = Vector3(0.0, w.steer_angle, 0.0)
+		if damage:
+			var tilt := damage.wheel_tilt(wheels.find(w))
+			if tilt != Vector2.ZERO:
+				var shake := sin(w.spin_angle) * 0.06 if damage.comp[CarDamage.Part.WHEEL_FL + wheels.find(w)] >= 0.95 else 0.0
+				w.visual.rotation += Vector3(0.0, tilt.x, tilt.y + shake)
 		var ground_speed := speed_forward
 		if w.spinning and w.long_force * speed_forward >= 0.0 and eff_throttle > 0.5:
 			ground_speed += signf(speed_forward + 0.01) * 15.0
@@ -815,7 +842,7 @@ func _max_grip(w: Wheel) -> float:
 	var nominal := spec.mass * GRAVITY * 0.25
 	var load_factor := clampf(1.0 - tuning.load_sensitivity * (w.load / nominal - 1.0), 0.6, 1.3)
 	var surface_grip := 1.0 - (1.0 - Surface.grip(w.surface)) * tuning.offroad_penalty
-	return w.load * tuning.grip * load_factor * surface_grip * weather_grip * (damage.grip_factor() if damage else 1.0)
+	return w.load * tuning.grip * load_factor * surface_grip * weather_grip * (damage.wheel_grip(wheels.find(w)) if damage else 1.0)
 
 
 ## Traction-control drive limit for a wheel: leaves room for the cornering force it is using.

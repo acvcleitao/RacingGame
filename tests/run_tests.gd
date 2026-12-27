@@ -34,7 +34,7 @@ func _run() -> void:
 	_begin("quick drift taps and direction switches never count as a crash"); await _test_drift_taps(); _end()
 	_begin("tyre marks: none when cruising, laid by drifting and hard braking"); await _test_skid_marks(); _end()
 	_begin("big crashes throw the car (both modes)"); await _test_crash_launch(); _end()
-	_begin("car damage: zones, dents, lost parts, weaker car, light bumps harmless, switch off"); await _test_damage(); _end()
+	_begin("car damage: components, dents, lost parts, scrapes, weaker car, light bumps harmless, switch off"); await _test_damage(); _end()
 	_begin("wonky cars: rocket, hop and glide, kaboom blast, spikes, Arcade only"); await _test_wonky(); _end()
 	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
 	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
@@ -416,16 +416,21 @@ func _test_damage() -> void:
 	_damage_wall(Vector3(0, 0.6, -40), Vector3(30, 1.2, 1))
 	await _steps(TICK)
 	var first := []
-	v.damage.damaged.connect(func(zone: int, _amount: float) -> void: first.append(zone))
+	v.damage.damaged.connect(func(part: int, _amount: float) -> void: first.append(part))
+	var pieces := v.damage.pieces_left()
 	v.linear_velocity = Vector3(0, 0, -22)
 	v._vel_history.clear()
 	await _steps(2 * TICK)
 	var d := v.damage
-	print("    front hit: zones %s, health %.0f%%, parts left %d" % [d.zones, d.health(), d.parts_left()])
-	_check(d.zones[CarDamage.Zone.FRONT] > 0.3, "front zone damaged")
-	_check(not first.is_empty() and first[0] == CarDamage.Zone.FRONT, "the first hit lands on the front")
-	_check(d.health() < 90.0 and d.power_factor() < 1.0, "health and power drop")
-	_check(d.parts_left() < 4, "the front bumper came off")
+	print("    front hit: %s, health %.0f%%, pieces %d of %d, body verts %d, deformation %.1f" % [d.comp, d.health(), d.pieces_left(), pieces, d.deform.vertex_count(), d.deform.deformation()])
+	_check(d.comp[CarDamage.Part.BODY_FRONT] > 0.3, "front bodywork damaged")
+	_check(d.comp[CarDamage.Part.RADIATOR] > 0.1 and d.comp[CarDamage.Part.RADIATOR] > d.comp[CarDamage.Part.WHEEL_RL], "the radiator behind the nose is hit, the rear wheels are not")
+	_check(d.comp[CarDamage.Part.BODY_REAR] == 0.0, "the rear is untouched")
+	_check(not first.is_empty() and first[0] == CarDamage.Part.BODY_FRONT, "the first hit lands on the front")
+	_check(d.health() < 95.0 and d.power_factor(0.9) < 1.0, "health and power drop")
+	_check(d.deform.deformation() > 1.0, "the body mesh is dented")
+	_check(d.pieces_left() < pieces, "the front bumper came off")
+	_check(d.scrape_count() >= 1, "the hit left scrape marks (%d)" % d.scrape_count())
 	var loose := 0
 	for n in _world.get_children():
 		if n is RigidBody3D and not n is Vehicle and (n as RigidBody3D).collision_layer == CarDamage.PART_LAYER:
@@ -442,47 +447,76 @@ func _test_damage() -> void:
 	sv.linear_velocity = Vector3(10.0, 0, 0)
 	sv._vel_history.clear()
 	await _steps(2 * TICK)
-	print("    side hit: zones %s" % [sv.damage.zones])
-	_check(sv.damage.zones[CarDamage.Zone.RIGHT] > 0.05 and sv.damage.zones[CarDamage.Zone.RIGHT] > sv.damage.zones[CarDamage.Zone.LEFT], "right side damaged")
+	var sd := sv.damage
+	print("    side hit: %s" % [sd.comp])
+	_check(sd.comp[CarDamage.Part.BODY_RIGHT] > 0.05 and sd.comp[CarDamage.Part.BODY_RIGHT] > sd.comp[CarDamage.Part.BODY_LEFT], "right side damaged")
+	_check(sd.comp[CarDamage.Part.WHEEL_FR] + sd.comp[CarDamage.Part.WHEEL_RR] >= sd.comp[CarDamage.Part.WHEEL_FL] + sd.comp[CarDamage.Part.WHEEL_RL], "right wheels take more than left")
 	_world.queue_free()
 	_world = null
 	await _steps(2)
-	# A light bump does nothing.
+	# Scraping along a wall at speed: long scrape marks, no damage.
+	var sc := _spawn(Vehicle.Mode.ARCADE)
+	_damage_wall(Vector3(1.05, 0.6, -30), Vector3(0.2, 1.2, 60))
+	await _steps(TICK)
+	for i in TICK:
+		sc.linear_velocity = Vector3(0.6, sc.linear_velocity.y, -18.0)
+		sc._vel_history.clear()
+		await physics_frame
+	var longest := 0.0
+	for s: Dictionary in sc.damage._scrapes:
+		longest = maxf(longest, (s["a"] as Vector3).distance_to(s["b"]))
+	print("    wall scrape: %d marks, longest %.2f m, health %.1f%%" % [sc.damage.scrape_count(), longest, sc.damage.health()])
+	_check(sc.damage.scrape_count() >= 1 and longest > 0.3, "sliding along a wall draws a long scrape")
+	_check(sc.damage.health() > 97.0, "scraping alone does almost no damage")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# A light bump does no damage but scuffs the paint.
 	var g := _spawn(Vehicle.Mode.REALISTIC)
 	_damage_wall(Vector3(0, 0.6, -15), Vector3(30, 1.2, 1))
 	await _steps(TICK)
 	g.linear_velocity = Vector3(0, 0, -2.8)
 	g._vel_history.clear()
 	await _steps(2 * TICK)
-	_check(g.damage.health() == 100.0, "light bump: no damage (health %.1f)" % g.damage.health())
+	_check(g.damage.health() == 100.0 and g.damage.deform.deformation() == 0.0, "light bump: no damage, no dent (health %.1f)" % g.damage.health())
 	_world.queue_free()
 	_world = null
 	await _steps(2)
-	# A wrecked front costs speed.
+	# Components change the car: a broken engine costs speed, a broken gearbox its top gears,
+	# a bent front wheel pulls the car to its side.
 	var speeds := []
 	for wrecked in [false, true]:
 		var c := _spawn(Vehicle.Mode.REALISTIC)
 		await _steps(TICK)
 		if wrecked:
-			c.damage.zones[CarDamage.Zone.FRONT] = 1.0
+			c.damage.comp[CarDamage.Part.ENGINE] = 1.0
 		for i in 6 * TICK:
 			c.throttle_input = 1.0
 			await physics_frame
 		speeds.append(c.speed_kmh())
+		if wrecked:
+			c.damage.comp[CarDamage.Part.GEARBOX] = 1.0
+			var n := c.spec.gear_ratios.size()
+			_check(c._top_gear() == n - 2 and c._shift_time() > c.spec.shift_time * 2.0, "a broken gearbox loses two gears and shifts slowly")
+			c.damage.comp[CarDamage.Part.WHEEL_FR] = 1.0
+			_check(c.damage.steer_pull(0.0) < -0.03 and c.damage.wheel_grip(1) < 0.75, "a broken front-right wheel pulls right and grips less")
+			c.damage.comp[CarDamage.Part.BODY_FRONT] = 1.0
+			_check(c.damage.drag_mult() > 1.05, "smashed bodywork adds drag")
 		_world.queue_free()
 		_world = null
 		await _steps(2)
-	print("    speed after 6 s: %.0f km/h as new, %.0f km/h with a wrecked front" % speeds)
-	_check(speeds[1] < speeds[0] * 0.92, "a damaged car is slower")
+	print("    speed after 6 s: %.0f km/h as new, %.0f km/h with a broken engine" % speeds)
+	_check(speeds[1] < speeds[0] * 0.9, "a broken engine makes the car slower")
 	# Switched off: no damage.
 	CarDamage.enabled = false
 	var o := _spawn(Vehicle.Mode.REALISTIC)
 	_damage_wall(Vector3(0, 0.6, -40), Vector3(30, 1.2, 1))
 	await _steps(TICK)
+	var opieces := o.damage.pieces_left()
 	o.linear_velocity = Vector3(0, 0, -22)
 	o._vel_history.clear()
 	await _steps(2 * TICK)
-	_check(o.damage.health() == 100.0 and o.damage.parts_left() == 4, "damage off: the car stays as new")
+	_check(o.damage.health() == 100.0 and o.damage.pieces_left() == opieces and o.damage.scrape_count() == 0 and o.damage.deform.deformation() == 0.0, "damage off: the car stays as new")
 	CarDamage.enabled = true
 
 

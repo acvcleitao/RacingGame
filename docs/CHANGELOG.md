@@ -4,6 +4,15 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Car damage rework and taller waterfall (D-046)
+
+### Changed
+- Car damage works per component: engine, radiator, gearbox, four wheels and four sides of bodywork, each changing the car (power and top speed, overheating, missed shifts and lost gears, grip, pull and shaking steering, drag).
+- The body bends and dents where it is hit; mirrors, wing and hood scoop break off; bumpers hang then drop; bent wheels lean.
+- Every contact leaves scrape marks along the slide (light contacts only scratch), with sparks; new soft steam, smoke and flames; debris burst on hard hits.
+- HUD: component diagram (green → yellow → orange → red) with messages such as "Engine Broken", replacing the outline and health %.
+- Azores waterfall: 56 m tall off the edge of a wooded plateau, wider water, visible from the approach.
+
 ## 2026-12-27 — Wonky cars (M12, D-045)
 
 ### Added
