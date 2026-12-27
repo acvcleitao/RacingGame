@@ -1,8 +1,17 @@
 # Changelog
 
-_Last updated: 2026-12-27 (D-053 Tribute tracks)_
+_Last updated: 2026-12-27 (D-054 sharper PS1 picture, detailed textures)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-27 — Sharper picture, detailed textures (D-054)
+
+### Changed
+- PS1 picture Sharp by default: 480 lines, lighter dithering, finer vertex wobble and scanlines; Settings cycles Sharp / Classic (240) / Off.
+- Ground and wall textures at four times the detail (asphalt, grass, concrete, gravel, sand, snow, rock, granite, paving, cobbles, roof tiles, house and city walls, pit walls).
+
+### Requirements
+- Director feedback: keep the pixel look but search for realism: detailed textures on simple models.
 
 ## 2026-12-27 — Tribute tracks (D-053)
 

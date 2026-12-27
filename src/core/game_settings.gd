@@ -141,6 +141,9 @@ const SETTINGS_PATH := "user://settings.cfg"
 static var crt_enabled: bool = true
 ## PS1-style picture: low resolution, 15-bit colour, dithering, wobbling vertices (D-051).
 static var ps1_look: bool = true
+## PS1 picture sharpness (D-054): true = Sharp, 480 lines like the hi-res replays of the period
+## (default); false = Classic, 240 lines.
+static var ps1_sharp: bool = true
 ## Realistic-mode driving guide line (on by default, D-026).
 static var driving_line: bool = true
 ## Car damage on/off (M11, D-044; on by default).
@@ -166,6 +169,7 @@ static func load_settings() -> void:
 	if cfg.load(SETTINGS_PATH) == OK:
 		crt_enabled = cfg.get_value("video", "crt_filter", true)
 		ps1_look = cfg.get_value("video", "ps1_look", true)
+		ps1_sharp = cfg.get_value("video", "ps1_sharp", true)
 		driving_line = cfg.get_value("gameplay", "driving_line", true)
 		damage = cfg.get_value("gameplay", "damage", true)
 		abs_assist = cfg.get_value("gameplay", "abs", -1)
@@ -186,6 +190,7 @@ static func save_settings() -> void:
 	cfg.load(SETTINGS_PATH)
 	cfg.set_value("video", "crt_filter", crt_enabled)
 	cfg.set_value("video", "ps1_look", ps1_look)
+	cfg.set_value("video", "ps1_sharp", ps1_sharp)
 	cfg.set_value("gameplay", "driving_line", driving_line)
 	cfg.set_value("gameplay", "damage", damage)
 	cfg.set_value("gameplay", "abs", abs_assist)

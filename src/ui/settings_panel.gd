@@ -57,7 +57,7 @@ func _ready() -> void:
 	ps1.pressed.connect(func() -> void:
 		var filter := get_node_or_null("/root/CrtFilter")
 		if filter:
-			filter.set_ps1(not GameSettings.ps1_look)
+			filter.cycle_ps1()
 		else:
 			GameSettings.ps1_look = not GameSettings.ps1_look
 		ps1.text = _ps1_text())
@@ -229,4 +229,6 @@ static func _crt_text() -> String:
 
 
 func _ps1_text() -> String:
-	return "PS1 picture: " + ("On" if GameSettings.ps1_look else "Off")
+	if not GameSettings.ps1_look:
+		return "PS1 picture: Off"
+	return "PS1 picture: " + ("Sharp" if GameSettings.ps1_sharp else "Classic")

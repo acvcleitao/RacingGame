@@ -1,6 +1,6 @@
 # Project Overview
 
-_Last updated: 2026-12-27 (D-053)_
+_Last updated: 2026-12-27 (D-054)_
 
 ## Game concept and vision
 
@@ -30,7 +30,7 @@ Proposed (not yet confirmed): 5. *Easy to pick up, satisfying to master* — Arc
 ## Visual direction
 
 Confirmed: low-poly 3D, retro racing influence, cohesive identity; period techniques (flat images, blob shadows, looped samples) and a darker, muted Gran Turismo-like palette (D-025).
-Confirmed — future: textured low-poly cars in the spirit of PS1-era Gran Turismo. Fidelity target: a faithful PS1-era picture (240 lines, 15-bit colour, dithering, vertex wobble), on by default and switchable (D-051). Open: UI style. See [GAME_DESIGN.md § Audio and visual direction](GAME_DESIGN.md#8-audio-and-visual-direction).
+Confirmed — future: textured low-poly cars in the spirit of PS1-era Gran Turismo. Fidelity target: a PS1-era picture that still searches for realism: detailed textures on simple models, shown at 480 lines (Sharp, default) or 240 (Classic) with 15-bit colour, dithering and vertex wobble, switchable (D-051, D-054). Open: UI style. See [GAME_DESIGN.md § Audio and visual direction](GAME_DESIGN.md#8-audio-and-visual-direction).
 
 ## Game modes
 

@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-27 (D-053 Tribute tracks)_
+_Last updated: 2026-12-27 (D-054 sharper PS1 picture, detailed textures)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -459,6 +459,13 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Not carried out (conflict, explained to the director):** the director asked for "the symbol of the game (GT)" on the badge. Gran Turismo's logo is its branding, which CLAUDE.md forbids using. The badge is the game's own emblem instead (a chequered shield and laurel). See D-OPEN-22.
 - **Also:** 5 race missions, one per tribute track, with their own conditions (43 missions). Daytime city tracks now show a daylit skyline (also Neon Boulevard when raced by day); alpine tracks can set their rock-wall picture and height; any track can have a lake/sea beside it.
 - **Consequences:** M14 continues. Tribute tracks are not in story mode yet.
+
+## D-054 — Sharper PS1 picture and detailed textures (director feedback)
+- **Date:** 2026-12-27 · **Decided by:** Director ("way too low quality... missing the charm of quasi-high definition textures with not so detailed models; pixelized yes but still searching for realism", with GT1 reference pictures). Details are Claude's **Proposals**.
+- **Picture:** the PS1 picture now defaults to **Sharp**: 480 lines (like the hi-res replay picture of the period), lighter dithering, a finer vertex wobble and finer CRT scanlines. **Classic** (240 lines, D-051) and Off stay in Settings.
+- **Textures:** ground and wall textures rebuilt at four times the detail (512-pixel tiles for asphalt, grass, concrete, gravel, sand, snow, rock, granite and stone paving; house walls, cobbles, roof tiles, city windows and pit walls enlarged with crisp edges, bevels and fine grain). Models stay simple.
+- **Supersedes:** D-051's 240-line default (Classic remains selectable).
+- **Consequences:** more texture memory (small). Next candidates if wanted: photo-like trees and crowds, lengthwise road wear, stronger colour contrast.
 
 ## Open decisions
 

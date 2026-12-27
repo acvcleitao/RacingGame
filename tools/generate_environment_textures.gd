@@ -16,6 +16,9 @@ extends SceneTree
 
 const DIR := "res://assets/env/"
 const BAYER := [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+## Detail scale of the tiling surfaces (D-054): 4 = 512-pixel tiles with fine grain, close to
+## photographic textures on simple shapes.
+const S := 4
 
 var _rng := RandomNumberGenerator.new()
 var _only := PackedStringArray()
@@ -40,24 +43,24 @@ func _initialize() -> void:
 	_save(_tree_wall(), "tree_wall")
 	_save(_crowd(), "crowd")
 	_save(_truss(), "truss")
-	_save(_pit_facade(), "pit_facade")
+	_save(_upres(_pit_facade(), 2, 6290, 0.05), "pit_facade")
 	_save(_cliff_wall(), "cliff_wall")
 	_save(_panorama(false), "sky_hillcrest")
 	_save(_panorama(true), "sky_canyon")
 	_save(_palm(), "palm")
 	_save(_mountain_wall(), "mountain_wall")
-	_save(_facade(), "facade")
+	_save(_upres(_facade(), 4, 2210, 0.06), "facade")
 	_save(_skyline(), "skyline")
 	_save(_night_panorama(), "sky_city")
 	_save(_granite(), "granite")
 	_save(_sunset_panorama(12.0, false), "sky_sunset")
 	_save(_sunset_panorama(5.0, true), "sky_canyon_sunset")
 	_save(_overcast_panorama(), "sky_overcast")
-	_save(_town_facade(), "town_facade")
-	_save(_cobbles(), "cobbles")
-	_save(_roof_tiles(), "roof_tiles")
-	_save(_stone_paving(), "stone_paving")
-	_save(_old_facade(), "old_facade")
+	_save(_upres(_town_facade(), 4, 7351, 0.05), "town_facade")
+	_save(_upres(_cobbles(), 4, 9150, 0.06), "cobbles")
+	_save(_upres(_roof_tiles(), 4, 7360, 0.06), "roof_tiles")
+	_save(_upres(_stone_paving(), 4, 4245, 0.05), "stone_paving")
+	_save(_upres(_old_facade(), 4, 5153, 0.07), "old_facade")
 	_save(_snow(), "snow")
 	print("environment textures written to ", DIR)
 	quit()
@@ -97,6 +100,39 @@ func _save(img: Image, file: String) -> void:
 	var f := FileAccess.open(path + ".import", FileAccess.WRITE)
 	f.store_string(_import_text(file))
 	f.close()
+
+
+## Patterned tiles drawn on a small design grid, enlarged k times (D-054): edges stay crisp, each
+## edge gets a one-pixel light or dark bevel and the surface gets fine tileable grain.
+func _upres(img: Image, k: int, seed: int, grain: float = 0.08) -> Image:
+	var w := img.get_width()
+	var h := img.get_height()
+	var out := Image.create(w * k, h * k, false, Image.FORMAT_RGBA8)
+	var fine := _tile(seed, Vector2i(w * k, h * k), 0.35, 2)
+	var mid := _tile(seed + 1, Vector2i(w * k, h * k), 0.06, 2)
+	for y in h * k:
+		for x in w * k:
+			var dx := x / k
+			var dy := y / k
+			var c := img.get_pixel(dx, dy)
+			var l := c.get_luminance()
+			if y % k == 0:
+				var up := img.get_pixel(dx, (dy - 1 + h) % h).get_luminance()
+				if absf(up - l) > 0.06:
+					c = c.lightened(0.12) if l > up else c.darkened(0.15)
+			elif y % k == k - 1:
+				var dn := img.get_pixel(dx, (dy + 1) % h).get_luminance()
+				if absf(dn - l) > 0.06:
+					c = c.darkened(0.1) if l > dn else c.lightened(0.06)
+			if x % k == 0:
+				var lf := img.get_pixel((dx - 1 + w) % w, dy).get_luminance()
+				if absf(lf - l) > 0.06:
+					c = c.lightened(0.08) if l > lf else c.darkened(0.12)
+			var a := c.a
+			c *= 1.0 + (_v(fine, x, y) - 0.5) * grain * 2.0 + (_v(mid, x, y) - 0.5) * grain
+			c.a = a
+			out.set_pixel(x, y, c)
+	return out
 
 
 func _dither(img: Image) -> void:
@@ -151,9 +187,9 @@ detect_3d/compress_to=0
 # --- tiling surfaces (detail textures are near-white so the track colours tint them) -------------
 
 func _grass() -> Image:
-	var s := Vector2i(128, 128)
-	var big := _tile(1, s, 0.025, 3)
-	var mid := _tile(2, s, 0.09, 2)
+	var s := Vector2i(128, 128) * S
+	var big := _tile(1, s, 0.025 / S, 3)
+	var mid := _tile(2, s, 0.09 / S, 2)
 	var fine := _tile(3, s, 0.45, 1)
 	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
 	var dark := Color(0.2, 0.36, 0.11)
@@ -173,44 +209,49 @@ func _grass() -> Image:
 
 
 func _asphalt() -> Image:
-	var s := Vector2i(128, 128)
-	var blotch := _tile(11, s, 0.03, 3)
+	var s := Vector2i(128, 128) * S
+	var blotch := _tile(11, s, 0.03 / S, 3)
 	var fine := _tile(12, s, 0.6, 1)
 	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
 	for y in s.y:
 		for x in s.x:
 			var g := 0.88 + (_v(fine, x, y) - 0.5) * 0.09 + (_v(blotch, x, y) - 0.5) * 0.07
 			var r := _rng.randf()
-			if r < 0.02:
-				g += 0.07
-			elif r < 0.05:
-				g -= 0.07
+			if r < 0.03:
+				g += _rng.randf_range(0.05, 0.12)
+			elif r < 0.08:
+				g -= _rng.randf_range(0.04, 0.09)
+			var seam := absf(_v(blotch, x, y) - 0.5)
+			if seam < 0.0025:
+				g *= 0.95
 			img.set_pixel(x, y, Color(g, g, g * 1.01, 1.0))
 	return img
 
 
 func _concrete() -> Image:
-	var s := Vector2i(128, 128)
-	var blotch := _tile(21, s, 0.04, 3)
+	var s := Vector2i(128, 128) * S
+	var blotch := _tile(21, s, 0.04 / S, 3)
 	var fine := _tile(22, s, 0.5, 1)
-	var streak := _tile(23, Vector2i(128, 128), 0.08, 2)
+	var streak := _tile(23, Vector2i(128, 128) * S, 0.08 / S, 2)
 	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
 	for y in s.y:
 		for x in s.x:
 			var g := 0.9 + (_v(blotch, x, y) - 0.5) * 0.12 + (_v(fine, x, y) - 0.5) * 0.08
 			# Rain streaks: darker vertical smears, stronger towards the bottom of each panel.
-			g -= smoothstep(0.6, 0.85, _v(streak, x, 0)) * 0.1 * (float(y % 64) / 64.0)
-			if x % 64 < 2:
+			g -= smoothstep(0.6, 0.85, _v(streak, x, 0)) * 0.1 * (float(y % (64 * S)) / (64.0 * S))
+			if x % (64 * S) < S + 1:
 				g *= 0.62
-			if y % 64 == 0:
+			elif x % (64 * S) == S + 1:
+				g *= 1.06
+			if y % (64 * S) < 2:
 				g *= 0.8
 			img.set_pixel(x, y, Color(g, g, g * 0.98, 1.0))
 	return img
 
 
 func _gravel() -> Image:
-	var s := Vector2i(128, 128)
-	var blotch := _tile(31, s, 0.05, 2)
+	var s := Vector2i(128, 128) * S
+	var blotch := _tile(31, s, 0.05 / S, 2)
 	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
 	var base := Color(0.8, 0.68, 0.52)
 	for y in s.y:
@@ -228,8 +269,8 @@ func _gravel() -> Image:
 
 ## Snowy ground: near-white with soft blue-grey drifts, footprint-like dimples and sparkle.
 func _snow() -> Image:
-	var s := Vector2i(128, 128)
-	var drift := _tile(141, s, 0.03, 3)
+	var s := Vector2i(128, 128) * S
+	var drift := _tile(141, s, 0.03 / S, 3)
 	var fine := _tile(142, s, 0.45, 1)
 	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
 	var a := Color(0.8, 0.84, 0.9)
@@ -248,15 +289,15 @@ func _snow() -> Image:
 
 
 func _sand() -> Image:
-	var s := Vector2i(128, 128)
-	var blotch := _tile(41, s, 0.03, 3)
+	var s := Vector2i(128, 128) * S
+	var blotch := _tile(41, s, 0.03 / S, 3)
 	var fine := _tile(42, s, 0.4, 1)
 	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
 	var a := Color(0.86, 0.62, 0.4)
 	var b := Color(0.95, 0.74, 0.5)
 	for y in s.y:
 		for x in s.x:
-			var ripple := sin((float(y) + _v(blotch, x, y) * 18.0) * TAU * 8.0 / 128.0) * 0.5 + 0.5
+			var ripple := sin((float(y) + _v(blotch, x, y) * 18.0 * S) * TAU * 8.0 / (128.0 * S)) * 0.5 + 0.5
 			var c := a.lerp(b, _v(blotch, x, y) * 0.7 + ripple * 0.3)
 			c *= 0.92 + _v(fine, x, y) * 0.14
 			c.a = 1.0
@@ -265,14 +306,14 @@ func _sand() -> Image:
 
 
 func _rock() -> Image:
-	var s := Vector2i(128, 128)
-	var warp := _tile(51, s, 0.05, 3)
+	var s := Vector2i(128, 128) * S
+	var warp := _tile(51, s, 0.05 / S, 3)
 	var fine := _tile(52, s, 0.35, 2)
 	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
 	var bands := [Color(0.72, 0.36, 0.2), Color(0.86, 0.52, 0.32), Color(0.66, 0.3, 0.18), Color(0.92, 0.64, 0.42), Color(0.78, 0.44, 0.26)]
 	for y in s.y:
 		for x in s.x:
-			var t := fposmod(float(y) / 128.0 * 5.0 + (_v(warp, x, y) - 0.5) * 0.9, 5.0)
+			var t := fposmod(float(y) / (128.0 * S) * 5.0 + (_v(warp, x, y) - 0.5) * 0.9, 5.0)
 			var i := int(t)
 			var c: Color = bands[i].lerp(bands[(i + 1) % 5], smoothstep(0.75, 1.0, t - i))
 			c *= 0.8 + _v(fine, x, y) * 0.32
@@ -890,10 +931,10 @@ func _skyline() -> Image:
 
 ## Grey mountain rock (alpine and coast landforms and tunnels): blotchy granite with cracks.
 func _granite() -> Image:
-	var s := Vector2i(128, 128)
-	var blotch := _tile(251, s, 0.06, 3)
+	var s := Vector2i(128, 128) * S
+	var blotch := _tile(251, s, 0.06 / S, 3)
 	var fine := _tile(252, s, 0.4, 2)
-	var crack := _tile(253, s, 0.12, 1)
+	var crack := _tile(253, s, 0.12 / S, 1)
 	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
 	for y in s.y:
 		for x in s.x:

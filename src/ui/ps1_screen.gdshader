@@ -1,7 +1,7 @@
 shader_type canvas_item;
 
 // PS1-era picture for the 3D view (D-051): drawn under the HUD and menus, it shows the rendered
-// scene at a console resolution (240 lines, square pixels, no smoothing) in 15-bit colour (32
+// scene at a console resolution (480 lines Sharp / 240 Classic, D-054; square pixels, no smoothing) in 15-bit colour (32
 // levels per channel) with the 4×4 ordered dither those consoles used to hide the banding.
 
 uniform sampler2D screen : hint_screen_texture, filter_nearest;

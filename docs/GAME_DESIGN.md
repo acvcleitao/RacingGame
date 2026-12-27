@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (D-053 Tribute tracks)_
+_Last updated: 2026-12-27 (D-054 sharper PS1 picture, detailed textures)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -250,6 +250,7 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 - **Semi-realistic car reflections (Implemented, D-020):** the paint reflects the track's own sky, hills and tree line (blurred on paint, sharper on glass and chrome), replacing the single bright band.
 - **Car sound (Implemented, D-021, D-025):** synthesised engine loops pitched with rpm and cross-faded by throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is composed by the director (D-022).
 
+- **Sharper picture D-054 (Implemented, awaiting play-test; director feedback, details Proposal):** default Sharp = 480 lines with lighter dithering and finer wobble; Classic 240 lines or Off in Settings; ground and wall textures at four times the detail. _(D-051's 240-line default superseded 2026-12-27.)_
 - **PS1 picture D-051 (Implemented, awaiting play-test; director direction "look basically like GT1 on the PS1", details Proposal):** 240-line square-pixel picture in 15-bit colour with ordered dithering, vertex wobble on cars and track, sharp menus and HUD; on by default, Settings "PS1 picture" switch. Cars: sharp horizon reflection along the sides and stronger shine.
 
 **Proposed**

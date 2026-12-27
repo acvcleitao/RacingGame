@@ -6,9 +6,11 @@ extends CanvasLayer
 ## shaders (global shader value ps1_snap: the vertical grid vertices snap to, 0 = off).
 
 const PS1_LINES := 240.0
+const PS1_LINES_SHARP := 480.0
 
 var _rect: ColorRect
 var _ps1: CanvasLayer
+var _ps1_mat: ShaderMaterial
 
 
 func _ready() -> void:
@@ -29,8 +31,8 @@ func _ready() -> void:
 	pr.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var pm := ShaderMaterial.new()
 	pm.shader = load("res://src/ui/ps1_screen.gdshader")
-	pm.set_shader_parameter("lines", PS1_LINES)
 	pr.material = pm
+	_ps1_mat = pm
 	_ps1.add_child(pr)
 	add_child(_ps1)
 	apply()
@@ -39,7 +41,32 @@ func _ready() -> void:
 func apply() -> void:
 	visible = GameSettings.crt_enabled
 	_ps1.visible = GameSettings.ps1_look
-	RenderingServer.global_shader_parameter_set("ps1_snap", PS1_LINES * 0.5 if GameSettings.ps1_look else 0.0)
+	var lines := lines_now()
+	_ps1_mat.set_shader_parameter("lines", lines)
+	_ps1_mat.set_shader_parameter("dither_amount", 0.6 if GameSettings.ps1_sharp else 1.0)
+	RenderingServer.global_shader_parameter_set("ps1_snap", lines * 0.5 if GameSettings.ps1_look else 0.0)
+	var crt := _rect.material as ShaderMaterial
+	var sharp := GameSettings.ps1_look and GameSettings.ps1_sharp
+	crt.set_shader_parameter("scanline_count", 480.0 if sharp else 240.0)
+	crt.set_shader_parameter("scanline_strength", 0.2 if sharp else 0.34)
+
+
+## Lines of the PS1 picture in its current setting.
+func lines_now() -> float:
+	return PS1_LINES_SHARP if GameSettings.ps1_sharp else PS1_LINES
+
+
+## Cycles the PS1 picture: Sharp -> Classic -> Off -> Sharp.
+func cycle_ps1() -> void:
+	if not GameSettings.ps1_look:
+		GameSettings.ps1_look = true
+		GameSettings.ps1_sharp = true
+	elif GameSettings.ps1_sharp:
+		GameSettings.ps1_sharp = false
+	else:
+		GameSettings.ps1_look = false
+	GameSettings.save_settings()
+	apply()
 
 
 func set_ps1(on: bool) -> void:

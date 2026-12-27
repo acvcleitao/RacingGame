@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-27 (D-053 Tribute tracks)_
+_Last updated: 2026-12-27 (D-054 sharper PS1 picture, detailed textures)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -295,6 +295,7 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | FB-50 | Doors swing, close again and break off; window moves with the door | In Progress | D-051 | Awaiting play-test |
 | FB-51 | Fixed conditions per mission and story event | In Progress | D-051 | All missions and story events |
 | FB-52 | PS1 picture: low resolution, 15-bit colour, dithering, vertex wobble; car reflections | In Progress | D-051 | On by default, Settings switch |
+| FB-53 | Picture too low quality: sharper (480-line) picture and detailed textures, simple models | In Progress | D-054 | Awaiting play-test; Sharp / Classic / Off in Settings |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
 
 ## Menu look (director request 2026-12-26)
