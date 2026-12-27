@@ -23,7 +23,7 @@ uniform float gloss : hint_range(0.0, 1.0) = 0.7;
 // Overall reflection strength (scale down for night tracks).
 uniform float reflection : hint_range(0.0, 2.0) = 1.0;
 // Blur (mip level) of the reflection on paint, glass and chrome.
-uniform float paint_blur : hint_range(0.0, 8.0) = 3.0;
+uniform float paint_blur : hint_range(0.0, 8.0) = 2.0;
 uniform float glass_blur : hint_range(0.0, 8.0) = 1.0;
 // The road and grass below the car: reflections facing down see this instead of the panorama ground.
 uniform vec3 road_reflection : source_color = vec3(0.16, 0.16, 0.17);
@@ -34,6 +34,15 @@ uniform int glint_count = 0;
 uniform vec4 glint_pos[MAX_GLINTS];
 uniform vec4 glint_col[MAX_GLINTS];
 
+global uniform float ps1_snap;
+
+// Side texture band (CarModel.SIDE_RECT, SIDE_Y): v from 0 to SIDE_V covers heights SIDE_TOP down
+// by SIDE_SPAN; the shoulder line sits at SHOULDER_Y (car-local metres).
+const float SIDE_V = 0.3125;
+const float SIDE_TOP = 1.12;
+const float SIDE_SPAN = 1.38;
+const float SHOULDER_Y = 0.42;
+
 // Linear value of the nominal body grey (sRGB 200) so nominal shading shows the exact paint colour.
 const float NOMINAL = 0.578;
 
@@ -42,6 +51,17 @@ vec3 environment(vec3 r, float lod) {
 	float v = acos(clamp(r.y, -1.0, 1.0)) / 3.1415927;
 	vec3 c = textureLod(env_map, vec2(u, v), lod).rgb;
 	return mix(c, road_reflection, smoothstep(0.02, -0.15, r.y) * 0.7);
+}
+
+void vertex() {
+	// PS1 wobble (D-051): vertices snap to a coarse screen grid (ps1_snap rows per half screen).
+	// Always written: once a shader sets POSITION, a vertex left without one is lost.
+	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	if (ps1_snap > 0.0 && clip.w > 0.2 && clip.w < 250.0 && all(lessThan(abs(clip.xy), vec2(clip.w * 1.5)))) {
+		vec2 grid = vec2(ps1_snap * VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, ps1_snap);
+		clip.xy = round(clip.xy / clip.w * grid) / grid * clip.w;
+	}
+	POSITION = clip;
 }
 
 void fragment() {
@@ -55,11 +75,21 @@ void fragment() {
 	col *= 1.0 - wear * 0.15 * (paint + trim);
 
 	vec3 n_w = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	// Rounded flanks (D-051): on the body sides (the side texture maps height linearly) the normal
+	// leans up above the shoulder line and tucks under below it, so the flat panel reflects the sky
+	// over a sharp horizon and the road beneath, and shades darker towards the sills.
+	if (UV.y < SIDE_V) {
+		float y = SIDE_TOP - UV.y / SIDE_V * SIDE_SPAN;
+		float d = y - SHOULDER_Y;
+		float lean = mix(-0.12 - 0.6 * clamp(-d / 0.4, 0.0, 1.0), 0.22, smoothstep(-0.015, 0.015, d));
+		n_w = normalize(n_w + vec3(0.0, lean, 0.0) * step(0.6, length(n_w.xz)));
+		NORMAL = normalize((VIEW_MATRIX * vec4(n_w, 0.0)).xyz);
+	}
 	vec3 v_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	vec3 r = reflect(-v_w, n_w);
 	float fres = pow(1.0 - clamp(dot(n_w, v_w), 0.0, 1.0), 4.0);
 
-	float k_paint = paint * (0.05 + fres * 0.55) * gloss * (1.0 - wear * 0.6);
+	float k_paint = paint * (0.1 + fres * 0.6) * gloss * (1.0 - wear * 0.6);
 	float k_glass = glass * (0.3 + fres * 0.6);
 	float k_trim = trim * (0.35 + fres * 0.3);
 	float k = (k_paint + k_glass + k_trim) * reflection;

@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (D-048 damage and menus, D-049 time of day)_
+_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -89,9 +89,11 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **More damage D-048 (Implemented, awaiting play-test; Proposal):**
   - Hood and trunk lid spring open and flap, then tear off in a big crash (engine bay shows); windows crack and shatter (windscreen crazes); lamps smash (night lamps go dark); mirrors dangle, then fall.
   - Wheels much harsher: up to 55% less grip, drag, a strong pull and shaking steering. A broken wheel comes off and the car grinds on the hub.
-  - Doors spring ajar in side hits, flap, and come off in hard hits (cabin shows) — D-050, director request.
+  - Doors (D-050, reworked D-051 after director feedback): the window is part of the door; a damaged door's latch gives, it swings with braking, cornering and knocks, the wind shuts it at speed, a hard slam can click it shut, and wear on the hinges tears it off.
 
 - **Wonky cars D-045 (Implemented, awaiting play-test; design is a Proposal):** Bonkers Bullet (absurd power + rocket booster), Bonkers Hopper (jump and glide), Bonkers Kaboom (spiked wheels, explodes to blast nearby cars away); "Wonky ability" key (F / B) with a HUD gauge; Arcade quick races only.
+
+- **Content batch D-051 (Implemented, awaiting play-test; names and prices Proposal):** 22 cars in the shop (12 new), 30 missions (22 new, all 13 tracks, each with its own conditions), story season two (5 chapters: forest, old towns, speed kings, royal grounds, volcano island). More tracks next.
 
 **Confirmed (D-050, director):** damage rules of D-044 (both modes, On/Off, repair bills in career and story); wonky cars Arcade only.
 
@@ -170,7 +172,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **Weather and hazards D-047 (Implemented, awaiting play-test; design is a Proposal):**
   - Quick races offer a weather choice: the track's own, Clear, Rain, Thunderstorm (lightning, thunder, gusts), Snow (white ground, flakes, fog) or Sandstorm (dust haze, blowing sand, gusts). Each lowers grip (rain -15%, storm -21%, snow -30%, sand -10%) and visibility.
   - Hazards can be switched on: earthquakes (shaking, jolts, boulders rolling onto the road) on every track, and volcano eruptions (lava fountain, ash, lava bombs that throw and damage cars) at Azores and Sunset Canyon Rush.
-  - Careers, story and missions keep the track's own weather with no hazards (D-OPEN-21).
+  - ~~Careers, story and missions keep the track's own weather with no hazards (D-OPEN-21).~~ Superseded 2026-12-27 by D-051 (director): each mission and story event sets its own weather, time of day and hazards; free career races keep the track's own.
 - **Time of day D-049 (Implemented, awaiting play-test; Proposal):** quick races offer the track's own, Day, Dusk (low orange sun) or Night (starry sky, moonlight, street lamps along the road that light the cars, glowing signs); lights on at dusk and night; combines with any weather.
 - Track origins (confirmed 2026-12-25, D-014): **real-world circuits**, original fictional tracks, and **homage tracks** inspired by video games and pop culture (our own names and designs; no copies of another game's tracks, names or assets). Real circuit names are used only if checked or licensed before release, otherwise descriptive names.
 
@@ -246,8 +248,10 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 - **Semi-realistic car reflections (Implemented, D-020):** the paint reflects the track's own sky, hills and tree line (blurred on paint, sharper on glass and chrome), replacing the single bright band.
 - **Car sound (Implemented, D-021, D-025):** synthesised engine loops pitched with rpm and cross-faded by throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is composed by the director (D-022).
 
+- **PS1 picture D-051 (Implemented, awaiting play-test; director direction "look basically like GT1 on the PS1", details Proposal):** 240-line square-pixel picture in 15-bit colour with ordered dithering, vertex wobble on cars and track, sharp menus and HUD; on by default, Settings "PS1 picture" switch. Cars: sharp horizon reflection along the sides and stronger shine.
+
 **Proposed**
-- Visual reference point: late-1990s console racers, with a choice between
+- ~~Visual reference point choice (faithful retro vs modern low-poly)~~ — resolved 2026-12-27 by D-051: faithful PS1 picture. Original options were:
   (a) a *faithful retro* look — low-resolution rendering, texture warping, dithering, limited palette; or
   (b) a *modern low-poly* look — clean flat-shaded models, modern lighting, retro colour and UI.
   (A hybrid with an optional "retro filter" is also possible.)

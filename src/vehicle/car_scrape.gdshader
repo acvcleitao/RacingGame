@@ -9,6 +9,7 @@ render_mode blend_mix, depth_draw_never, cull_back, unshaded;
 // crack level rises); side and rear windows shatter into a dark hole with crumbs left round it,
 // the laminated windscreen crazes all over. Smashed lamps show a dark, jagged, broken lens (D-048).
 
+global uniform float ps1_snap;
 const int MAX_SCRAPES = 24;
 uniform sampler2D atlas : source_color, filter_nearest_mipmap;
 uniform int scrape_count = 0;
@@ -75,6 +76,14 @@ float cracks(vec3 p, vec3 c, vec3 nz, float lv, float seed) {
 void vertex() {
 	obj = VERTEX;
 	obj_n = NORMAL;
+	// PS1 wobble (D-051): vertices snap to a coarse screen grid (ps1_snap rows per half screen).
+	// Always written: once a shader sets POSITION, a vertex left without one is lost.
+	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+	if (ps1_snap > 0.0 && clip.w > 0.2 && clip.w < 250.0 && all(lessThan(abs(clip.xy), vec2(clip.w * 1.5)))) {
+		vec2 grid = vec2(ps1_snap * VIEWPORT_SIZE.x / VIEWPORT_SIZE.y, ps1_snap);
+		clip.xy = round(clip.xy / clip.w * grid) / grid * clip.w;
+	}
+	POSITION = clip;
 }
 
 void fragment() {

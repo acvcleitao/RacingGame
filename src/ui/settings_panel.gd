@@ -52,6 +52,15 @@ func _ready() -> void:
 		else:
 			GameSettings.crt_enabled = not GameSettings.crt_enabled
 		crt.text = _crt_text())
+	var ps1 := _switch()
+	ps1.text = _ps1_text()
+	ps1.pressed.connect(func() -> void:
+		var filter := get_node_or_null("/root/CrtFilter")
+		if filter:
+			filter.set_ps1(not GameSettings.ps1_look)
+		else:
+			GameSettings.ps1_look = not GameSettings.ps1_look
+		ps1.text = _ps1_text())
 	var controls := _switch()
 	controls.text = "Controls..."
 	controls.pressed.connect(show_controls)
@@ -217,3 +226,7 @@ static func _assist_text(name: String, v: int) -> String:
 
 static func _crt_text() -> String:
 	return "CRT filter: " + ("On" if GameSettings.crt_enabled else "Off")
+
+
+func _ps1_text() -> String:
+	return "PS1 picture: " + ("On" if GameSettings.ps1_look else "Off")

@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -156,7 +156,7 @@ Started 2026-12-26 (D-031). Balancing of prices and prizes is deferred by the di
 | M8-03 | Buying: needs enough money; a second press confirms; the car goes to the garage, becomes the active car, saved at once | Completed | M8-02 | |
 | M8-04 | Free test drive of any car: time trial on the selected track, nothing paid or recorded, Esc returns to the shop | Completed | M8-02 | |
 | M8-05 | Automated tests: prices, makers, buying rules, saved purchase, test drive returns to the shop without giving the car | Completed | M8-01…04 | |
-| M8-06 | More cars per maker for a fuller catalogue | In Progress | M8-02 | Needs new car models; how many is an open question (D-OPEN-06). M8 stays open only for this |
+| M8-06 | More cars per maker for a fuller catalogue | In Progress | M8-02 | D-051: 12 new cars (22 in the shop); more to come in M14 |
 
 ## M9 — Missions and Medals
 
@@ -224,9 +224,19 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | M13-04 | Sandstorm: dust haze, blowing sand and dust clouds, gusts | In Progress | M13-01 | |
 | M13-05 | Earthquakes: camera shake, jolts, boulders onto the road | In Progress | — | `Hazards` |
 | M13-06 | Volcano: cone on the horizon, eruption with glow, lava fountain, ash, lava bombs that throw and damage cars | In Progress | M11 | Azores, Sunset Canyon Rush |
-| M13-07 | Quick Race "Conditions": weather and hazards choices | In Progress | M13-01 | D-OPEN-21 for other modes |
+| M13-07 | Quick Race "Conditions": weather and hazards choices | In Progress | M13-01 | Missions and story events set their own (D-051) |
 | M13-08 | Automated tests: weather looks, grip order, lightning, wind; quake jolts without damage, boulder hit, volcano placement, bombs | In Progress | M13-01…06 | |
 | M13-09 | Time of day: day, dusk, night (stars, moonlight, street lamps) on any track, quick races | In Progress | M13-01 | D-049 |
+
+## M14 — Content expansion
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M14-01 | New cars, batch 1 (12 cars, 4 new makers) | In Progress | M8 | D-051; awaiting play-test |
+| M14-02 | New missions, batch 1 (22, every track, own conditions) | In Progress | M9 | Lap targets from measured AI laps |
+| M14-03 | Story season two (5 chapters, 15 events) | In Progress | M10 | D-051 |
+| M14-04 | New tracks | Not Started | M13 | Next |
+| M14-05 | Balance prices, prizes and targets for the larger roster | Not Started | M14-01…04 | D-031 |
 
 ## Director feedback 2026-12-27 (D-034)
 
@@ -280,6 +290,9 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | FB-47 | Damaged wheels: much steeper handling penalty | In Progress | D-048 | Broken wheel comes off |
 | FB-48 | Menus rebuilt to fit the amount of content (13 tracks, 13 cars) | In Progress | D-048 | Setup tabs, grouped shop list |
 | FB-49 | Doors come off too | In Progress | D-050 | Awaiting play-test |
+| FB-50 | Doors swing, close again and break off; window moves with the door | In Progress | D-051 | Awaiting play-test |
+| FB-51 | Fixed conditions per mission and story event | In Progress | D-051 | All missions and story events |
+| FB-52 | PS1 picture: low resolution, 15-bit colour, dithering, vertex wobble; car reflections | In Progress | D-051 | On by default, Settings switch |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
 
 ## Menu look (director request 2026-12-26)

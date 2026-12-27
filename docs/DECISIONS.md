@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -437,6 +437,14 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Assists (Proposal):** Settings has ABS and Traction control, each "Car default", "On" or "Off". They apply to the player's car only; AI cars keep each car's own setting.
 - **Consequences:** M11-03 doors done; M3-07 built and awaiting play-test. M11 and M12 still need the director's play-test to be Completed.
 
+## D-051 — Doors that swing and shut, event conditions, PS1 picture, first content expansion
+- **Date:** 2026-12-27 · **Decided by:** Director (door feedback; "careers and story events get fixed conditions that are mission specific"; content "a lot, as many as you can manage"; "push the aesthetic further so that it looks basically like GT1 on the PS1, mostly the cars"). Details below are Claude's **Proposals** within those directions.
+- **Doors (director feedback: they stayed open, could not break, and the window stayed behind):** the window is now part of the door. A door stays latched until its side is damaged; then it swings on its hinge: braking, cornering and knocks throw it open, the wind pushes it shut at speed, a hard slam can click it shut until the next hit, and every bang against its stops, every knock and the wind tearing at it wide open wear the hinges until it comes off.
+- **Event conditions (resolves D-OPEN-21):** every mission and story event can set its own weather, time of day and hazards (shown on its card). Quick races keep the player's choice. Free career races keep each track's own conditions (Claude's reading of "careers": career play is made of missions and story events). Lap-time targets of events with rain, storm or snow are measured in those conditions.
+- **PS1 picture (resolves D-OPEN-08):** on by default, switchable in Settings ("PS1 picture"). The 3D view is shown at 240 lines with square, unsmoothed pixels in 15-bit colour with the 4×4 ordered dither of the period; car and track vertices snap to that coarse grid (the PS1 wobble). Menus and the HUD stay sharp. Car sides now catch a sharp horizon reflection (sky above the shoulder line, road below) and the paint shine is stronger. Not copied from Gran Turismo: no names, menus, assets or layouts (IP rule).
+- **Content targets (resolves D-OPEN-06 as "as many as manageable"):** first batch: 12 new cars (22 in the shop; new parody makers Subaro, Dodgy, Lotos, Peugeut under D-013), 22 new missions (30 in all, every track used) and a second story season of 5 chapters (10 chapters, 30 events). Names and prices are Proposals. New tracks are next.
+- **Consequences:** M14 starts. Car prices, prizes and targets still need balancing (D-031). The final car-name list still needs the trademark check noted in D-013 before any release.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -448,9 +456,9 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-03 | Input devices: keyboard, gamepad, steering wheel? | Handling tuning, UI navigation | Keyboard + gamepad |
 | D-OPEN-04 | ~~Car makers: real or fictional?~~ | — | Resolved by D-013 (fictional, parody names) |
 | D-OPEN-05 | ~~Progression~~ — partly resolved by D-009 (currency, shop, missions, story) and D-030 (separate careers per mode). Still open: upgrades/tuning parts? licence tests? | Defines M8–M10 | None |
-| D-OPEN-06 | Content targets (number of cars, tracks, missions, story races) | Scope, schedule | None |
+| D-OPEN-06 | ~~Content targets~~ | — | Resolved by D-051 (as many as manageable) |
 | D-OPEN-07 | ~~Track authoring approach~~ | — | Resolved by D-011 |
-| D-OPEN-08 | Visual fidelity — partly resolved by D-009 (textured low-poly cars, PS1-GT spirit), D-017 (subtle CRT filter, on by default) and D-025 (period techniques, muted palette). Still open: faithful PS1 rendering effects (low resolution, texture wobble, dithering) vs modern lighting? | Shaders, post-processing | Textured low-poly with optional retro filter |
+| D-OPEN-08 | ~~Visual fidelity~~ | — | Resolved by D-051 (faithful PS1 picture, on by default, switchable) |
 | D-OPEN-09 | Multiplayer (split-screen, online, none)? | Architecture impact if added late | None (not planned) |
 | D-OPEN-10 | ~~Damage model~~ | — | Resolved by D-009 (HP, detachable parts, handling penalty) |
 | D-OPEN-11 | Arcade extras: boost/nitro, car combat? (rubber banding resolved by D-034) | Arcade identity | None |
@@ -460,7 +468,7 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-15 | ~~How close may real/game/pop-culture tracks be?~~ | — | Resolved by D-014 (homage tracks + real circuits) |
 | D-OPEN-16 | ~~Damage rules per mode, On/Off, repairs~~ | — | Resolved by D-050 (D-044 rules confirmed) |
 | D-OPEN-17 | ~~Story mode design~~ | — | Resolved by D-033 (world tour chapters, light narrative with a rival, separate save) |
-| D-OPEN-21 | Weather, time of day and hazards outside quick races: random or set in careers, story events and missions? Hazards there? Which tracks get a volcano? | Fairness of timed events and prizes | Built as Proposal D-047/D-049: quick races only; volcano at Azores and Sunset Canyon Rush (awaiting the director) |
+| D-OPEN-21 | ~~Weather, time of day and hazards outside quick races~~ | — | Resolved by D-051 (set per mission and story event) |
 | D-OPEN-18 | ~~Where wonky cars can be used?~~ | — | Resolved by D-050 (Arcade only) |
 | D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | Resolved by D-035: (a) + (b) |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

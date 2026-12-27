@@ -1,0 +1,127 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
+[ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
+[ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+
+[sub_resource type="Resource" id="Resource_realistic"]
+script = ExtResource("2_tuning")
+grip = 1.45
+rear_grip_mult = 1.08
+peak_slip_angle_deg = 9.0
+slide_grip = 0.8
+load_sensitivity = 0.15
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.75
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 30.0
+steer_rate_deg = 180.0
+high_speed_steer_factor = 0.62
+steer_grip_limit = 1.4
+power_mult = 1.0
+final_drive_mult = 1.0
+drag_mult = 1.0
+offroad_penalty = 1.0
+grass_drag = 0.1
+downforce = 0.5
+extra_gravity = 0.0
+roll_reduction = 0.1
+spring_mult = 1.0
+inertia_mult = 1.45
+stability_assist = 0.0
+crash_launch = 0.7
+drift_enabled = false
+air_control = 0.0
+[sub_resource type="Resource" id="Resource_arcade"]
+script = ExtResource("2_tuning")
+grip = 1.35
+rear_grip_mult = 1.1
+peak_slip_angle_deg = 9.0
+slide_grip = 0.85
+load_sensitivity = 0.05
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.85
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 32.0
+steer_rate_deg = 300.0
+high_speed_steer_factor = 0.55
+steer_grip_limit = 1.1
+power_mult = 1.7
+final_drive_mult = 0.9
+drag_mult = 0.8
+offroad_penalty = 0.4
+downforce = 1.2
+extra_gravity = 4.0
+roll_reduction = 0.6
+spring_mult = 1.3
+stability_assist = 15.0
+crash_launch = 1.0
+drift_enabled = true
+drift_min_speed = 10.0
+drift_rear_grip = 0.3
+drift_yaw_assist = 2.5
+drift_max_angle_deg = 42.0
+drift_min_angle_deg = 18.0
+drift_tight_radius = 18.0
+drift_wide_radius = 60.0
+drift_boost = 3.0
+drift_speed_retention = 0.85
+air_control = 3.0
+landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("3_shape")
+profile = PackedVector2Array(-2.046, -0.04, -2.134, 0.08, -2.156, 0.32, -2.046, 0.5, -1.012, 0.64, -0.242, 0.94, 1.43, 0.96, 1.98, 0.86, 2.18, 0.66, 2.18, 0.54, 2.18, 0.08, 2.146, -0.04)
+width_factor = PackedFloat32Array(0.9, 0.93, 0.95, 0.96, 1, 1, 1, 1, 0.98, 0.96, 0.94, 0.9)
+half_width = 0.8
+roof_half_width = 0.68
+rear_wing = true
+wing_style = 0
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Mitsubashi Eclipso GS"
+maker = "Mitsubashi"
+price = 15500
+description = "Rounded sport coupe with a turbo four. Front-drive grip, quick steering."
+mass = 1250.0
+wheelbase = 2.4
+track_width = 1.5
+wheel_radius = 0.32
+weight_front = 0.62
+cg_height = 0.27
+body_size = Vector3(1.6, 0.65, 4.29)
+body_color = Color(0.85, 0.5, 0.06, 1)
+texture_path = "res://assets/cars/mitsubashi_eclipso_atlas.png"
+trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 2
+taillight_style = 1
+rim_style = 1
+livery = 2
+livery_color = Color(0.1, 0.1, 0.1, 1)
+spring_front = 26000.0
+spring_rear = 24000.0
+damper = 2100.0
+anti_roll_front = 9000.0
+anti_roll_rear = 7000.0
+torque_curve = PackedVector2Array(1000, 143, 3000, 182, 5000, 208, 7000, 228, 8200, 202)
+idle_rpm = 950.0
+redline_rpm = 8200.0
+gear_ratios = PackedFloat32Array(3.2, 2.1, 1.55, 1.22, 1.0, 0.85)
+final_drive = 4.4
+drivetrain = 0
+drivetrain_efficiency = 0.88
+brake_force = 13500.0
+drag = 0.34
+body_shape = SubResource("Resource_shape")
+mount_height = 0.35
+rest_length = 0.3
+rolling_resistance = 0.015
+engine_braking = 0.12
+shift_time = 0.25
+reverse_ratio = 3.2
+brake_bias_front = 0.65
+handbrake_force = 7000.0
+realistic = SubResource("Resource_realistic")
+arcade = SubResource("Resource_arcade")

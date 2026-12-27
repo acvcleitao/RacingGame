@@ -250,7 +250,7 @@ func _build_ground() -> void:
 	plane.size = Vector2(4000, 4000)
 	mi.mesh = plane
 	mi.position.y = base_y
-	mi.material_override = surface_material(definition.ground_texture, 8.0, false, definition.ground_color)
+	mi.material_override = surface_material_std(definition.ground_texture, 8.0, false, definition.ground_color)
 	body.add_child(mi)
 	add_child(body)
 	_build_terrain()
@@ -425,9 +425,9 @@ func _build_surfaces() -> void:
 	var asphalt := surface_material(d.road_texture, d.road_tile)
 	if d.rain:
 		asphalt = asphalt.duplicate()
-		asphalt.albedo_color = Color(0.72, 0.74, 0.78)
-		asphalt.roughness = 0.22
-		asphalt.metallic_specular = 0.85
+		asphalt.set_shader_parameter("tint", Color(0.72, 0.74, 0.78))
+		asphalt.set_shader_parameter("rough", 0.22)
+		asphalt.set_shader_parameter("spec", 0.85)
 	_finish(road, "Road", Surface.TARMAC, true, asphalt)
 	_finish(kerbs, "Kerbs", Surface.KERB, true, asphalt)
 	_finish(shoulders, "Shoulders", d.shoulder_surface, true, surface_material(d.shoulder_texture, 6.0))
@@ -760,7 +760,24 @@ func _flat_out(i: int, side: float) -> Vector3:
 
 ## Textured, world-projected (triplanar) surface material, PS1-style crisp texels. Vertex colours
 ## (or `tint`) multiply the texture, so one detail texture serves several colours.
-static func surface_material(tex_path: String, tile_m: float, vertex_colors: bool = true, tint: Color = Color.WHITE) -> StandardMaterial3D:
+## Built on the PS1 surface shader, which adds the vertex wobble of the PS1 picture (D-051).
+static func surface_material(tex_path: String, tile_m: float, vertex_colors: bool = true, tint: Color = Color.WHITE) -> ShaderMaterial:
+	var key := "ps1|%s|%s|%s|%s" % [tex_path, tile_m, vertex_colors, tint.to_html()]
+	if _materials.has(key):
+		return _materials[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://src/track/ps1_surface.gdshader")
+	if tex_path != "":
+		m.set_shader_parameter("albedo_tex", load(tex_path))
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("uv_scale", 1.0 / tile_m)
+	m.set_shader_parameter("use_vcol", vertex_colors)
+	_materials[key] = m
+	return m
+
+
+## The same look as a standard material (for variants the shader does not cover, such as unshaded).
+static func surface_material_std(tex_path: String, tile_m: float, vertex_colors: bool = true, tint: Color = Color.WHITE) -> StandardMaterial3D:
 	var key := "%s|%s|%s|%s" % [tex_path, tile_m, vertex_colors, tint.to_html()]
 	if _materials.has(key):
 		return _materials[key]
@@ -3447,7 +3464,7 @@ func _build_city() -> void:
 	_light_strings()
 	_build_searchlights()
 	_build_blimp()
-	var mat := surface_material("res://assets/env/facade.png", 16.0, true).duplicate() as StandardMaterial3D
+	var mat := surface_material_std("res://assets/env/facade.png", 16.0, true).duplicate() as StandardMaterial3D
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var mi := MeshInstance3D.new()
 	mi.name = "City"

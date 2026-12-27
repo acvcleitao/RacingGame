@@ -994,7 +994,7 @@ func show_story() -> void:
 	_story_chapter_buttons = []
 	for ci in Story.CHAPTERS.size():
 		var b := _toggle("%d" % (ci + 1))
-		b.custom_minimum_size = Vector2(100, 36)
+		b.custom_minimum_size = Vector2(floorf((520.0 - 4.0 * (Story.CHAPTERS.size() - 1)) / Story.CHAPTERS.size()), 36)
 		b.disabled = not Story.chapter_unlocked(career, ci)
 		b.pressed.connect(_pick_chapter.bind(ci))
 		row.add_child(b)
@@ -1100,7 +1100,9 @@ func _pick_story_event(id: String, _button: Button) -> void:
 	_story_start.disabled = false
 	var what := "Time trial" if ev["kind"] == "time" else "Race  ·  %d laps  ·  %d rivals  ·  %s AI" % [ev["laps"], ev["opponents"], GameSettings.DIFFICULTY_NAMES[ev["difficulty"]]]
 	var prize: int = ev["prize"] if not Story.passed(career, id) else int(round(ev["prize"] * Story.REPLAY_SHARE / 10.0)) * 10
-	_story_detail.text = "%s  ·  %s\nGoal: %s   ·   Prize %s\nYour best: %s" % [what, GameSettings.TRACKS[ev["track"]]["name"], Story.goal_text(ev),
+	var cond := Weather.conditions_text(ev)
+	_story_detail.text = "%s  ·  %s%s\nGoal: %s   ·   Prize %s\nYour best: %s" % [what, GameSettings.TRACKS[ev["track"]]["name"],
+		("  ·  " + cond) if cond != "" else "", Story.goal_text(ev),
 		Economy.format_money(prize), Story.result_text(ev, career.story_results.get(id, 0.0))]
 
 
@@ -1166,14 +1168,14 @@ func show_missions() -> void:
 	cols.add_theme_constant_override("separation", 36)
 	cols.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(cols)
-	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 8)
-	left.custom_minimum_size = Vector2(440, 0)
-	cols.add_child(left)
+	var sl := MenuWidgets.scroll_list(Vector2(460, 420))
+	cols.add_child(sl[0])
+	var left: VBoxContainer = sl[1]
+	left.add_theme_constant_override("separation", 6)
 	for m in list:
 		var medal := career.medal(m["id"])
 		var b := _toggle("%s      %s" % [m["title"], Missions.MEDAL_NAMES[medal] if medal > Missions.NONE else "—"])
-		b.custom_minimum_size = Vector2(440, 46)
+		b.custom_minimum_size = Vector2(440, 42)
 		if medal > Missions.NONE:
 			b.add_theme_color_override("font_color", Missions.MEDAL_COLORS[medal])
 		b.pressed.connect(_pick_mission.bind(m["id"]))
@@ -1221,8 +1223,9 @@ func _pick_mission(id: String) -> void:
 		what = "Race  ·  %d laps  ·  %d rivals  ·  %s AI  ·  you start last" % [m["laps"], m["opponents"], GameSettings.DIFFICULTY_NAMES[m["difficulty"]]]
 	else:
 		what = "Time attack  ·  your best valid lap counts"
-	_mission_detail.text = "%s\n\n%s\nCar: %s (lent for the mission)\nTrack: %s" % [
-		m["brief"], what, spec.display_name, GameSettings.TRACKS[m["track"]]["name"]]
+	var cond := Weather.conditions_text(m)
+	_mission_detail.text = "%s\n\n%s\nCar: %s (lent for the mission)\nTrack: %s%s" % [
+		m["brief"], what, spec.display_name, GameSettings.TRACKS[m["track"]]["name"], ("  ·  " + cond) if cond != "" else ""]
 	for c in _mission_targets.get_children():
 		c.queue_free()
 		_mission_targets.remove_child(c)

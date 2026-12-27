@@ -14,14 +14,19 @@ func _ready() -> void:
 	# The test area borrows Hillcrest's sky and lighting.
 	var look: TrackDefinition = load(path if path != "" else "res://data/tracks/hillcrest_circuit.tres")
 	# Time of day (M13, D-048): the player's choice in quick races, else the track's own.
+	var ev := _event_conditions()
 	var tod := TimeOfDay.default_for(look)
 	if path != "" and GameSettings.time_of_day >= 0 and _free_choice():
 		tod = GameSettings.time_of_day as TimeOfDay.Kind
+	elif ev.has("time"):
+		tod = ev["time"] as TimeOfDay.Kind
 	look = TimeOfDay.apply(look, tod)
 	# Weather (M13, D-047): the player's choice in quick races, else the track's own.
 	var kind := Weather.default_for(look)
 	if path != "" and GameSettings.weather >= 0 and _free_choice():
 		kind = GameSettings.weather as Weather.Kind
+	elif ev.has("weather"):
+		kind = ev["weather"] as Weather.Kind
 	if path == "":
 		kind = Weather.Kind.CLEAR
 	look = Weather.apply(look, kind)
@@ -92,7 +97,7 @@ func _ready() -> void:
 	hud.race = race
 	add_child(hud)
 	_setup_career(hud)
-	if track_node is Track and GameSettings.hazards and _free_choice():
+	if track_node is Track and ((GameSettings.hazards and _free_choice()) or _event_conditions().get("hazards", false)):
 		var hz := Hazards.new()
 		hz.name = "Hazards"
 		hz.track = track_node
@@ -322,6 +327,17 @@ func _setup_career(hud: Hud) -> void:
 			SaveGame.save_game())
 
 
-## Quick races only: careers, story events and missions keep the track's own weather, no hazards.
+## The fixed conditions of the mission or story event being run (D-051): optional "weather"
+## (Weather.Kind), "time" (TimeOfDay.Kind) and "hazards" (bool); empty for other races.
+func _event_conditions() -> Dictionary:
+	if GameSettings.story_event != "":
+		return Story.event(GameSettings.story_event)
+	if GameSettings.mission_id != "":
+		return Missions.find(GameSettings.mission_id)
+	return {}
+
+
+## Quick races only: the player picks weather, time of day and hazards (career races keep the
+## track's own; missions and story events set their own, D-051).
 func _free_choice() -> bool:
 	return GameSettings.career_mode < 0 and GameSettings.mission_id == "" and GameSettings.story_event == ""

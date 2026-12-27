@@ -1,6 +1,6 @@
 # Project Overview
 
-_Last updated: 2026-12-27 (time of day, damage, menus)_
+_Last updated: 2026-12-27 (D-051)_
 
 ## Game concept and vision
 
@@ -30,7 +30,7 @@ Proposed (not yet confirmed): 5. *Easy to pick up, satisfying to master* — Arc
 ## Visual direction
 
 Confirmed: low-poly 3D, retro racing influence, cohesive identity; period techniques (flat images, blob shadows, looped samples) and a darker, muted Gran Turismo-like palette (D-025).
-Confirmed — future: textured low-poly cars in the spirit of PS1-era Gran Turismo. Open: exact fidelity target (e.g. faithful PS1-era look vs modern clean low-poly), colour palette, UI style. See [GAME_DESIGN.md § Audio and visual direction](GAME_DESIGN.md#8-audio-and-visual-direction).
+Confirmed — future: textured low-poly cars in the spirit of PS1-era Gran Turismo. Fidelity target: a faithful PS1-era picture (240 lines, 15-bit colour, dithering, vertex wobble), on by default and switchable (D-051). Open: UI style. See [GAME_DESIGN.md § Audio and visual direction](GAME_DESIGN.md#8-audio-and-visual-direction).
 
 ## Game modes
 
@@ -65,4 +65,4 @@ Implemented (awaiting play-test): **Story mode** (main aspect), **Missions** wit
 
 ## Current project status
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md). Summary: playable game with two driving modes, 10 cars, 13 tracks, quick races, careers, missions and story mode; awaiting director play-test.
+See [PROJECT_STATUS.md](PROJECT_STATUS.md). Summary: playable game with two driving modes, 22 cars, 13 tracks, quick races, careers, 30 missions and a two-season story mode; awaiting director play-test.

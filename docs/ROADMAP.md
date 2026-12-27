@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-27 (M13 time of day D-049, M11 more damage and menus D-048)_
+_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -24,7 +24,7 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | M11 | Car Damage | Awaiting Validation |
 | M12 | Wonky Cars | Awaiting Validation |
 | M13 | Track Diversity (time of day, weather, hazards, themes) | In Progress |
-| M14 | Content Expansion | Not Started |
+| M14 | Content Expansion | In Progress |
 | M15 | Polish and Release Preparation | Not Started |
 
 M7–M13 come from the director's scope additions of 2026-12-24 (D-009). They are confirmed direction but deliberately late: none of them starts before the vertical slice (M6). Their order after M6 is a proposal.
@@ -163,10 +163,10 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 
 - **Purpose:** enough cars, tracks, missions and story content for a complete game.
 - **Objectives:** additional cars (normal and wonky), tracks, missions, story chapters; balancing.
-- **Deliverables:** content list to be defined (D-OPEN-06).
+- **Deliverables:** as much content as manageable (D-051, director): cars, tracks, missions, story chapters.
 - **Dependencies:** M7–M13.
-- **Completion criteria:** agreed content targets met and balanced.
-- **Status:** Not Started.
+- **Completion criteria:** director satisfied with the amount and balance of content.
+- **Status:** In Progress — first batch 2026-12-27 (D-051): 12 new cars (22), 22 new missions (30), story season two (10 chapters). Next: new tracks.
 
 ## M15 — Polish and Release Preparation
 

@@ -1,8 +1,23 @@
 # Changelog
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-27 (D-051 doors, event conditions, PS1 picture, content batch 1)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-27 — Swinging doors, event conditions, PS1 picture, more content (D-051)
+
+### Added
+- PS1 picture (on by default, Settings switch): 240-line picture, 15-bit colour, dithering, wobbling vertices on cars and track.
+- 12 new cars (Subaro Impressor WRX, Hondo Prelyde SiR, Toyoda Supremo RZ, Toyoda Sprintr 86, Mitsubashi Eclipso GS, Nissun 300ZR, Mazdo Familio GT-X, Fjord Escapade Cosmo, Chevrolay Camarro Z, Dodgy Viperion GTS, Lotos Elisa S, Peugeut 360 S16).
+- 22 new missions across all 13 tracks; story season two (5 chapters, 15 events).
+- Missions and story events have their own weather, time of day and hazards, shown on their cards.
+
+### Changed
+- Doors carry their window, swing on their hinges, can slam shut again and wear off.
+- Car sides reflect a sharp horizon line; paint shine stronger.
+
+### Requirements
+- Director: fixed conditions per mission/story event (D-OPEN-21), as much content as manageable (D-OPEN-06), faithful PS1 look (D-OPEN-08).
 
 ## 2026-12-27 — Doors, driving assists, decisions confirmed (D-050)
 

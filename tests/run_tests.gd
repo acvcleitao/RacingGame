@@ -1505,7 +1505,7 @@ func _test_story() -> void:
 			ok = ok and GameSettings.TRACKS.has(ev["track"]) and not ids.has(ev["id"]) and ev["prize"] > 0
 			ok = ok and (ev["kind"] == "time" or (ev["laps"] >= 1 and ev["opponents"] >= 3 and ev["goal"] >= 1))
 			ids[ev["id"]] = true
-	_check(ok and Story.CHAPTERS.size() == 5, "five chapters of three events, each ending with the rival")
+	_check(ok and Story.CHAPTERS.size() == 10, "ten chapters (two seasons) of three events, each ending with the rival")
 	var modes := {}
 	for ch in Story.CHAPTERS:
 		for ev in ch["events"]:

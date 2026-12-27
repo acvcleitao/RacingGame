@@ -109,6 +109,19 @@ static func wind(k: Kind) -> float:
 	return 0.0
 
 
+## The fixed conditions of a mission or story event (D-051) as one line, e.g. "Night  ·  Rain  ·
+## Hazards"; empty when it keeps the track's own.
+static func conditions_text(ev: Dictionary) -> String:
+	var bits: Array[String] = []
+	if ev.has("time"):
+		bits.append(TimeOfDay.NAMES[ev["time"]])
+	if ev.has("weather"):
+		bits.append(NAMES[ev["weather"]])
+	if ev.get("hazards", false):
+		bits.append("Hazards")
+	return "  ·  ".join(bits)
+
+
 ## Cars run with their lights on in bad weather.
 static func needs_lights(k: Kind) -> bool:
 	return k != Kind.CLEAR

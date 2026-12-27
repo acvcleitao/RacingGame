@@ -33,6 +33,18 @@ const CARS := [
 	"res://data/cars/mazdo_breeze.tres",
 	"res://data/cars/chevrolay_stingrey.tres",
 	"res://data/cars/chevrolay_nomado.tres",
+	"res://data/cars/subaro_impressor.tres",
+	"res://data/cars/hondo_prelyde.tres",
+	"res://data/cars/toyoda_supremo.tres",
+	"res://data/cars/toyoda_sprintr.tres",
+	"res://data/cars/mitsubashi_eclipso.tres",
+	"res://data/cars/nissun_300zr.tres",
+	"res://data/cars/mazdo_familio.tres",
+	"res://data/cars/fjord_escapade.tres",
+	"res://data/cars/chevrolay_camarro.tres",
+	"res://data/cars/dodgy_viperion.tres",
+	"res://data/cars/lotos_elisa.tres",
+	"res://data/cars/peugeut_360.tres",
 ]
 ## Wonky cars (M12, D-045): Arcade quick races only (working assumption for D-OPEN-18).
 const WONKY_CARS := [
@@ -114,6 +126,8 @@ static var difficulty: int = 1
 
 const SETTINGS_PATH := "user://settings.cfg"
 static var crt_enabled: bool = true
+## PS1-style picture: low resolution, 15-bit colour, dithering, wobbling vertices (D-051).
+static var ps1_look: bool = true
 ## Realistic-mode driving guide line (on by default, D-026).
 static var driving_line: bool = true
 ## Car damage on/off (M11, D-044; on by default).
@@ -138,6 +152,7 @@ static func load_settings() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
 		crt_enabled = cfg.get_value("video", "crt_filter", true)
+		ps1_look = cfg.get_value("video", "ps1_look", true)
 		driving_line = cfg.get_value("gameplay", "driving_line", true)
 		damage = cfg.get_value("gameplay", "damage", true)
 		abs_assist = cfg.get_value("gameplay", "abs", -1)
@@ -157,6 +172,7 @@ static func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SETTINGS_PATH)
 	cfg.set_value("video", "crt_filter", crt_enabled)
+	cfg.set_value("video", "ps1_look", ps1_look)
 	cfg.set_value("gameplay", "driving_line", driving_line)
 	cfg.set_value("gameplay", "damage", damage)
 	cfg.set_value("gameplay", "abs", abs_assist)
