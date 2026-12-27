@@ -4,6 +4,16 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Fewer banners, Azores laps and waterfall formation (D-043)
+
+### Changed
+- Sponsor banners only at the start/finish straight and the biggest corners of each track.
+- Azores races offer 2 or 3 laps (default 2).
+- Azores waterfall: falls from a cleft in a long basalt escarpment that begins well before it; three strands of water and churning foam.
+
+### Fixed
+- Azores: road deformed at the exit of the last switchback before checkpoint 8.
+
 ## 2026-12-27 — Sponsor banners everywhere, Azores corner exits and cliff edges (D-042)
 
 ### Added

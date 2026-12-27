@@ -227,7 +227,10 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 | FB-37 | Azores: no terrain dips on the serpentine, glen with waterfall and dense forest (CP 8–12), steeper serpentine | In Progress | D-041 | |
 | FB-38 | Azores: smooth switchback exits (CP 4–7) | In Progress | D-042 | |
 | FB-39 | Azores: road beside the cliff edge in places, fewer trees on the lake side; more natural waterfall | In Progress | D-042 | |
-| FB-40 | Sponsor banners with fictional international and Portuguese brands (emblems, slogans) along the barriers of every track | In Progress | D-042 | Brand list Proposal |
+| FB-40 | Sponsor banners with fictional international and Portuguese brands (emblems, slogans) on every track, not everywhere (D-043) | In Progress | D-042, D-043 | Brand list Proposal |
+| FB-41 | Azores: smooth exit of the last switchback before checkpoint 8 | In Progress | D-043 | |
+| FB-42 | Azores races: fewer laps, 2 minimum | In Progress | D-043 | 2 or 3 laps offered |
+| FB-43 | Azores waterfall: natural water, large rock formation starting before the fall | In Progress | D-043 | |
 | FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
 
 ## Menu look (director request 2026-12-26)
