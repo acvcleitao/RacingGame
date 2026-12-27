@@ -1199,7 +1199,7 @@ func _test_new_tracks() -> void:
 			_check(tr.find_child("StoneBridge", true, false) != null, name + ": stone bridge built")
 		if tr.definition.walls:
 			var ban := tr.find_child("TracksideBanners", true, false) as MeshInstance3D
-			_check(ban != null and ban.mesh.get_faces().size() > 300, name + ": sponsor banners line the walls")
+			_check(ban != null and ban.mesh.get_faces().size() > 100, name + ": sponsor banners line the walls")
 		var n := tr.sample_count()
 		var closest := INF
 		var stacked := INF

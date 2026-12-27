@@ -19,7 +19,7 @@ const TRACKS := {
 	"castello_borgo": {"name": "Castello Borgo", "path": "res://data/tracks/castello_borgo.tres"},
 	"royal_parkland": {"name": "Royal Parkland Autodrome", "path": "res://data/tracks/royal_parkland.tres"},
 	"ardennes_forest": {"name": "Ardennes Forest Circuit", "path": "res://data/tracks/ardennes_forest.tres"},
-	"azores": {"name": "Azores", "path": "res://data/tracks/azores.tres"},
+	"azores": {"name": "Azores", "path": "res://data/tracks/azores.tres", "laps": [2, 3]},
 }
 ## Selectable cars (fictional parody makers, D-013).
 const CARS := [
@@ -37,6 +37,23 @@ const CARS := [
 const OPPONENT_CHOICES := [3, 5, 7]
 const LAP_CHOICES := [1, 3, 5]
 const DIFFICULTY_NAMES := ["Easy", "Medium", "Hard"]
+
+
+## Lap counts offered for a race on this track: long tracks offer fewer (D-043).
+static func lap_choices(id: String) -> Array:
+	return TRACKS.get(id, {}).get("laps", LAP_CHOICES)
+
+
+## The chosen lap count, fitted to what this track offers.
+static func laps_for(id: String) -> int:
+	var c := lap_choices(id)
+	if laps in c:
+		return laps
+	var best: int = c[0]
+	for v in c:
+		if v <= laps:
+			best = v
+	return best
 
 ## Fictional AI drivers and their paint / rim colours (placeholders until the car roster exists).
 const AI_DRIVERS := [

@@ -1005,6 +1005,19 @@ func _glen_fall_spot(outer: float) -> Vector2:
 	return Vector2(c.x, c.z)
 
 
+## True inside the basalt formation round the waterfall (it starts about 75 m before the fall).
+func _in_fall_rocks(p: Vector3, outer: float) -> bool:
+	var spot := _glen_fall_spot(outer)
+	var q := Vector2(p.x, p.z)
+	if q.distance_to(spot) < 55.0:
+		return true
+	var fi := int(samples.size() * 0.5)
+	var back := Vector2(samples[fi - 18].x, samples[fi - 18].z)
+	var fwd := Vector2(samples[fi].x, samples[fi].z)
+	var side := (spot - fwd).normalized()
+	return q.distance_to(back + side * (outer + 24.0)) < 48.0
+
+
 func _azores_glen(outer: float) -> void:
 	var n := samples.size()
 	var i0 := int(n * 0.4)
@@ -1024,12 +1037,18 @@ func _azores_glen(outer: float) -> void:
 	var moss := Color(0.34, 0.47, 0.25)
 	var mist: Array[Transform3D] = []
 	var fall_i := int(n * 0.5)
+	var fall_side := 1.0
+	var fs := _glen_fall_spot(outer)
+	if _flat_out(fall_i, 1.0).dot(Vector3(fs.x - samples[fall_i].x, 0.0, fs.y - samples[fall_i].z)) < 0.0:
+		fall_side = -1.0
 	for i in range(i0, i1, 2):
-		if absi(i - fall_i) < 14:
+		if absi(i - fall_i) < 8:
 			continue
 		for side in [-1.0, 1.0]:
 			var edge := _glen_edge(i) and _lake_side(samples[i] + _flat_out(i, side) * 20.0, i)
 			if edge:
+				continue
+			if side == fall_side and i > fall_i - 30 and i < fall_i + 16:
 				continue
 			for c in _rng.randi_range(2, 6):
 				var p := samples[i] + _flat_out(i, side) * (outer + 1.5 + _rng.randf_range(0.0, 40.0)) + tangents[i] * _rng.randf_range(-3.0, 3.0)
@@ -1071,75 +1090,122 @@ func _azores_glen(outer: float) -> void:
 	along.y = 0.0
 	along = along.normalized()
 	var face_basis := Basis(along, Vector3.UP, -up)
-	var pool_c := road + up * (outer + 13.0)
+	var pool_c := road + up * (outer + 18.0)
 	var water_y := road.y - 1.9
 	var cliff_c := road + up * (outer + 30.0)
 	var hill := road + up * (outer + 48.0)
 	var drop := clampf(ground_height(hill.x, hill.z) - water_y + 3.0, 16.0, 34.0)
-	# A rough arc of basalt columns: tallest behind the fall, stepping down and forward at the sides.
-	var off := -30.0
-	while off <= 30.0:
-		var f := absf(off) / 30.0
-		var h := drop * lerpf(1.08, 0.35, f * f) * _rng.randf_range(0.85, 1.1)
-		var cc := road + up * (outer + lerpf(31.0, 22.0, f * f)) + along * off
-		var shape := PackedFloat32Array()
-		for k in 7:
-			shape.append(_rng.randf_range(0.7, 1.15))
-		var tone := _rng.randf_range(0.85, 1.1)
-		_prism(rocks, Vector3(cc.x, 0.0, cc.z), shape, _rng.randf_range(4.5, 6.5), water_y - 4.0, water_y + h, _rng.randf_range(0.55, 0.85), Color(0.3, 0.32, 0.29) * tone)
-		if _rng.randf() < 0.6:
-			var mc := cc - up * _rng.randf_range(2.0, 4.0) + along * _rng.randf_range(-2.0, 2.0)
-			_prism(rocks, Vector3(mc.x, 0.0, mc.z), shape, _rng.randf_range(2.0, 3.5), water_y - 1.0, water_y + h * _rng.randf_range(0.25, 0.6), 0.6, moss * tone)
-		off += _rng.randf_range(4.0, 6.0)
-	# Boulders round the pool.
-	for k in 9:
-		var ang := TAU * k / 9.0 + _rng.randf_range(-0.2, 0.2)
-		var bc := pool_c + (along * cos(ang) + up * sin(ang)) * _rng.randf_range(10.5, 12.5)
+	# A basalt escarpment along the hillside: it rises out of the slope about 75 m before the fall,
+	# stepped in three rows of columns, tallest round the cleft the water drops through, and sinks
+	# back into the hill after it.
+	var sgn := 1.0 if up.dot(_flat_out(fall_i, 1.0)) > 0.0 else -1.0
+	var off := -78.0
+	while off <= 36.0:
+		var si := clampi(fall_i + int(off / SPACING), 0, n - 1)
+		var dir := _flat_out(si, sgn)
+		var prof := smoothstep(-78.0, -14.0, off) * (1.0 - smoothstep(6.0, 36.0, off))
+		var cleft := absf(off) < 13.0
+		for row in 3:
+			if cleft and row < 2:
+				continue
+			var depth: float = outer + [19.0, 25.0, 31.0][row] + _rng.randf_range(-1.5, 1.5)
+			if absf(off) < 14.0:
+				depth += 3.0 * (1.0 - absf(off) / 14.0)
+			var cc := samples[si] + dir * depth + along * _rng.randf_range(-1.0, 1.0)
+			if _too_close(cc, outer + 10.0):
+				continue
+			var gy := ground_height(cc.x, cc.z)
+			var h: float = drop * [0.5, 0.8, 1.06][row] * lerpf(0.22, 1.0, prof) * _rng.randf_range(0.85, 1.12)
+			var top := maxf(water_y + h, gy + 1.2 + prof * 3.0)
+			var shape := PackedFloat32Array()
+			for k in 6:
+				shape.append(_rng.randf_range(0.8, 1.1))
+			var tone := _rng.randf_range(0.82, 1.08)
+			var r := _rng.randf_range(2.6, 3.8) + row * 0.4
+			_prism(rocks, Vector3(cc.x, 0.0, cc.z), shape, r, minf(gy, water_y) - 4.0, top, _rng.randf_range(0.7, 0.9), Color(0.27, 0.29, 0.27) * tone)
+			# moss and grass caps on the stepped tops
+			if _rng.randf() < 0.55:
+				_prism(rocks, Vector3(cc.x, 0.0, cc.z), shape, r * 0.92, top - 0.3, top + 0.35, 0.8, moss * tone)
+			if row == 0 and _rng.randf() < 0.5:
+				var fc := cc - dir * _rng.randf_range(2.5, 4.0)
+				fc.y = ground_height(fc.x, fc.z) - 0.1
+				if not _too_close(fc, outer + 1.4):
+					var fsc := _rng.randf_range(0.9, 1.6)
+					ferns.append(Transform3D(Basis.from_scale(Vector3(fsc, fsc, 1.0)), fc))
+					fern_tints.append(Color(0.5, 0.62, 0.4))
+		off += _rng.randf_range(3.6, 4.8)
+	# Fallen blocks and boulders round the pool and at the foot of the escarpment.
+	for k in 14:
+		var ang := PI * (k / 13.0) + _rng.randf_range(-0.15, 0.15)
+		var bc := pool_c + (along * cos(ang) * 1.25 + up * sin(ang) * 0.8) * _rng.randf_range(10.0, 13.0)
 		if _too_close(bc, outer + 1.0):
 			continue
 		var shape := PackedFloat32Array()
 		for j in 6:
 			shape.append(_rng.randf_range(0.7, 1.1))
-		var r := _rng.randf_range(1.0, 2.4)
-		_prism(rocks, Vector3(bc.x, 0.0, bc.z), shape, r, water_y - 1.0, water_y + r * _rng.randf_range(0.6, 1.1), 0.5, moss * _rng.randf_range(0.8, 1.1))
+		var r := _rng.randf_range(1.0, 2.8)
+		_prism(rocks, Vector3(bc.x, 0.0, bc.z), shape, r, water_y - 1.0, water_y + r * _rng.randf_range(0.6, 1.2), 0.5, (moss if _rng.randf() < 0.5 else Color(0.3, 0.31, 0.29)) * _rng.randf_range(0.8, 1.1))
 	var rm := MeshInstance3D.new()
 	rm.name = "GlenRocks"
 	rm.mesh = rocks.commit()
 	rm.material_override = surface_material("res://assets/env/rock.png", 11.0, true)
 	rm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(rm)
-	var fall := SurfaceTool.new()
-	fall.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var top_c := cliff_c - up * 9.2
-	top_c.y = water_y + drop
-	var foot_c := cliff_c - up * 12.5 + Vector3.UP * water_y
-	foot_c.y = water_y
-	var rows := 14
-	for r in rows:
-		var t0 := float(r) / rows
-		var t1 := float(r + 1) / rows
-		var c0 := top_c.lerp(foot_c, t0)
-		var c1 := top_c.lerp(foot_c, t1)
-		var w0 := lerpf(5.0, 9.0, t0) + sin(t0 * 17.0) * 0.8
-		var w1 := lerpf(5.0, 9.0, t1) + sin(t1 * 17.0) * 0.8
-		var s0 := along * (sin(t0 * 11.0) * 0.9)
-		var s1 := along * (sin(t1 * 11.0) * 0.9)
-		c0 += s0 - up * (sin(t0 * PI) * 1.6)
-		c1 += s1 - up * (sin(t1 * PI) * 1.6)
-		var quad := [c0 - along * w0, c0 + along * w0, c1 + along * w1, c1 - along * w1]
-		var uvs := [Vector2(0, t0), Vector2(1, t0), Vector2(1, t1), Vector2(0, t1)]
-		for v in [0, 1, 2, 0, 2, 3]:
-			fall.set_normal(-up)
-			fall.set_uv(uvs[v])
-			fall.add_vertex(quad[v])
-	var fm := MeshInstance3D.new()
-	fm.name = "Waterfall"
-	fm.mesh = fall.commit()
-	var wmat := ShaderMaterial.new()
-	wmat.shader = load("res://src/track/waterfall.gdshader")
-	fm.material_override = wmat
-	fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(fm)
+	# The water: three strands of different width falling out of the cleft, hugging the rock and
+	# curving out a little, each with its own pattern, and a ring of foam where they land.
+	var lip := road + up * (outer + 31.0)
+	lip.y = water_y + drop * 1.0
+	var foot := road + up * (outer + 27.0)
+	foot.y = water_y + 0.05
+	var strands := [[0.0, 1.4, 3.4, 0.0, 0.0], [-3.2, 0.5, 1.4, 0.15, 3.7], [2.8, 0.6, 1.8, 0.08, 7.1]]
+	for sd in strands:
+		var fall := SurfaceTool.new()
+		fall.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var rows := 18
+		var top_c: Vector3 = lip + along * float(sd[0]) - Vector3.UP * drop * float(sd[3])
+		var foot_c: Vector3 = foot + along * float(sd[0]) * 1.4
+		for r in rows:
+			var t0 := float(r) / rows
+			var t1 := float(r + 1) / rows
+			var pts: Array[Vector3] = []
+			var ws: Array[float] = []
+			for t in [t0, t1]:
+				var c := top_c.lerp(foot_c, t)
+				# fall clings to the rock at first, then arcs outwards
+				c -= up * (t * (1.0 - t) * 2.0)
+				c += along * sin(t * 9.0 + float(sd[4])) * 0.35
+				pts.append(c)
+				ws.append(lerpf(float(sd[1]), float(sd[2]), sqrt(t)))
+			var quad := [pts[0] - along * ws[0], pts[0] + along * ws[0], pts[1] + along * ws[1], pts[1] - along * ws[1]]
+			var uvs := [Vector2(0, t0), Vector2(1, t0), Vector2(1, t1), Vector2(0, t1)]
+			for v in [0, 1, 2, 0, 2, 3]:
+				fall.set_normal(-up)
+				fall.set_uv(uvs[v])
+				fall.add_vertex(quad[v])
+		var fm := MeshInstance3D.new()
+		fm.name = "Waterfall"
+		fm.mesh = fall.commit()
+		var wmat := ShaderMaterial.new()
+		wmat.shader = load("res://src/track/waterfall.gdshader")
+		wmat.set_shader_parameter("seed", float(sd[4]))
+		fm.material_override = wmat
+		fm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(fm)
+	var foam := MeshInstance3D.new()
+	foam.name = "FallFoam"
+	var fdisc := CylinderMesh.new()
+	fdisc.top_radius = 5.5
+	fdisc.bottom_radius = 5.5
+	fdisc.height = 0.05
+	fdisc.radial_segments = 16
+	foam.mesh = fdisc
+	var fmat := ShaderMaterial.new()
+	fmat.shader = load("res://src/track/waterfall.gdshader")
+	fmat.set_shader_parameter("pool", true)
+	foam.material_override = fmat
+	foam.position = Vector3(foot.x, water_y + 0.13, foot.z) - up * 1.5
+	foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(foam)
 	var pool := MeshInstance3D.new()
 	pool.name = "FallPool"
 	var disc := CylinderMesh.new()
@@ -1156,7 +1222,7 @@ func _azores_glen(outer: float) -> void:
 	pool.position = Vector3(pool_c.x, water_y, pool_c.z)
 	add_child(pool)
 	for k in 5:
-		var mp := foot_c + along * _rng.randf_range(-6.0, 6.0) + up * _rng.randf_range(-6.0, 2.0)
+		var mp := foot + along * _rng.randf_range(-6.0, 6.0) + up * _rng.randf_range(-6.0, 2.0)
 		mp.y = water_y + _rng.randf_range(0.0, 2.0)
 		var w := _rng.randf_range(10.0, 18.0)
 		mist.append(Transform3D(Basis.from_scale(Vector3(w, w * 0.4, 1.0)), mp))
@@ -1309,7 +1375,7 @@ func _build_azores() -> void:
 			if Vector2(p.x - q.x, p.z - q.y).length() < q.z * 1.5 + 3.0:
 				crowded = true
 				break
-		if Vector2(p.x, p.z).distance_to(_glen_fall_spot(outer)) < 55.0:
+		if _in_fall_rocks(p, outer):
 			continue
 		var by_edge := false
 		for si in _samples_near(p, 70.0):
@@ -1803,53 +1869,71 @@ func _build_hoardings() -> void:
 
 
 
-## Sponsor banners along the inner face of the walls (D-042): runs of one brand, a few metres of
-## bare wall between runs, all from the BannerBrands atlas. They glow on night tracks.
+## Sponsor banners on the inner face of the walls (D-042, D-043): not everywhere, only where a real
+## circuit sells the space: both sides of the start/finish straight and the outside of the biggest
+## corners, each a short run of one or two brands. They glow on night tracks.
 func _build_trackside_banners() -> void:
 	var n := samples.size()
 	var sh_out := definition.road_width * 0.5 + definition.kerb_width + definition.shoulder_width
 	var bh := clampf(definition.wall_height - 0.2, 0.6, 1.3)
 	var y0 := clampf((definition.wall_height - bh) * 0.5, 0.06, 0.25)
 	var span := maxi(2, roundi(bh * 8.0 / SPACING))
+	var runs: Array = []
+	# start/finish straight: just past the line (and the pits) on both sides
+	for side in [-1.0, 1.0]:
+		runs.append([PIT_AFTER + 2, 6, side])
+	# the biggest corners, at least 250 m apart, a run on the outside leading into the apex
+	var zones := clampi(int(length / 900.0) + 2, 3, 8)
+	var picked: Array[int] = []
+	var order: Array = range(n)
+	order.sort_custom(func(x: int, y: int) -> bool: return curvature[x] > curvature[y])
+	for i: int in order:
+		if picked.size() >= zones or curvature[i] < 0.004:
+			break
+		var ok := absf(distances[i]) > 120.0 and length - distances[i] > 120.0
+		for q in picked:
+			var dd := absf(distances[i] - distances[q])
+			if minf(dd, length - dd) < 250.0:
+				ok = false
+		if ok:
+			picked.append(i)
+	for i in picked:
+		var turn := tangents[i].cross(tangents[(i + 6) % n]).dot(ups[i])
+		var side := 1.0 if turn > 0.0 else -1.0
+		var cnt := _rng.randi_range(3, 6)
+		runs.append([posmod(i - span * (cnt - 1), n), cnt, side])
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var count := 0
-	for side in [-1.0, 1.0]:
+	for run in runs:
+		var side: float = run[2]
 		var o: float = side * (sh_out - 0.04)
-		var i := _rng.randi_range(0, span * 3)
-		while i < n - span:
-			var run := _rng.randi_range(4, 10)
-			var brand := _rng.randi() % BannerBrands.BRANDS.size()
-			var uv := BannerBrands.uv_rect(brand)
-			for r in run:
-				if i >= n - span:
-					break
-				if not _banner_free(i, span, side):
-					i += span
-					continue
-				for k in span:
-					var a := i + k
-					var b := a + 1
-					var t0 := float(k) / span
-					var t1 := float(k + 1) / span
-					if side > 0.0:
-						t0 = 1.0 - t0
-						t1 = 1.0 - t1
-					var u0 := uv.position.x + uv.size.x * t0
-					var u1 := uv.position.x + uv.size.x * t1
-					var v_top := uv.position.y + 0.004
-					var v_bot := uv.end.y - 0.004
-					var nrm: Vector3 = -rights[a] * side
-					var quad := [[_point(a, o, y0), Vector2(u0, v_bot)], [_point(b, o, y0), Vector2(u1, v_bot)],
-						[_point(b, o, y0 + bh), Vector2(u1, v_top)], [_point(a, o, y0 + bh), Vector2(u0, v_top)]]
-					for q in [0, 1, 2, 0, 2, 3]:
-						st.set_normal(nrm)
-						st.set_uv(quad[q][1])
-						st.add_vertex(quad[q][0])
-				count += 1
-				i += span
-			if _rng.randf() < 0.55:
-				i += span * _rng.randi_range(1, 3)
+		var brands := [_rng.randi() % BannerBrands.BRANDS.size(), _rng.randi() % BannerBrands.BRANDS.size()]
+		for r in int(run[1]):
+			var i: int = int(run[0]) + r * span
+			if i >= n - span or not _banner_free(i, span, side):
+				continue
+			var uv := BannerBrands.uv_rect(brands[r % 2])
+			for k in span:
+				var a := i + k
+				var b := a + 1
+				var t0 := float(k) / span
+				var t1 := float(k + 1) / span
+				if side > 0.0:
+					t0 = 1.0 - t0
+					t1 = 1.0 - t1
+				var u0 := uv.position.x + uv.size.x * t0
+				var u1 := uv.position.x + uv.size.x * t1
+				var v_top := uv.position.y + 0.004
+				var v_bot := uv.end.y - 0.004
+				var nrm: Vector3 = -rights[a] * side
+				var quad := [[_point(a, o, y0), Vector2(u0, v_bot)], [_point(b, o, y0), Vector2(u1, v_bot)],
+					[_point(b, o, y0 + bh), Vector2(u1, v_top)], [_point(a, o, y0 + bh), Vector2(u0, v_top)]]
+				for q in [0, 1, 2, 0, 2, 3]:
+					st.set_normal(nrm)
+					st.set_uv(quad[q][1])
+					st.add_vertex(quad[q][0])
+			count += 1
 	if count == 0:
 		return
 	var mi := MeshInstance3D.new()

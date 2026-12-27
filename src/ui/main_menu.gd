@@ -9,6 +9,7 @@ var _mode_buttons: Dictionary = {}
 var _info: Label
 var _event_buttons: Array[Button] = []
 var _race_options: VBoxContainer
+var _lap_slot: VBoxContainer
 var _car_buttons: Array[Button] = []
 var _car_paths: Array = []
 var _car_info: Label
@@ -350,11 +351,9 @@ func _show_setup() -> void:
 		opp_labels.append(str(c))
 	_race_options.add_child(_choice_row("Opponents", opp_labels, GameSettings.OPPONENT_CHOICES.find(GameSettings.opponents),
 		func(i: int) -> void: GameSettings.opponents = GameSettings.OPPONENT_CHOICES[i]))
-	var lap_labels: Array = []
-	for c in GameSettings.LAP_CHOICES:
-		lap_labels.append(str(c))
-	_race_options.add_child(_choice_row("Laps", lap_labels, GameSettings.LAP_CHOICES.find(GameSettings.laps),
-		func(i: int) -> void: GameSettings.laps = GameSettings.LAP_CHOICES[i]))
+	_lap_slot = VBoxContainer.new()
+	_race_options.add_child(_lap_slot)
+	_build_lap_row()
 	_race_options.add_child(_choice_row("Difficulty", GameSettings.DIFFICULTY_NAMES, GameSettings.difficulty,
 		func(i: int) -> void: GameSettings.difficulty = i))
 
@@ -486,6 +485,22 @@ func _refresh_race_options() -> void:
 		_event_buttons[i].button_pressed = i == GameSettings.race_type
 		_event_buttons[i].disabled = i == GameSettings.RaceType.RACE and not has_laps
 	_race_options.visible = GameSettings.race_type == GameSettings.RaceType.RACE
+	_build_lap_row()
+
+
+## The lap choices of the selected track (Azores offers 2 or 3, D-043).
+func _build_lap_row() -> void:
+	if _lap_slot == null:
+		return
+	for c in _lap_slot.get_children():
+		c.queue_free()
+	var choices := GameSettings.lap_choices(GameSettings.track_id)
+	GameSettings.laps = GameSettings.laps_for(GameSettings.track_id)
+	var labels: Array = []
+	for c in choices:
+		labels.append(str(c))
+	_lap_slot.add_child(_choice_row("Laps", labels, choices.find(GameSettings.laps),
+		func(i: int) -> void: GameSettings.laps = choices[i]))
 
 
 func _select_track(id: String) -> void:

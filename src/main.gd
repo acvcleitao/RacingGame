@@ -115,7 +115,7 @@ func _setup_race() -> void:
 	race = RaceManager.new()
 	race.name = "Race"
 	race.track = track
-	race.laps = GameSettings.laps
+	race.laps = GameSettings.laps_for(GameSettings.track_id)
 	add_child(race)
 	var lights := track.get_node_or_null("StartLine/StartLights") as StartLights
 	if lights:
