@@ -82,6 +82,12 @@ var _contact_imp := 0.0
 var _contact_age := 9.0
 var _slip_timer := 5.0
 var _time := 0.0
+var _prev_vel := Vector3.ZERO
+## Widest a loose door swings open (radians), and how hard it must slam to click shut again.
+const DOOR_MAX := 1.3
+const DOOR_LATCH_SPEED := 2.5
+## A loose, bent door never quite closes.
+const DOOR_AJAR := 0.06
 var _rng := RandomNumberGenerator.new()
 
 
@@ -187,7 +193,7 @@ func drag_mult() -> float:
 	var lids := 0.0
 	for piece: Dictionary in _pieces:
 		if piece["kind"] == "hood" or piece["kind"] == "trunk" or piece["kind"] == "door":
-			lids += float(piece.get("k", 0.0)) * 0.08
+			lids += float(piece.get("k", 0.0)) * (0.12 if piece["kind"] == "door" else 0.08)
 	return 1.0 + 0.35 * body + lids
 
 
@@ -437,6 +443,12 @@ func _add_piece(m: MeshInstance3D, parent: Node3D, hinge: Vector3, info: Diction
 	if not piece.has("paint"):
 		piece["paint"] = true
 	piece["deform"] = null
+	if piece["kind"] == "door":
+		piece["latched"] = true
+		piece["latch_at"] = 0.0
+		piece["ang"] = 0.0
+		piece["vel"] = 0.0
+		piece["hinge"] = 1.0
 	if deformable:
 		var d := CarDeform.new()
 		d.setup(m)
@@ -453,6 +465,14 @@ func has_piece(piece_name: String) -> bool:
 	for piece: Dictionary in _pieces:
 		if piece["name"] == piece_name:
 			return true
+	return false
+
+
+## Whether a door's latch has given (it swings), false when shut or gone.
+func piece_loose(piece_name: String) -> bool:
+	for piece: Dictionary in _pieces:
+		if piece["name"] == piece_name:
+			return piece["kind"] == "door" and not piece["latched"]
 	return false
 
 
@@ -482,6 +502,13 @@ func _check_pieces(amount: float = 0.0, weights: Array = [0.0, 0.0, 0.0, 0.0]) -
 		var part: int = piece["part"]
 		var hit := amount * float(weights[part - Part.BODY_FRONT]) if part >= Part.BODY_FRONT else 0.0
 		var big := hit >= float(piece["big"]) and comp[part] >= maxf(float(piece["open"]), 0.0)
+		if piece["kind"] == "door" and not big and hit > 0.02:
+			# A loose door knocked again: its hinges give a little more.
+			if not piece["latched"]:
+				piece["hinge"] -= hit * 1.6
+			if piece["hinge"] <= 0.0:
+				_detach(piece, hit)
+			continue
 		if comp[part] >= piece["at"] or big:
 			_detach(piece, hit)
 
@@ -492,6 +519,18 @@ func _place_pieces() -> void:
 		var node: Node3D = piece["node"]
 		var open: float = piece["open"]
 		var k := 0.0
+		if piece["kind"] == "door":
+			# The latch gives once its side is damaged enough, and again after any new hit there.
+			var c: float = comp[piece["part"]]
+			if piece["latched"] and c >= open and c > float(piece["latch_at"]) + 0.02:
+				piece["latched"] = false
+				piece["ang"] = maxf(float(piece["ang"]), DOOR_AJAR)
+				piece["vel"] = float(piece["vel"]) + _rng.randf_range(2.5, 5.0)
+			piece["k"] = float(piece["ang"]) / DOOR_MAX
+			if piece["deform"] == null:
+				node.position = piece["base"] + deform.offset_at(piece["center"])
+			_pose_piece(piece, 0.0)
+			continue
 		if open > 0.0:
 			k = clampf((comp[piece["part"]] - open) / (float(piece["at"]) - open), 0.0, 1.0)
 			if comp[piece["part"]] >= open:
@@ -516,7 +555,7 @@ func _pose_piece(piece: Dictionary, speed: float) -> void:
 		"trunk":
 			node.rotation = Vector3(-(0.15 + 0.75 * k) * signf(k) - flap * 0.15 * k, 0.0, 0.0)
 		"door":
-			node.rotation = Vector3(0.0, side * ((0.1 + 0.85 * k) * signf(k) + absf(flap) * 0.25 * k), 0.0)
+			node.rotation = Vector3(0.0, side * float(piece["ang"]), 0.0)
 		"mirror":
 			node.rotation = Vector3(flap * 0.4 * k, 0.0, -side * (0.25 + 1.1 * k) * signf(k) + flap * 0.3 * k)
 		"bumper":
@@ -766,7 +805,7 @@ func _process(delta: float) -> void:
 	for piece: Dictionary in _pieces:
 		if piece["deform"] != null:
 			(piece["deform"] as CarDeform).update(delta)
-		if piece["k"] > 0.0:
+		if piece["k"] > 0.0 or piece["kind"] == "door":
 			_pose_piece(piece, absf(vehicle.speed_forward))
 	for b in _bays:
 		b.update(delta)
@@ -825,6 +864,60 @@ func _physics_process(delta: float) -> void:
 			_slip_timer = _rng.randf_range(2.0, 7.0) * (1.6 - gb)
 			vehicle.shift_timer = 0.25 + 0.35 * gb
 	_read_contacts(delta)
+	_swing_doors(delta)
+
+
+## A loose door swings on its hinge: braking, cornering and knocks throw it open, the wind shuts it
+## at speed (a hard slam clicks it shut until the next hit), and every bang against its stops or
+## the wind tearing at it wide open wears the hinges until the door comes off.
+func _swing_doors(delta: float) -> void:
+	var vel := vehicle.linear_velocity
+	var acc := ((vel - _prev_vel) / maxf(delta, 0.001)).limit_length(150.0)
+	_prev_vel = vel
+	_swing(delta, vehicle.global_basis.inverse() * -acc, vehicle.speed_forward)
+
+
+## One step of the loose doors, given the felt acceleration `a_in` (car-local) and forward speed.
+func _swing(delta: float, a_in: Vector3, spd: float) -> void:
+	for piece: Dictionary in _pieces.duplicate():
+		if piece["kind"] != "door" or not _pieces.has(piece):
+			continue
+		if piece["latched"]:
+			piece["ang"] = 0.0
+			piece["vel"] = 0.0
+			piece["k"] = 0.0
+			continue
+		var side: float = piece["side"]
+		var th: float = piece["ang"]
+		var w: float = piece["vel"]
+		var t := Vector3(side * cos(th), 0.0, -sin(th))
+		var alpha := a_in.dot(t) * 1.5
+		alpha -= spd * absf(spd) * (sin(th) * 0.035 + 0.004)
+		alpha += sin(_time * 17.0 + float(piece["phase"])) * absf(spd) * 0.12
+		alpha -= w * 1.2
+		w += alpha * delta
+		th += w * delta
+		if th < DOOR_AJAR and w < 0.0:
+			var slam := -w
+			th = DOOR_AJAR
+			w = 0.0
+			if slam > DOOR_LATCH_SPEED:
+				piece["hinge"] -= slam * 0.012
+				if _rng.randf() < 0.5:
+					piece["latched"] = true
+					piece["latch_at"] = comp[piece["part"]]
+				else:
+					w = slam * 0.3
+		elif th > DOOR_MAX:
+			piece["hinge"] -= maxf(w - 1.5, 0.0) * 0.06
+			th = DOOR_MAX
+			w = -w * 0.3
+		piece["hinge"] -= delta * maxf(spd * spd * sin(th) - 250.0, 0.0) * 0.0003
+		piece["ang"] = th
+		piece["vel"] = w
+		piece["k"] = th / DOOR_MAX
+		if piece["hinge"] <= 0.0:
+			_detach(piece)
 
 
 # --- Scrapes --------------------------------------------------------------------------------------

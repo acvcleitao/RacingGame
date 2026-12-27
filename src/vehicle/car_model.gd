@@ -175,14 +175,14 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_pa
 					var k: int = poly_idx[tris[t + j]]
 					nrms.append((face + _n3(point_n[k], 0.0, 0.0) * 0.18).normalized())
 				side_tris.append([verts, nrms])
-			if not split_parts or poly_idx != LOWER_BODY:
+			if not split_parts:
 				for tri: Array in side_tris:
 					var uvs: Array = []
 					for v: Vector3 in tri[0]:
 						uvs.append(side_uv(v.z, v.y))
 					_tri_n(st, tri[0], tri[1], uvs, Vector3(side, 0.0, 0.0))
 				continue
-			# Split: the door (from the windscreen pillar back) is a part of its own.
+			# Split: the door (from the windscreen pillar back, with its window) is a part of its own.
 			var cowl_z: float = prof[4].x
 			var door := PackedVector2Array([Vector2(cowl_z + 0.04, -2.0), Vector2(lerpf(cowl_z, prof[7].x, 0.62), -2.0),
 				Vector2(lerpf(cowl_z, prof[7].x, 0.62), 3.0), Vector2(cowl_z + 0.04, 3.0)])

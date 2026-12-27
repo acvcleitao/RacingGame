@@ -482,7 +482,46 @@ func _test_damage() -> void:
 	dv._vel_history.clear()
 	await _steps(2 * TICK)
 	print("    hard side hit: right door %.2f, left door %.2f, right side %.2f" % [dv.damage.piece_open("right door"), dv.damage.piece_open("left door"), dv.damage.comp[CarDamage.Part.BODY_RIGHT]])
-	_check(dv.damage.piece_open("right door") != 0.0 and dv.damage.piece_open("left door") == 0.0, "the hit door opens or comes off, the other stays shut")
+	_check((dv.damage.piece_loose("right door") or not dv.damage.has_piece("right door")) and not dv.damage.piece_loose("left door") and dv.damage.has_piece("left door"), "the hit door's latch gives or it comes off, the other stays shut")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# A loose door swings: open when stopped after the latch gives, shut by the wind at speed, thrown
+	# open by hard braking, and knocked off after enough further hits.
+	var lv := _spawn(Vehicle.Mode.REALISTIC)
+	await _steps(TICK)
+	var ld := lv.damage
+	ld.comp[CarDamage.Part.BODY_RIGHT] = 0.4
+	ld._place_pieces()
+	await _steps(TICK / 2)
+	var opened := ld.piece_open("right door")
+	# Then fed steady driving (no test-rig forces): cruising at 108 km/h, then braking at 1 g from 54.
+	ld.set_physics_process(false)
+	for i in 3 * TICK:
+		ld._swing(1.0 / TICK, Vector3.ZERO, 30.0)
+	var at_speed := ld.piece_open("right door")
+	for piece: Dictionary in ld._pieces:
+		if piece["name"] == "right door":
+			piece["latched"] = false
+			piece["ang"] = CarDamage.DOOR_AJAR
+	var braked := 0.0
+	for i in 2 * TICK:
+		ld._swing(1.0 / TICK, Vector3(0, 0, -10.0), maxf(15.0 - 10.0 * float(i) / TICK, 0.0))
+		braked = maxf(braked, ld.piece_open("right door"))
+	ld.set_physics_process(true)
+	var hinge := 0.0
+	for piece: Dictionary in ld._pieces:
+		if piece["name"] == "right door":
+			hinge = piece["hinge"]
+	var knocks := 0
+	while ld.has_piece("right door") and knocks < 12:
+		ld.impact(Vector3(-6.0, 0, 0))
+		knocks += 1
+	print("    loose door: open %.2f stopped, %.2f at 108 km/h, %.2f braking from 54 km/h (hinges %.2f); off after %d knocks" % [opened, at_speed, braked, hinge, knocks])
+	_check(opened > 0.15, "a loose door swings open")
+	_check(at_speed < 0.12, "the wind shuts it at speed")
+	_check(braked > 0.25, "hard braking throws it open")
+	_check(knocks >= 2 and not ld.has_piece("right door") and ld.has_piece("left door"), "more knocks tear it off")
 	_world.queue_free()
 	_world = null
 	await _steps(2)
