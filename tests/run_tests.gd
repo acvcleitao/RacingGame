@@ -1185,7 +1185,7 @@ func _test_new_tracks() -> void:
 	for c in [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pass", Vehicle.Mode.ARCADE], ["neon_boulevard", Vehicle.Mode.REALISTIC], ["corkscrew_hills", Vehicle.Mode.REALISTIC], ["velocity_speedway", Vehicle.Mode.REALISTIC], ["pine_ridge", Vehicle.Mode.REALISTIC], ["castello_old_town", Vehicle.Mode.ARCADE], ["royal_parkland", Vehicle.Mode.REALISTIC], ["ardennes_forest", Vehicle.Mode.REALISTIC], ["castello_borgo", Vehicle.Mode.ARCADE], ["azores", Vehicle.Mode.REALISTIC]]:
 		var tr := _make_track(GameSettings.TRACKS[c[0]]["path"])
 		var name := tr.definition.display_name
-		_check(tr.length > 1200.0 and tr.length < 10000.0, name + ": length plausible (%.0f m)" % tr.length)
+		_check(tr.length > 1200.0 and tr.length < 11000.0, name + ": length plausible (%.0f m)" % tr.length)
 		if tr.definition.medieval:
 			_check(tr.arch_samples.size() > 0, name + ": street arches span the old-town road (%d)" % tr.arch_samples.size())
 		if tr.definition.width_scale.size() > 0:

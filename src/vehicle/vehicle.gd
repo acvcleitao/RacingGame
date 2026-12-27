@@ -569,7 +569,7 @@ func _build_lamps() -> void:
 	tail.albedo_color = Color(0.55, 0.05, 0.04)
 	var stop := StandardMaterial3D.new()
 	stop.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	stop.albedo_color = Color(1.0, 0.16, 0.1)
+	stop.albedo_color = Color(0.85, 0.1, 0.06)
 	var lamps := Node3D.new()
 	lamps.name = "Lamps"
 	_body_visual.add_child(lamps)
@@ -605,18 +605,12 @@ func _build_lamps() -> void:
 		cols.append(Color(0.7, 0.08, 0.05))
 		sizes.append(0.5)
 	Flares.build(lamps, "LampFlares", pts, cols, 1.0, sizes)
-	var stop_pts := PackedVector3Array()
-	var stop_cols := PackedColorArray()
-	for side in [-1.0, 1.0]:
-		stop_pts.append(Vector3(side * hw, rear.y - 0.12, rear.x + 0.12))
-		stop_cols.append(Color(1.0, 0.15, 0.08))
-	Flares.build(brake_group, "BrakeFlares", stop_pts, stop_cols, 1.6)
 	var stop_light := OmniLight3D.new()
 	stop_light.name = "BrakeGlow"
 	stop_light.position = Vector3(0, rear.y - 0.1, rear.x + 0.6)
 	stop_light.light_color = Color(1.0, 0.12, 0.06)
-	stop_light.light_energy = 1.2
-	stop_light.omni_range = 4.0
+	stop_light.light_energy = 0.5
+	stop_light.omni_range = 3.0
 	stop_light.shadow_enabled = false
 	brake_group.add_child(stop_light)
 

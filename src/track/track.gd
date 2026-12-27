@@ -1897,17 +1897,18 @@ func _board_spots(xf: Transform3D, width: float, bottom: float, height: float, f
 func _collect_glints() -> void:
 	glint_pts.clear()
 	glint_cols.clear()
+	glint_lamp.clear()
 	_glint_hash.clear()
 	for i in _flare_pts.size():
-		_add_glint(_flare_pts[i], _flare_cols[i] if i < _flare_cols.size() else Color(1, 0.9, 0.7), 0.45)
-	for n in find_children("Neon*", "Label3D", true, false):
+		_add_glint(_flare_pts[i], _flare_cols[i] if i < _flare_cols.size() else Color(1, 0.9, 0.7), 0.45, true)
+	for n in find_children("*", "Label3D", true, false):
 		var label := n as Label3D
 		if label.visible:
 			var c := label.outline_modulate
 			_add_glint(to_local(label.global_position), Color(c.r, c.g, c.b), 3.0)
 
 
-func _add_glint(p: Vector3, col: Color, strength: float) -> void:
+func _add_glint(p: Vector3, col: Color, strength: float, lamp: bool = false) -> void:
 	var key := Vector2i(floori(p.x / GLINT_CELL), floori(p.z / GLINT_CELL))
 	var bucket: PackedInt32Array = _glint_hash.get(key, PackedInt32Array())
 	for k in bucket:
@@ -1917,6 +1918,7 @@ func _add_glint(p: Vector3, col: Color, strength: float) -> void:
 	_glint_hash[key] = bucket
 	glint_pts.append(p)
 	glint_cols.append(Color(col.r, col.g, col.b, strength))
+	glint_lamp.append(1 if lamp else 0)
 
 
 ## Indices of the glints within `radius` of p (track-local), nearest first, at most `count`.
@@ -2629,6 +2631,8 @@ func _embank_reach(y: float) -> float:
 const GLINT_CELL := 30.0
 var glint_pts := PackedVector3Array()
 var glint_cols := PackedColorArray()
+## 1 where the glint is a street lamp that also lights the car body, 0 for signs.
+var glint_lamp := PackedByteArray()
 var _glint_hash: Dictionary = {}
 const NEAR_CELL := 40.0
 var _near_hash: Dictionary = {}

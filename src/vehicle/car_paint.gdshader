@@ -66,6 +66,7 @@ void fragment() {
 		float sharp = mix(mix(160.0, 420.0, gloss), 700.0, clamp(glass + trim, 0.0, 1.0));
 		float spec_k = paint * (0.15 + fres * 0.6) * gloss + glass * 0.9 + trim * 0.8;
 		vec3 glint = vec3(0.0);
+		vec3 lamp = vec3(0.0);
 		for (int i = 0; i < MAX_GLINTS; i++) {
 			if (i >= glint_count) {
 				break;
@@ -76,8 +77,11 @@ void fragment() {
 			float fall = glint_pos[i].w / (1.0 + d * d * 0.003);
 			float s = smoothstep(0.35, 1.0, pow(max(dot(r, dir), 0.0), sharp));
 			glint += mix(glint_col[i].rgb, vec3(1.0), 0.35) * fall * s;
+			// Street lamps light the body like the pool of light on the road below them.
+			float reach = clamp(1.0 - d / 26.0, 0.0, 1.0);
+			lamp += glint_col[i].rgb * glint_col[i].a * reach * reach * 1.6 * (0.4 + 0.6 * max(dot(n_w, dir), 0.0));
 		}
-		env += min(glint * spec_k, vec3(0.8));
+		env += min(glint * spec_k, vec3(0.8)) + col * min(lamp, vec3(1.5)) * 0.9;
 	}
 
 	// What is reflected is not also diffusely lit (keeps bright sky reflections from washing out).

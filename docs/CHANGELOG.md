@@ -4,6 +4,16 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Lamps light the cars, Azores serpentine (D-040)
+
+### Changed
+- Night tracks: street lamps now light the car body (in the car's own colour), and every neon sign is reflected (most were being missed).
+- Brake lights: dimmer lamp and glow, no flare.
+- Azores: the climb is a serpentine of four wider switchbacks up to about 190 m; a rolling run along the top; a steady 8% drop to the lake floor and on to the village; banking smoothed (no more bumps on the first sharp corner). 10.3 km.
+
+### Technical
+- Track length limit in the checks raised to 11 km.
+
 ## 2026-12-27 — Reflections fix, Azores v4 (D-039)
 
 ### Changed

@@ -30,5 +30,5 @@ func _refresh(car: Vehicle) -> void:
 		var p := track.to_global(track.glint_pts[k])
 		var c := track.glint_cols[k]
 		pos.append(Vector4(p.x, p.y, p.z, c.a))
-		col.append(Vector4(c.r, c.g, c.b, 1.0))
+		col.append(Vector4(c.r, c.g, c.b, float(track.glint_lamp[k])))
 	car.set_glints(pos, col)

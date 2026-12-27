@@ -342,6 +342,12 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Proposals (Claude):** reflections reduced to small sharp highlights (no coloured glow over the paint); the Azores v4 layout: 9.8 km, a climb from the floor to about 188 m with S-bends and two switchbacks (about 60 m radius), a short crest, a 2.4 km descent round the far side of the blue lake, a right-left flick at the town's edge and a double bend on the west-shore pastures. The AI lap is about 4 min 16 s, the longest in the game.
 - **Consequences:** Azores races take much longer than other tracks; lap counts may need to be lower there (open for the director).
 
+## D-040 — Lamps light the cars, softer brake lights, Azores v5 (climb, serpentine, descent)
+- **Date:** 2026-12-27 · **Decided by:** Director (feedback messages), with Claude's Proposals marked
+- **Decided by the director:** reflections look good, but cars must be lit by street lamps like the road is; brake lights a little less strong and without the flare. Azores: remove the bump-like rises on the first sharp corner; keep the top-down structure but make two clear elevation sections, a sharp uphill in the first section and a downhill in the second section that lasts until the village; add serpentine sections to one part.
+- **Proposals (Claude):** lamp light on the car body takes the car's own colour (no tint), reaching about 26 m from each lamp; the Azores climb rebuilt as a serpentine of four switchbacks (about 58 m radius, road 35% wider there) at 10% between switchbacks and 6.5% in them, up to about 190 m; a rolling run along the top; then a steady 8% drop of about 2.4 km to the lake floor; banking smoothed and capped at 6° (the source of the bumps). 12% climbs were tried and dropped: the AI stalls after switchbacks. The lap is now 10.3 km (about 4 min 43 s for the AI); the length limit in the checks was raised to 11 km.
+- **Consequences:** Azores is the longest track by far; lap counts there remain an open question for the director (D-039).
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
