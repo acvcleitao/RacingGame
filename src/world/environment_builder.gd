@@ -30,6 +30,18 @@ static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void
 	env.adjustment_saturation = def.grade_saturation
 	env.adjustment_brightness = def.grade_brightness
 	env.adjustment_contrast = def.grade_contrast
+	if GameSettings.ps1_look:
+		# Period look (D-055): no film-style tone curve, livelier colour, and depth-cue fog that
+		# leaves the foreground crisp and closes in towards the draw distance, as on the console.
+		env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		env.adjustment_saturation = lerpf(def.grade_saturation, 1.2, 0.5)
+		env.adjustment_contrast = def.grade_contrast * 1.05
+		env.fog_mode = Environment.FOG_MODE_DEPTH
+		env.fog_depth_begin = clampf(0.22 / def.fog_density, 40.0, 1500.0)
+		env.fog_depth_end = clampf(1.7 / def.fog_density, 250.0, 6000.0)
+		env.fog_depth_curve = 1.0
+		if def.street_lights:
+			env.tonemap_exposure = 0.72
 	if def.street_lights:
 		# Night: bright lamps and neon bloom into soft halos.
 		env.glow_enabled = true

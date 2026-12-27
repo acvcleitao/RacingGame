@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-27 (D-054 sharper PS1 picture, detailed textures)_
+_Last updated: 2026-12-27 (D-055 period lighting, trees and crowds)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -466,6 +466,13 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Textures:** ground and wall textures rebuilt at four times the detail (512-pixel tiles for asphalt, grass, concrete, gravel, sand, snow, rock, granite and stone paving; house walls, cobbles, roof tiles, city windows and pit walls enlarged with crisp edges, bevels and fine grain). Models stay simple.
 - **Supersedes:** D-051's 240-line default (Classic remains selectable).
 - **Consequences:** more texture memory (small). Next candidates if wanted: photo-like trees and crowds, lengthwise road wear, stronger colour contrast.
+
+## D-055 — Period lighting, realistic trees and crowds (director request)
+- **Date:** 2026-12-27 · **Decided by:** Director ("make the trees and crowds look more realistic, be wary of performance"; study PSX-inspired games for what is "still missing"). Details are Claude's **Proposals**.
+- **Finding:** research on PS1 rendering and modern PSX-style games points to lighting more than textures: the console had no film-style tone curve, no soft haze, lit polygons per vertex (Gouraud), and drew textures without perspective correction (a slight swim). Our picture mixed retro textures with modern lighting (filmic tone mapping, desaturated grading, exponential haze, per-pixel shading).
+- **Changes (while the PS1 picture is on):** linear tone mapping with livelier colour (lower exposure on night tracks), depth-cue fog that keeps the foreground crisp and closes in towards the distance, Gouraud (per-vertex) lighting on track surfaces (also cheaper), and a gentle texture swim (half-strength affine mapping). PS1 picture Off keeps the previous modern look.
+- **Trees and crowds:** pine and broadleaf sprites redrawn at 256×512 (drooping needle layers, leaf clumps lit from one side, gaps, bark); the grandstand crowd redrawn at 512×512 (individual spectators with heads, hair, shaded shirts, some standing, waving or with flags). Same number of trees and stands: no extra geometry, only slightly more texture memory.
+- **Consequences:** next candidates: lengthwise road wear, Gouraud shading on cars, photo-like signs.
 
 ## Open decisions
 

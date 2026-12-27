@@ -45,6 +45,7 @@ func apply() -> void:
 	_ps1_mat.set_shader_parameter("lines", lines)
 	_ps1_mat.set_shader_parameter("dither_amount", 0.6 if GameSettings.ps1_sharp else 1.0)
 	RenderingServer.global_shader_parameter_set("ps1_snap", lines * 0.5 if GameSettings.ps1_look else 0.0)
+	RenderingServer.global_shader_parameter_set("ps1_affine", 0.5 if GameSettings.ps1_look else 0.0)
 	var crt := _rect.material as ShaderMaterial
 	var sharp := GameSettings.ps1_look and GameSettings.ps1_sharp
 	crt.set_shader_parameter("scanline_count", 480.0 if sharp else 240.0)

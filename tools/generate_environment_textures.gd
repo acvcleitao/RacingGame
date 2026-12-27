@@ -327,78 +327,100 @@ func _rock() -> Image:
 # --- sprites -----------------------------------------------------------------------------------------
 
 func _pine() -> Image:
-	var img := Image.create(128, 256, false, Image.FORMAT_RGBA8)
+	# D-055: 256x512 conifer drawn from drooping branch layers of needle clusters, lit from the
+	# upper left, with sky showing through between the layers and a visible trunk.
+	var w := 256
+	var h := 512
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var edge := _noise(61, 0.12, 2)
-	var leaf := _noise(62, 0.25, 2)
-	var dark := Color(0.06, 0.2, 0.1)
-	var light := Color(0.24, 0.44, 0.2)
-	for y in 256:
-		for x in 128:
-			var dx := float(x) - 64.0
-			if y >= 214 and absf(dx) < 4.0 + (y - 214) * 0.04:
-				var tc := Color(0.32, 0.2, 0.12) * (0.8 + 0.3 * (1.0 if dx < 0.0 else 0.6))
-				tc.a = 1.0
-				img.set_pixel(x, y, tc)
+	var needle := _noise(62, 0.5, 2)
+	var clump := _noise(63, 0.08, 3)
+	var edge := _noise(61, 0.05, 2)
+	var dark := Color(0.04, 0.13, 0.07)
+	var mid := Color(0.12, 0.32, 0.15)
+	var light := Color(0.38, 0.56, 0.27)
+	var cx := 128.0
+	for y in h:
+		for x in w:
+			var dx := float(x) - cx
+			if y >= 420 and absf(dx) < 7.0 + (y - 420) * 0.05:
+				var bark := 0.75 + needle.get_noise_2d(x * 0.6, y * 3.0) * 0.25 + (0.15 if dx < -2.0 else -0.1)
+				img.set_pixel(x, y, Color(0.3 * bark, 0.2 * bark, 0.13 * bark, 1.0))
 				continue
-			if y < 6 or y > 226:
+			if y < 8 or y > 450:
 				continue
-			var down := (float(y) - 6.0) / 220.0
-			var tier := fposmod((float(y) - 6.0) / 38.0, 1.0)
-			var hw := (6.0 + down * 54.0) * (0.55 + 0.45 * tier)
-			hw += edge.get_noise_2d(x, y) * 7.0
+			var down := (float(y) - 8.0) / 442.0
+			var layers := 9.0
+			var spread := (8.0 + down * 112.0)
+			var droop := clampf(absf(dx) / maxf(spread, 1.0), 0.0, 1.0)
+			var t := (float(y) - 8.0) / 442.0 * layers - pow(droop, 1.4) * 0.75 + edge.get_noise_2d(x * 2.0, 0.0) * 0.12
+			var tier := fposmod(t, 1.0)
+			var hw := spread * (0.45 + 0.55 * pow(tier, 0.6))
+			hw += edge.get_noise_2d(x, y) * 16.0 + clump.get_noise_2d(x, y) * 10.0
 			if absf(dx) > hw:
 				continue
+			var gap := clump.get_noise_2d(x * 1.7, y * 1.7)
+			if gap < -0.42 and absf(dx) > hw * 0.45:
+				continue
 			var side := dx / maxf(hw, 1.0)
-			var shade := 0.62 - side * 0.32 - (1.0 - tier) * 0.25 + leaf.get_noise_2d(x, y) * 0.35
-			var c := dark.lerp(light, clampf(shade, 0.0, 1.0))
+			var shade := 0.62 - side * 0.35 - (1.0 - tier) * 0.3 + needle.get_noise_2d(x, y) * 0.45 + gap * 0.3
+			shade -= (1.0 - absf(side)) * 0.12
+			var c := dark.lerp(mid, clampf(shade * 1.6, 0.0, 1.0))
+			c = c.lerp(light, clampf(shade * 1.6 - 1.0, 0.0, 1.0))
 			c.a = 1.0
 			img.set_pixel(x, y, c)
 	return img
 
-
 func _broadleaf() -> Image:
-	var img := Image.create(128, 256, false, Image.FORMAT_RGBA8)
+	# D-055: 256x512 deciduous tree: a crown of many small leaf clumps, each lit as a little sphere
+	# from the upper left, darker deep inside the crown, gaps where the sky shows, a forked trunk.
+	var w := 256
+	var h := 512
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
-	var blobs: Array[Vector3] = []
-	for i in 16:
+	var clumps: Array[Vector3] = []
+	for i in 140:
 		var a := _rng.randf() * TAU
 		var r := sqrt(_rng.randf())
-		blobs.append(Vector3(64.0 + cos(a) * r * 34.0, 92.0 + sin(a) * r * 62.0, _rng.randf_range(20.0, 30.0)))
-	var leaf := _noise(71, 0.22, 2)
-	var dark := Color(0.08, 0.24, 0.08)
-	var light := Color(0.36, 0.56, 0.18)
+		clumps.append(Vector3(128.0 + cos(a) * r * 92.0, 190.0 + sin(a) * r * 140.0, _rng.randf_range(12.0, 24.0)))
+	var leaf := _noise(71, 0.35, 2)
+	var dark := Color(0.04, 0.14, 0.04)
+	var mid := Color(0.13, 0.33, 0.09)
+	var light := Color(0.45, 0.62, 0.2)
 	var light_dir := Vector3(-0.55, -0.6, 0.6).normalized()
-	for y in 256:
-		for x in 128:
+	for y in h:
+		for x in w:
 			var p := Vector2(x, y)
-			# Trunk and two branches.
-			var trunk := absf(x - 64.0) < 5.0 - (y - 150.0) * -0.01 and y > 140 and y < 252
-			var branch := (y > 135 and y < 175 and absf((x - 64.0) + (y - 175.0) * 0.6) < 2.5) \
-				or (y > 140 and y < 180 and absf((x - 64.0) - (y - 180.0) * 0.5) < 2.5)
+			var fx := float(x) - 128.0
+			var trunk := absf(fx + (y - 500.0) * 0.02) < 9.0 - (500.0 - y) * 0.012 and y > 250 and y < 505
+			var branch := (y > 240 and y < 340 and absf(fx + (y - 340.0) * 0.55) < 4.0) \
+				or (y > 250 and y < 350 and absf(fx - (y - 350.0) * 0.45) < 4.0) \
+				or (y > 200 and y < 300 and absf(fx - 4.0 + (y - 300.0) * 0.1) < 3.5)
 			var best := -1.0
 			var nrm := Vector3.ZERO
-			for bl in blobs:
-				var d := p.distance_to(Vector2(bl.x, bl.y))
-				var rr := bl.z + leaf.get_noise_2d(x, y) * 5.0
+			var depth := 0.0
+			for cl in clumps:
+				var d := p.distance_to(Vector2(cl.x, cl.y))
+				var rr := cl.z + leaf.get_noise_2d(x * 1.6, y * 1.6) * 9.0
 				if d < rr:
 					var q := 1.0 - d / rr
 					if q > best:
 						best = q
-						var off := (p - Vector2(bl.x, bl.y)) / rr
+						var off := (p - Vector2(cl.x, cl.y)) / rr
 						nrm = Vector3(off.x, off.y, sqrt(maxf(0.0, 1.0 - off.length_squared())))
+						depth = Vector2(cl.x - 128.0, (cl.y - 190.0) * 0.66).length() / 92.0
 			if best >= 0.0:
-				var shade := clampf(nrm.dot(-light_dir) * 0.7 + 0.25 + leaf.get_noise_2d(x * 2, y * 2) * 0.3, 0.0, 1.0)
-				shade *= lerpf(1.0, 0.75, clampf((y - 60.0) / 110.0, 0.0, 1.0))
-				var c := dark.lerp(light, shade)
+				var shade := nrm.dot(light_dir) * 0.5 + 0.38 + leaf.get_noise_2d(x * 2, y * 2) * 0.5
+				shade -= (1.0 - minf(depth, 1.0)) * 0.15
+				shade *= lerpf(1.0, 0.7, clampf((y - 120.0) / 220.0, 0.0, 1.0))
+				var c := dark.lerp(mid, clampf(shade * 1.7, 0.0, 1.0))
+				c = c.lerp(light, clampf(shade * 1.7 - 1.0, 0.0, 1.0))
 				c.a = 1.0
 				img.set_pixel(x, y, c)
 			elif trunk or branch:
-				var tc := Color(0.3, 0.2, 0.13) * (0.75 + (0.3 if x < 64 else 0.0))
-				tc.a = 1.0
-				img.set_pixel(x, y, tc)
+				var bark := 0.7 + leaf.get_noise_2d(x * 0.5, y * 2.5) * 0.2 + (0.25 if fx < -1.0 else 0.0)
+				img.set_pixel(x, y, Color(0.3 * bark, 0.22 * bark, 0.15 * bark, 1.0))
 	return img
-
 
 func _shrub() -> Image:
 	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
@@ -611,40 +633,68 @@ func _tree_wall() -> Image:
 ## Spectators on a grandstand, tileable both ways: rows of seated people (heads and shirts in many
 ## colours) with the odd empty seat, as the dense colourful noise of 90s crowd textures.
 func _crowd() -> Image:
-	var w := 128
-	var h := 128
+	# D-055: 512x512 grandstand crowd: rows of seated spectators with round heads, hair, shirts with
+	# a lit and a shaded side, some standing or waving, a few flags, seat steps between rows.
+	var w := 512
+	var h := 512
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var seat := Color(0.32, 0.33, 0.36, 1.0)
+	var seat := Color(0.3, 0.31, 0.34, 1.0)
 	img.fill(seat)
-	var shirts := [Color(0.75, 0.12, 0.1), Color(0.12, 0.25, 0.6), Color(0.85, 0.85, 0.8), Color(0.85, 0.7, 0.15),
-		Color(0.15, 0.45, 0.25), Color(0.1, 0.1, 0.12), Color(0.55, 0.2, 0.55), Color(0.9, 0.45, 0.1), Color(0.4, 0.6, 0.8)]
+	var shirts := [Color(0.75, 0.12, 0.1), Color(0.12, 0.25, 0.6), Color(0.88, 0.88, 0.84), Color(0.85, 0.7, 0.15),
+		Color(0.15, 0.45, 0.25), Color(0.1, 0.1, 0.12), Color(0.55, 0.2, 0.55), Color(0.9, 0.45, 0.1), Color(0.4, 0.6, 0.8),
+		Color(0.95, 0.95, 0.95), Color(0.2, 0.2, 0.45), Color(0.65, 0.1, 0.2)]
 	var skins := [Color(0.92, 0.74, 0.6), Color(0.78, 0.56, 0.4), Color(0.5, 0.33, 0.22), Color(0.95, 0.8, 0.68)]
-	var hairs := [Color(0.1, 0.07, 0.05), Color(0.35, 0.22, 0.12), Color(0.75, 0.6, 0.3), Color(0.2, 0.2, 0.2)]
-	var row_h := 8
+	var hairs := [Color(0.08, 0.06, 0.05), Color(0.32, 0.2, 0.1), Color(0.75, 0.6, 0.3), Color(0.2, 0.2, 0.2), Color(0.85, 0.85, 0.82)]
+	var row_h := 32
 	for row in h / row_h:
 		var y0 := row * row_h
 		for x in w:
-			img.set_pixel(x, y0 + row_h - 1, seat.darkened(0.45))
-		var x := _rng.randi_range(0, 2)
+			for k in 4:
+				img.set_pixel(x, y0 + row_h - 1 - k, seat.darkened(0.2 + k * 0.1))
+		var x := _rng.randi_range(0, 6)
 		while x < w:
-			var pw := 3
-			if _rng.randf() < 0.1:
+			var pw := _rng.randi_range(11, 14)
+			if _rng.randf() < 0.08:
 				x += pw
 				continue
 			var shirt: Color = shirts[_rng.randi() % shirts.size()]
 			var skin: Color = skins[_rng.randi() % skins.size()]
 			var hair: Color = hairs[_rng.randi() % hairs.size()]
-			var lift := _rng.randi_range(0, 1)
+			var stand := 4 if _rng.randf() < 0.15 else 0
+			var lift := _rng.randi_range(0, 2) + stand
+			var cxp := float(pw) * 0.5
+			var hy := float(y0 + 9 - lift)
 			for dx in pw:
 				var px := posmod(x + dx, w)
-				for dy in 4:
-					img.set_pixel(px, y0 + 3 + dy - lift, shirt * (0.85 if dx == pw - 1 else 1.0))
-				if dx > 0:
-					img.set_pixel(px, y0 + 2 - lift, skin)
-					img.set_pixel(px, y0 + 1 - lift, hair if _rng.randf() < 0.85 else skin)
-			x += pw + (1 if _rng.randf() < 0.5 else 0)
+				var u := (float(dx) + 0.5 - cxp) / cxp
+				# Torso with shoulders.
+				var top := y0 + 15 - lift + int(absf(u) * 2.0)
+				for yy in range(top, y0 + row_h - 4):
+					if yy < 0:
+						continue
+					var sh := 1.05 - (u + 1.0) * 0.18 - float(yy - top) * 0.012
+					img.set_pixel(px, yy, shirt * sh)
+				# Head.
+				for yy in range(int(hy) - 5, int(hy) + 6):
+					var hv := (float(yy) - hy) / 5.0
+					var hu := (float(dx) + 0.5 - cxp) / 4.2
+					if yy >= 0 and hu * hu + hv * hv < 1.0:
+						var c: Color = skin * (1.05 - (hu + 1.0) * 0.12)
+						if hv < -0.2 - hu * 0.2:
+							c = hair
+						img.set_pixel(px, yy, c)
+			if _rng.randf() < 0.1:
+				var ax := posmod(x + (pw if _rng.randf() < 0.5 else -2), w)
+				for yy in range(y0 + 2 - lift, y0 + 16 - lift):
+					for k in 2:
+						img.set_pixel(posmod(ax + k, w), maxi(yy, 0), skin)
+				if _rng.randf() < 0.5:
+					var flag: Color = shirts[_rng.randi() % shirts.size()]
+					for fy in 8:
+						for fx in 12:
+							img.set_pixel(posmod(ax + 2 + fx, w), maxi(y0 + 2 - lift + fy, 0), flag * (0.9 + 0.1 * sin(fx * 0.8)))
+			x += pw + _rng.randi_range(0, 2)
 	return img
-
 
 ## Steel lattice for the grandstand supports, tileable: two posts and crossed braces, transparent
 ## in between.

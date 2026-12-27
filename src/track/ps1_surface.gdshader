@@ -1,11 +1,14 @@
 shader_type spatial;
-render_mode cull_disabled;
+render_mode cull_disabled, vertex_lighting;
 
 // Track surfaces (road, terrain, walls, rock, buildings): a crisp texture projected from the world
 // on three axes (as the standard triplanar material does), multiplied by vertex colours and a tint,
 // with the PS1 vertex wobble (D-051): vertices snap to a coarse screen grid when ps1_snap > 0.
+// D-055: lit per vertex (Gouraud, as the console did) and, with ps1_affine > 0, the texture is
+// partly interpolated without perspective correction, so it swims slightly on big polygons.
 
 global uniform float ps1_snap;
+global uniform float ps1_affine;
 uniform sampler2D albedo_tex : source_color, filter_nearest_mipmap, repeat_enable, hint_default_white;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float uv_scale = 0.125;
@@ -15,6 +18,7 @@ uniform float spec = 0.25;
 
 varying vec3 tri_pos;
 varying vec3 tri_w;
+varying vec4 tri_aff;
 
 void vertex() {
 	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -29,6 +33,8 @@ void vertex() {
 		clip.xy = round(clip.xy / clip.w * grid) / grid * clip.w;
 	}
 	POSITION = clip;
+	float aw = max(clip.w, 1.0);
+	tri_aff = vec4(tri_pos * aw, aw);
 }
 
 vec3 to_linear(vec3 c) {
@@ -36,9 +42,10 @@ vec3 to_linear(vec3 c) {
 }
 
 void fragment() {
-	vec4 s = texture(albedo_tex, tri_pos.xy) * tri_w.z
-		+ texture(albedo_tex, tri_pos.xz) * tri_w.y
-		+ texture(albedo_tex, tri_pos.zy * vec2(-1.0, 1.0)) * tri_w.x;
+	vec3 tp = mix(tri_pos, tri_aff.xyz / tri_aff.w, ps1_affine);
+	vec4 s = texture(albedo_tex, tp.xy) * tri_w.z
+		+ texture(albedo_tex, tp.xz) * tri_w.y
+		+ texture(albedo_tex, tp.zy * vec2(-1.0, 1.0)) * tri_w.x;
 	vec3 c = s.rgb * tint.rgb;
 	if (use_vcol) {
 		c *= to_linear(COLOR.rgb);

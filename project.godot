@@ -35,3 +35,7 @@ ps1_snap={
 "type": "float",
 "value": 0.0
 }
+ps1_affine={
+"type": "float",
+"value": 0.0
+}

@@ -1,8 +1,14 @@
 # Changelog
 
-_Last updated: 2026-12-27 (D-054 sharper PS1 picture, detailed textures)_
+_Last updated: 2026-12-27 (D-055 period lighting, trees and crowds)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-27 — Period lighting, trees and crowds (D-055)
+
+### Changed
+- With the PS1 picture on: linear colour without the film tone curve, livelier saturation, depth-cue fog (crisp foreground), per-vertex lighting on track surfaces, gentle texture swim; night tracks slightly lower exposure.
+- Trees (pine, broadleaf) and the grandstand crowd redrawn with realistic detail; same number of objects.
 
 ## 2026-12-27 — Sharper picture, detailed textures (D-054)
 
