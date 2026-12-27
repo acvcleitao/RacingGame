@@ -4,6 +4,12 @@ _Last updated: 2026-12-27_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
+## 2026-12-27 — Wonky cars (M12, D-045)
+
+### Added
+- Three wonky cars from Bonkers Motor Co. for Arcade quick races: Bullet (rocket booster), Hopper (jump and glide), Kaboom (spiked wheels, explodes to blast nearby cars away).
+- "Wonky ability" key (F, gamepad B), rebindable in Settings; HUD ability gauge; controls help line.
+
 ## 2026-12-27 — Car damage (M11, D-044)
 
 ### Added

@@ -359,6 +359,8 @@ func _show_setup() -> void:
 
 	right.add_child(_heading("CAR" if career == null else "GARAGE"))
 	_car_paths = GameSettings.CARS.duplicate() if career == null else career.cars.duplicate()
+	if career == null and GameSettings.story_event == "" and GameSettings.mission_id == "":
+		_car_paths.append_array(GameSettings.WONKY_CARS)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
@@ -521,6 +523,8 @@ func _select_track(id: String) -> void:
 
 func _select_mode(m: Vehicle.Mode) -> void:
 	GameSettings.mode = m
+	if m == Vehicle.Mode.REALISTIC and GameSettings.car_path in GameSettings.WONKY_CARS and _car_buttons.size() > 0:
+		_select_car(GameSettings.CARS[0])
 	for k in _mode_buttons:
 		_mode_buttons[k].button_pressed = k == m
 
@@ -553,6 +557,8 @@ func _select_car(path: String) -> void:
 	var spec: CarSpec = load(path)
 	_car_info.text = "%s\n%s" % [spec.summary(), spec.description]
 	_preview.show_car(path)
+	if spec.wonky and GameSettings.mode != Vehicle.Mode.ARCADE:
+		_select_mode(Vehicle.Mode.ARCADE)
 
 
 ## Career car shop (M8): makers along the top, their cars on the left, the showroom on the right.

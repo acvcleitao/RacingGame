@@ -39,6 +39,8 @@ func _ready() -> void:
 	car = Vehicle.new()
 	car.name = "PlayerCar"
 	car.spec = load(GameSettings.car_path)
+	if car.spec.wonky:
+		GameSettings.mode = Vehicle.Mode.ARCADE
 	car.mode = GameSettings.mode
 	car.transform = spawn
 	add_child(car)

@@ -20,6 +20,7 @@ func _physics_process(_delta: float) -> void:
 	vehicle.brake_input = Input.get_action_strength("brake")
 	vehicle.steer_input = Input.get_axis("steer_left", "steer_right")
 	vehicle.handbrake_input = Input.get_action_strength("handbrake")
+	vehicle.ability_input = Input.is_action_pressed("ability")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -37,7 +38,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_transmission"):
 		vehicle.automatic = not vehicle.automatic
 	elif event.is_action_pressed("toggle_mode"):
-		if race or GameSettings.career_mode >= 0:
+		if vehicle.spec.wonky:
+			if hud:
+				hud.flash("Wonky cars are Arcade only")
+		elif race or GameSettings.career_mode >= 0:
 			if hud:
 				hud.flash("Mode is fixed during a race" if race else "Mode is fixed in a career")
 		else:

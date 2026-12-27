@@ -25,6 +25,10 @@ var throttle_input: float = 0.0
 var brake_input: float = 0.0
 var steer_input: float = 0.0
 var handbrake_input: float = 0.0
+## Wonky ability key held (M12).
+var ability_input: bool = false
+## The wonky car's special ability, if it has one.
+var wonky: WonkyAbility
 ## While true the car is held on the brakes whatever its controller does (race countdown).
 var controls_locked: bool = false
 ## Number of times this car has made contact with another car.
@@ -95,10 +99,18 @@ func _ready() -> void:
 	body_entered.connect(func(body: Node) -> void:
 		if body is Vehicle:
 			car_contacts += 1)
+	add_to_group("vehicles")
 	_build_collision()
 	_build_wheels()
 	_build_visuals()
+	if spec.wonky:
+		mode = Mode.ARCADE
 	set_mode(mode)
+	if spec.ability != WonkyAbility.Kind.NONE:
+		wonky = WonkyAbility.new()
+		wonky.name = "Wonky"
+		add_child(wonky)
+		wonky.setup(self)
 
 
 ## Re-apply car data after it was edited live (tuning panel).
@@ -577,6 +589,8 @@ func _build_visuals() -> void:
 		if w.is_left:
 			mesh.rotation.y = PI
 		_visual_meshes.append(mesh)
+		if spec.wheel_spikes:
+			_add_spikes(spin, w)
 		w.visual = holder
 		holder.set_meta("spin", spin)
 	set_colors(paint_color if paint_color.a > 0.0 else spec.body_color, trim_color if trim_color.a > 0.0 else spec.trim_color)
@@ -587,6 +601,37 @@ func _build_visuals() -> void:
 	_build_blob_shadow()
 	if headlights_on:
 		_build_lamps()
+
+
+## Chariot spikes (wonky cosmetic): a long cone out of the hub and short ones round the tyre.
+func _add_spikes(spin: Node3D, w: Wheel) -> void:
+	var steel := LowPoly.material(Color(0.75, 0.76, 0.78))
+	var out := -1.0 if w.is_left else 1.0
+	var hub := MeshInstance3D.new()
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.0
+	cone.bottom_radius = 0.07
+	cone.height = 0.42
+	cone.radial_segments = 6
+	hub.mesh = cone
+	hub.material_override = steel
+	hub.rotation.z = -PI * 0.5 * out
+	hub.position.x = out * 0.3
+	spin.add_child(hub)
+	for k in 6:
+		var a := k * TAU / 6.0
+		var s := MeshInstance3D.new()
+		var c := CylinderMesh.new()
+		c.top_radius = 0.0
+		c.bottom_radius = 0.035
+		c.height = 0.14
+		c.radial_segments = 4
+		s.mesh = c
+		s.material_override = steel
+		var dir := Vector3(0.0, cos(a), sin(a))
+		s.position = dir * (w.radius + 0.05) + Vector3(out * 0.06, 0, 0)
+		s.basis = Basis(Quaternion(Vector3.UP, dir))
+		spin.add_child(s)
 
 
 ## Head and tail lamps for night racing: glowing lenses on the nose and tail and a spotlight beam.

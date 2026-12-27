@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (D-044: car damage)_
+_Last updated: 2026-12-27 (D-045: wonky cars)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -86,6 +86,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **Wonky cars:** deliberately absurd cars — e.g. 0–100 km/h in 0.01 s and nearly uncontrollable, cosmetic wheel spikes, cars that fly, cars that explode, etc.
 
 - **Car damage D-044 (Implemented, awaiting play-test; design is a Proposal):** four damage zones filled by real impacts only; health % and a car outline on the HUD; dents, scuffs and duller paint where hit; mirrors and bumpers come off; engine smoke when badly hit; less power and grip and a pull to the damaged side; both modes and AI cars; Settings On/Off; repairs cost money after career and story races.
+
+- **Wonky cars D-045 (Implemented, awaiting play-test; design is a Proposal):** Bonkers Bullet (absurd power + rocket booster), Bonkers Hopper (jump and glide), Bonkers Kaboom (spiked wheels, explodes to blast nearby cars away); "Wonky ability" key (F / B) with a HUD gauge; Arcade quick races only.
 
 **Open (future):** confirm D-044's answers on damage per mode, switching off and repair costs (D-OPEN-16); whether wonky cars can be used everywhere or only in specific modes/events (D-OPEN-18).
 

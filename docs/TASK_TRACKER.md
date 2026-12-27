@@ -199,6 +199,19 @@ Started 2026-12-27 (D-044, Proposal design).
 | M11-06 | Repairs cost money after career and story races | In Progress | M7 | 30 per health point (Proposal) |
 | M11-07 | Automated test: front and side hits, lost part, light bump harmless, damaged car slower, switch off | In Progress | M11-01…04 | |
 
+## M12 — Wonky Cars
+
+Started 2026-12-27 (D-045, Proposal design).
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| M12-01 | Car data: wonky flag, ability, cooldown, wheel spikes | In Progress | — | `CarSpec` "Wonky" group |
+| M12-02 | Bonkers Bullet: absurd power + rocket booster | In Progress | M12-01 | |
+| M12-03 | Bonkers Hopper: jump and glide | In Progress | M12-01 | |
+| M12-04 | Bonkers Kaboom: explosion that blasts nearby cars, spiked wheels | In Progress | M12-01, M11 | |
+| M12-05 | "Wonky ability" key (F / B), HUD gauge, Arcade-only rules in menu and game | In Progress | M12-01 | D-OPEN-18 working assumption |
+| M12-06 | Automated test: rocket 0–100, hop and glide, blast, spikes, Arcade only | In Progress | M12-02…04 | |
+
 ## Director feedback 2026-12-27 (D-034)
 
 | ID | Task | Status | Depends on | Notes |

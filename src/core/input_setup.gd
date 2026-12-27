@@ -10,11 +10,12 @@ const REBINDABLE := [
 	["accelerate", "Accelerate"], ["brake", "Brake"], ["steer_left", "Steer left"],
 	["steer_right", "Steer right"], ["handbrake", "Handbrake / drift"], ["shift_up", "Shift up"],
 	["shift_down", "Shift down"], ["reset_car", "Reset car"], ["change_camera", "Change camera"],
+	["ability", "Wonky ability"],
 ]
 const DEFAULT_KEYS := {
 	"accelerate": KEY_W, "brake": KEY_S, "steer_left": KEY_A, "steer_right": KEY_D,
 	"handbrake": KEY_SPACE, "shift_up": KEY_E, "shift_down": KEY_Q, "reset_car": KEY_R,
-	"change_camera": KEY_C,
+	"change_camera": KEY_C, "ability": KEY_F,
 }
 ## Keys that belong to fixed actions or alternates and cannot be taken by a rebind.
 const RESERVED_KEYS := [
@@ -42,6 +43,7 @@ static func setup() -> void:
 	_action("toggle_mode", [KEY_TAB], [JOY_BUTTON_BACK], [])
 	_action("reset_car", [key_for("reset_car")], [JOY_BUTTON_Y], [])
 	_action("change_camera", [key_for("change_camera")], [JOY_BUTTON_X], [])
+	_action("ability", [key_for("ability")], [JOY_BUTTON_B], [])
 	_action("toggle_telemetry", [KEY_F1], [], [])
 	_action("toggle_tuning", [KEY_F2], [], [])
 	_action("toggle_help", [KEY_H], [], [])

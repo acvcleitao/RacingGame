@@ -371,6 +371,11 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Alternatives:** damage only in Realistic; damage only visual; repairs at a garage screen between races. Can be changed after the director's play-test.
 - **Consequences:** D-OPEN-16 is answered provisionally by this Proposal (stays open until the director confirms). M11 moves to Awaiting Validation. The bonnet and other chassis panels do not come off yet: the body is one piece (D-009 asked for separable parts; the mirrors and bumpers are the first separate pieces).
 
+## D-045 — Wonky cars (M12): first set
+- **Date:** 2026-12-27 · **Decided by:** Director asked to continue with the next phases; the design is Claude's **Proposal** within D-009 (absurd performance, cosmetic wheel spikes, special abilities such as flying and exploding) and the working assumption of D-OPEN-18.
+- **Proposal:** a joke maker, Bonkers Motor Co., with three cars: **Bonkers Bullet** (featherweight, absurd power, plus a rocket booster held on the ability key: 0–100 km/h in under a second, 3 s of rocket fuel that refills; hard to keep on the road), **Bonkers Hopper** (jumps on command and glides while the key is held: about 3 m high, over 1.5 s in the air), **Bonkers Kaboom** (spiked chariot wheels; explodes on command every 6 s, blasting every car within 15 m away and damaging them while it bounces up unharmed). New rebindable "Wonky ability" key (F, gamepad B); HUD ability gauge. Where they can be used (D-OPEN-18 working assumption): Arcade quick races only — picking one switches to Arcade, they are not in careers, the shop, story or missions, and AI opponents never drive them.
+- **Consequences:** M12 moves to Awaiting Validation. D-OPEN-18 stays open until the director confirms. Names are Proposals.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -394,6 +399,6 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-15 | ~~How close may real/game/pop-culture tracks be?~~ | — | Resolved by D-014 (homage tracks + real circuits) |
 | D-OPEN-16 | Damage in each mode: same in Realistic and Arcade? Can it be switched off? Repairs cost money? | M11 design | Built as Proposal D-044: damage in both modes, On/Off setting, repairs cost money in story/career (awaiting the director) |
 | D-OPEN-17 | ~~Story mode design~~ | — | Resolved by D-033 (world tour chapters, light narrative with a rival, separate save) |
-| D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Arcade and special events only |
+| D-OPEN-18 | Where wonky cars can be used (everywhere, Arcade only, special events)? | Balance; Realistic integrity | Built as Proposal D-045: Arcade quick races only (awaiting the director) |
 | D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | Resolved by D-035: (a) + (b) |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

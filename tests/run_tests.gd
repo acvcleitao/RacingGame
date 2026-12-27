@@ -35,6 +35,7 @@ func _run() -> void:
 	_begin("tyre marks: none when cruising, laid by drifting and hard braking"); await _test_skid_marks(); _end()
 	_begin("big crashes throw the car (both modes)"); await _test_crash_launch(); _end()
 	_begin("car damage: zones, dents, lost parts, weaker car, light bumps harmless, switch off"); await _test_damage(); _end()
+	_begin("wonky cars: rocket, hop and glide, kaboom blast, spikes, Arcade only"); await _test_wonky(); _end()
 	_begin("realistic never uses drift assist"); await _test_realistic_no_drift(); _end()
 	_begin("mode switch swaps handling model"); await _test_mode_switch(); _end()
 	_begin("keyboard steering taps never spin the car (both modes, 40-130 km/h)"); await _test_keyboard_taps(); _end()
@@ -483,6 +484,71 @@ func _test_damage() -> void:
 	await _steps(2 * TICK)
 	_check(o.damage.health() == 100.0 and o.damage.parts_left() == 4, "damage off: the car stays as new")
 	CarDamage.enabled = true
+
+
+func _test_wonky() -> void:
+	for path in GameSettings.WONKY_CARS:
+		var spec: CarSpec = load(path)
+		_check(spec.wonky and spec.ability != WonkyAbility.Kind.NONE, "%s: wonky with an ability" % spec.display_name)
+		_check(not path in GameSettings.CARS, "%s: kept out of the normal roster" % spec.display_name)
+	# Rocket: 0-100 km/h far quicker than any normal car, and stays sane.
+	var r := _spawn(Vehicle.Mode.REALISTIC, GameSettings.WONKY_CARS[0])
+	await _steps(TICK)
+	_check(r.mode == Vehicle.Mode.ARCADE, "wonky cars always drive in Arcade")
+	var t := 0.0
+	while r.speed_kmh() < 100.0 and t < 6.0:
+		r.throttle_input = 1.0
+		r.ability_input = true
+		await physics_frame
+		t += 1.0 / TICK
+	r.ability_input = false
+	print("    Bullet with rocket: 0-100 km/h in %.2f s" % t)
+	_check(t < 2.0, "rocket: 0-100 km/h in under 2 s")
+	_check(r.wonky.fuel < 1.0, "rocket burns fuel")
+	_check(_finite(r), "physics values finite")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# Hop: jumps, glides.
+	var h := _spawn(Vehicle.Mode.ARCADE, GameSettings.WONKY_CARS[1])
+	await _steps(TICK)
+	var y0 := h.global_position.y
+	var top := y0
+	var air := 0
+	h.ability_input = true
+	for i in 3 * TICK:
+		await physics_frame
+		top = maxf(top, h.global_position.y)
+		if h.grounded_count == 0:
+			air += 1
+	h.ability_input = false
+	print("    Hopper: jumped %.1f m, %.1f s in the air" % [top - y0, float(air) / TICK])
+	_check(top - y0 > 2.5, "hop: jumps over 2.5 m")
+	_check(float(air) / TICK > 1.5, "hold to glide: over 1.5 s airborne")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# Kaboom: blasts a car parked next to it away, spikes on the wheels.
+	var k := _spawn(Vehicle.Mode.ARCADE, GameSettings.WONKY_CARS[2])
+	var victim := Vehicle.new()
+	victim.spec = load(CAR)
+	victim.mode = Vehicle.Mode.ARCADE
+	victim.position = Vector3(4, 0.6, 0)
+	_world.add_child(victim)
+	await _steps(TICK)
+	var spikes := 0
+	for n in k.find_children("*", "MeshInstance3D", true, false):
+		if (n as MeshInstance3D).mesh is CylinderMesh and ((n as MeshInstance3D).mesh as CylinderMesh).top_radius == 0.0:
+			spikes += 1
+	_check(spikes >= 8, "wheel spikes fitted (%d)" % spikes)
+	k.ability_input = true
+	await _steps(2)
+	k.ability_input = false
+	await _steps(TICK)
+	var pushed := victim.global_position.x - 4.0
+	print("    Kaboom: victim blown %.1f m away, damage %.0f%%" % [pushed, 100.0 - victim.damage.health()])
+	_check(k.wonky.blasts == 1 and pushed > 3.0, "kaboom blasts nearby cars away")
+	_check(_finite(k) and _finite(victim), "physics values finite")
 
 
 func _test_realistic_no_drift() -> void:

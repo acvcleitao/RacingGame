@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-27 (M11: car damage built, D-044)_
+_Last updated: 2026-12-27 (M11 car damage D-044, M12 wonky cars D-045)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -22,7 +22,7 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | M9 | Missions and Medals | Completed |
 | M10 | Story Mode | In Progress |
 | M11 | Car Damage | Awaiting Validation |
-| M12 | Wonky Cars | Not Started |
+| M12 | Wonky Cars | Awaiting Validation |
 | M13 | Track Diversity (time of day, weather, hazards, themes) | In Progress |
 | M14 | Content Expansion | Not Started |
 | M15 | Polish and Release Preparation | Not Started |
@@ -148,7 +148,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a first set of wonky cars.
 - **Dependencies:** M11 (explosions/damage), vehicle core stability at extreme values; where they may be used (D-OPEN-18).
 - **Completion criteria:** each wonky car works without breaking the game; director approves.
-- **Status:** Not Started.
+- **Status:** Awaiting Validation — first set built 2026-12-27 (D-045, Proposal design): Bonkers Bullet (rocket), Hopper (jump and glide), Kaboom (explosion, wheel spikes); Arcade quick races only.
 
 ## M13 — Track Diversity
 

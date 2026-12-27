@@ -12,6 +12,7 @@ Auto / Manual       T  ·  L3
 Realistic / Arcade  Tab  ·  Back  (not during races)
 Reset car           {reset_car}  ·  Y
 Camera              {change_camera}  ·  X
+Wonky ability       {ability}  ·  B   (wonky cars)
 Telemetry           F1
 Tuning panel        F2
 Hide this help      H
@@ -43,6 +44,8 @@ var _drift: Label
 var _telemetry: Label
 var _help: Label
 var _laps: Label
+var _ability: ProgressBar
+var _ability_label: Label
 var _message: Label
 var _split: Label
 var _split_delta: Label
@@ -106,6 +109,24 @@ func _ready() -> void:
 	var dmg := DamageIndicator.new()
 	dmg.vehicle = vehicle
 	add_child(dmg)
+	if vehicle and vehicle.wonky:
+		_ability = ProgressBar.new()
+		_ability.anchor_left = 1.0
+		_ability.anchor_right = 1.0
+		_ability.anchor_top = 1.0
+		_ability.anchor_bottom = 1.0
+		_ability.offset_left = -RevGauge.SIZE.x - 250.0
+		_ability.offset_right = -RevGauge.SIZE.x - 125.0
+		_ability.offset_top = -46.0
+		_ability.offset_bottom = -26.0
+		_ability.max_value = 1.0
+		_ability.show_percentage = false
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = Color(1.0, 0.55, 0.1)
+		_ability.add_theme_stylebox_override("fill", fill)
+		add_child(_ability)
+		_ability_label = _label(16, Vector2(-RevGauge.SIZE.x - 250.0, -70.0), Control.PRESET_BOTTOM_RIGHT)
+		_ability_label.text = "%s  [%s]" % [vehicle.wonky.display_name(), InputSetup.key_name(InputSetup.key_for("ability"))]
 
 
 ## Shows a short message in the middle of the screen.
@@ -139,6 +160,8 @@ func _process(delta: float) -> void:
 	if vehicle == null:
 		return
 	_flash_time = maxf(_flash_time - delta, 0.0)
+	if _ability and vehicle.wonky:
+		_ability.value = vehicle.wonky.readiness()
 	var v := vehicle
 	var cam := camera.view_name() if camera else "-"
 	_info.text = "%s  ·  %s MODE\nTransmission: %s   Camera: %s" % [

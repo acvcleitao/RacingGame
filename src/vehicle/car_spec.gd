@@ -72,6 +72,15 @@ enum Drivetrain { FF, FR, MR, AWD }
 ## Change of horizontal speed (m/s within ~25 ms) that counts as a big crash and throws the car.
 @export var crash_threshold: float = 7.0
 
+@export_group("Wonky")
+## Wonky car (M12, D-045): absurd on purpose; Arcade quick races only.
+@export var wonky: bool = false
+## Special ability on the "Wonky ability" key (WonkyAbility.Kind).
+@export_enum("None", "Rocket", "Hop", "Kaboom") var ability: int = 0
+@export var ability_cooldown: float = 3.0
+## Cosmetic chariot spikes on the wheels.
+@export var wheel_spikes: bool = false
+
 @export_group("Handling")
 @export var realistic: HandlingTuning
 @export var arcade: HandlingTuning

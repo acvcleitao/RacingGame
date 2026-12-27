@@ -34,6 +34,12 @@ const CARS := [
 	"res://data/cars/chevrolay_stingrey.tres",
 	"res://data/cars/chevrolay_nomado.tres",
 ]
+## Wonky cars (M12, D-045): Arcade quick races only (working assumption for D-OPEN-18).
+const WONKY_CARS := [
+	"res://data/cars/bonkers_bullet.tres",
+	"res://data/cars/bonkers_hopper.tres",
+	"res://data/cars/bonkers_kaboom.tres",
+]
 const OPPONENT_CHOICES := [3, 5, 7]
 const LAP_CHOICES := [1, 3, 5]
 const DIFFICULTY_NAMES := ["Easy", "Medium", "Hard"]
