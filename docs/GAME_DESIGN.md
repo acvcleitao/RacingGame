@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-28 (D-067 cleaner race screen)_
+_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -124,7 +124,9 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - The driving mode is fixed for the whole race.
 
 **Implemented 2026-12-28 (awaiting play-test; details Proposal)**
-- **Split-screen co-op (D-064, director request):** two players in quick races, top/bottom split, each with their own camera and HUD, against the AI field. Player 2 drives Player 1's car painted yellow. The race ends when both have finished. Not in careers, missions or story.
+- **Split-screen co-op (D-064, director request):** two players in quick races, top/bottom split, each with their own camera and HUD, against the AI field. Player 2 picks their own car (D-068; the same car as Player 1 is painted yellow) and can drive on the same keyboard with the arrow keys. The race ends when both have finished.
+- **Braking guide (D-068):** optional chevrons on the racing line before corners that need braking.
+- **Licence tests (D-068):** C, B and A licences of three short tests each (braking box, corners, sectors), medals and bonuses; optional for now (D-OPEN-24).
 - **Championship (D-066):** Quick Race series of 4 rounds (the chosen track plus three of the same mode), points 10-8-6-5-4-3-2-1 for the top eight, standings after each round, champion at the end.
 - **Reverse layouts (D-066):** any track can be driven the other way in quick races.
 - **Performance rating (D-066):** every car has a PR from power-to-weight, drive layout and drag; quick-race opponents are picked mostly within about 22% of the player's PR.
@@ -217,6 +219,7 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **Feedback batch D-036 (Implemented):** laps split into 2–3 sections; rain as a track setting (Corkscrew Hills: wet road, about 15% less grip); straight-line assist; Neon Boulevard exaggerated with parody brand neon (D-013); Alpine Pass switchbacks with a long gallery; Ardennes deep forest; Castello Borgo (house fronts as edges, cobbled road); **Azores** (crater lakes, stone bridge, village, crater switchbacks, rim road). Values, names and layouts approved by the director (D-037).
 - **Second track round D-037 (Implemented):** Alpine Pass longer with a blended gallery; Neon Boulevard with Portuguese parody brands, logos and slogans everywhere (D-013); Ardennes cleaned up; Castello Borgo with a continuous stone road, medieval buildings and a **road width that changes over the lap**; Azores rebuilt (7.7 km, gentle corners, tall stone viaduct, bigger village, farms, taller crater walls). Layouts, brand list and widths are Proposals. Alpine Pass and Ardennes approved (D-038).
 - **Night car lighting D-038 (Implemented):** on night tracks cars reflect nearby signs and lamps, and brake lights light up when braking. Castello Borgo gets grey flagstones and aqueducts; Azores gets the v3 route (start before a long curved bridge, climb, top, descent round the lake, through the town); D-039: reflections keep the car colour; Azores v4 has a clear climb and descent, more height, S-bends and sharper corners (9.8 km). D-040: street lamps light the cars; softer brake lights; Azores climb is a serpentine, then a long descent to the village (10.3 km). D-041: Azores glen with waterfall. D-042: smooth switchback exits, cliff-edge road over the lake, natural waterfall. D-043: races offer 2 or 3 laps; waterfall in a basalt escarpment. D-046: the waterfall is 56 m tall off a wooded plateau and visible from the approach.
+- **Five more tracks (D-070, Implemented):** Glowstone Caverns, Rustline Junction, Sandpiper Bay, Cape Estuary Speedway (Tribute), Metro Skyway (Tribute); one mission each. Names and layouts are Proposals.
 - **Trackside sponsor banners D-042/D-043 (Implemented):** every track has advertising banners on its barriers, but only in short groups at the start/finish straight and the biggest corners (no clutter): 32 fictional brands (international and Portuguese parodies, D-013) with emblems and slogans; billboards use the same artwork; they glow at night.
 
 ## 7. Menus and user experience
@@ -240,6 +243,9 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 - **Controller support (D-064, Implemented 2026-12-28, awaiting play-test):** gamepad in every menu (B goes back) and in the game, rumble on impacts and off road (Settings switch), stick steering response (Linear / Smooth / Precise), pad layout shown in Settings → Controls, notice when a controller is plugged in or out. Gamepad buttons are not rebindable yet (Proposal for later).
 
 - **Clean race screen (D-067, Implemented 2026-12-28):** controls list only briefly on the first drive (H toggles it), small fading car/mode line, driving line off by default.
+
+- **Quick Race in steps (D-068, Implemented):** 1 Race (track and settings) → 2 Car (cars and players) → Race!; Back steps back. Careers keep the tabbed setup.
+- **Controller remapping (D-068, Implemented):** every driving control can take another button, trigger or stick direction.
 
 ## 8. Audio and visual direction
 

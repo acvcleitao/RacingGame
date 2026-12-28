@@ -589,6 +589,9 @@ func _build_terrain() -> void:
 				h = smoothstep(0.0, 70.0, d) * smoothstep(0.0, 90.0, edge) * (0.55 + 0.45 * hills.get_noise_2dv(p)) * definition.terrain_height
 			if definition.sea:
 				h *= smoothstep(definition.sea_shore_x - 25.0, definition.sea_shore_x - 90.0, p.x)
+			for wl in definition.lakes:
+				# Water at ground level (rivers, lagoons): the ground sinks to it.
+				h *= smoothstep(wl.z, wl.z + 70.0, p.distance_to(Vector2(wl.x, wl.y)))
 			_terrain_h[gz * _terrain_size.x + gx] = h
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -734,6 +737,9 @@ func _in_lake(p: Vector3, margin: float = 0.0) -> bool:
 
 
 func _on_bridge(i: int) -> bool:
+	for rb in definition.road_bridges:
+		if Vector2(samples[i].x, samples[i].z).distance_to(Vector2(rb.x, rb.y)) < rb.z:
+			return true
 	if definition.bridge_half_length <= 0.0:
 		return false
 	var p := samples[i]
@@ -993,6 +999,17 @@ func _build_scenery() -> void:
 	_build_corner_furniture()
 	if tunnel_length > 0:
 		_build_tunnel()
+	if not extra_tunnel_spans.is_empty() and not definition.tunnel_windows:
+		var main_span := Vector2i(tunnel_start, tunnel_length)
+		for k in extra_tunnel_spans.size():
+			tunnel_start = extra_tunnel_spans[k].x
+			tunnel_length = extra_tunnel_spans[k].y
+			var before := get_child_count()
+			_build_tunnel()
+			if get_child_count() > before:
+				get_child(get_child_count() - 1).name = "Tunnel%d" % (k + 2)
+		tunnel_start = main_span.x
+		tunnel_length = main_span.y
 	if definition.street_lights:
 		_build_street_lights()
 	if definition.scenery == "alpine":
@@ -1015,6 +1032,8 @@ func _build_scenery() -> void:
 	elif definition.scenery == "rocks" and definition.cliff_walls:
 		_build_painted_walls("CliffWalls", "res://assets/env/cliff_wall.png", [[34.0, 22.0, 1.0, 30.0, false, false, 0.4]])
 		_build_backdrop_ring("res://assets/env/cliff_wall.png", 85.0, 200.0)
+	if definition.extras != "" or definition.tunnel_lamps or not definition.road_bridges.is_empty():
+		TrackExtras.build(self)
 
 
 ## Rows of sprite trees close to the track (a forest wall, as on classic circuits) plus a scattered
@@ -2739,11 +2758,19 @@ const TUNNEL_SHADE := 0.35
 ## First sample and length (in samples) of the rock tunnel, 0 = no tunnel.
 var tunnel_start: int = 0
 var tunnel_length: int = 0
+## Further tunnels (TrackDefinition.extra_tunnels): (first sample, length in samples) each.
+var extra_tunnel_spans: Array[Vector2i] = []
 
 
 ## How much light reaches a car at sample i: 1 in the open, down to TUNNEL_SHADE deep inside the
 ## tunnel, fading over the first and last few metres.
 func tunnel_shade(i: int) -> float:
+	for t: Vector2i in extra_tunnel_spans:
+		if posmod(i - t.x + 2, samples.size()) <= t.y + 4:
+			var ke := posmod(i - t.x, samples.size())
+			if ke > t.y:
+				ke -= samples.size()
+			return lerpf(1.0, TUNNEL_SHADE, clampf(minf(ke + 2, t.y + 2 - ke) / 6.0, 0.0, 1.0))
 	if tunnel_length == 0 or not in_tunnel(i, 2):
 		return 1.0
 	var k := posmod(i - tunnel_start, samples.size())
@@ -2756,6 +2783,9 @@ func tunnel_shade(i: int) -> float:
 
 
 func in_tunnel(i: int, margin: int = 0) -> bool:
+	for t: Vector2i in extra_tunnel_spans:
+		if posmod(i - t.x + margin, samples.size()) <= t.y + margin * 2:
+			return true
 	if tunnel_length == 0:
 		return false
 	return posmod(i - tunnel_start + margin, samples.size()) <= tunnel_length + margin * 2
@@ -2766,6 +2796,14 @@ func in_tunnel(i: int, margin: int = 0) -> bool:
 func _plan_tunnel() -> void:
 	tunnel_start = 0
 	tunnel_length = 0
+	extra_tunnel_spans.clear()
+	for et in definition.extra_tunnels:
+		var es := int(et.x * samples.size()) % samples.size()
+		if definition.reversed:
+			es = posmod(samples.size() - es - int(et.y), samples.size())
+		extra_tunnel_spans.append(Vector2i(es, int(et.y)))
+		for side in [-1.0, 1.0]:
+			_blocked.append([posmod(es - 4, samples.size()), int(et.y) + 8, side])
 	if not definition.tunnel:
 		return
 	var n := samples.size()
@@ -2825,6 +2863,10 @@ func _build_tunnel() -> void:
 	shade.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var dark := Color(0.2, 0.16, 0.14)
 	var roof := Color(0.1, 0.08, 0.07)
+	if definition.tunnel_lamps:
+		# Lamplit caverns: warm light on the rock, fading into the dark vault.
+		dark = Color(0.46, 0.35, 0.24)
+		roof = Color(0.16, 0.12, 0.1)
 	# Cross-section of the bore: straight walls up to the spring line, then a rounded arch.
 	var profile: Array[Vector2] = [Vector2(-inner, -1.0), Vector2(-inner, TUNNEL_SPRING)]
 	for s_i in range(1, ARCH_SEGMENTS):
@@ -3314,7 +3356,7 @@ func _too_close(p: Vector3, clear: float) -> bool:
 
 ## True where p lies over the sea (or within `margin` of the shore) on a coast track.
 func _rock_texture() -> String:
-	return "res://assets/env/granite.png" if definition.scenery in ["alpine", "coast", "city"] else "res://assets/env/rock.png"
+	return "res://assets/env/granite.png" if definition.scenery in ["alpine", "coast", "city"] or definition.extras == "caverns" else "res://assets/env/rock.png"
 
 
 func _in_sea(p: Vector3, margin: float = 0.0) -> bool:

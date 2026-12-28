@@ -37,6 +37,9 @@ extends Resource
 @export var wheel_z: float = 1.33
 ## Rear edge of the doors (z); 0 places it 62% of the way along the glasshouse.
 @export var door_z: float = 0.0
+## Rounder body sides (0 = the usual slab sides): pulls the belt line in toward the top edge and
+## tucks the sill under, for soft-bodied cars such as the small mid-engined roadster.
+@export var round_side: float = 0.0
 
 ## Atlas layout for lofted cars (wheel and swatch rects are CarModel's).
 const SIDE_RECT := Rect2(0, 0, 512, 160)
@@ -92,9 +95,11 @@ func section(z: float, wheel_z: float) -> PackedVector2Array:
 	sh = maxf(sh, rocker + 0.02)
 	be = maxf(be, sh + 0.02)
 	edge_y = maxf(edge_y, be - 0.06) if not in_glass(z) else maxf(edge_y, be + 0.02)
+	var rs := round_side
+	var belt_x := lerpf(hw, th, 0.2) if in_glass(z) else hw * 0.985 - (hw * 0.985 - th) * rs
 	return PackedVector2Array([
-		Vector2(0.0, b), Vector2(hw * 0.9, sill), Vector2(hw * 0.97, rocker), Vector2(hw, sh),
-		Vector2(lerpf(hw, th, 0.2) if in_glass(z) else hw * 0.985, be), Vector2(th, edge_y), Vector2(0.0, t)])
+		Vector2(0.0, b), Vector2(hw * (0.9 - 0.1 * rs), sill), Vector2(hw * (0.97 - 0.06 * rs), rocker), Vector2(hw, sh),
+		Vector2(belt_x, be), Vector2(th, edge_y), Vector2(0.0, t)])
 
 
 ## Rear edge of the doors (the door panels end here; the painter draws the shut line on it).
@@ -180,10 +185,13 @@ func build(body_st: SurfaceTool, part_st: Callable, shape: BodyShape) -> void:
 				if lid != "":
 					target = part_st.call(lid)
 				# Winding: outward-facing for each side.
+				# The walls where a wheel arch opening meets the sill face forwards or backwards; projected
+				# from the end views they picked up lamps and bumper paint, so they are the dark well.
+				var well := k == 1 and _arch_wall(p00, p01, p10, p11)
 				if side > 0.0:
-					_quad(target, [p00, p10, p11, p01], group)
+					_quad(target, [p00, p10, p11, p01], group, well)
 				else:
-					_quad(target, [p01, p11, p10, p00], group)
+					_quad(target, [p01, p11, p10, p00], group, well)
 				if target != body_st:
 					_inner(target, [p00, p10, p11, p01], side, lid)
 	# Front and rear faces: the first and last sections filled.
@@ -208,17 +216,32 @@ func build(body_st: SurfaceTool, part_st: Callable, shape: BodyShape) -> void:
 				body_st.add_vertex(q)
 
 
-static func _quad(st: SurfaceTool, v: Array, group: int) -> void:
+static func _quad(st: SurfaceTool, v: Array, group: int, well: bool = false) -> void:
 	# Clockwise from outside (Godot's front faces): the outward normal is minus the cross product.
 	var n: Vector3 = (v[1] - v[0]).cross(v[2] - v[0])
 	if n.length_squared() < 1e-10:
 		n = (v[2] - v[0]).cross(v[3] - v[0])
 	n = -n.normalized()
 	st.set_smooth_group(group)
+	var blk := CarModel.rect_center_uv(CarModel.BLACK_RECT)
 	for idx in [0, 1, 2, 0, 2, 3]:
 		var p: Vector3 = v[idx]
-		st.set_uv(project(p, n))
+		st.set_uv(blk if well else project(p, n))
 		st.add_vertex(p)
+
+
+## True for a lower-side quad at a wheel arch that faces mostly along the car (an arch end wall).
+func _arch_wall(p00: Vector3, p01: Vector3, p10: Vector3, p11: Vector3) -> bool:
+	var zm := (p00.z + p10.z) * 0.5
+	var near := false
+	for wz in [-wheel_z, wheel_z]:
+		if absf(zm - wz) < arch_radius + 0.06:
+			near = true
+	if not near:
+		return false
+	var n := (p10 - p00).cross(p11 - p00) + (p11 - p00).cross(p01 - p00)
+	var a := n.abs()
+	return a.z > a.x and a.z > a.y
 
 
 ## The dark inner face of a lid or door, seen when it opens.

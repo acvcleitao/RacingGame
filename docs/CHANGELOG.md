@@ -1,10 +1,39 @@
 # Changelog
 
-_Last updated: 2026-12-28 (D-067 cleaner race screen)_
+_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
-## 2026-12-28 — Cleaner race screen (D-067)
+## 2026-12-28 — Car fixes, six new cars, five new tracks (D-069, D-070)
+
+### Added
+- Cars: Hondo NXR, Mitsubashi Gusto VR-4, Toyoda Mister GT, TVX Gryphon 500, Ashton Marvin DV7, Toyoda Chazer Tourer (28 cars).
+- Tracks: Glowstone Caverns, Rustline Junction, Sandpiper Bay, Cape Estuary Speedway (Tribute), Metro Skyway (Tribute) (31 tracks), each with a mission.
+- Track scenery extras: extra tunnels/caverns with lamps, rail yard and viaduct, road bridges over water, skyway deck and gantries, beach resort.
+
+### Fixed
+- Pale smear at the wheel arches (all lofted cars); livery slash moved onto the doors.
+- Celibra intake, Elisa shape, Familio hatch, Stingrey rear glass; black zigzags on front/rear screens.
+
+## 2026-12-28 — Quick Race in steps, licences, controller remapping, braking guide (D-068)
+
+### Added
+- Quick Race in steps: 1 Race (track and settings) → Next → 2 Car (cars and players) → Race!
+- Player 2 chooses their own car; "Player 2 uses" Auto / Keyboard (arrows) / Controller; shared keyboard: WASD for player 1, arrows for player 2.
+- Controller remapping in Settings → Controls (buttons, triggers, stick directions; swaps; reset).
+- Licence tests in both careers: C, B, A licences, three tests each, medals and licence bonuses.
+- Braking guide (Settings): yellow and red chevrons before corners that need braking.
+- Tool: tools/measure_licences.gd (AI runs → licence targets).
+
+### Changed
+- The Players setting moved from the race settings to the Car step.
+- Careers get a Licences button next to Missions.
+
+### Technical
+- Repository history rewritten to remove a third-party article copy (now in .gitignore).
+- New tests: quick race steps (with player 2's own car on the arrows), braking guide, controller remapping, licences; setup-menu test now covers the career tabs.
+
+
 
 ### Changed
 - Controls list shows for 8 s on the first drive of a session, then fades (H shows it again).

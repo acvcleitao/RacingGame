@@ -9,7 +9,11 @@ signal controls_toggled(controls_open: bool)
 var _options: Array[Control] = []
 var _controls: VBoxContainer
 var _key_buttons := {}
+var _pad_buttons := {}
 var _waiting := ""
+## Action waiting for a new gamepad input (D-068), and when the wait began (ignores the press that opened it).
+var _waiting_pad := ""
+var _pad_wait_start := 0
 var _note: Label
 var _picture: VBoxContainer
 var _preset_button: Button
@@ -27,6 +31,12 @@ func _ready() -> void:
 		GameSettings.driving_line = not GameSettings.driving_line
 		GameSettings.save_settings()
 		guide.text = _guide_text())
+	var brk := _switch()
+	brk.text = _braking_text()
+	brk.pressed.connect(func() -> void:
+		GameSettings.braking_guide = not GameSettings.braking_guide
+		GameSettings.save_settings()
+		brk.text = _braking_text())
 	var dmg := _switch()
 	dmg.text = _damage_text()
 	dmg.pressed.connect(func() -> void:
@@ -92,11 +102,17 @@ func _build_controls() -> void:
 		label.add_theme_font_size_override("font_size", 17)
 		row.add_child(label)
 		var key := Button.new()
-		key.custom_minimum_size = Vector2(170, 32)
+		key.custom_minimum_size = Vector2(130, 32)
 		key.add_theme_font_size_override("font_size", 17)
 		key.pressed.connect(func() -> void: _listen(action_name))
 		row.add_child(key)
 		_key_buttons[action_name] = key
+		var padb := Button.new()
+		padb.custom_minimum_size = Vector2(170, 32)
+		padb.add_theme_font_size_override("font_size", 15)
+		padb.pressed.connect(func() -> void: _listen_pad(action_name))
+		row.add_child(padb)
+		_pad_buttons[action_name] = padb
 		_controls.add_child(row)
 	var vib := Button.new()
 	vib.custom_minimum_size = Vector2(385, 34)
@@ -117,7 +133,7 @@ func _build_controls() -> void:
 		stick.text = _stick_text())
 	_controls.add_child(stick)
 	var pad := Label.new()
-	pad.text = InputSetup.PAD_LAYOUT
+	pad.text = "Controller, fixed: L3 auto/manual · Back mode · Start pause · menus: A select, B back, LB/RB steps"
 	pad.add_theme_font_size_override("font_size", 14)
 	pad.modulate = Color(0.85, 0.9, 1.0)
 	pad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -136,7 +152,9 @@ func _build_controls() -> void:
 	reset.custom_minimum_size = Vector2(185, 38)
 	reset.pressed.connect(func() -> void:
 		_waiting = ""
+		_waiting_pad = ""
 		InputSetup.reset_bindings()
+		InputSetup.reset_pad_bindings()
 		_refresh_keys())
 	bottom.add_child(reset)
 	var back := Button.new()
@@ -233,6 +251,7 @@ func show_controls() -> void:
 
 func show_options() -> void:
 	_waiting = ""
+	_waiting_pad = ""
 	_controls.visible = false
 	if _picture:
 		_picture.visible = false
@@ -244,7 +263,27 @@ func show_options() -> void:
 
 
 func is_listening() -> bool:
-	return _waiting != ""
+	return _waiting != "" or _waiting_pad != ""
+
+
+func _listen_pad(action_name: String) -> void:
+	_waiting = ""
+	_waiting_pad = action_name
+	_pad_wait_start = Time.get_ticks_msec()
+	_refresh_keys()
+	_pad_buttons[action_name].text = "Press a button..."
+	_note.text = "Press the new controller button, trigger or stick direction, or Esc to cancel."
+
+
+## Handles a gamepad input while waiting for a new pad binding (D-068).
+func capture_pad(desc: Array) -> void:
+	var action_name := _waiting_pad
+	_waiting_pad = ""
+	if InputSetup.rebind_pad(action_name, desc):
+		_refresh_keys()
+	else:
+		_refresh_keys()
+		_note.text = "%s is kept for another control. Pick a different one." % InputSetup.pad_name(desc)
 
 
 func _listen(action_name: String) -> void:
@@ -269,6 +308,20 @@ func capture_key(code: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _waiting_pad != "" and is_visible_in_tree():
+		if event is InputEventKey and event.pressed and (event as InputEventKey).physical_keycode == KEY_ESCAPE:
+			get_viewport().set_input_as_handled()
+			_waiting_pad = ""
+			_refresh_keys()
+			return
+		if event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			get_viewport().set_input_as_handled()
+			if Time.get_ticks_msec() - _pad_wait_start < 250:
+				return
+			var desc := InputSetup.pad_desc_from_event(event)
+			if not desc.is_empty():
+				capture_pad(desc)
+		return
 	if _waiting == "" or not is_visible_in_tree():
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -279,8 +332,10 @@ func _input(event: InputEvent) -> void:
 func _refresh_keys() -> void:
 	for action_name in _key_buttons:
 		_key_buttons[action_name].text = InputSetup.key_name(InputSetup.key_for(action_name))
+	for action_name in _pad_buttons:
+		_pad_buttons[action_name].text = InputSetup.pad_name(InputSetup.pad_for(action_name))
 	if _note:
-		_note.text = "Click a control, then press its new key. Arrow keys and gamepad always work too."
+		_note.text = "Pick a key (middle) or a controller input (right), then press the new one. Arrow keys always work too."
 
 
 func _slider(title: String, value: float, store: Callable) -> void:
@@ -322,6 +377,10 @@ func _switch() -> Button:
 
 static func _guide_text() -> String:
 	return "Driving line (Realistic): " + ("On" if GameSettings.driving_line else "Off")
+
+
+static func _braking_text() -> String:
+	return "Braking guide: " + ("On" if GameSettings.braking_guide else "Off")
 
 
 static func _damage_text() -> String:

@@ -67,6 +67,10 @@ func _run() -> void:
 	_begin("controller: stick response, split-screen actions, any pad in single player"); _test_controller(); _end()
 	_begin("career races roll conditions that fit the track and pay a bonus"); _test_career_conditions(); _end()
 	_begin("split screen: two players, two views and HUDs, both race the AI"); await _test_split_screen(); _end()
+	_begin("quick race in steps: race, then car (player 2's own car and controls), then go"); await _test_quick_steps(); _end()
+	_begin("braking guide: chevrons before the corners that need braking, setting on/off"); await _test_braking_guide(); _end()
+	_begin("controller remapping: rebind, swap, refuse fixed inputs, reset, player 2 on the arrow keys"); await _test_pad_remap(); _end()
+	_begin("licence tests: catalogue, medals and licence bonus, a timed run, failures, menu"); await _test_licences(); _end()
 	_begin("performance ratings rank the roster sensibly"); _test_performance_rating(); _end()
 	_begin("championship: four different tracks, points and standings, next round"); await _test_championship(); _end()
 	_begin("reverse layouts: every track builds and the AI laps it the other way"); await _test_reverse_tracks(); _end()
@@ -1296,27 +1300,30 @@ func _test_career() -> void:
 
 
 func _test_setup_menu() -> void:
-	var saved := [GameSettings.career_mode, GameSettings.track_id, GameSettings.car_path, GameSettings.race_type, GameSettings.mode, GameSettings.weather]
-	GameSettings.career_mode = -1
+	var saved := [GameSettings.career_mode, GameSettings.track_id, GameSettings.car_path, GameSettings.race_type, GameSettings.mode, GameSettings.weather, GameSettings.quick_step]
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_setup_menu.json"
+	for f in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	SaveGame.reset_cache()
+	var c := SaveGame.career(Vehicle.Mode.REALISTIC)
+	c.begin(Economy.STARTER_CARS[0])
+	GameSettings.career_mode = Vehicle.Mode.REALISTIC
 	var menu: Control = load("res://scenes/menu.tscn").instantiate()
 	root.add_child(menu)
 	await process_frame
 	menu._show_setup()
 	await process_frame
-	_check(menu._tab_buttons.size() == 3, "three tabs")
+	_check(menu._tab_buttons.size() == 3, "careers keep the three tabs")
 	menu._show_tab(0)
 	await process_frame
-	_check(menu._track_buttons.size() == GameSettings.TRACKS.size(), "every track is listed (%d)" % menu._track_buttons.size())
+	_check(menu._track_buttons.size() == GameSettings.TRACKS.size() - 1, "career lists every track but the test area (%d)" % menu._track_buttons.size())
 	menu._select_track("azores")
 	_check(menu._outline.length_m > 5000.0 and "Azores" in menu._summary.text, "track map, lap length and summary follow the track (%.0f m)" % menu._outline.length_m)
-	menu._show_tab(1)
-	await process_frame
-	_check(menu._car_buttons.size() == GameSettings.CARS.size() + GameSettings.WONKY_CARS.size(), "every car is listed")
-	menu._select_car(GameSettings.WONKY_CARS[0])
-	_check(GameSettings.mode == Vehicle.Mode.ARCADE and "Arcade" in menu._summary.text, "a wonky car switches to Arcade")
 	menu._show_tab(2)
 	await process_frame
-	_check(menu._event_buttons.size() == 2 and menu._mode_buttons.size() == 2, "race tab: driving mode and event")
+	_check(menu._event_buttons.size() == 2, "race tab: event")
 	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
 	menu._refresh_race_options()
 	_check(menu._race_options.modulate.a < 1.0, "race-only options are greyed out for a time trial")
@@ -1327,16 +1334,287 @@ func _test_setup_menu() -> void:
 		await process_frame
 		var panel: Control = menu._center.get_child(0)
 		tallest = maxf(tallest, panel.get_combined_minimum_size().y)
-	_check(tallest <= 720.0 - 34.0, "the setup screen fits above the footer at 720p (%.0f px)" % tallest)
+	_check(tallest <= 720.0 - 34.0, "the career setup screen fits above the footer at 720p (%.0f px)" % tallest)
 	menu.queue_free()
 	await process_frame
+	SaveGame.path = real_path
+	SaveGame.reset_cache()
 	GameSettings.career_mode = saved[0]
 	GameSettings.track_id = saved[1]
 	GameSettings.car_path = saved[2]
 	GameSettings.race_type = saved[3]
 	GameSettings.mode = saved[4]
 	GameSettings.weather = saved[5]
+	GameSettings.quick_step = saved[6]
 	GameSettings.menu_screen = "title"
+
+
+func _test_quick_steps() -> void:
+	var saved := [GameSettings.track_id, GameSettings.car_path, GameSettings.race_type, GameSettings.mode, GameSettings.players, GameSettings.car2_path, GameSettings.p2_input]
+	GameSettings.career_mode = -1
+	GameSettings.mission_id = ""
+	GameSettings.story_event = ""
+	GameSettings.quick_step = 0
+	GameSettings.players = 1
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu._show_setup()
+	await process_frame
+	_check(menu._step_labels.size() == 3 and menu._next_button.text.begins_with("NEXT"), "step 1 (Race) opens first, with Next")
+	_check(menu._track_buttons.size() == GameSettings.TRACKS.size(), "every track is listed (%d)" % menu._track_buttons.size())
+	_check(menu._cycles.size() >= 10, "race settings on step 1 (%d)" % menu._cycles.size())
+	menu._select_track("azores")
+	_check(menu._outline.length_m > 5000.0 and "Azores" in menu._summary.text, "track map and summary follow the track")
+	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+	menu._refresh_cycles()
+	var disabled := 0
+	for e in menu._cycles:
+		if (e["button"] as Button).disabled:
+			disabled += 1
+	_check(disabled == 4, "race-only settings are greyed out for a time trial (%d)" % disabled)
+	var panel: Control = menu._center.get_child(0)
+	await process_frame
+	var h1: float = panel.get_combined_minimum_size().y
+	menu._quick_next()
+	await process_frame
+	_check(GameSettings.quick_step == 1 and menu._next_button.text == "RACE!", "Next goes to step 2 (Car), with Race!")
+	_check(menu._car_buttons.size() == GameSettings.CARS.size() + GameSettings.WONKY_CARS.size(), "every car is listed")
+	menu._select_car(GameSettings.WONKY_CARS[0])
+	_check(GameSettings.mode == Vehicle.Mode.ARCADE and "Arcade" in menu._summary.text, "a wonky car switches to Arcade")
+	menu._select_car(GameSettings.CARS[0])
+	GameSettings.players = 2
+	menu._show_step(1)
+	await process_frame
+	_check(menu._cycles.size() == 3, "two players: who is choosing and player 2's controls")
+	menu._choosing_p2 = true
+	menu._select_car(GameSettings.CARS[1])
+	_check(GameSettings.car2_path == GameSettings.CARS[1] and GameSettings.car_path == GameSettings.CARS[0], "player 2 picks their own car")
+	_check("Player 2:" in menu._summary.text, "the summary names player 2's car")
+	menu._select_car(GameSettings.CARS[0])
+	_check(GameSettings.car2_path == "", "the same car as player 1 means the yellow copy")
+	menu._choosing_p2 = false
+	panel = menu._center.get_child(0)
+	await process_frame
+	var h2: float = panel.get_combined_minimum_size().y
+	_check(maxf(h1, h2) <= 720.0 - 34.0, "both steps fit above the footer at 720p (%.0f / %.0f px)" % [h1, h2])
+	menu._quick_back()
+	_check(GameSettings.quick_step == 0, "Back returns to step 1")
+	menu.queue_free()
+	await process_frame
+	# Player 2 in their own car in the race, on the keyboard arrows.
+	GameSettings.players = 2
+	GameSettings.p2_input = 1
+	GameSettings.track_id = "hillcrest_circuit"
+	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+	GameSettings.mode = Vehicle.Mode.REALISTIC
+	GameSettings.car_path = CAR
+	GameSettings.car2_path = "res://data/cars/hondo_civvy.tres"
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	_check(main.car2 != null and main.car2.spec.resource_path == GameSettings.car2_path, "player 2 drives their own car")
+	_check(main.car2.paint_color != main.P2_PAINT, "player 2's own car keeps its colours")
+	_check(_has_key("p2_accelerate", KEY_UP) and not _has_key("p1_accelerate", KEY_UP), "player 2 on the arrow keys, player 1 not")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	GameSettings.track_id = saved[0]
+	GameSettings.car_path = saved[1]
+	GameSettings.race_type = saved[2]
+	GameSettings.mode = saved[3]
+	GameSettings.players = saved[4]
+	GameSettings.car2_path = saved[5]
+	GameSettings.p2_input = saved[6]
+	GameSettings.quick_step = 0
+	GameSettings.menu_screen = "title"
+	InputSetup.setup()
+
+
+func _test_braking_guide() -> void:
+	var tr := _make_track(TRACK_PATHS[0])
+	var v := Vehicle.new()
+	v.spec = load(CAR)
+	v.mode = Vehicle.Mode.REALISTIC
+	v.transform = tr.spawn_transform
+	_world.add_child(v)
+	var g := BrakingGuide.new()
+	g.track = tr
+	g.vehicle = v
+	_world.add_child(g)
+	GameSettings.braking_guide = false
+	await _steps(2)
+	_check(not g.visible, "off by default")
+	GameSettings.braking_guide = true
+	await _steps(2)
+	var n := g.brake_points.size()
+	print("    braking points on Hillcrest: %d" % n)
+	_check(g.visible and n >= 3 and n <= 20, "a braking point before each real corner (%d)" % n)
+	var line := tr.racing_line()
+	var all_before := true
+	for bp in g.brake_points:
+		var tighter := false
+		for k in range(1, 60):
+			if line.curvature[(bp + k) % tr.sample_count()] > line.curvature[bp] * 1.5 + 0.002:
+				tighter = true
+				break
+		all_before = all_before and tighter
+	_check(all_before, "every braking point comes before a tighter section")
+	var mmi := g.get_node_or_null("Chevrons") as MultiMeshInstance3D
+	_check(mmi != null and mmi.multimesh.instance_count == n * 3, "one red and two yellow chevrons per braking point")
+	v.mode = Vehicle.Mode.ARCADE
+	await _steps(2)
+	_check(g.brake_points.size() <= n, "Arcade's extra grip needs no more braking points (%d)" % g.brake_points.size())
+	GameSettings.braking_guide = false
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+
+
+func _test_pad_remap() -> void:
+	var saved := GameSettings.pad_bindings.duplicate()
+	InputSetup.reset_pad_bindings()
+	_check(_has_pad_button("handbrake", JOY_BUTTON_A), "handbrake on A by default")
+	_check(InputSetup.rebind_pad("handbrake", [0, JOY_BUTTON_RIGHT_STICK]) and _has_pad_button("handbrake", JOY_BUTTON_RIGHT_STICK) and not _has_pad_button("handbrake", JOY_BUTTON_A), "handbrake moved to R3")
+	InputSetup.rebind_pad("ability", [0, JOY_BUTTON_RIGHT_STICK])
+	_check(int(InputSetup.pad_for("ability")[1]) == JOY_BUTTON_RIGHT_STICK and int(InputSetup.pad_for("handbrake")[1]) == JOY_BUTTON_B, "taking a used button swaps the two controls")
+	_check(not InputSetup.rebind_pad("shift_up", [0, JOY_BUTTON_START]), "Start (pause) is refused")
+	_check(InputSetup.rebind_pad("accelerate", [1, JOY_AXIS_RIGHT_Y, -1.0]) and InputSetup.pad_name(InputSetup.pad_for("accelerate")) == "Right stick up", "a stick direction can accelerate")
+	var ev := InputEventJoypadMotion.new()
+	ev.axis = JOY_AXIS_TRIGGER_RIGHT
+	ev.axis_value = 0.9
+	_check(InputSetup.pad_desc_from_event(ev) == [1, JOY_AXIS_TRIGGER_RIGHT, 1.0], "a pulled trigger is read for remapping")
+	_world = Node3D.new()
+	root.add_child(_world)
+	var panel := SettingsPanel.new()
+	_world.add_child(panel)
+	panel.show_controls()
+	panel._listen_pad("shift_down")
+	_check(panel.is_listening(), "settings panel waits for a controller input")
+	panel.capture_pad([0, JOY_BUTTON_DPAD_DOWN])
+	_check(int(InputSetup.pad_for("shift_down")[1]) == JOY_BUTTON_DPAD_DOWN and not panel.is_listening(), "settings panel binds the pressed button")
+	InputSetup.reset_pad_bindings()
+	_check(_has_pad_button("handbrake", JOY_BUTTON_A) and int(InputSetup.pad_for("accelerate")[1]) == JOY_AXIS_TRIGGER_RIGHT, "reset restores the controller defaults")
+	panel.queue_free()
+	_world.queue_free()
+	_world = null
+	# Shared keyboard: player 2 on the arrows even with no controller choice.
+	GameSettings.p2_input = 1
+	var info := InputSetup.setup_split()
+	_check(_has_key("p2_steer_left", KEY_LEFT) and _has_key("p2_handbrake", KEY_SLASH) and _has_key("p1_steer_left", KEY_A), "shared keyboard: WASD for player 1, arrows for player 2 (%s)" % info)
+	GameSettings.p2_input = 0
+	GameSettings.pad_bindings = saved
+	InputSetup.setup()
+	GameSettings.save_settings()
+
+
+func _test_licences() -> void:
+	_check(Licences.LIST.size() == 9, "nine licence tests")
+	var tracks_ok := true
+	for lic: String in Licences.ORDER:
+		_check(Licences.tests_for(lic).size() == 3, "%s has three tests" % lic)
+	for t: Dictionary in Licences.LIST:
+		tracks_ok = tracks_ok and GameSettings.TRACKS.has(t["track"]) and ResourceLoader.exists(t["car"])
+		var r: Array = t["targets_r"]
+		var a: Array = t["targets_a"]
+		tracks_ok = tracks_ok and r[0] > r[1] and r[1] > r[2] and a[0] > a[1] and a[1] > a[2]
+	_check(tracks_ok, "every test has a real track and car and ordered targets")
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_licences.json"
+	for f in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	SaveGame.reset_cache()
+	var c := SaveGame.career(Vehicle.Mode.REALISTIC)
+	c.begin(Economy.STARTER_CARS[0])
+	var money := c.money
+	var tests := Licences.tests_for("C")
+	var gold: float = Licences.targets(tests[0], c.mode)[2]
+	var res := Licences.record(c, tests[0], gold - 0.1)
+	_check(int(res[0]) == Licences.REWARDS[Missions.GOLD] and not res[1] and c.money == money + Licences.REWARDS[Missions.GOLD], "gold pays the gold reward")
+	_check(int(Licences.record(c, tests[0], gold - 0.5)[0]) == 0, "a medal pays only once")
+	Licences.record(c, tests[1], Licences.targets(tests[1], c.mode)[0] - 0.1)
+	_check(not Licences.has_licence(c, "C"), "two tests passed: no licence yet")
+	res = Licences.record(c, tests[2], Licences.targets(tests[2], c.mode)[0] - 0.1)
+	_check(res[1] and int(res[0]) == Licences.REWARDS[Missions.BRONZE] + Licences.LICENCE_BONUS["C"] and Licences.has_licence(c, "C"), "the third pass earns the C licence and its bonus")
+	_check(int(Licences.record(c, tests[2], 999.0)[0]) == 0, "a slow run pays nothing")
+	# A timed run: the AI drives the C2 test and earns a medal.
+	var t: Dictionary = Licences.find("lic_c2")
+	_world = Node3D.new()
+	root.add_child(_world)
+	var tr := Track.new()
+	tr.definition = load(GameSettings.TRACKS[t["track"]]["path"])
+	_world.add_child(tr)
+	var v := Vehicle.new()
+	v.spec = load(t["car"])
+	v.mode = Vehicle.Mode.REALISTIC
+	_world.add_child(v)
+	var run := LicenceRun.new()
+	run.track = tr
+	run.vehicle = v
+	run.test = t
+	_world.add_child(run)
+	var ai := AutoDriver.new()
+	ai.vehicle = v
+	ai.track = tr
+	ai.pace = 0.92
+	_world.add_child(ai)
+	await _steps(2)
+	var start_pos := v.global_position
+	await _steps(int(1.5 * TICK))
+	_check(v.global_position.distance_to(start_pos) < 1.0 and run.state == LicenceRun.State.COUNTDOWN, "the car is held during the countdown")
+	var frames := 0
+	while run.state != LicenceRun.State.DONE and frames < 60 * TICK:
+		await physics_frame
+		frames += 1
+	print("    C2 by the AI: %.2f s %s" % [run.time, run.result_text])
+	_check(run.fail_reason == "" and Licences.medal_for(t, Vehicle.Mode.REALISTIC, run.time) >= Missions.BRONZE, "the AI passes the test with a medal")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# A wall hit fails a run.
+	_world = Node3D.new()
+	root.add_child(_world)
+	tr = Track.new()
+	tr.definition = load(GameSettings.TRACKS[t["track"]]["path"])
+	_world.add_child(tr)
+	v = Vehicle.new()
+	v.spec = load(t["car"])
+	_world.add_child(v)
+	run = LicenceRun.new()
+	run.track = tr
+	run.vehicle = v
+	run.test = t
+	_world.add_child(run)
+	await _steps(int(3.2 * TICK))
+	run.time = 2.0
+	run._on_impact(8.0)
+	_check(run.state == LicenceRun.State.DONE and run.fail_reason == "hit the wall", "hitting a wall fails the test")
+	_world.queue_free()
+	_world = null
+	await _steps(2)
+	# Menu: the licence screen lists every test.
+	GameSettings.career_mode = Vehicle.Mode.REALISTIC
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu.show_licences()
+	await process_frame
+	_check(menu._licence_buttons.size() == 9 and "C Licence" in menu._center.get_child(0).find_children("*", "Label", true, false).map(func(l: Label) -> String: return l.text).reduce(func(acc: String, x: String) -> String: return acc + x, ""), "licence screen lists the tests and shows the C licence held")
+	menu.queue_free()
+	await process_frame
+	GameSettings.career_mode = -1
+	GameSettings.menu_screen = "title"
+	SaveGame.path = real_path
+	SaveGame.reset_cache()
+
+
+func _has_pad_button(action_name: String, button: int) -> bool:
+	for ev in InputMap.action_get_events(action_name):
+		if ev is InputEventJoypadButton and (ev as InputEventJoypadButton).button_index == button:
+			return true
+	return false
 
 
 func _test_assists() -> void:
@@ -1685,7 +1963,9 @@ var new_track_runs := [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pas
 	["greenvale_park", Vehicle.Mode.REALISTIC], ["vineyard_hills", Vehicle.Mode.ARCADE], ["frostpeak_ring", Vehicle.Mode.ARCADE],
 	["dusty_ridge", Vehicle.Mode.ARCADE], ["nightwood", Vehicle.Mode.REALISTIC],
 	["lakeshore_gp", Vehicle.Mode.REALISTIC], ["bayview_heights", Vehicle.Mode.ARCADE], ["sentinel_valley", Vehicle.Mode.REALISTIC],
-	["via_notturna", Vehicle.Mode.ARCADE], ["midtown_grid", Vehicle.Mode.REALISTIC]]
+	["via_notturna", Vehicle.Mode.ARCADE], ["midtown_grid", Vehicle.Mode.REALISTIC],
+	["glowstone_caverns", Vehicle.Mode.ARCADE], ["rustline_junction", Vehicle.Mode.REALISTIC], ["sandpiper_bay", Vehicle.Mode.ARCADE],
+	["cape_estuary", Vehicle.Mode.REALISTIC], ["metro_skyway", Vehicle.Mode.REALISTIC]]
 
 
 func _test_new_tracks() -> void:

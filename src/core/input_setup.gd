@@ -25,6 +25,103 @@ const RESERVED_KEYS := [
 ]
 
 
+## Gamepad defaults for the same actions (D-068 remapping): [0, button] or [1, axis, direction].
+const DEFAULT_PAD := {
+	"accelerate": [1, JOY_AXIS_TRIGGER_RIGHT, 1.0], "brake": [1, JOY_AXIS_TRIGGER_LEFT, 1.0],
+	"steer_left": [1, JOY_AXIS_LEFT_X, -1.0], "steer_right": [1, JOY_AXIS_LEFT_X, 1.0],
+	"handbrake": [0, JOY_BUTTON_A], "shift_up": [0, JOY_BUTTON_RIGHT_SHOULDER], "shift_down": [0, JOY_BUTTON_LEFT_SHOULDER],
+	"reset_car": [0, JOY_BUTTON_Y], "change_camera": [0, JOY_BUTTON_X], "ability": [0, JOY_BUTTON_B],
+}
+## Pad inputs kept for fixed actions (pause, mode switch, auto/manual).
+const RESERVED_PAD := [[0, JOY_BUTTON_START], [0, JOY_BUTTON_BACK], [0, JOY_BUTTON_LEFT_STICK]]
+const BUTTON_NAMES := {
+	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB",
+	JOY_BUTTON_RIGHT_SHOULDER: "RB", JOY_BUTTON_LEFT_STICK: "L3", JOY_BUTTON_RIGHT_STICK: "R3", JOY_BUTTON_BACK: "Back",
+	JOY_BUTTON_START: "Start", JOY_BUTTON_DPAD_UP: "D-pad up", JOY_BUTTON_DPAD_DOWN: "D-pad down",
+	JOY_BUTTON_DPAD_LEFT: "D-pad left", JOY_BUTTON_DPAD_RIGHT: "D-pad right",
+}
+## Player 2's keys on a shared keyboard (D-068): arrows, keys next to them, numpad as alternates.
+const P2_KEYS := [[KEY_UP], [KEY_DOWN], [KEY_LEFT], [KEY_RIGHT], [KEY_SLASH, KEY_KP_0], [KEY_SEMICOLON, KEY_KP_ADD],
+	[KEY_PERIOD, KEY_KP_SUBTRACT], [KEY_BACKSPACE], [KEY_L, KEY_KP_PERIOD], [KEY_K, KEY_KP_1]]
+const P2_KEYS_TEXT := "Player 2: arrow keys, / handbrake, ; and . gears, L camera, K ability, Backspace reset"
+
+
+static func pad_for(action_name: String) -> Array:
+	var b = GameSettings.pad_bindings.get(action_name, DEFAULT_PAD[action_name])
+	return (b as Array).duplicate()
+
+
+static func pad_name(desc: Array) -> String:
+	if desc.is_empty():
+		return "-"
+	if int(desc[0]) == 0:
+		return BUTTON_NAMES.get(int(desc[1]), "Button %d" % int(desc[1]))
+	var axis := int(desc[1])
+	var pos := float(desc[2]) > 0.0
+	match axis:
+		JOY_AXIS_TRIGGER_LEFT:
+			return "LT"
+		JOY_AXIS_TRIGGER_RIGHT:
+			return "RT"
+		JOY_AXIS_LEFT_X:
+			return "Left stick right" if pos else "Left stick left"
+		JOY_AXIS_LEFT_Y:
+			return "Left stick down" if pos else "Left stick up"
+		JOY_AXIS_RIGHT_X:
+			return "Right stick right" if pos else "Right stick left"
+		JOY_AXIS_RIGHT_Y:
+			return "Right stick down" if pos else "Right stick up"
+	return "Axis %d%s" % [axis, "+" if pos else "-"]
+
+
+## The pad input an event stands for, or [] if it is not a clear press (for the remap prompt).
+static func pad_desc_from_event(event: InputEvent) -> Array:
+	if event is InputEventJoypadButton and event.is_pressed():
+		return [0, (event as InputEventJoypadButton).button_index]
+	if event is InputEventJoypadMotion and absf((event as InputEventJoypadMotion).axis_value) > 0.6:
+		var m := event as InputEventJoypadMotion
+		return [1, m.axis, 1.0 if m.axis_value > 0.0 else -1.0]
+	return []
+
+
+static func _same_pad(a: Array, b: Array) -> bool:
+	if a.size() < 2 or b.size() < 2 or int(a[0]) != int(b[0]) or int(a[1]) != int(b[1]):
+		return false
+	return int(a[0]) == 0 or signf(float(a[2])) == signf(float(b[2]))
+
+
+## Gives `action_name` the pad input `desc`; one another driving action uses is swapped over.
+## Pause, mode switch and auto/manual inputs are refused. Applies and saves at once.
+static func rebind_pad(action_name: String, desc: Array) -> bool:
+	if desc.is_empty():
+		return false
+	for r in RESERVED_PAD:
+		if _same_pad(r, desc):
+			return false
+	var old := pad_for(action_name)
+	for pair in REBINDABLE:
+		var other: String = pair[0]
+		if other != action_name and _same_pad(pad_for(other), desc):
+			GameSettings.pad_bindings[other] = old
+	GameSettings.pad_bindings[action_name] = desc
+	setup()
+	GameSettings.save_settings()
+	return true
+
+
+static func reset_pad_bindings() -> void:
+	GameSettings.pad_bindings = {}
+	setup()
+	GameSettings.save_settings()
+
+
+static func _pad_lists(action_name: String) -> Array:
+	var d := pad_for(action_name)
+	if int(d[0]) == 0:
+		return [[int(d[1])], []]
+	return [[], [[int(d[1]), float(d[2])]]]
+
+
 static func key_for(action_name: String) -> int:
 	return int(GameSettings.key_bindings.get(action_name, DEFAULT_KEYS[action_name]))
 
@@ -34,18 +131,16 @@ static func key_name(code: int) -> String:
 
 
 static func setup() -> void:
-	_action("accelerate", [key_for("accelerate"), KEY_UP], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]])
-	_action("brake", [key_for("brake"), KEY_DOWN], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]])
-	_action("steer_left", [key_for("steer_left"), KEY_LEFT], [], [[JOY_AXIS_LEFT_X, -1.0]])
-	_action("steer_right", [key_for("steer_right"), KEY_RIGHT], [], [[JOY_AXIS_LEFT_X, 1.0]])
-	_action("handbrake", [key_for("handbrake")], [JOY_BUTTON_A], [])
-	_action("shift_up", [key_for("shift_up")], [JOY_BUTTON_RIGHT_SHOULDER], [])
-	_action("shift_down", [key_for("shift_down")], [JOY_BUTTON_LEFT_SHOULDER], [])
+	var arrows := {"accelerate": KEY_UP, "brake": KEY_DOWN, "steer_left": KEY_LEFT, "steer_right": KEY_RIGHT}
+	for pair in REBINDABLE:
+		var n: String = pair[0]
+		var keys: Array = [key_for(n)]
+		if arrows.has(n):
+			keys.append(arrows[n])
+		var pl := _pad_lists(n)
+		_action(n, keys, pl[0], pl[1])
 	_action("toggle_transmission", [KEY_T], [JOY_BUTTON_LEFT_STICK], [])
 	_action("toggle_mode", [KEY_TAB], [JOY_BUTTON_BACK], [])
-	_action("reset_car", [key_for("reset_car")], [JOY_BUTTON_Y], [])
-	_action("change_camera", [key_for("change_camera")], [JOY_BUTTON_X], [])
-	_action("ability", [key_for("ability")], [JOY_BUTTON_B], [])
 	_action("toggle_telemetry", [KEY_F1], [], [])
 	_action("toggle_tuning", [KEY_F2], [], [])
 	_action("toggle_help", [KEY_H], [], [])
@@ -82,47 +177,56 @@ static func _action(action_name: String, keys: Array, buttons: Array, axes: Arra
 ## (player 1 also keeps the keyboard); with one gamepad player 1 drives on the keyboard and player 2
 ## on the pad; with none, player 1 uses the main keys and player 2 the arrow keys and numpad.
 ## Returns a description of who drives with what, for the race screen.
+## `p2_input` (GameSettings.p2_input, D-068): 0 auto (a controller if one is plugged in, else the
+## keyboard), 1 keyboard (arrow keys), 2 controller (falls back to the keyboard without one).
 static func setup_split() -> String:
 	var pads := Input.get_connected_joypads()
-	var p1_pad := -2
-	var p2_pad := -2
-	if pads.size() >= 2:
-		p1_pad = pads[0]
-		p2_pad = pads[1]
-	elif pads.size() == 1:
-		p2_pad = pads[0]
-	split_pad = [p1_pad if p1_pad >= 0 else -1, p2_pad if p2_pad >= 0 else -1]
-	var arrows := pads.is_empty()
-	_split_set("p1_", [[key_for("accelerate")] + ([] if arrows else [KEY_UP]), [key_for("brake")] + ([] if arrows else [KEY_DOWN]),
-		[key_for("steer_left")] + ([] if arrows else [KEY_LEFT]), [key_for("steer_right")] + ([] if arrows else [KEY_RIGHT]),
-		[key_for("handbrake")], [key_for("shift_up")], [key_for("shift_down")], [key_for("reset_car")], [key_for("change_camera")],
-		[key_for("ability")]], p1_pad)
-	if arrows:
-		_split_set("p2_", [[KEY_UP], [KEY_DOWN], [KEY_LEFT], [KEY_RIGHT], [KEY_KP_0], [KEY_KP_ADD], [KEY_KP_SUBTRACT],
-			[KEY_BACKSPACE], [KEY_KP_PERIOD], [KEY_KP_1]], -2)
-		return "Player 1: keyboard (main keys)   ·   Player 2: arrow keys, Numpad 0 handbrake, Numpad +/- gears"
+	var mode := GameSettings.p2_input
+	var p2_keyboard := mode == 1 or pads.is_empty()
+	if p2_keyboard:
+		# Player 1: main keys plus every controller; Player 2: the arrow-key cluster.
+		split_pad = [-1, -1]
+		_split_set("p1_", _main_keys(), -1)
+		_split_set("p2_", P2_KEYS, -2)
+		var note := "  (no controller found)" if mode == 2 else ""
+		return "Player 1: WASD keys%s   ·   %s%s" % [" or controller" if not pads.is_empty() else "", P2_KEYS_TEXT, note]
+	var p1_pad := pads[0] if pads.size() >= 2 else -2
+	var p2_pad: int = pads[1] if pads.size() >= 2 else pads[0]
+	split_pad = [p1_pad if p1_pad >= 0 else -1, p2_pad]
+	_split_set("p1_", _main_keys(true), p1_pad)
 	_split_set("p2_", [[], [], [], [], [], [], [], [], [], []], p2_pad)
 	if pads.size() >= 2:
 		return "Player 1: keyboard or first controller   ·   Player 2: second controller"
 	return "Player 1: keyboard   ·   Player 2: controller"
 
 
+## Player 1's keys in split screen; the arrow keys too when player 2 is not on the keyboard.
+static func _main_keys(with_arrows := false) -> Array:
+	var out: Array = []
+	var arrows := [KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
+	for i in REBINDABLE.size():
+		var keys: Array = [key_for(REBINDABLE[i][0])]
+		if with_arrows and i < 4:
+			keys.append(arrows[i])
+		out.append(keys)
+	return out
+
+
 static func _split_set(prefix: String, keys: Array, pad: int) -> void:
-	_action(prefix + "accelerate", keys[0], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], pad)
-	_action(prefix + "brake", keys[1], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]], pad)
-	_action(prefix + "steer_left", keys[2], [], [[JOY_AXIS_LEFT_X, -1.0]], pad)
-	_action(prefix + "steer_right", keys[3], [], [[JOY_AXIS_LEFT_X, 1.0]], pad)
-	_action(prefix + "handbrake", keys[4], [JOY_BUTTON_A], [], pad)
-	_action(prefix + "shift_up", keys[5], [JOY_BUTTON_RIGHT_SHOULDER], [], pad)
-	_action(prefix + "shift_down", keys[6], [JOY_BUTTON_LEFT_SHOULDER], [], pad)
-	_action(prefix + "reset_car", keys[7], [JOY_BUTTON_Y], [], pad)
-	_action(prefix + "change_camera", keys[8], [JOY_BUTTON_X], [], pad)
-	_action(prefix + "ability", keys[9], [JOY_BUTTON_B], [], pad)
+	for i in REBINDABLE.size():
+		var n: String = REBINDABLE[i][0]
+		var pl := _pad_lists(n)
+		_action(prefix + n, keys[i], pl[0], pl[1], pad)
 	_action(prefix + "toggle_transmission", [], [JOY_BUTTON_LEFT_STICK], [], pad)
 
 
 ## Gamepad layout for the controls page and help.
-const PAD_LAYOUT := "Controller: RT accelerate · LT brake · left stick steer · A handbrake/drift · LB/RB gears · X camera · Y reset · B wonky ability · L3 auto/manual · Back mode · Start pause\nMenus: D-pad/stick move · A select · B back · LB/RB tabs"
+static func pad_layout() -> String:
+	var parts: Array[String] = []
+	for pair in REBINDABLE:
+		parts.append("%s %s" % [pad_name(pad_for(pair[0])), (pair[1] as String).to_lower()])
+	return "Controller: " + " · ".join(parts) + " · L3 auto/manual · Back mode · Start pause\nMenus: D-pad/stick move · A select · B back · LB/RB steps"
+
 
 
 ## Gives `action_name` the key `code`. A key another driving action uses is swapped over to it;

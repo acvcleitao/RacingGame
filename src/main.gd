@@ -91,11 +91,14 @@ func _ready() -> void:
 		split_info = InputSetup.setup_split()
 		car2 = Vehicle.new()
 		car2.name = "Player2Car"
-		car2.spec = car.spec
+		# D-068: player 2 may pick their own car; the same car as player 1 is painted yellow.
+		var spec2: CarSpec = load(GameSettings.car2_path) if GameSettings.car2_path != "" and ResourceLoader.exists(GameSettings.car2_path) else car.spec
+		car2.spec = spec2
 		car2.mode = car.mode
 		car2.uses_player_assists = true
-		car2.paint_color = P2_PAINT
-		car2.trim_color = P2_TRIM
+		if spec2 == car.spec:
+			car2.paint_color = P2_PAINT
+			car2.trim_color = P2_TRIM
 		car2.transform = (track_node as Track).grid_transform(GameSettings.opponents + 1) if is_race else spawn.translated_local(Vector3(3.5, 0.0, 0.0))
 		add_child(car2)
 		_add_audio(car2, true)
@@ -107,13 +110,18 @@ func _ready() -> void:
 			guide.track = track_node
 			guide.vehicle = v
 			add_child(guide)
+		var braking := BrakingGuide.new()
+		braking.name = "BrakingGuide"
+		braking.track = track_node
+		braking.vehicle = car
+		add_child(braking)
 		var marks := SkidMarks.new()
 		marks.name = "SkidMarks"
 		add_child(marks)
 
 	if is_race:
 		_setup_race()
-	elif track_node is Track:
+	elif track_node is Track and GameSettings.licence_test == "":
 		lap_timer = LapTimer.new()
 		lap_timer.track = track_node
 		lap_timer.vehicle = car
@@ -453,6 +461,34 @@ func _setup_mission(hud: Hud) -> void:
 				lap_timer.announce("Lap invalid: no medal", 3.0))
 
 
+## Licence test (D-068): the run places the car, times it and judges it; a result is recorded,
+## paid and saved, and the licence bonus is paid when the third test is passed.
+func _setup_licence(hud: Hud) -> void:
+	var t := Licences.find(GameSettings.licence_test)
+	var career := SaveGame.career(GameSettings.career_mode) if GameSettings.career_mode >= 0 else null
+	if t.is_empty() or not track_node is Track:
+		return
+	var run := LicenceRun.new()
+	run.name = "LicenceRun"
+	run.track = track_node
+	run.vehicle = car
+	run.hud = hud
+	run.test = t
+	run.mode = car.mode
+	add_child(run)
+	run.finished.connect(func(time: float, failed: String) -> void:
+		if failed != "" or career == null:
+			return
+		var res := Licences.record(career, t, time)
+		SaveGame.save_game()
+		var extra := ""
+		if int(res[0]) > 0:
+			extra = "   +%s" % Economy.format_money(int(res[0]))
+		if res[1]:
+			extra += "   %s EARNED!" % (Licences.LICENCE_NAMES[t["licence"]] as String).to_upper()
+		run.result_text += extra)
+
+
 ## Career payouts (D-030): a race pays prize money when the player finishes; a time trial pays a
 ## bonus for a new best lap. Everything is saved at once. Quick Race pays nothing.
 func _setup_career(hud: Hud) -> void:
@@ -461,6 +497,9 @@ func _setup_career(hud: Hud) -> void:
 		return
 	if GameSettings.mission_id != "":
 		_setup_mission(hud)
+		return
+	if GameSettings.licence_test != "":
+		_setup_licence(hud)
 		return
 	if GameSettings.test_drive:
 		if lap_timer:
@@ -511,6 +550,8 @@ func _event_conditions() -> Dictionary:
 		return Story.event(GameSettings.story_event)
 	if GameSettings.mission_id != "":
 		return Missions.find(GameSettings.mission_id)
+	if GameSettings.licence_test != "":
+		return {}
 	if GameSettings.career_mode >= 0 and not GameSettings.test_drive:
 		return GameSettings.career_rolls.get(GameSettings.track_id, {})
 	return {}
@@ -519,4 +560,4 @@ func _event_conditions() -> Dictionary:
 ## Quick races only: the player picks weather, time of day and hazards (career races keep the
 ## track's own; missions and story events set their own, D-051).
 func _free_choice() -> bool:
-	return GameSettings.career_mode < 0 and GameSettings.mission_id == "" and GameSettings.story_event == ""
+	return GameSettings.career_mode < 0 and GameSettings.mission_id == "" and GameSettings.story_event == "" and GameSettings.licence_test == ""

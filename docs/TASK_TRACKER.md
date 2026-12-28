@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-28 (D-067 cleaner race screen)_
+_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -342,6 +342,21 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | B63-10 | Reverse layouts on every track | In Progress | M4 | D-066 |
 | B63-12 | Cleaner race screen: controls list once, fading info line, driving line off by default | In Progress | — | D-067; awaiting the director |
 | B63-11 | Automated tests for B63-03…B63-10 | Completed | — | Controller, career conditions, split screen, PR, championship, reverse |
+
+## Director batch 2026-12-28 (2) (D-068…)
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| B68-01 | Quick Race in steps: Race → Next → Car → Race! | In Progress | — | D-068; awaiting the director |
+| B68-02 | Player 2 chooses their own car | In Progress | B63-05 | D-068 |
+| B68-03 | Player 2 on the same keyboard (arrow keys) | In Progress | B63-05 | D-068; no numpad needed |
+| B68-04 | Controller button remapping | In Progress | B63-04 | D-068 |
+| B68-05 | Licence tests (C, B, A; 9 tests) | In Progress | M9 | D-068; locking races open (D-OPEN-24) |
+| B68-06 | On-track braking guide | In Progress | — | D-068 |
+| B68-07 | Remove the article copy from git history | Completed | — | Done with the director's authorization; file ignored |
+| B68-08 | Car flaws fixed (arch smear, Celibra intake, Elisa, Familio, Stingrey) | In Progress | B63-07 | D-069; built, awaiting the director |
+| B68-09 | New cars from the mid-90s roster (6) | In Progress | M14 | D-069; NXR, Gusto, Mister GT, Gryphon, DV7, Chazer |
+| B68-10 | New tracks (5: cavern, railway, coastal valley, night expressway, beach) | In Progress | M14 | D-070; built with missions, awaiting the director |
 
 ## Menu look (director request 2026-12-26)
 

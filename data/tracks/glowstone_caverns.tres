@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Glowstone Caverns"
+description = "Through karst hills riddled with caves: the road dives into four lamplit caverns under the rock, bursting out between limestone towers and green valleys."
+intended_mode = 1
+points = PackedVector3Array(0, 12, 0, 52.2, 12.2, 0, 104.3, 12.6, 0.1, 156.5, 13.3, 0.1, 208.6, 14, 0.1, 260.8, 14.8, 0.2, 312.6, 15.4, 3.9, 357.8, 15.9, 28.8, 386.3, 16, 71.9, 392.5, 16.3, 123.4, 392.5, 17.1, 175.5, 392.5, 18.3, 227.7, 392.5, 19.7, 279.8, 392.4, 21.1, 332, 392.4, 22.4, 384.1, 392.4, 23.4, 436.3, 392.4, 23.9, 488.5, 397.6, 24.1, 540.2, 416.5, 24.4, 588.6, 448, 25.2, 630, 489.5, 26.1, 661.3, 534.6, 27.2, 687.4, 575.9, 28.3, 718.3, 582, 29.2, 768.3, 546, 29.8, 803.4, 495, 30, 799.3, 444.6, 29.9, 785.8, 394.2, 29.4, 772.3, 343.8, 28.8, 758.9, 293.4, 28, 745.4, 243, 27.3, 731.9, 192.6, 26.6, 718.5, 142.3, 26.2, 704.9, 93, 26, 687.9, 45.6, 25.7, 666.3, 0.4, 24.8, 640.2, -42.5, 23.5, 610.6, -85.3, 21.9, 580.7, -132.8, 20.4, 561.8, -182.8, 19.1, 575.4, -231.8, 18.3, 593.3, -280.8, 18, 611.1, -329.8, 17.7, 629, -378.8, 16.9, 646.8, -429.2, 15.7, 657.6, -475.5, 14.3, 635.1, -518.2, 12.9, 605.3, -560.4, 11.6, 574.6, -587, 10.6, 530.5, -586.5, 10.1, 479, -565.4, 10, 431.4, -545.5, 9.9, 383.2, -531.8, 9.6, 332.9, -524.7, 9.3, 281.3, -523.7, 8.9, 229.1, -516.2, 8.6, 178.1, -481.1, 8.3, 140.8, -430.6, 8.1, 132.1, -379.2, 8, 141.2, -327.4, 8.1, 145.3, -276.9, 8.6, 133.3, -232.8, 9.2, 105.9, -192.6, 10, 72.7, -148.9, 10.7, 44.3, -101.3, 11.4, 23.1, -51.2, 11.8, 8.5)
+banking_deg = PackedFloat32Array(3.1, 2, 2, 2, 2, 2, 7.7, 8.6, 8.2, 2.3, 2, 2, 2, 2, 2, 2, 2, 4.9, 5, 5, 2.3, 2.2, 9, 9, 9, 3.3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4.2, 9, 2, 2, 2, 2, 2.6, 9, 3, 2, 7.1, 9, 7.3, 2, 2.4, 2.4, 2.2, 2.4, 9, 9, 6.2, 2, 5.6, 5.8, 2.5, 2.2, 2.9, 2.6, 2.2)
+road_width = 12.0
+kerb_width = 1.2
+shoulder_width = 3.0
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.1
+checkpoints = 8
+road_color = Color(0.27, 0.27, 0.29, 1)
+shoulder_color = Color(0.58, 0.56, 0.5, 1)
+wall_color = Color(0.82, 0.8, 0.76, 1)
+ground_color = Color(0.38, 0.55, 0.27, 1)
+scenery = "trees"
+scenery_color = Color(0.55, 0.53, 0.49, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+shoulder_texture = "res://assets/env/gravel.png"
+sky_top_color = Color(0.1, 0.3, 0.72, 1)
+sky_horizon_color = Color(0.82, 0.88, 0.92, 1)
+cloud_count = 10
+sun_elevation_deg = 42.0
+sun_azimuth_deg = 30.0
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.25
+ambient_energy = 0.8
+fog_color = Color(0.78, 0.84, 0.86, 1)
+fog_density = 0.0011
+grade_saturation = 0.8
+terrain_height = 22.0
+shoulder_bump = 0.35
+grandstands = 2
+tree_walls = true
+pit_building = true
+sponsor_bridge = true
+tunnel = true
+tunnel_samples = 70
+tunnel_at = 0.14
+terrain_follows_road = true
+extra_tunnels = PackedVector2Array(0.385, 75, 0.588, 55, 0.752, 60)
+tunnel_lamps = true
+extras = "caverns"

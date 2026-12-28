@@ -139,6 +139,17 @@ var reversed := false
 @export var volcano: bool = false
 @export var volcano_bearing: float = 0.0
 
+@export_group("Extras")
+## More rock tunnels besides the main one: (start as a fraction of the lap, length in samples).
+@export var extra_tunnels: PackedVector2Array = PackedVector2Array()
+## Lamps along the tunnel walls and rock formations inside (cavern tracks).
+@export var tunnel_lamps: bool = false
+## Stretches of road carried on a bridge (no embankment under them): (x, z, half length in metres).
+@export var road_bridges: PackedVector3Array = PackedVector3Array()
+## Themed scenery set built by TrackExtras: "" (none), "caverns", "railway", "estuary", "skyway" or
+## "beach_resort".
+@export var extras: String = ""
+
 
 ## Reverse layout (D-066): the same course driven the other way. The start stays where it is; the
 ## control points (with their width and banking) run backwards, and the pits stay on the same side

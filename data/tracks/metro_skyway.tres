@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Metro Skyway"
+description = "Night on the elevated city expressway: long straights and fast sweepers above the streets, between lit towers, under big green direction boards."
+intended_mode = 2
+tribute = true
+points = PackedVector3Array(0, 10, 0, 55, 10, -0, 110, 10.1, -0, 165, 10.2, -0, 220.1, 10.4, -0, 275.1, 10.5, -0, 330.1, 10.8, -0, 385.1, 11, -0, 440.1, 11.2, -0, 495.1, 11.5, -0, 550.1, 11.8, -0, 605.1, 12, -0, 660.2, 12.2, -0, 715.2, 12.5, -0, 770.2, 12.6, -0, 825.2, 12.8, -0, 880.2, 12.9, -0, 935.1, 13, 3.1, 988.5, 13, 16, 1038.7, 13, 38.3, 1083.9, 12.9, 69.5, 1122.7, 12.7, 108.3, 1153.8, 12.5, 153.6, 1181.4, 12.3, 201.3, 1208.9, 12, 248.9, 1236.4, 11.7, 296.6, 1263.9, 11.3, 344.2, 1291.4, 11, 391.8, 1311.9, 10.7, 442.4, 1306, 10.3, 496.5, 1274.6, 10, 540.9, 1227.8, 9.7, 569.8, 1180.2, 9.5, 597.3, 1132.6, 9.3, 624.8, 1084.9, 9.1, 652.3, 1037.3, 9, 679.9, 989.6, 9, 707.4, 942, 9, 734.9, 894.3, 9.2, 762.4, 846.7, 9.3, 789.9, 799.6, 9.6, 818.3, 755.7, 9.9, 851.3, 715.8, 10.2, 889.2, 680.6, 10.6, 931.5, 650.4, 11.1, 977.4, 622.9, 11.5, 1025.1, 595.4, 11.9, 1072.7, 567.9, 12.4, 1120.3, 540.4, 12.8, 1168, 510.5, 13.1, 1214.1, 470.7, 13.4, 1251.8, 422.7, 13.7, 1278.3, 369.5, 13.8, 1291.9, 314.6, 14, 1291.6, 261.1, 14, 1279.1, 208, 14, 1264.9, 154.8, 13.9, 1250.6, 101.7, 13.8, 1236.4, 48.6, 13.6, 1222.2, -4.6, 13.5, 1207.9, -57.7, 13.2, 1193.7, -110.9, 13, 1179.4, -164, 12.8, 1165.2, -217.1, 12.5, 1151, -270.3, 12.2, 1136.7, -323.4, 12, 1122.5, -376.6, 11.8, 1108.3, -427, 11.5, 1087.2, -466.2, 11.4, 1049, -488.3, 11.2, 998.9, -490.1, 11.1, 944.3, -476.6, 11, 891, -462.4, 11, 837.8, -448.2, 11, 784.7, -433.9, 11, 731.6, -419.7, 10.9, 678.4, -405.4, 10.9, 625.3, -391.2, 10.8, 572.2, -376.9, 10.8, 519, -359.6, 10.7, 466.8, -337.6, 10.6, 416.4, -311.1, 10.5, 368.2, -280.5, 10.4, 322.6, -248.9, 10.3, 277.5, -217.4, 10.2, 232.4, -185.8, 10.2, 187.4, -154.3, 10.1, 142.3, -122.7, 10.1, 97.2, -91.1, 10, 52.2, -52.6, 10, 13.7)
+banking_deg = PackedFloat32Array(4.4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.1, 3.2, 3.2, 3.2, 3.2, 2, 2, 2, 2, 2, 2.5, 7, 7, 6.8, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2.1, 2.1, 2.1, 2, 2, 2, 2, 2, 4.1, 4.4, 4.4, 4.4, 3.9, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2.4, 6.4, 6.5, 6.5, 4.8, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.1, 7)
+road_width = 14.0
+kerb_width = 0.8
+shoulder_width = 2.5
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.1
+checkpoints = 10
+road_color = Color(0.22, 0.22, 0.24, 1)
+shoulder_color = Color(0.36, 0.36, 0.38, 1)
+wall_color = Color(0.74, 0.74, 0.76, 1)
+ground_color = Color(0.18, 0.18, 0.2, 1)
+scenery = "city"
+scenery_color = Color(0.3, 0.3, 0.35, 1)
+sky_texture = "res://assets/env/sky_city.png"
+ground_texture = "res://assets/env/concrete.png"
+shoulder_texture = "res://assets/env/concrete.png"
+catch_fence = false
+sky_top_color = Color(0.01, 0.02, 0.09, 1)
+sky_horizon_color = Color(0.12, 0.13, 0.3, 1)
+cloud_count = 0
+sun_elevation_deg = 40.0
+sun_azimuth_deg = 60.0
+sun_color = Color(0.5, 0.6, 0.95, 1)
+sun_energy = 0.3
+ambient_energy = 0.5
+fog_color = Color(0.06, 0.07, 0.18, 1)
+fog_density = 0.0012
+grade_saturation = 1.0
+grade_brightness = 1.0
+grade_contrast = 1.1
+terrain_height = 0.0
+shoulder_bump = 0.0
+grandstands = 0
+tree_walls = false
+hoardings = false
+pit_building = false
+sponsor_bridge = true
+street_lights = true
+stars = true
+road_bridges = PackedVector3Array(410, 646, 99999)
+extras = "skyway"

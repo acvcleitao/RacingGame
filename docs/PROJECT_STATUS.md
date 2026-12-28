@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-28 (D-067 cleaner race screen)_
+_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
 
 ## Current development phase
 
@@ -11,6 +11,8 @@ _Last updated: 2026-12-28 (D-067 cleaner race screen)_
 **M6 — Vertical Slice** (2026-12-26, D-029) is the last milestone formally closed. The work of M7–M14 and most of M16 was approved on 2026-12-28; [ROADMAP.md](ROADMAP.md) shows which milestones are now complete.
 
 ## Current active task
+
+**Director batch 2 of 2026-12-28 (D-068…D-070)**: Quick Race in steps (Race → Car → Race!), player 2's own car and the shared keyboard (arrow keys), controller remapping, licence tests (C/B/A), braking guide; car flaws fixed and new cars, 5 new tracks with missions (31 tracks) and 6 new cars (28 cars) (D-069, D-070). Built; awaiting the director's play-test.
 
 **Director batch of 2026-12-28 (D-063…D-066)**, built and awaiting the director's play-test:
 - CRT effect on by default; "GT" monogram on the Tribute badge (director exception to the IP rule, to review before any release).
@@ -106,13 +108,14 @@ These are built and covered by automated tests. The M6 items among them were app
 ## Next planned task
 
 1. Director play-test of the D-063…D-066 batch, with a controller and in split screen.
-2. Candidates from the scope (Proposals): licence tests, button remapping for the gamepad, Player 2 choosing their own car, a braking-line driving aid, the director's music when ready (X-04), new tracks in story mode, M15 release preparation.
+2. Candidates from the scope (Proposals): the director's music when ready (X-04), new tracks in story mode, licence locks if wanted (D-OPEN-24), M15 release preparation.
 3. Balancing of prices, prizes and targets (D-OPEN-19, deferred by the director).
 
 ## Open questions for the director
 
 See [DECISIONS.md](DECISIONS.md#open-decisions):
 
+- D-OPEN-24: should licences lock career races?
 - D-OPEN-19: car prices and rewards (balancing, deferred).
 - D-OPEN-13: distribution intent; it decides whether the Tribute "GT" monogram (D-063) and the real-circuit tracks need changes before release.
 

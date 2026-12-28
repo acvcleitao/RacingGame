@@ -201,10 +201,12 @@ func _livery_side(z: float, y: float, g: float) -> Color:
 			if d < 0.14:
 				return _livery(g)
 		5:
+			# Slash across the doors (clear of the front wheel arch), then a sill stripe to the tail.
+			var c5 := (door_front + door_rear) * 0.5 + 0.42
 			var u := z + y * 1.4
-			if y > 0.1 and absf(u - (nose + 1.1)) < 0.07 + (y - 0.1) * 0.2:
+			if y > 0.1 and absf(u - c5) < 0.07 + (y - 0.1) * 0.2:
 				return _livery(g)
-			if y > 0.12 and y < 0.2 and z > nose + 1.1:
+			if y > 0.12 and y < 0.2 and z > c5 - 0.2:
 				return _livery(g)
 	return _paint(g)
 
@@ -1236,10 +1238,12 @@ func _side3d(z: float, y: float, sec: PackedVector2Array) -> Color:
 			if dd < 0.14:
 				return _livery(g)
 		5:
+			# Slash across the doors (clear of the front wheel arch), then a sill stripe to the tail.
+			var c5: float = (_dlines[0] + _dlines[1]) * 0.5 + 0.42
 			var uu := z + y * 1.4
-			if y > b + 0.12 and absf(uu - (_lnose + 1.3)) < 0.07 + (y - 0.1) * 0.2:
+			if y > b + 0.12 and y < be - 0.02 and absf(uu - c5) < 0.07 + (y - 0.1) * 0.2:
 				return _livery(g)
-			if y > b + 0.14 and y < b + 0.22 and z > _lnose + 1.3:
+			if y > b + 0.14 and y < b + 0.22 and z > c5 - 0.2:
 				return _livery(g)
 	return _paint(g)
 
@@ -1272,13 +1276,24 @@ func _glass3d(z: float, y: float, be: float, ed: float) -> Color:
 	return _glass(_glass_color(z * 0.35 + y * 0.9 - 0.1, top).darkened(0.4))
 
 
-## Windscreen and rear screen (seen from above or from the ends).
-func _screens(p: Vector3, sec: PackedVector2Array) -> Color:
+## Windscreen and rear screen (seen from above or from the ends). The end views find the body in
+## 1 cm steps along the car, too coarse for an upright screen, so there the wipers and frame are placed
+## by height instead (`along` maps it back to a position along the screen).
+func _screens(p: Vector3, sec: PackedVector2Array, along: bool = false) -> Color:
 	var z := p.z
 	var ax := absf(p.x)
 	var th: float = sec[5].x
 	var dark := _matte(Color(0.04, 0.04, 0.05))
 	var ws := Vector2(loft.glass_z.x, _roof.x - 0.02)
+	if along and z > ws.x and z < ws.y:
+		var y0 := CarLoft.value(loft.top, ws.x)
+		var y1 := CarLoft.value(loft.top, ws.y)
+		z = lerpf(ws.x, ws.y, clampf((p.y - y0) / maxf(y1 - y0, 0.01), 0.0, 1.0))
+	var rs0 := Vector2(_roof.y + 0.02, loft.glass_z.y)
+	if along and z > rs0.x and z < rs0.y:
+		var y2 := CarLoft.value(loft.top, rs0.x)
+		var y3 := CarLoft.value(loft.top, rs0.y)
+		z = lerpf(rs0.x, rs0.y, clampf((y2 - p.y) / maxf(y2 - y3, 0.01), 0.0, 1.0))
 	if z > ws.x and z < ws.y and ax < th - 0.05:
 		if z < ws.x + 0.07:
 			var wiper := absf((z - ws.x - 0.035) - (ax - 0.25) * 0.12)
@@ -1288,7 +1303,7 @@ func _screens(p: Vector3, sec: PackedVector2Array) -> Color:
 		if ax > th - 0.065 or z > ws.y - 0.03:
 			return dark
 		var wz := absf((z - ws.x - 0.12) - (ax - 0.2) * 0.15)
-		if wz < 0.007 and ax < 0.5:
+		if wz < 0.007 and ax < 0.5 and not along:
 			return _matte(Color(0.03, 0.03, 0.03))
 		return _glass(_glass_color(0.3 + z * 0.5 + ax * 0.4, 0.6).darkened(0.4))
 	var rs := Vector2(_roof.y + 0.02, loft.glass_z.y)
@@ -1355,7 +1370,7 @@ func _end3d(p: Vector3, front: bool, sec: PackedVector2Array) -> Color:
 	var ax := absf(p.x)
 	if y < (0.065 if front else 0.1):
 		return _matte(Color(0.05, 0.05, 0.055))
-	var gl := _screens(p, sec)
+	var gl := _screens(p, sec, true)
 	if gl.a >= 0.0:
 		return gl
 	if loft.in_glass(p.z) and y > sec[4].y + 0.01:

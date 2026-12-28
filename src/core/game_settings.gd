@@ -28,11 +28,16 @@ const TRACKS := {
 	"frostpeak_ring": {"name": "Frostpeak Ring", "path": "res://data/tracks/frostpeak_ring.tres"},
 	"dusty_ridge": {"name": "Dusty Ridge", "path": "res://data/tracks/dusty_ridge.tres"},
 	"nightwood": {"name": "Nightwood Circuit", "path": "res://data/tracks/nightwood.tres"},
+	"glowstone_caverns": {"name": "Glowstone Caverns", "path": "res://data/tracks/glowstone_caverns.tres"},
+	"rustline_junction": {"name": "Rustline Junction", "path": "res://data/tracks/rustline_junction.tres"},
+	"sandpiper_bay": {"name": "Sandpiper Bay", "path": "res://data/tracks/sandpiper_bay.tres"},
 	"lakeshore_gp": {"name": "Lakeshore Grand Prix", "path": "res://data/tracks/lakeshore_gp.tres"},
 	"bayview_heights": {"name": "Bayview Heights", "path": "res://data/tracks/bayview_heights.tres"},
 	"sentinel_valley": {"name": "Sentinel Valley", "path": "res://data/tracks/sentinel_valley.tres"},
 	"via_notturna": {"name": "Via Notturna", "path": "res://data/tracks/via_notturna.tres"},
 	"midtown_grid": {"name": "Midtown Grid", "path": "res://data/tracks/midtown_grid.tres"},
+	"cape_estuary": {"name": "Cape Estuary Speedway", "path": "res://data/tracks/cape_estuary.tres"},
+	"metro_skyway": {"name": "Metro Skyway", "path": "res://data/tracks/metro_skyway.tres"},
 }
 ## Selectable cars (fictional parody makers, D-013).
 const CARS := [
@@ -58,6 +63,12 @@ const CARS := [
 	"res://data/cars/dodgy_viperion.tres",
 	"res://data/cars/lotos_elisa.tres",
 	"res://data/cars/peugeut_360.tres",
+	"res://data/cars/hondo_nxr.tres",
+	"res://data/cars/mitsubashi_gusto.tres",
+	"res://data/cars/toyoda_mister.tres",
+	"res://data/cars/tvx_gryphon.tres",
+	"res://data/cars/ashton_dv7.tres",
+	"res://data/cars/toyoda_chazer.tres",
 ]
 ## Wonky cars (M12, D-045): Arcade quick races only (working assumption for D-OPEN-18).
 const WONKY_CARS := [
@@ -107,6 +118,8 @@ static var _race_type_before_test := 0
 ## The mission being played ("" when none). Its car, track and race settings replace the player's
 ## choices while it runs; `restore_event()` puts them back (M9).
 static var mission_id: String = ""
+## The licence test being driven ("" when none, D-068); like a mission it lends its car and track.
+static var licence_test: String = ""
 ## The story event being played ("" when none) and whether its field includes the rival (D-033).
 static var story_event: String = ""
 ## Career races (D-063): the conditions rolled for each track (track id -> {"time", "weather",
@@ -271,6 +284,17 @@ static var sfx_volume: float = 1.0
 static var music_volume: float = 0.8
 ## Custom main keys for driving actions (action name -> physical keycode); see InputSetup.
 static var key_bindings: Dictionary = {}
+## Custom gamepad inputs for driving actions (D-068): action name -> [0, button] or [1, axis, dir].
+static var pad_bindings: Dictionary = {}
+## Split screen, player 2's controls (D-068): 0 auto, 1 keyboard (arrow keys), 2 controller.
+static var p2_input: int = 0
+const P2_INPUT_NAMES := ["Auto", "Keyboard (arrows)", "Controller"]
+## Split screen, player 2's car (D-068); "" = the same car as player 1 (painted yellow).
+static var car2_path: String = ""
+## Quick Race setup step (D-068): 0 Race (track and settings), 1 Car (cars and players).
+static var quick_step: int = 0
+## On-track braking guide (D-068): markers before corners where braking starts.
+static var braking_guide: bool = false
 
 
 static func load_settings() -> void:
@@ -301,6 +325,14 @@ static func load_settings() -> void:
 		if cfg.has_section("controls"):
 			for action_name in cfg.get_section_keys("controls"):
 				key_bindings[action_name] = int(cfg.get_value("controls", action_name))
+		pad_bindings = {}
+		if cfg.has_section("controls_pad_map"):
+			for action_name in cfg.get_section_keys("controls_pad_map"):
+				var v = cfg.get_value("controls_pad_map", action_name)
+				if v is Array and (v as Array).size() >= 2:
+					pad_bindings[action_name] = v
+		p2_input = cfg.get_value("controls_pad", "p2_input", 0)
+		braking_guide = cfg.get_value("gameplay", "braking_guide", false)
 	apply_audio()
 	CarDamage.enabled = damage
 
@@ -331,6 +363,12 @@ static func save_settings() -> void:
 		cfg.erase_section("controls")
 	for action_name in key_bindings:
 		cfg.set_value("controls", action_name, key_bindings[action_name])
+	if cfg.has_section("controls_pad_map"):
+		cfg.erase_section("controls_pad_map")
+	for action_name in pad_bindings:
+		cfg.set_value("controls_pad_map", action_name, pad_bindings[action_name])
+	cfg.set_value("controls_pad", "p2_input", p2_input)
+	cfg.set_value("gameplay", "braking_guide", braking_guide)
 	cfg.save(settings_path)
 
 

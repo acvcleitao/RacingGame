@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-28 (D-063…D-066: controller input, split screen, career conditions, championship, reverse tracks, PR)_
+_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car loft fixes; D-070 track extras)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -128,6 +128,12 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Split screen (D-064) | `main.gd` `_split_screen()`: CanvasLayer with two `SubViewportContainer`s sharing `world_3d`, each with its own camera and `Hud` (`Hud.entry`, `size_2d_override` for scale 0.78); audio listener in view 1; second `Weather` marked `secondary` (no sound, no lightning) following camera 2. `RaceManager` keeps the first human as `player` and ends the race through `humans_finished()` | Implemented |
 | Career conditions (D-063) | `Weather.roll_career(def, rng)` stored in `GameSettings.career_rolls[track_id]` (rolled when the career screen opens, cleared after the race); `Weather.career_bonus()` adds to the career payout in `main.gd` | Implemented |
 | Championship, reverse, PR (D-066) | `GameSettings.series/championship/start_championship()` (4 rounds, points table) and `main.gd` `_championship_round_over`; `TrackDefinition.reversed_copy()` (keeps the start point, reverses the rest, mirrors pit side and tunnel); `CarSpec.performance_rating()` used for the garage order and quick-race opponents | Implemented |
+| Quick Race steps (D-068) | `main_menu.gd` `_show_quick()` / `_show_step()`; step 1 `_build_quick_race_step` (cycle selectors `_cycle()`), step 2 `_build_quick_car_step`; `GameSettings.quick_step`, `car2_path`, `p2_input` | Implemented |
+| Controller remapping (D-068) | `InputSetup.DEFAULT_PAD`, `pad_for()`, `rebind_pad()` (swap, `RESERVED_PAD`), `pad_desc_from_event()`; `GameSettings.pad_bindings` saved under `controls_pad_map`; `SettingsPanel` pad column (`_listen_pad`/`capture_pad`). `setup_split()` honours `p2_input` (`P2_KEYS` on a shared keyboard) | Implemented |
+| Licence tests (D-068) | `Licences` (src/core): catalogue, targets per mode, `record()` into `Career.medals`/`mission_best` (ids `lic_*`); `LicenceRun` (src/race): hold, rolling start (`set_assist_velocity`), progress by `Track.nearest_index`, finish gate or braking box, fail on 3 wheels off-road 0.4 s or impact ≥ 3.5 m/s; `main.gd` `_setup_licence`; menu `show_licences()`; `tools/measure_licences.gd` | Implemented |
+| Braking guide (D-068) | `BrakingGuide` (src/race): corner speeds from grip, braking pass, power-limited acceleration pass; braking points = local speed peaks before a drop of 8 m/s or more; chevron MultiMesh with the driving-line shader | Implemented |
+| Car loft fixes (D-069) | `CarLoft`: `_arch_wall()` paints arch-opening walls with the wheel-well texel (`_quad` `well` flag); optional `round_side` (belt pull-in, tucked sill; Elisa 0.45). `tools/generate_car_texture.gd` livery 5 on the doors | Implemented |
+| Track extras (D-070) | `TrackDefinition` group Extras: `extra_tunnels`, `tunnel_lamps`, `road_bridges`, `extras`; `track.gd` plans/builds extra tunnels, skips embankments on `road_bridges`, sinks ground to ground-level `lakes` (no crater); `src/track/track_extras.gd` builds caverns, rail yard, skyway, bridges, beach resort per `extras` | Implemented |
 | Settings file | `GameSettings.settings_path` (static, default `user://settings.cfg`; tests use their own file). CRT saved under a new key so existing players get the new default (D-063) | Implemented |
 | Race manager | Grid, countdown, laps, live positions, finishing order, results (D-016) | Implemented (awaiting play-test) |
 | AI drivers | Racing line, braking plan, overtaking, avoidance, recovery, difficulty (D-016) | Implemented (awaiting play-test) |

@@ -11,3 +11,6 @@ export_credentials.cfg
 Thumbs.db
 *.swp
 .vscode/
+
+# Director's local copy of a third-party article (not ours to publish)
+docs/PSX_Visuals.md

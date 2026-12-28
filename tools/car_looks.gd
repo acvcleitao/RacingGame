@@ -57,6 +57,18 @@ static func get_look(car: String) -> Dictionary:
 			return _sprintr()
 		"toyoda_supremo":
 			return _supremo()
+		"hondo_nxr":
+			return _nxr()
+		"mitsubashi_gusto":
+			return _gusto()
+		"toyoda_mister":
+			return _mister()
+		"tvx_gryphon":
+			return _gryphon()
+		"ashton_dv7":
+			return _dv7()
+		"toyoda_chazer":
+			return _chazer()
 	return {}
 
 
@@ -193,9 +205,9 @@ static func _nomado() -> Dictionary:
 
 
 ## Fourth-generation two-seater: pop-up lamps, thin bumper lamps and slot intake, side gills, four
-## rounded tail lamps on a short tail, tinted targa roof.
+## rounded tail lamps on a short tail, tinted targa roof, wrap-around glass hatch.
 static func _stingrey() -> Dictionary:
-	return {"roof": "targa", "seam_f": 0.2, "seam_r": 0.24, "fseam": 0.2, "rseam": 0.24, "details": L([
+	return {"roof": "targa", "seam_f": 0.2, "seam_r": 0.24, "fseam": 0.2, "rseam": 0.24, "cpillar": [1.55, -0.3], "details": L([
 		popups(-1.95, -1.62, 0.36, 0.72),
 		fr([0.42, 0.74, 0.205, 0.25], "white", {"rim": 0.006}),
 		badge(0.28, 0.028),
@@ -309,17 +321,17 @@ static func _prelyde() -> Dictionary:
 ## Light mid-engined roadster (with its hard top): covered round lamps, wide grin, side intakes,
 ## four round tail lamps on a mesh panel.
 static func _elisa() -> Dictionary:
-	return {"roof": "black", "seam_f": 0.24, "seam_r": 0.34, "fseam": 0.24, "rseam": 0.34, "fuel": [],
-		"cpillar": [0.4, -0.6], "details": L([
-		fe([0.58, 0.33, 0.13, 0.055], "head", {"n": 2, "rim": 0.01, "k": [-9, -1.6]}),
-		fe([0.0, 0.31, 0.03, 0.03], "chrome", {"k": [-9, -1.7]}),
-		fe([0.0, 0.16, 0.42, 0.1], "mesh", {"rim": 0.012}),
-		re([0.4, 0.44, 0.062, 0.062], "red", {"rim": 0.01, "rf": "chrome"}),
-		re([0.6, 0.44, 0.062, 0.062], "red", {"rim": 0.01, "rf": "chrome"}),
-		rr([0.0, 0.3, 0.39, 0.5], "mesh"),
-		rplate(0.27),
-		exhaust(0.0, 0.14, 0.06, 0.04),
-		sp([0.48, 0.3, 0.74, 0.3, 0.74, 0.5, 0.62, 0.5], "mesh", {"rim": 0.008}),
+	return {"roof": "black", "seam_f": 0.2, "seam_r": 0.3, "fseam": 0.2, "rseam": 0.3, "fuel": [], "sill_y": 0.1,
+		"cpillar": [0.42, -0.75], "details": L([
+		fe([0.55, 0.39, 0.15, 0.065], "head", {"n": 2, "rim": 0.01, "k": [-9, -1.5]}),
+		fe([0.0, 0.3, 0.028, 0.028], "chrome", {"k": [-9, -1.7]}),
+		fe([0.0, 0.13, 0.38, 0.075], "mesh", {"rim": 0.012}),
+		re([0.4, 0.4, 0.058, 0.058], "red", {"rim": 0.01, "rf": "chrome"}),
+		re([0.6, 0.4, 0.058, 0.058], "red", {"rim": 0.01, "rf": "chrome"}),
+		rr([0.0, 0.28, 0.35, 0.45], "mesh"),
+		rplate(0.24),
+		exhaust(0.0, 0.11, 0.06, 0.04),
+		sp([0.42, 0.24, 0.72, 0.24, 0.72, 0.46, 0.58, 0.46], "mesh", {"rim": 0.008}),
 	])}
 
 
@@ -340,7 +352,7 @@ static func _breeze() -> Dictionary:
 
 ## Turbo four-wheel-drive three-door hatch: rectangular lamps, slatted grille, upright hatch.
 static func _familio() -> Dictionary:
-	return {"seam_f": 0.3, "seam_r": 0.42, "fseam": 0.3, "rseam": 0.42, "cpillar": [1.35, -0.6], "details": L([
+	return {"seam_f": 0.3, "seam_r": 0.42, "fseam": 0.3, "rseam": 0.42, "cpillar": [1.3, -0.25], "details": L([
 		fr([0.3, 0.72, 0.37, 0.46], "head", {"rim": 0.01, "n": 2}),
 		badge(0.41, 0.025),
 		fr([0.0, 0.28, 0.37, 0.45], "slats", {"rim": 0.008}),
@@ -450,12 +462,12 @@ static func _p306() -> Dictionary:
 	])}
 
 
-## Sixth-generation turbo four-wheel-drive coupe: four round lamps, mouth intake, big wing.
+## Sixth-generation turbo four-wheel-drive coupe: four round lamps, slim slot intake, big wing.
 static func _celibra() -> Dictionary:
 	return {"seam_f": 0.26, "seam_r": 0.4, "fseam": 0.26, "rseam": 0.4, "cpillar": [1.15, -0.55], "details": L([
 		fr([0.3, 0.74, 0.33, 0.44], "head", {"n": 2, "pod": 0.05, "rim": 0.008, "k": [-9, -1.85]}),
 		badge(0.33, 0.025),
-		fe([0.0, 0.18, 0.34, 0.08], "mesh", {"rim": 0.012}),
+		fe([0.0, 0.17, 0.3, 0.034], "slats", {"rim": 0.008, "pitch": 0.014}),
 		fr([0.52, 0.7, 0.15, 0.2], "amber", {"rim": 0.006}),
 		rr([0.35, 0.8, 0.5, 0.6], "red", {"bars": 2, "rim": 0.008}),
 		rr([0.0, 0.35, 0.51, 0.59], "redd"),
@@ -513,4 +525,124 @@ static func _supremo() -> Dictionary:
 		rplate(0.3),
 		exhaust(-0.5, 0.07), exhaust(0.5, 0.07),
 		markers(-1.98, 0.3, 2.1, 0.52),
+	])}
+
+
+# --- car pass 2: more of the late-90s roster -----------------------------------------------------------
+
+## Early-90s aluminium mid-engined coupe: pop-up lamps over a slim bumper, black glass canopy, side
+## intakes ahead of the rear wheels, full-width tail lamp bar under a spoiler.
+static func _nxr() -> Dictionary:
+	return {"roof": "black", "seam_f": 0.2, "seam_r": 0.3, "fseam": 0.2, "rseam": 0.3, "fuel": [1.75, 0.5],
+		"cpillar": [0.95, -0.2], "details": L([
+		popups(-2.02, -1.72, 0.36, 0.72),
+		fr([0.46, 0.74, 0.21, 0.25], "amber", {"rim": 0.006}),
+		badge(0.29, 0.025),
+		fplate(0.17),
+		fr([0.0, 0.56, 0.07, 0.13], "slats", {"rim": 0.008}),
+		badge(0.5, 0.025, "r"),
+		rr([0.48, 0.88, 0.45, 0.55], "red", {"bars": 2, "rim": 0.01}),
+		rr([0.0, 0.9, 0.42, 0.58], "black"),
+		rplate(0.31),
+		exhaust(-0.4, 0.07), exhaust(-0.28, 0.07),
+		sp([0.56, 0.28, 0.86, 0.3, 0.86, 0.48, 0.64, 0.47], "black", {"rim": 0.008, "rf": "dark"}),
+		markers(-2.02, 0.27, 2.1, 0.5),
+	])}
+
+
+## Early-90s twin-turbo four-wheel-drive GT: pop-up lamps, wide bumper intake with fog lamps, side
+## scoops behind the doors, full-width tail lamp band, ducktail spoiler.
+static func _gusto() -> Dictionary:
+	return {"seam_f": 0.24, "seam_r": 0.4, "fseam": 0.24, "rseam": 0.4, "cpillar": [1.18, -0.55], "details": L([
+		popups(-2.02, -1.72, 0.36, 0.74),
+		fr([0.0, 0.6, 0.31, 0.36], "slats", {"rim": 0.008}),
+		badge(0.335, 0.026),
+		fr([0.56, 0.78, 0.25, 0.29], "amber", {"rim": 0.006}),
+		fplate(0.24),
+		fr([0.0, 0.5, 0.08, 0.2], "mesh", {"rim": 0.01}),
+		fe([0.66, 0.15, 0.06, 0.03], "fog", {"rim": 0.006}),
+		rr([0.0, 0.14, 0.46, 0.56], "black"),
+		badge(0.51, 0.026, "r"),
+		rr([0.14, 0.86, 0.45, 0.57], "red", {"bars": 3, "rim": 0.008}),
+		rplate(0.34),
+		exhaust(-0.5, 0.07), exhaust(0.5, 0.07),
+		sp([0.62, 0.36, 0.84, 0.38, 0.84, 0.5, 0.68, 0.5], "slats", {"rim": 0.008}),
+		markers(-2.02, 0.32, 2.1, 0.55),
+	])}
+
+
+## Second-generation small mid-engined turbo coupe: pop-up lamps, slim bumper vents, side intakes
+## ahead of the rear wheels, tail lamps either side of a dark panel, lip spoiler.
+static func _mister() -> Dictionary:
+	return {"seam_f": 0.22, "seam_r": 0.32, "fseam": 0.22, "rseam": 0.32, "fuel": [1.7, 0.5],
+		"cpillar": [0.88, -0.35], "details": L([
+		popups(-1.92, -1.62, 0.34, 0.7),
+		fr([0.48, 0.72, 0.21, 0.25], "amber", {"rim": 0.006}),
+		badge(0.29, 0.024),
+		fplate(0.17),
+		fr([0.0, 0.42, 0.07, 0.12], "slats", {"rim": 0.008}),
+		fr([0.5, 0.7, 0.07, 0.12], "slats", {"rim": 0.008}),
+		badge(0.48, 0.024, "r"),
+		rr([0.0, 0.3, 0.42, 0.54], "black"),
+		rr([0.3, 0.8, 0.42, 0.54], "red", {"bars": 2, "rim": 0.008}),
+		rplate(0.3),
+		exhaust(-0.4, 0.08), exhaust(0.4, 0.08),
+		sp([0.5, 0.3, 0.76, 0.32, 0.76, 0.48, 0.56, 0.47], "slats", {"rim": 0.008, "pitch": 0.03}),
+		markers(-1.92, 0.27, 2.0, 0.5),
+	])}
+
+
+## Early-90s hand-built V8 roadster with its roof panel in: smooth bumperless body, round lamps in
+## recesses, small oval mouth, round tail lamps, twin pipes.
+static func _gryphon() -> Dictionary:
+	return {"seam_f": 0.2, "seam_r": 0.3, "fseam": 0.2, "rseam": 0.3, "fuel": [], "sill_y": 0.1,
+		"cpillar": [0.48, -0.7], "details": L([
+		fe([0.55, 0.37, 0.095, 0.075], "head", {"n": 1, "pod": 0.058, "rim": 0.014, "rf": "dark", "k": [-9, -1.55]}),
+		fe([0.0, 0.3, 0.05, 0.025], "chrome", {"k": [-9, -1.75]}),
+		fe([0.0, 0.14, 0.3, 0.07], "mesh", {"rim": 0.012}),
+		fr([0.6, 0.72, 0.18, 0.22], "amber", {"rim": 0.006}),
+		re([0.38, 0.38, 0.06, 0.06], "red", {"rim": 0.01, "rf": "chrome"}),
+		re([0.6, 0.38, 0.06, 0.06], "amber", {"rim": 0.01, "rf": "chrome"}),
+		rplate(0.24),
+		exhaust(-0.3, 0.09, 0.045, 0.035), exhaust(0.3, 0.09, 0.045, 0.035),
+		sr([-0.86, -0.66, 0.3, 0.42], "vslats", {"pitch": 0.04, "rim": 0.006}),
+	])}
+
+
+## Mid-90s supercharged British grand tourer: wide oval grille, oval lamps under clear covers, side
+## strakes behind the front wheels, slim tail lamps on a short ducktail.
+static func _dv7() -> Dictionary:
+	return {"seam_f": 0.22, "seam_r": 0.34, "fseam": 0.22, "rseam": 0.34, "cpillar": [1.12, -0.55], "details": L([
+		fe([0.58, 0.39, 0.17, 0.055], "head", {"n": 2, "pod": 0.04, "rim": 0.01, "rf": "chrome", "k": [-9, -1.85]}),
+		fe([0.0, 0.27, 0.26, 0.085], "grid", {"pitch": 0.04, "rim": 0.014, "rf": "chrome"}),
+		badge(0.41, 0.03),
+		fe([0.6, 0.16, 0.05, 0.03], "fog", {"rim": 0.006}),
+		fr([0.3, 0.5, 0.09, 0.15], "mesh", {"rim": 0.008}),
+		fplate(0.12),
+		badge(0.51, 0.026, "r"),
+		rr([0.0, 0.36, 0.49, 0.53], "chrome"),
+		rr([0.36, 0.84, 0.45, 0.57], "red", {"bars": 2, "rim": 0.008}),
+		rplate(0.33),
+		exhaust(-0.45, 0.07), exhaust(0.45, 0.07),
+		sr([-0.86, -0.7, 0.34, 0.46], "vslats", {"pitch": 0.035, "rim": 0.006, "rf": "chrome"}),
+		markers(-2.05, 0.32, 2.1, 0.55),
+	])}
+
+
+## Late-90s four-door rear-drive saloon: slim lamps either side of a chrome-ringed grille, wide lower
+## intake, four doors, tail lamps with a red garnish between, boot lip spoiler.
+static func _chazer() -> Dictionary:
+	return {"seam_f": 0.32, "seam_r": 0.42, "fseam": 0.32, "rseam": 0.42, "door2": 1.05,
+		"pillars": [[0.085, 0.0, 0.035]], "cpillar": [1.12, -0.6], "details": L([
+		fp([0.3, 0.4, 0.76, 0.38, 0.77, 0.45, 0.3, 0.47], "head", {"n": 2, "rim": 0.01}),
+		badge(0.435, 0.024),
+		fr([0.0, 0.29, 0.39, 0.47], "slats", {"rim": 0.01, "rf": "chrome"}),
+		fplate(0.3),
+		fr([0.0, 0.5, 0.09, 0.22], "mesh", {"rim": 0.012}),
+		fe([0.65, 0.17, 0.06, 0.03], "fog", {"rim": 0.006}),
+		rr([0.42, 0.82, 0.5, 0.62], "red", {"bars": 2, "rim": 0.008}),
+		rr([0.0, 0.42, 0.52, 0.6], "redd"),
+		rplate(0.38),
+		exhaust(-0.5, 0.07),
+		markers(-2.08, 0.36, 2.1, 0.56),
 	])}

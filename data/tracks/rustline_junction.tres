@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Rustline Junction"
+description = "A course through a derelict railway junction on the dry plains: past rusting wagons and an empty engine shed, over a forgotten branch line and under an old stone viaduct."
+intended_mode = 0
+points = PackedVector3Array(0, 3, 0, 52.9, 3, 0, 105.8, 3.1, 0, 158.7, 3.1, 0, 211.6, 3.2, 0, 264.5, 3.3, 0, 317.4, 3.4, 0, 370.3, 3.5, 0, 423.2, 3.7, 0, 476.1, 3.8, 0, 529, 3.9, 0, 581.9, 3.9, 0, 634.2, 4, 5.9, 679.9, 4, 31.8, 711, 4, 74.1, 722.2, 4.2, 125.4, 722.2, 4.5, 178.3, 722.2, 5, 231.2, 722.2, 5.5, 284.1, 722.2, 6.1, 337, 716.8, 6.7, 389.5, 701.6, 7.3, 440.1, 677.2, 8, 486.9, 644.9, 8.6, 528.8, 610.9, 9.1, 569.3, 576.9, 9.5, 609.8, 544.3, 9.8, 651.4, 535.2, 10, 702.6, 555.9, 10, 750.8, 582.3, 9.9, 796.6, 608.8, 9.6, 842.4, 629.3, 9.3, 890.6, 611.7, 8.8, 938.8, 564, 8.3, 958, 515.6, 7.7, 938.4, 469.8, 7.1, 912, 424, 6.5, 885.5, 378.2, 6, 859.1, 332.4, 5.6, 832.6, 286.6, 5.3, 806.2, 240.7, 5.1, 779.8, 191.6, 5, 760.5, 139.2, 5, 755.1, 87.1, 4.9, 763.7, 36, 4.7, 777.4, -15.1, 4.5, 791.1, -66.3, 4.2, 804.3, -118.2, 4, 798.7, -159.9, 3.7, 767.3, -184.3, 3.5, 720.4, -206.7, 3.3, 672.5, -229, 3.1, 624.6, -251.4, 3, 576.6, -273.8, 3, 528.7, -296.1, 3, 480.7, -309.5, 3, 429.8, -304.9, 3, 377.4, -283, 3, 329.5, -247.5, 3, 290.4, -210.1, 3, 253, -182.2, 3, 209.2, -183.8, 3, 156.5, -174.2, 3, 105.6, -138.2, 3, 67, -99.2, 3, 31.3, -52.1, 3, 7.8)
+banking_deg = PackedFloat32Array(2.7, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2.1, 7.1, 7.4, 7.4, 3.9, 2, 2, 2, 2, 3.4, 3.4, 3.2, 2, 2, 2, 8.6, 9, 2.2, 2, 2.3, 9, 9, 9, 2.6, 2, 2, 2, 2, 2, 2.8, 4.8, 4.8, 2, 2, 2, 6.4, 9, 7.8, 2, 2, 2, 2, 2, 3.3, 6.1, 6.1, 5.4, 2, 4, 9, 3.9, 9, 2, 5, 5.6)
+road_width = 12.0
+kerb_width = 1.2
+shoulder_width = 4.0
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.0
+checkpoints = 8
+road_color = Color(0.3, 0.29, 0.29, 1)
+shoulder_color = Color(0.62, 0.56, 0.46, 1)
+wall_color = Color(0.78, 0.76, 0.72, 1)
+ground_color = Color(0.6, 0.58, 0.53, 1)
+scenery = "rocks"
+scenery_color = Color(0.52, 0.42, 0.33, 1)
+sky_texture = "res://assets/env/sky_canyon.png"
+ground_texture = "res://assets/env/sand.png"
+shoulder_texture = "res://assets/env/gravel.png"
+sky_top_color = Color(0.16, 0.34, 0.7, 1)
+sky_horizon_color = Color(0.95, 0.86, 0.72, 1)
+cloud_count = 6
+sun_elevation_deg = 24.0
+sun_azimuth_deg = 70.0
+sun_color = Color(1, 0.88, 0.72, 1)
+sun_energy = 1.3
+ambient_energy = 0.78
+fog_color = Color(0.86, 0.78, 0.66, 1)
+fog_density = 0.0009
+grade_saturation = 0.78
+terrain_height = 6.0
+shoulder_bump = 0.3
+grandstands = 1
+tree_walls = false
+cliff_walls = false
+hoardings = true
+pit_building = false
+sponsor_bridge = true
+road_bridges = PackedVector3Array(548.4, 736.9, 40)
+extras = "railway"

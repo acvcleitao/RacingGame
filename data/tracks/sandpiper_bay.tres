@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Sandpiper Bay"
+description = "Bright midday at the beach resort: a seafront blast past the boardwalk, umbrellas and beach huts, then twisting bends through the dunes behind the hotels."
+intended_mode = 1
+points = PackedVector3Array(0, 2, 0, -0, 2, 51.3, -0, 2.1, 102.6, -0, 2.3, 154, -0, 2.5, 205.3, -0, 2.7, 256.6, -0, 3, 307.9, -0, 3.3, 359.2, -0, 3.6, 410.5, -0, 3.9, 461.9, -0, 4.2, 513.2, -0, 4.5, 564.5, -0, 4.7, 615.8, -0, 4.8, 667.1, -0.1, 5, 718.4, -18.6, 5, 765.3, -61.9, 5, 791, -112.8, 5.2, 787.8, -163.3, 5.5, 778.9, -213.8, 6, 770, -264.5, 6.5, 761.8, -314.7, 7.2, 769.7, -356.9, 7.9, 798.3, -390, 8.6, 837.5, -423, 9.3, 876.8, -456, 10, 916.1, -493.6, 10.6, 950, -543.2, 11.1, 947, -572.6, 11.5, 907, -567.6, 11.8, 856.2, -558.7, 12, 805.7, -549.8, 12, 755.2, -544.2, 11.9, 704.3, -555.3, 11.7, 654.5, -583.2, 11.4, 611.7, -624.1, 11, 581.2, -668.6, 10.6, 555.5, -713, 10.1, 529.9, -756.8, 9.6, 503.2, -787.3, 9.1, 462.6, -794.9, 8.6, 412.3, -777.9, 8.1, 364.5, -748.5, 7.7, 322.4, -719, 7.4, 280.4, -689.6, 7.2, 238.4, -660.2, 7, 196.3, -630.7, 7, 154.3, -600.4, 6.9, 113, -561.8, 6.7, 79.3, -515.9, 6.5, 56.8, -465.8, 6.1, 45.7, -415.3, 5.7, 36.8, -364.8, 5.2, 27.9, -314.2, 4.7, 19, -274.3, 4.2, -10.6, -247.5, 3.7, -54.3, -201.6, 3.2, -74.4, -151, 2.8, -83.3, -100.5, 2.5, -92, -50.6, 2.2, -83.1, -13.3, 2.1, -48.9)
+banking_deg = PackedFloat32Array(4.9, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6.8, 9, 9, 2.1, 2, 2, 5.8, 8, 5, 2, 2, 2.6, 9, 9, 9, 2, 2, 2, 6, 6.5, 6.4, 2.3, 2, 2, 6.9, 8.9, 8.9, 4.9, 2, 2, 2, 2, 2, 4, 4.8, 4.4, 2, 2, 2, 8.5, 7, 9, 4.4, 2, 6.3, 9, 9)
+road_width = 12.0
+kerb_width = 1.2
+shoulder_width = 4.0
+shoulder_surface = "gravel"
+walls = true
+wall_height = 0.9
+checkpoints = 8
+road_color = Color(0.3, 0.3, 0.31, 1)
+shoulder_color = Color(0.94, 0.86, 0.66, 1)
+wall_color = Color(0.95, 0.95, 0.95, 1)
+ground_color = Color(1, 0.96, 0.84, 1)
+scenery = "coast"
+scenery_color = Color(0.6, 0.55, 0.45, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+ground_texture = "res://assets/env/sand.png"
+shoulder_texture = "res://assets/env/sand.png"
+sky_top_color = Color(0.0, 0.32, 0.9, 1)
+sky_horizon_color = Color(0.82, 0.93, 1, 1)
+cloud_count = 3
+sun_elevation_deg = 68.0
+sun_azimuth_deg = 100.0
+sun_color = Color(1, 0.98, 0.92, 1)
+sun_energy = 1.55
+ambient_energy = 0.9
+fog_color = Color(0.86, 0.92, 0.98, 1)
+fog_density = 0.0006
+grade_saturation = 0.95
+grade_brightness = 1.0
+terrain_height = 8.0
+shoulder_bump = 0.25
+grandstands = 2
+tree_walls = false
+pit_building = true
+sponsor_bridge = true
+terrain_follows_road = true
+sea = true
+sea_shore_x = 75.0
+extras = "beach_resort"
