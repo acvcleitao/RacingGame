@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
+_Last updated: 2026-12-28 (M2–M5 and M10–M13 completed on director approval; D-063…D-066)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -11,19 +11,19 @@ Statuses: `Not Started` · `In Progress` · `Awaiting Validation` · `Completed`
 | # | Milestone | Status |
 |---|---|---|
 | M0 | Project Foundation | Awaiting Validation |
-| M1 | Technical Foundation | Awaiting Validation |
-| M2 | Driving Prototype | Awaiting Validation |
-| M3 | Two Handling Models | In Progress |
-| M4 | Tracks and Timing | Awaiting Validation |
-| M5 | Racing and AI Opponents | Awaiting Validation |
-| M6 | Vertical Slice | In Progress |
+| M1 | Technical Foundation | In Progress |
+| M2 | Driving Prototype | Completed |
+| M3 | Two Handling Models | Completed |
+| M4 | Tracks and Timing | Completed |
+| M5 | Racing and AI Opponents | Completed |
+| M6 | Vertical Slice | Completed |
 | M7 | Progression Foundation (save, currency, garage) | Completed |
 | M8 | Car Shop and Test Drives | In Progress |
 | M9 | Missions and Medals | Completed |
-| M10 | Story Mode | In Progress |
-| M11 | Car Damage | Awaiting Validation |
-| M12 | Wonky Cars | Awaiting Validation |
-| M13 | Track Diversity (time of day, weather, hazards, themes) | In Progress |
+| M10 | Story Mode | Completed |
+| M11 | Car Damage | Completed |
+| M12 | Wonky Cars | Completed |
+| M13 | Track Diversity (time of day, weather, hazards, themes) | Completed |
 | M14 | Content Expansion | In Progress |
 | M15 | Polish and Release Preparation | Not Started |
 
@@ -49,7 +49,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** engine project committed; a build that opens a test scene with a placeholder car-shaped object; "how to run" instructions in README.
 - **Dependencies:** M0; decisions D-OPEN-01 (engine) and D-OPEN-02 (platforms).
 - **Completion criteria:** director runs the build on their machine successfully; automated tests run in the dev environment.
-- **Status:** Awaiting Validation — project, inputs, tests and run instructions done; waiting for the director to run it (M1-06). Standalone export (M1-07) still to do.
+- **Status:** In Progress — the director runs and plays the game (M1-06 done); remaining: standalone export (M1-07) and target platforms (M1-08).
 
 ## M2 — Driving Prototype
 
@@ -58,7 +58,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** one placeholder car drivable on a test ground plane with a few corners/obstacles.
 - **Dependencies:** M1.
 - **Completion criteria:** car accelerates, brakes, steers, shifts gears and responds to weight transfer believably; stable at all speeds; director play-tests and approves the baseline feel.
-- **Status:** Awaiting Validation — prototype built and passing automated tests; needs director play-test.
+- **Status:** Completed (2026-12-28, D-063). Approved by the director 2026-12-28 with all earlier work (D-063). Earlier status: Awaiting Validation — prototype built and passing automated tests; needs director play-test.
 
 ## M3 — Two Handling Models
 
@@ -67,7 +67,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** same car drivable in both modes, switchable in the test scene.
 - **Dependencies:** M2.
 - **Completion criteria:** director confirms each mode matches its intent (Realistic: grounded, traction/braking matter; Arcade: fast, forgiving, satisfying drifts).
-- **Status:** In Progress — both handling models, mode switch and live tuning panel (F2) built; assist options (ABS / traction control) built in Settings (D-050); needs director approval of feel.
+- **Status:** Completed (2026-12-28, D-063). Approved by the director 2026-12-28 with all earlier work (D-063). Earlier status: In Progress — both handling models, mode switch and live tuning panel (F2) built; assist options (ABS / traction control) built in Settings (D-050); needs director approval of feel.
 
 ## M4 — Tracks and Timing
 
@@ -76,7 +76,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** two greybox tracks with working time trial (lap times, best lap).
 - **Dependencies:** M3 (track design depends on handling), decision on track authoring approach.
 - **Completion criteria:** laps time correctly and can't be cheated by shortcuts; director approves both layouts as fun to drive.
-- **Status:** Awaiting Validation — track builder, surfaces, lap timing with checkpoints and track limits, Hillcrest Circuit and Sunset Canyon Rush (greybox) built; automated test driver laps both; needs director play-test of layouts.
+- **Status:** Completed (2026-12-28, D-063). Approved by the director 2026-12-28 with all earlier work (D-063). Earlier status: Awaiting Validation — track builder, surfaces, lap timing with checkpoints and track limits, Hillcrest Circuit and Sunset Canyon Rush (greybox) built; automated test driver laps both; needs director play-test of layouts.
 
 ## M5 — Racing and AI Opponents
 
@@ -85,7 +85,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** full race against AI on both greybox tracks.
 - **Dependencies:** M4.
 - **Completion criteria:** AI completes races reliably in both modes, provides a believable challenge, and doesn't cheat visibly (unless arcade rubber-banding is approved); director approves.
-- **Status:** Awaiting Validation — races against 3/5/7 AI opponents on both tracks in both modes: countdown start, racing-line AI with overtaking and avoidance, three difficulty levels, live positions, results (D-016). Full races finish in automated tests; needs director play-test. Rubber-banding not built (decision open).
+- **Status:** Completed (2026-12-28, D-063). Approved by the director 2026-12-28 with all earlier work (D-063). Earlier status: Awaiting Validation — races against 3/5/7 AI opponents on both tracks in both modes: countdown start, racing-line AI with overtaking and avoidance, three difficulty levels, live positions, results (D-016). Full races finish in automated tests; needs director play-test. Rubber-banding not built (decision open).
 
 ## M6 — Vertical Slice
 
@@ -130,7 +130,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a playable first chapter.
 - **Dependencies:** M5, M7; story design (D-033); tracks from M13/M14.
 - **Completion criteria:** the tour can be played from the first chapter to the final; progress, prizes and the rival work; director approves.
-- **Status:** In Progress — started 2026-12-27 (D-033). Five chapters, the rival, the story save and the world map built, with 3 new tracks and 6 new cars (M10-01…08), awaiting the director's play-test.
+- **Status:** Completed (2026-12-28, D-063). Approved by the director 2026-12-28 with all earlier work (D-063). Earlier status: In Progress — started 2026-12-27 (D-033). Five chapters, the rival, the story save and the world map built, with 3 new tracks and 6 new cars (M10-01…08), awaiting the director's play-test.
 
 ## M11 — Car Damage
 
@@ -139,7 +139,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** damage on all car models.
 - **Dependencies:** M6 car model pipeline (models must be built in separable parts); M5 collisions.
 - **Completion criteria:** damage is visible, parts come off, damaged cars handle measurably worse; director approves feel.
-- **Status:** Awaiting Validation — built 2026-12-27 (D-044), reworked the same day after director feedback (D-046): damage by component (engine, radiator, gearbox, wheels, bodywork) each changing the car, a body that bends and dents where hit, mirrors/wing/scoop/bumpers that come off, scrape marks from every contact, steam/smoke/fire, HUD component diagram, On/Off setting, repair bills in career and story. D-048: hood and trunk lid spring open and tear off, windows crack and shatter, lamps smash, mirrors dangle, much harsher wheel damage with wheels coming off. Doors are still to do.
+- **Status:** Completed (2026-12-28, D-063). Approved by the director 2026-12-28 with all earlier work (D-063). Earlier status: Awaiting Validation — built 2026-12-27 (D-044), reworked the same day after director feedback (D-046): damage by component (engine, radiator, gearbox, wheels, bodywork) each changing the car, a body that bends and dents where hit, mirrors/wing/scoop/bumpers that come off, scrape marks from every contact, steam/smoke/fire, HUD component diagram, On/Off setting, repair bills in career and story. D-048: hood and trunk lid spring open and tear off, windows crack and shatter, lamps smash, mirrors dangle, much harsher wheel damage with wheels coming off. Doors are still to do.
 
 ## M12 — Wonky Cars
 
@@ -148,7 +148,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** a first set of wonky cars.
 - **Dependencies:** M11 (explosions/damage), vehicle core stability at extreme values; where they may be used: Arcade only (D-050).
 - **Completion criteria:** each wonky car works without breaking the game; director approves.
-- **Status:** Awaiting Validation — first set built 2026-12-27 (D-045, Proposal design): Bonkers Bullet (rocket), Hopper (jump and glide), Kaboom (explosion, wheel spikes); Arcade quick races only.
+- **Status:** Completed (2026-12-28, D-063). Approved by the director 2026-12-28 with all earlier work (D-063). Earlier status: Awaiting Validation — first set built 2026-12-27 (D-045, Proposal design): Bonkers Bullet (rocket), Hopper (jump and glide), Kaboom (explosion, wheel spikes); Arcade quick races only.
 
 ## M13 — Track Diversity
 
@@ -157,7 +157,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** environment/weather system and a set of themed tracks.
 - **Dependencies:** M6 visual pipeline; IP constraint for track origins (D-OPEN-15).
 - **Completion criteria:** to be defined per feature; director approves.
-- **Status:** In Progress — first themed tracks built for M10 (2026-12-27): a coast road (now at sunset), a mountain pass high on a mountainside with a windowed gallery, and a night city street circuit; first real-circuit-based track (Corkscrew Hills Raceway, D-034). D-035 batch: Velocity Speedway, Pine Ridge Circuit, Castello Old Town (original), Royal Parkland Autodrome and Ardennes Forest Circuit (real circuits, descriptive names). D-036: Castello Borgo and Azores added, Alpine Pass and Neon Boulevard reworked; first weather (rain on Corkscrew Hills). D-037: Alpine, Neon, Ardennes, Castello Borgo (variable road width) and Azores reworked. D-038: Alpine and Ardennes approved; Castello aqueducts; Azores v3; car light reflections and brake lights on night tracks. D-039–D-041: Azores climb, serpentine, glen and waterfall. D-042: sponsor banners on every track; Azores corner exits and cliff edges. D-047: weather (rain, thunderstorm, snow, sandstorm) and hazards (earthquakes, volcano eruptions) for quick races, awaiting play-test. D-049: day, dusk and night on any track for quick races, awaiting play-test.
+- **Status:** Completed (2026-12-28, D-063). Approved by the director 2026-12-28 with all earlier work (D-063). Earlier status: In Progress — first themed tracks built for M10 (2026-12-27): a coast road (now at sunset), a mountain pass high on a mountainside with a windowed gallery, and a night city street circuit; first real-circuit-based track (Corkscrew Hills Raceway, D-034). D-035 batch: Velocity Speedway, Pine Ridge Circuit, Castello Old Town (original), Royal Parkland Autodrome and Ardennes Forest Circuit (real circuits, descriptive names). D-036: Castello Borgo and Azores added, Alpine Pass and Neon Boulevard reworked; first weather (rain on Corkscrew Hills). D-037: Alpine, Neon, Ardennes, Castello Borgo (variable road width) and Azores reworked. D-038: Alpine and Ardennes approved; Castello aqueducts; Azores v3; car light reflections and brake lights on night tracks. D-039–D-041: Azores climb, serpentine, glen and waterfall. D-042: sponsor banners on every track; Azores corner exits and cliff edges. D-047: weather (rain, thunderstorm, snow, sandstorm) and hazards (earthquakes, volcano eruptions) for quick races, awaiting play-test. D-049: day, dusk and night on any track for quick races, awaiting play-test.
 
 ## M14 — Content Expansion
 
@@ -184,7 +184,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** [VISUAL_STYLE_GUIDE.md](VISUAL_STYLE_GUIDE.md); picture presets and options; visual benchmark scene; the new look on the benchmark, then on every track and car.
 - **Dependencies:** none (physics, AI, tracks and HUD unchanged).
 - **Completion criteria:** director approves the look on the benchmark, then after rollout across the game; performance at least as good as v0.1.
-- **Status:** In Progress — style guide, picture presets and benchmark scene built (2026-12-27); HD console look chosen as the direction (D-061) and rolled out to the whole game (D-062, 2026-12-28), awaiting play-test; next the scenery pass and the remaining cars.
+- **Status:** In Progress — style guide, picture presets and benchmark scene built (2026-12-27); HD console look chosen as the direction (D-061) and rolled out to the whole game (D-062, 2026-12-28), awaiting play-test; next the scenery pass and the remaining cars. 2026-12-28: CRT on by default, scenery pass and the car pass for all cars (D-063, D-065, D-058), awaiting the director.
 
 ## Not yet placed on the roadmap
 

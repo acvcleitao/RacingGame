@@ -581,6 +581,12 @@ func _build_race_tab(row: HBoxContainer) -> void:
 	_lap_slot = VBoxContainer.new()
 	_race_options.add_child(_lap_slot)
 	_build_lap_row()
+	if career == null and GameSettings.story_event == "" and GameSettings.mission_id == "":
+		# Championship series (D-066): quick races only.
+		_race_options.add_child(_choice_row("Series", ["Single race", "Championship (%d rounds)" % GameSettings.CHAMPIONSHIP_ROUNDS], 1 if GameSettings.series else 0,
+			func(i: int) -> void:
+				GameSettings.series = i == 1
+				_refresh_summary()))
 	_race_options.add_child(_choice_row("Difficulty", GameSettings.DIFFICULTY_NAMES, GameSettings.difficulty,
 		func(i: int) -> void:
 			GameSettings.difficulty = i
@@ -599,6 +605,14 @@ func _build_race_tab(row: HBoxContainer) -> void:
 			_refresh_summary()))
 		col.add_child(_choice_row("Hazards", ["Off", "On"], 1 if GameSettings.hazards else 0, func(i: int) -> void:
 			GameSettings.hazards = i == 1
+			_refresh_summary()))
+		# Reverse layouts (D-066): quick races only.
+		col.add_child(_choice_row("Direction", ["Normal", "Reverse"], 1 if GameSettings.reverse else 0, func(i: int) -> void:
+			GameSettings.reverse = i == 1
+			_refresh_summary()))
+		# Split screen co-op (D-064): quick races only.
+		col.add_child(_choice_row("Players", ["1", "2 (split screen)"], GameSettings.players - 1, func(i: int) -> void:
+			GameSettings.players = i + 1
 			_refresh_summary()))
 	_align_rows(col)
 	_refresh_race_options()
@@ -630,6 +644,16 @@ func _refresh_summary() -> void:
 			parts.append(Weather.NAMES[GameSettings.weather])
 		if GameSettings.hazards:
 			parts.append("Hazards on")
+		if GameSettings.reverse:
+			parts.append("Reverse")
+		if GameSettings.players == 2:
+			parts.append("2 players")
+		if GameSettings.series and GameSettings.race_type == GameSettings.RaceType.RACE:
+			parts.append("Championship")
+	elif _career() != null and GameSettings.career_rolls.has(GameSettings.track_id):
+		var line := Weather.conditions_text(GameSettings.career_rolls[GameSettings.track_id])
+		if line != "":
+			parts.append(line)
 	_summary.text = "   ·   ".join(parts)
 
 
@@ -750,11 +774,28 @@ func _select_track(id: String) -> void:
 				facts.append("volcano")
 			if def.tribute:
 				facts.append("Tribute track")
+			var cond := _career_conditions(id, def)
+			if not cond.is_empty():
+				var line := Weather.conditions_text(cond)
+				var extra := Weather.career_bonus(cond)
+				facts.append("this race: %s%s" % [line if line != "" else "fine", ("  (+%d%% prize)" % roundi(extra * 100.0)) if extra > 0.0 else ""])
 			_track_facts.text = "  ·  ".join(facts)
 			_info.text = def.description
 		if _career() == null and def.intended_mode != TrackDefinition.IntendedMode.ANY:
 			_select_mode(Vehicle.Mode.REALISTIC if def.intended_mode == TrackDefinition.IntendedMode.REALISTIC else Vehicle.Mode.ARCADE)
 	_refresh_summary()
+
+
+## Career races (D-063): the conditions of the next race on a track, rolled once and kept until
+## that race is finished.
+func _career_conditions(id: String, def: TrackDefinition) -> Dictionary:
+	if _career() == null or GameSettings.story_event != "" or GameSettings.mission_id != "" or def == null:
+		return {}
+	if not GameSettings.career_rolls.has(id):
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		GameSettings.career_rolls[id] = Weather.roll_career(def, rng)
+	return GameSettings.career_rolls[id]
 
 
 func _select_mode(m: Vehicle.Mode) -> void:
@@ -767,6 +808,10 @@ func _select_mode(m: Vehicle.Mode) -> void:
 
 
 func _drive() -> void:
+	GameSettings.championship = {}
+	if GameSettings.series and _career() == null and GameSettings.story_event == "" and GameSettings.mission_id == "" \
+			and GameSettings.race_type == GameSettings.RaceType.RACE and GameSettings.TRACKS[GameSettings.track_id]["path"] != "":
+		GameSettings.start_championship()
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
@@ -783,6 +828,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_show_tab(posmod(_tab + step, 3))
 			get_viewport().set_input_as_handled()
 			return
+	# D-064: B on a controller goes back too (but never quits the game from the title).
+	var pad_back := event is InputEventJoypadButton and event.is_pressed() and (event as InputEventJoypadButton).button_index == JOY_BUTTON_B
+	if pad_back and GameSettings.menu_screen != "title":
+		event = InputEventAction.new()
+		event.action = "quit"
+		event.pressed = true
 	if event.is_action_pressed("quit"):
 		if GameSettings.menu_screen == "title":
 			get_tree().quit()

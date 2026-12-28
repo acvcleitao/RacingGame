@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
+_Last updated: 2026-12-28 (D-063…D-066: career conditions, controller, split screen, championship, reverse, PR, CRT default, Tribute monogram)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -94,7 +94,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - **Wonky cars D-045 (Implemented, awaiting play-test; design is a Proposal):** Bonkers Bullet (absurd power + rocket booster), Bonkers Hopper (jump and glide), Bonkers Kaboom (spiked wheels, explodes to blast nearby cars away); "Wonky ability" key (F / B) with a HUD gauge; Arcade quick races only.
 
 - **Content batch D-051 (Implemented, awaiting play-test; names and prices Proposal):** 22 cars in the shop (12 new), 30 missions (22 new, all 13 tracks, each with its own conditions), story season two (5 chapters: forest, old towns, speed kings, royal grounds, volcano island).
-- **Tribute tracks D-053 (Implemented, awaiting play-test; names and layouts Proposal):** Lakeshore Grand Prix (sunny lakeside circuit with big grandstands), Bayview Heights (daytime hillside city, square corners and crests), Sentinel Valley (glacier valley under granite cliffs, tunnel), Via Notturna (night streets of an old capital) and Midtown Grid (city blocks between skyscrapers at dusk). Original layouts in the mood of classic PS1-era racing locations; grouped as "Tribute tracks" in the track list, with the game's own TRIBUTE badge on the overview (the GT logo is not used: IP rule, D-OPEN-22). One race mission each (26 tracks, 43 missions).
+- **Tribute badge (D-063, director exception to the IP rule):** a drawn "GT" monogram with "TRIBUTE" marks these tracks in the menu; review before any release.
+- **Tribute tracks D-053 (Verified 2026-12-28; names and layouts Proposal):** Lakeshore Grand Prix (sunny lakeside circuit with big grandstands), Bayview Heights (daytime hillside city, square corners and crests), Sentinel Valley (glacier valley under granite cliffs, tunnel), Via Notturna (night streets of an old capital) and Midtown Grid (city blocks between skyscrapers at dusk). Original layouts in the mood of classic PS1-era racing locations; grouped as "Tribute tracks" in the track list, with the game's own TRIBUTE badge on the overview (the GT logo is not used: IP rule, D-OPEN-22). One race mission each (26 tracks, 43 missions).
 - **New tracks D-052 (Implemented, awaiting play-test; names and layouts Proposal):** Palm Bay Seafront (seaside, day), Redrock Mesa (desert with tunnel and volcano), Harbour Lights (night city), Greenvale Park (pine parkland, rain), Vineyard Hills (hill town), Frostpeak Ring (snowy mountains), Dusty Ridge (open desert, sunset) and Nightwood (forest at dusk); generated original layouts, each with its own race mission (21 tracks, 38 missions).
 
 **Confirmed (D-050, director):** damage rules of D-044 (both modes, On/Off, repair bills in career and story); wonky cars Arcade only.
@@ -121,6 +122,12 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Live position and lap counter; results screen with finishing times, gaps and best laps; Enter restarts the race. After finishing, the computer drives the player's car on a cool-down lap.
 - Car-to-car collisions (physical contact between all cars).
 - The driving mode is fixed for the whole race.
+
+**Implemented 2026-12-28 (awaiting play-test; details Proposal)**
+- **Split-screen co-op (D-064, director request):** two players in quick races, top/bottom split, each with their own camera and HUD, against the AI field. Player 2 drives Player 1's car painted yellow. The race ends when both have finished. Not in careers, missions or story.
+- **Championship (D-066):** Quick Race series of 4 rounds (the chosen track plus three of the same mode), points 10-8-6-5-4-3-2-1 for the top eight, standings after each round, champion at the end.
+- **Reverse layouts (D-066):** any track can be driven the other way in quick races.
+- **Performance rating (D-066):** every car has a PR from power-to-weight, drive layout and drag; quick-race opponents are picked mostly within about 22% of the player's PR.
 
 ## 5. Progression systems
 
@@ -155,6 +162,8 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 **Proposed**
 - Realistic: career with money, buying cars, upgrades/tuning, licence tests gating events (GT1-inspired structure, original content).
 - Arcade: unlock tracks/cars through challenges and medals.
+
+**Implemented 2026-12-28 (D-063, director "Yes"; values Proposal):** free career races roll their own weather, time of day and hazards (night tracks stay night, wet tracks stay wet, snow only in mountains, sandstorms only in deserts). The roll is shown before the race; harder conditions add to the prize (rain +15%, storm +30%, snow or sandstorm +25%, dusk +5%, night +10%, hazards +20%). Missions and story events keep their fixed conditions (D-051).
 
 ## 6. Tracks and environments
 
@@ -228,6 +237,8 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 - HUD: speed, gear, RPM, position, lap, lap times; arcade adds boost/drift score. **Implemented (2026-12-25):** retro rev-counter dial (red zone, needle, digital speed and gear inside; gear flashes red near the limiter) and a track map with every car as a dot; position, lap and times on the left.
 - Full controller support; rebindable controls **Verified (approved 2026-12-26):** Settings → Controls changes the main key of each driving action (taking a used key swaps the two; arrow keys, Esc and other fixed keys stay; Reset to defaults); the in-game help shows the current keys. Gamepad buttons are not remappable yet. **Pause menu Implemented (2026-12-25):** Esc or gamepad Start pauses the game; Resume, Restart, the settings panel, Quit to menu. **Settings Implemented (D-027):** master, effects and music volume, driving line, CRT filter — the same panel in the main menu (Settings button) and the pause menu, saved between sessions.
 
+- **Controller support (D-064, Implemented 2026-12-28, awaiting play-test):** gamepad in every menu (B goes back) and in the game, rumble on impacts and off road (Settings switch), stick steering response (Linear / Smooth / Precise), pad layout shown in Settings → Controls, notice when a controller is plugged in or out. Gamepad buttons are not rebindable yet (Proposal for later).
+
 ## 8. Audio and visual direction
 
 **Confirmed**
@@ -237,7 +248,7 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 - **Period techniques (Confirmed, director 2026-12-25, D-025):** use the same shortcuts 90s console developers used — flat images instead of models where possible, blob shadows instead of real shadows, looped sound samples — both to save resources and because it makes the game look and sound like it came from that era. Implemented: sprite trees and shrubs, painted panorama skies, blob car shadows, looped engine/tyre/wind samples.
 - **Palette (Confirmed, director 2026-12-25, D-025):** darker colours with more shades, closer to Gran Turismo's muted, serious look. Implemented: per-track colour grade, darker asphalt, olive grass, muted kerbs and boards, hazier air, darker and more varied trees. Awaiting director approval.
 - **Sky (Confirmed, director 2026-12-25, D-026; Implemented):** a smooth, linear blue-to-white gradient from the top of the sky to the horizon (no visible steps — director correction), with a few low-poly clouds.
-- **Scan lines (director 2026-12-25):** made clearly visible (CRT filter strength raised). _(Superseded 2026-12-27 by D-057: gentler scanlines, CRT off by default — the director finds them too prominent for the default presentation.)_
+- **Scan lines (director 2026-12-25):** made clearly visible (CRT filter strength raised). _(Superseded 2026-12-27 by D-057: gentler scanlines, CRT off by default — the director finds them too prominent for the default presentation. The off-by-default part was itself superseded 2026-12-28 by D-063: CRT on by default, gentle scanlines kept.)_
 - **Painted images for depth (Confirmed, director 2026-12-25, D-026):** scenery should rely on flat images arranged to create the illusion of depth, as in the GT track viewer: forest walls, crowds and similar.
 
 **Confirmed — future**
@@ -245,7 +256,7 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 
 **Implemented (awaiting director approval)** — see D-015
 - First textured car: the placeholder coupe now has a 90s sports-coupe body with one painted texture (lights, grilles, plates, panel lines, tinted glass with reflections, 5-spoke rims, 15-bit colour with dithering). Body and rim colours can be changed per car. After director feedback the body has rounded, smooth-shaded edges, deep crimson default paint and a soft, blurry reflection closer to Gran Turismo 1 (D-015 revision).
-- **CRT filter (Implemented, D-017; scanlines strengthened 2026-12-25):** scanlines, aperture mask, slight curvature and vignette over the whole game; can be turned on or off in Settings (saved). **Off by default and independent of the picture presets since D-057.**
+- **CRT filter (Implemented, D-017; scanlines strengthened 2026-12-25):** scanlines, aperture mask, slight curvature and vignette over the whole game; can be turned on or off in Settings (saved). **On by default again since D-063 (2026-12-28); was off by default and independent of the picture presets since D-057.**
 - **Gran Turismo-like scenery (Implemented, D-020):** director request with PS1 reference screenshots. Flat painted sprite trees that turn to face the player (dense forest walls along the circuit), textured grass, asphalt, gravel, sand and concrete, chain-link catch fences, fictional sponsor boards, a lattice start gantry with a START banner, textured mesas, shrubs and cacti in the desert, and 360° painted skies with distant hills or mesas and clouds.
 - **Semi-realistic car reflections (Implemented, D-020):** the paint reflects the track's own sky, hills and tree line (blurred on paint, sharper on glass and chrome), replacing the single bright band.
 - **Car sound (Implemented, D-021, D-025):** synthesised engine loops pitched with rpm and cross-faded by throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is composed by the director (D-022).

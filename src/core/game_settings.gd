@@ -109,6 +109,9 @@ static var _race_type_before_test := 0
 static var mission_id: String = ""
 ## The story event being played ("" when none) and whether its field includes the rival (D-033).
 static var story_event: String = ""
+## Career races (D-063): the conditions rolled for each track (track id -> {"time", "weather",
+## "hazards"}), shown in the menu and kept until the race is finished.
+static var career_rolls: Dictionary = {}
 static var rival: bool = false
 static var _stash: Dictionary = {}
 
@@ -137,9 +140,11 @@ static var opponents: int = 5
 static var laps: int = 3
 static var difficulty: int = 1
 
-const SETTINGS_PATH := "user://settings.cfg"
+## Where settings are saved; the automated tests point it at their own file so they never
+## change the player's settings.
+static var settings_path := "user://settings.cfg"
 ## CRT television effect: separate from the picture presets and off by default (D-057).
-static var crt_enabled: bool = false
+static var crt_enabled: bool = true
 ## Picture (D-056, VISUAL_STYLE_GUIDE.md): a preset plus the separate options it sets.
 ## Period lighting (no film tone curve, depth fog, Gouraud surfaces); off only in the Modern preset.
 static var ps1_look: bool = true
@@ -226,6 +231,40 @@ static var weather: int = -1
 ## Time of day (TimeOfDay.Kind) chosen for a quick race, -1 = the track's own (M13, D-048).
 static var time_of_day: int = -1
 static var hazards: bool = false
+## Controller (D-064): rumble on impacts and off-road, and how smooth analog stick steering is
+## (0 = linear, 1 = smooth, 2 = very smooth; keys are always full lock).
+static var vibration: bool = true
+static var stick_response: int = 1
+const STICK_RESPONSE_NAMES := ["Linear", "Smooth", "Very smooth"]
+## Quick races (D-064): 1 player, or 2 players on a split screen.
+static var players: int = 1
+## Quick races (D-066): a single race, or a championship of CHAMPIONSHIP_ROUNDS races on different
+## tracks with points by finishing position. `championship` holds the running series:
+## {"tracks": [ids], "round": index, "points": {driver name: points}}; empty when none.
+static var series: bool = false
+## Quick races (D-066): drive the track the other way round.
+static var reverse: bool = false
+static var championship: Dictionary = {}
+const CHAMPIONSHIP_ROUNDS := 4
+const CHAMPIONSHIP_POINTS := [10, 8, 6, 5, 4, 3, 2, 1]
+
+
+## Starts a championship from the current track: it opens the series, followed by other tracks
+## suited to the chosen driving mode.
+static func start_championship() -> void:
+	var pool: Array = []
+	for id: String in TRACKS:
+		var path: String = TRACKS[id]["path"]
+		if path == "" or id == track_id:
+			continue
+		var def: TrackDefinition = load(path)
+		var want := TrackDefinition.IntendedMode.REALISTIC if mode == Vehicle.Mode.REALISTIC else TrackDefinition.IntendedMode.ARCADE
+		if def.intended_mode == TrackDefinition.IntendedMode.ANY or def.intended_mode == want:
+			pool.append(id)
+	pool.shuffle()
+	var tracks: Array = [track_id]
+	tracks.append_array(pool.slice(0, CHAMPIONSHIP_ROUNDS - 1))
+	championship = {"tracks": tracks, "round": 0, "points": {}}
 ## Volumes, 0..1 (D-027). Effects = engines, tyres, impacts, warnings; Music = the director's tracks.
 static var master_volume: float = 0.8
 static var sfx_volume: float = 1.0
@@ -236,9 +275,9 @@ static var key_bindings: Dictionary = {}
 
 static func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_PATH) == OK:
-		# D-057: CRT off by default; older settings files (without crt_v2) start with it off once.
-		crt_enabled = cfg.get_value("video", "crt_filter", false) if cfg.has_section_key("video", "crt_v2") else false
+	if cfg.load(settings_path) == OK:
+		# D-063: CRT on by default (was off, D-057); settings saved before D-063 start with it on once.
+		crt_enabled = cfg.get_value("video", "crt_filter", true) if cfg.has_section_key("video", "crt_v3") else true
 		picture_preset = cfg.get_value("video", "picture_preset", PicturePreset.ENHANCED)
 		apply_picture_preset(picture_preset)
 		if picture_preset == PicturePreset.CUSTOM:
@@ -250,6 +289,8 @@ static func load_settings() -> void:
 			swim = cfg.get_value("video", "swim", false)
 			tv_soft = cfg.get_value("video", "tv_soft", false)
 		driving_line = cfg.get_value("gameplay", "driving_line", true)
+		vibration = cfg.get_value("controls_pad", "vibration", true)
+		stick_response = cfg.get_value("controls_pad", "stick_response", 1)
 		damage = cfg.get_value("gameplay", "damage", true)
 		abs_assist = cfg.get_value("gameplay", "abs", -1)
 		tcs_assist = cfg.get_value("gameplay", "tcs", -1)
@@ -266,9 +307,11 @@ static func load_settings() -> void:
 
 static func save_settings() -> void:
 	var cfg := ConfigFile.new()
-	cfg.load(SETTINGS_PATH)
+	cfg.load(settings_path)
 	cfg.set_value("video", "crt_filter", crt_enabled)
-	cfg.set_value("video", "crt_v2", true)
+	cfg.set_value("video", "crt_v3", true)
+	cfg.set_value("controls_pad", "vibration", vibration)
+	cfg.set_value("controls_pad", "stick_response", stick_response)
 	cfg.set_value("video", "picture_preset", picture_preset)
 	cfg.set_value("video", "ps1_look", ps1_look)
 	cfg.set_value("video", "render_lines", render_lines)
@@ -288,7 +331,7 @@ static func save_settings() -> void:
 		cfg.erase_section("controls")
 	for action_name in key_bindings:
 		cfg.set_value("controls", action_name, key_bindings[action_name])
-	cfg.save(SETTINGS_PATH)
+	cfg.save(settings_path)
 
 
 ## Creates the Effects and Music buses if needed and applies the volume settings.

@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
+_Last updated: 2026-12-28 (D-063…D-066: approvals, CRT default, Tribute monogram, career conditions, controller and split screen, scenery, PR/championship/reverse)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -522,6 +522,7 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Next (Proposal):** scenery in the same spirit (dense textured forest walls, banner walls, brighter road texture), then rollout to the races after approval.
 - **Consequences:** cheaper than the PS1 render (about 60–75k triangles, 730–950 fps on the benchmark). Gameplay unchanged.
 
+
 ## D-062 — HD console look everywhere, by default (director approval)
 - **Date:** 2026-12-28 · **Decided by:** Director (after driving the benchmark: "a really nice improvement, especially with the CRT shaders. Can you apply this new look to everything as default?… apply it everywhere since it looked amazing"; "there's a lot of textures popping in which I don't like"; "take special care of the Tokyo track since the extreme usage of lights might have a weird effect that looks like camera flashes"). Details are Claude's **Proposals**.
 - **Rollout:** every race, test drive and the menu car preview use the HD console look (D-061) by default; the visual benchmark still compares all looks. The picture presets and the CRT setting are unchanged (CRT stays a player setting, off by default per D-057, unless the director decides otherwise).
@@ -530,19 +531,48 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Neon Boulevard (the Tokyo-style track) and other night tracks:** the video screens' random white flashes are removed; marquee bulbs pulse softly instead of hard blinking; lamp flares fade out when the camera passes under them, grow less with distance and fade far away — the sources of the "camera flash" effect.
 - **Consequences:** the iteration 2 / v0.1 looks are no longer reachable in races (benchmark only). Cars on night tracks no longer show the per-lamp glints of D-040 in their paint (the HD car reflects the sky); to revisit if missed.
 
+## D-063 — Earlier work approved; CRT on by default; GT monogram on the Tribute badge; career conditions (director)
+- **Date:** 2026-12-28 · **Decided by:** Director ("Earlier work is done and tested"; "CRT effect by default"; "GT Logo on the Tribute badge"; "Weather, time of day and hazards outside quick races -> Yes"; "I'll leave the specifics to your discretion"). Details are Claude's **Proposals**.
+- **Approval:** everything built and play-tested up to D-062 is marked Completed in the task tracker (damage, wonky cars, weather/hazards/time of day, new menus, new and Tribute tracks, story season two, director feedback items, the HD look). Still open: the car pass (D-058), gamepad tested on real hardware, the director's reference pictures, open decisions.
+- **CRT:** on by default (reverses the "off by default" part of D-057). Existing players get it on once (new settings key); it can still be switched off in Settings.
+- **Tribute badge:** shows a slanted "GT" monogram (blue G, red T, drawn with the game's own font) with "TRIBUTE" on a dark plate. **Director exception to the IP rule** (resolves D-OPEN-22 with option (c), limited to this badge): it is a drawn monogram, not Gran Turismo's logo artwork, but the letters still point at the brand. **Must be reviewed before any public or commercial release** (trademark risk; see D-OPEN-13). Nothing else uses GT names or branding.
+- **Career conditions:** free career races (outside missions and story events, which keep their fixed conditions from D-051) now roll their weather, time of day and hazards when the career screen opens. Night tracks stay at night; tracks that are always rainy stay wet; snow only in the mountains, sandstorms only in rocky deserts. The roll is shown on the career screen before the race, with the extra prize. Harder conditions pay more: rain +15%, storm +30%, snow or sandstorm +25%, dusk +5%, night +10%, hazards +20% (added up). A new roll comes after each race. Completes D-OPEN-21 for careers.
+- **Consequences:** CLAUDE.md's IP section keeps its general rule; this exception is recorded here.
+
+## D-064 — Controller support and split-screen co-op on quick races (director request)
+- **Date:** 2026-12-28 · **Decided by:** Director ("Add controller support and split screen co-op multiplayer on quick races"). Details are Claude's **Proposals**. Resolves D-OPEN-03 (keyboard + gamepad) and D-OPEN-09 (local split screen; no online).
+- **Controller:** every menu and the game work with a gamepad (Xbox-style layout: right trigger throttle, left trigger brake, left stick steering, A handbrake, bumpers change gear, Y camera, X wonky ability, Start pause, B back in menus). Rumble on impacts and off road, with a Settings switch; Settings → Controls also has a stick steering response (Linear, Smooth, Precise) and shows the pad layout. A notice appears when a controller is plugged in or out.
+- **Split screen:** Quick Race → Players "2 (split screen)". Screen split top/bottom, each player with their own camera, HUD and race position, AI cars as usual. Player 2 drives the same car as Player 1, painted yellow so the two are easy to tell apart. The race ends when both humans finish. Only quick races (careers, missions and story stay single player).
+- **Who controls what:** with two pads, Player 1 has keyboard + pad 1 and Player 2 has pad 2; with one pad, Player 1 the keyboard and Player 2 the pad; with no pads, the two share the keyboard (Player 2 on the arrows and number pad).
+- **Not done yet:** Player 2 choosing their own car; split screen on real gamepads is untested here (no controller attached), the logic is covered by automated tests.
+
+## D-065 — Scenery pass for the HD look
+- **Date:** 2026-12-28 · **Decided by:** Director ("Do the rest of the car's pass and scenery pass"); textures and values are Claude's **Proposals**.
+- **What changed:** the HD look gets new higher-resolution road (lighter asphalt with lengthwise wear streaks), leaf and tree-line textures; the road is slightly brighter so it reads better against the grass. Performance unchanged (about 700–800 fps on the benchmark tracks).
+
+## D-066 — Performance rating, championships and reverse layouts (from the scope, Claude's choice)
+- **Date:** 2026-12-28 · **Decided by:** Claude under the director's delegation ("Add more features as well from our scope and refine our work… leave the specifics to your discretion"). All **Proposals**, revisitable.
+- **Performance rating (PR):** each car shows a single number from power-to-weight, drive layout and drag, shown in the shop and garage. Quick-race opponents are picked mostly from cars within about 22% of the player's PR, so fields are closer.
+- **Championship:** Quick Race → Series "Championship (4 rounds)": the chosen track plus three more of the same mode, points 10-8-6-5-4-3-2-1, standings after every round, a champion at the end. No prize money (quick races).
+- **Reverse:** Quick Race → Direction "Reverse" drives any track the other way (same start line, pit and tunnels mirrored).
+- **Not chosen:** licence tests and parts upgrades (bigger, need director design input, D-OPEN-05).
+
+## Open decisions
+
+
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
 
 | ID | Question | Why it matters | Working assumption |
 |---|---|---|---|
 | D-OPEN-01 | ~~Game engine~~ | — | Resolved by D-003 (revisitable) |
 | D-OPEN-02 | Target platforms (Windows only? Linux/macOS? consoles? web?) | Controls, performance budget, builds | Windows PC first |
-| D-OPEN-03 | Input devices: keyboard, gamepad, steering wheel? | Handling tuning, UI navigation | Keyboard + gamepad |
+| D-OPEN-03 | ~~Input devices~~ | — | Resolved by D-064 (keyboard + gamepad; wheels not planned) |
 | D-OPEN-04 | ~~Car makers: real or fictional?~~ | — | Resolved by D-013 (fictional, parody names) |
 | D-OPEN-05 | ~~Progression~~ — partly resolved by D-009 (currency, shop, missions, story) and D-030 (separate careers per mode). Still open: upgrades/tuning parts? licence tests? | Defines M8–M10 | None |
 | D-OPEN-06 | ~~Content targets~~ | — | Resolved by D-051 (as many as manageable) |
 | D-OPEN-07 | ~~Track authoring approach~~ | — | Resolved by D-011 |
 | D-OPEN-08 | ~~Visual fidelity~~ | — | Resolved by D-051 (faithful PS1 picture, on by default, switchable) |
-| D-OPEN-09 | Multiplayer (split-screen, online, none)? | Architecture impact if added late | None (not planned) |
+| D-OPEN-09 | ~~Multiplayer~~ | — | Resolved by D-064 (2-player split screen in quick races; no online) |
 | D-OPEN-10 | ~~Damage model~~ | — | Resolved by D-009 (HP, detachable parts, handling penalty) |
 | D-OPEN-11 | Arcade extras: boost/nitro, car combat? (rubber banding resolved by D-034) | Arcade identity | None |
 | D-OPEN-12 | Who creates 3D art/audio (Claude procedural, asset packs, artist)? | Visual quality; textured cars need painted textures | Procedural placeholders |
@@ -551,9 +581,9 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-15 | ~~How close may real/game/pop-culture tracks be?~~ | — | Resolved by D-014 (homage tracks + real circuits) |
 | D-OPEN-16 | ~~Damage rules per mode, On/Off, repairs~~ | — | Resolved by D-050 (D-044 rules confirmed) |
 | D-OPEN-17 | ~~Story mode design~~ | — | Resolved by D-033 (world tour chapters, light narrative with a rival, separate save) |
-| D-OPEN-21 | ~~Weather, time of day and hazards outside quick races~~ | — | Resolved by D-051 (set per mission and story event) |
+| D-OPEN-21 | ~~Weather, time of day and hazards outside quick races~~ | — | Resolved by D-051 (missions, story) and D-063 (free career races) |
 | D-OPEN-18 | ~~Where wonky cars can be used?~~ | — | Resolved by D-050 (Arcade only) |
 | D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | Resolved by D-035: (a) + (b) |
-| D-OPEN-22 | GT logo on the Tribute badge: the director asked for it; the IP rule forbids GT branding. Options: (a) keep the game's own Tribute emblem (current); (b) a text-only credit such as "inspired by PS1-era racers" without names or logos; (c) change the IP rule to allow the GT name/logo (not recommended: trademark risk, would need permission before any release) | Track menu; legal exposure | Open |
+| D-OPEN-22 | ~~GT logo on the Tribute badge~~ | — | Resolved by D-063 (director exception: GT monogram on the badge; review before any release) |
 | D-OPEN-23 | ~~Make Classic TV (or PlayStation) the default picture?~~ | — | Moot after D-061 (HD look at full resolution is the direction); Enhanced stays the default |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

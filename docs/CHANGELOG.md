@@ -1,8 +1,32 @@
 # Changelog
 
-_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
+_Last updated: 2026-12-28 (D-063…D-066: controller, split screen, career conditions, championships)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-28 — Controller, split screen, career conditions, championships (D-063…D-066)
+
+### Requirements
+- Director approved all earlier work (marked Completed). CRT on by default; GT monogram on the Tribute badge (director exception to the IP rule, review before release); weather, time of day and hazards outside quick races; controller support and 2-player split screen in quick races.
+
+### Added
+- Gamepad support across menus and driving, rumble (Settings switch), stick steering response (Linear / Smooth / Precise), pad layout in Settings → Controls, controller connected/disconnected notice. B goes back in menus.
+- Quick Race → Players "2 (split screen)": top/bottom split, own camera and HUD per player, Player 2 in the same car painted yellow, race ends when both finish. Two pads, one pad or a shared keyboard.
+- Career races roll their weather, time of day and hazards, shown before the race with a prize bonus (up to +30% per condition, added up); the reward shows the bonus.
+- Performance rating (PR) for every car, shown in the shop and garage; quick-race opponents picked mostly near the player's PR.
+- Quick Race → Series "Championship (4 rounds)" with points and standings.
+- Quick Race → Direction "Reverse" for every track.
+- HD scenery textures: lighter road with wear streaks, detailed leaves and tree line.
+
+### Changed
+- CRT effect on by default (existing players get it on once).
+- Tribute badge shows a "GT" monogram with "TRIBUTE".
+- Garage ordered by how close each car is to the player's PR.
+
+### Technical
+- Input actions per player (p1_/p2_ prefixes), pad assignment for split screen; race manager waits for every human; HUD follows its own player.
+- Settings file path overridable (tests no longer touch the player's settings).
+- New automated tests: controller, career conditions, split screen, performance rating, championship, reverse tracks.
 
 ## 2026-12-28 — HD console look everywhere (D-062, M16)
 

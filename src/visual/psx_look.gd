@@ -25,6 +25,14 @@ const CAR_TEXTURE := 256
 ## Polygons are cut until no edge is longer than this (metres), at most SPLIT_DEPTH times.
 const MAX_EDGE := 5.0
 const SPLIT_DEPTH := 6
+## HD console (D-065): high-detail textures that replace the iteration 2 ones in the HD look.
+const HD_TEXTURES := {
+	"res://assets/env/gt/gt2_road.png": "res://assets/env/gt/gt4_road.png",
+	"res://assets/env/gt/gt2_leaves.png": "res://assets/env/gt/gt4_leaves.png",
+	"res://assets/env/gt/gt2_treeline.png": "res://assets/env/gt/gt4_treeline.png",
+}
+## The HD road is drawn a little lighter, like the period games' polished tarmac.
+const HD_ROAD_TINT := 1.16
 
 static var _textures := {}
 
@@ -119,7 +127,11 @@ static func _convert(m: Material, done: Dictionary) -> Material:
 				s.set_shader_parameter(p, v)
 		var tex: Variant = src.get_shader_parameter("albedo_tex")
 		if tex is Texture2D:
-			s.set_shader_parameter("albedo_tex", tex if hd() else small_texture(tex))
+			s.set_shader_parameter("albedo_tex", hd_texture(tex) if hd() else small_texture(tex))
+			if hd() and tex is Texture2D and (tex as Texture2D).resource_path.ends_with("gt2_road.png"):
+				var t0: Variant = src.get_shader_parameter("tint")
+				var tint: Color = t0 if t0 is Color else Color.WHITE
+				s.set_shader_parameter("tint", Color(tint.r * HD_ROAD_TINT, tint.g * HD_ROAD_TINT, tint.b * HD_ROAD_TINT, tint.a))
 		out = s
 	elif m is BaseMaterial3D:
 		var b := m as BaseMaterial3D
@@ -133,7 +145,7 @@ static func _convert(m: Material, done: Dictionary) -> Material:
 				s.shader = load(STANDARD_PSX_BLEND if blend else STANDARD_PSX)
 			s.set_shader_parameter("albedo_color", b.albedo_color)
 			if b.albedo_texture:
-				s.set_shader_parameter("albedo_tex", b.albedo_texture if hd() else small_texture(b.albedo_texture))
+				s.set_shader_parameter("albedo_tex", hd_texture(b.albedo_texture) if hd() else small_texture(b.albedo_texture))
 				s.set_shader_parameter("use_tex", true)
 			s.set_shader_parameter("uv_scale", b.uv1_scale)
 			s.set_shader_parameter("uv_offset", b.uv1_offset)
@@ -148,6 +160,14 @@ static func _convert(m: Material, done: Dictionary) -> Material:
 			out = s
 	done[m] = out
 	return out
+
+
+## The high-detail replacement of a texture in the HD look (D-065), or the texture itself.
+static func hd_texture(tex: Texture2D) -> Texture2D:
+	var path := tex.resource_path
+	if HD_TEXTURES.has(path) and ResourceLoader.exists(HD_TEXTURES[path]):
+		return load(HD_TEXTURES[path])
+	return tex
 
 
 ## A small 15-bit copy of a scenery texture (at most TEXTURE_MAX on a side), cached.

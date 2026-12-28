@@ -8,6 +8,8 @@ enum Mode { REALISTIC, ARCADE }
 const GRAVITY := 9.81
 
 signal mode_changed(mode: Mode)
+## A knock or crash (speed change in m/s), damage on or off (D-064: controller rumble).
+signal impacted(strength: float)
 
 @export var spec: CarSpec
 
@@ -344,15 +346,15 @@ func _detect_crash(delta: float) -> void:
 ## One impact spans a few physics frames: take the strongest speed change in a short window and
 ## hand it to the damage model once, then ignore the rest of that impact.
 func _track_damage(dv: Vector3, delta: float) -> void:
-	if damage == null:
-		return
 	_dmg_cool = maxf(_dmg_cool - delta, 0.0)
 	if _dmg_window > 0.0:
 		_dmg_window -= delta
 		if dv.length() > _dmg_peak.length():
 			_dmg_peak = dv
 		if _dmg_window <= 0.0:
-			damage.impact(global_transform.basis.inverse() * _dmg_peak)
+			if damage:
+				damage.impact(global_transform.basis.inverse() * _dmg_peak)
+			impacted.emit(_dmg_peak.length())
 			_dmg_cool = 0.3
 	elif _dmg_cool <= 0.0 and dv.length() > CarDamage.THRESHOLD:
 		_dmg_window = 0.1

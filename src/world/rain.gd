@@ -11,6 +11,10 @@ static var _hiss: AudioStreamWAV
 var _particles: GPUParticles3D
 ## Thunderstorm: denser, faster, more slanted rain.
 var heavy := false
+## Split screen (D-064): the camera this rain follows (else the viewport's camera) and whether it
+## is the second player's copy (no sound).
+var follow: Camera3D
+var secondary := false
 
 
 func _ready() -> void:
@@ -52,6 +56,8 @@ func _ready() -> void:
 	streak.material = m
 	_particles.draw_pass_1 = streak
 	add_child(_particles)
+	if secondary:
+		return
 
 	if _hiss == null:
 		_hiss = _make_hiss()
@@ -65,7 +71,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	var cam := get_viewport().get_camera_3d()
+	var cam := follow if follow else get_viewport().get_camera_3d()
 	if cam:
 		var ahead := -cam.global_transform.basis.z
 		ahead.y = 0.0

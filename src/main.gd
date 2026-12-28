@@ -6,6 +6,15 @@ var track_node: Node3D
 var car: Vehicle
 var lap_timer: LapTimer
 var race: RaceManager
+## Split screen co-op (D-064): player 2's car and time-trial timer, and both players' race entries.
+var car2: Vehicle
+var lap_timer2: LapTimer
+var _entry1: RaceManager.Entry
+var _entry2: RaceManager.Entry
+const P2_PAINT := Color(0.95, 0.74, 0.08)
+const P2_TRIM := Color(0.12, 0.12, 0.14)
+## HUDs in the half-height views are drawn at this size so they fit.
+const SPLIT_HUD_SCALE := 0.78
 
 
 func _ready() -> void:
@@ -13,6 +22,9 @@ func _ready() -> void:
 	var path: String = GameSettings.TRACKS[GameSettings.track_id]["path"]
 	# The test area borrows Hillcrest's sky and lighting.
 	var look: TrackDefinition = load(path if path != "" else "res://data/tracks/hillcrest_circuit.tres")
+	# Reverse layout (D-066): quick races only.
+	if path != "" and GameSettings.reverse and _free_choice():
+		look = look.reversed_copy()
 	# Time of day (M13, D-048): the player's choice in quick races, else the track's own.
 	var ev := _event_conditions()
 	var tod := TimeOfDay.default_for(look)
@@ -72,12 +84,29 @@ func _ready() -> void:
 	add_child(car)
 	_add_audio(car, true)
 
+	# Split screen co-op (D-064): quick races only; player 2 drives the same model in their own colour.
+	var split := GameSettings.players == 2 and _free_choice()
+	var split_info := ""
+	if split:
+		split_info = InputSetup.setup_split()
+		car2 = Vehicle.new()
+		car2.name = "Player2Car"
+		car2.spec = car.spec
+		car2.mode = car.mode
+		car2.uses_player_assists = true
+		car2.paint_color = P2_PAINT
+		car2.trim_color = P2_TRIM
+		car2.transform = (track_node as Track).grid_transform(GameSettings.opponents + 1) if is_race else spawn.translated_local(Vector3(3.5, 0.0, 0.0))
+		add_child(car2)
+		_add_audio(car2, true)
+
 	if track_node is Track:
-		var guide := DrivingLine.new()
-		guide.name = "DrivingLine"
-		guide.track = track_node
-		guide.vehicle = car
-		add_child(guide)
+		for v: Vehicle in ([car, car2] if split else [car]):
+			var guide := DrivingLine.new()
+			guide.name = "DrivingLine" if v == car else "DrivingLine2"
+			guide.track = track_node
+			guide.vehicle = v
+			add_child(guide)
 		var marks := SkidMarks.new()
 		marks.name = "SkidMarks"
 		add_child(marks)
@@ -89,18 +118,53 @@ func _ready() -> void:
 		lap_timer.track = track_node
 		lap_timer.vehicle = car
 		add_child(lap_timer)
+		if split:
+			lap_timer2 = LapTimer.new()
+			lap_timer2.track = track_node
+			lap_timer2.vehicle = car2
+			add_child(lap_timer2)
 
 	var cam := ChaseCamera.new()
 	cam.target = car
-	add_child(cam)
-	cam.make_current()
-
 	var hud := Hud.new()
 	hud.vehicle = car
 	hud.camera = cam
 	hud.lap_timer = lap_timer
 	hud.race = race
-	add_child(hud)
+	var cam2: ChaseCamera
+	var hud2: Hud
+	if split:
+		var views := _split_screen()
+		hud.entry = _entry1
+		views[0].add_child(cam)
+		cam.make_current()
+		views[0].add_child(hud)
+		cam2 = ChaseCamera.new()
+		cam2.target = car2
+		views[1].add_child(cam2)
+		cam2.make_current()
+		hud2 = Hud.new()
+		hud2.vehicle = car2
+		hud2.camera = cam2
+		hud2.lap_timer = _entry2.timer if _entry2 else lap_timer2
+		hud2.race = race
+		hud2.entry = _entry2
+		views[1].add_child(hud2)
+		hud.flash(split_info)
+		hud2.flash(split_info)
+		var w := get_node_or_null("Weather") as Weather
+		if w:
+			w.follow = cam
+			var w2 := Weather.new()
+			w2.name = "Weather2"
+			w2.kind = w.kind
+			w2.follow = cam2
+			w2.secondary = true
+			add_child(w2)
+	else:
+		add_child(cam)
+		cam.make_current()
+		add_child(hud)
 	_setup_career(hud)
 	if track_node is Track and ((GameSettings.hazards and _free_choice()) or _event_conditions().get("hazards", false)):
 		var hz := Hazards.new()
@@ -108,6 +172,9 @@ func _ready() -> void:
 		hz.track = track_node
 		hz.player = car
 		hz.warning.connect(hud.flash)
+		if split:
+			hz.follow = cam
+			hz.warning.connect(hud2.flash)
 		add_child(hz)
 	var pause := PauseMenu.new()
 	pause.name = "PauseMenu"
@@ -118,6 +185,8 @@ func _ready() -> void:
 		tunnel.name = "TunnelShade"
 		tunnel.track = track_node
 		var solo: Array[Vehicle] = [car]
+		if split:
+			solo.append(car2)
 		tunnel.cars = race.cars() if race else solo
 		add_child(tunnel)
 
@@ -126,6 +195,8 @@ func _ready() -> void:
 		glints.name = "CarGlints"
 		glints.track = track_node
 		var solo_g: Array[Vehicle] = [car]
+		if split:
+			solo_g.append(car2)
 		glints.cars = race.cars() if race else solo_g
 		add_child(glints)
 
@@ -141,7 +212,58 @@ func _ready() -> void:
 	controller.track = track_node
 	controller.lap_timer = lap_timer
 	controller.race = race
+	if split:
+		controller.prefix = "p1_"
+		controller.entry = _entry1
+		controller.pad = InputSetup.split_pad[0]
 	add_child(controller)
+	if split:
+		var c2 := PlayerController.new()
+		c2.name = "Player2Controller"
+		c2.vehicle = car2
+		c2.camera = cam2
+		c2.hud = hud2
+		c2.track = track_node
+		c2.lap_timer = hud2.lap_timer
+		c2.race = race
+		c2.prefix = "p2_"
+		c2.entry = _entry2
+		c2.pad = InputSetup.split_pad[1]
+		add_child(c2)
+
+
+## Split screen (D-064): two views of the same world, player 1 on top and player 2 below, each
+## with its own camera and HUD (the HUD drawn a little smaller to fit the half-height view).
+func _split_screen() -> Array[SubViewport]:
+	var layer := CanvasLayer.new()
+	layer.name = "SplitScreen"
+	layer.layer = -1
+	add_child(layer)
+	var back := ColorRect.new()
+	back.color = Color.BLACK
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(back)
+	var box := VBoxContainer.new()
+	box.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.add_theme_constant_override("separation", 4)
+	layer.add_child(box)
+	var out: Array[SubViewport] = []
+	for i in 2:
+		var holder := SubViewportContainer.new()
+		holder.stretch = true
+		holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		box.add_child(holder)
+		var vp := SubViewport.new()
+		vp.name = "Player%dView" % (i + 1)
+		vp.world_3d = get_viewport().find_world_3d()
+		vp.msaa_3d = get_viewport().msaa_3d
+		vp.audio_listener_enable_3d = i == 0
+		vp.size_2d_override_stretch = true
+		holder.add_child(vp)
+		holder.resized.connect(func() -> void:
+			vp.size_2d_override = Vector2i(Vector2(holder.size) / SPLIT_HUD_SCALE))
+		out.append(vp)
+	return out
 
 
 ## Race against AI: opponents fill the grid ahead of the player, who starts at the back.
@@ -163,6 +285,17 @@ func _setup_race() -> void:
 	rng.randomize()
 	var garage: Array = GameSettings.CARS.duplicate()
 	garage.shuffle()
+	# D-066: opponents in cars of a similar performance rating to the player's when there are
+	# enough of them (fairer fields); the rest of the roster fills in otherwise.
+	var pr := (load(GameSettings.car_path) as CarSpec).performance_rating()
+	var close: Array = []
+	var rest: Array = []
+	for c: String in garage:
+		var cpr := (load(c) as CarSpec).performance_rating()
+		(close if absf(cpr - pr) <= pr * 0.22 else rest).append(c)
+	rest.sort_custom(func(a: String, b: String) -> bool:
+		return absf((load(a) as CarSpec).performance_rating() - pr) < absf((load(b) as CarSpec).performance_rating() - pr))
+	garage = close + rest
 	for i in GameSettings.opponents:
 		var d: Array = GameSettings.AI_DRIVERS[i % GameSettings.AI_DRIVERS.size()]
 		var is_rival := GameSettings.rival and i == 0
@@ -185,23 +318,55 @@ func _setup_race() -> void:
 		ai.start_delay = rng.randf_range(0.1, 0.45)
 		add_child(ai)
 		race.add_car(v, d[0], ai)
-	race.add_car(car, "You")
+	_entry1 = race.add_car(car, "Player 1" if car2 else "You")
+	if car2:
+		_entry2 = race.add_car(car2, "Player 2")
 	race.difficulty = GameSettings.difficulty
 	var all := race.cars()
 	for e in race.entries:
 		if e.ai:
 			e.ai.opponents = all
 	lap_timer = race.player.timer
+	if not GameSettings.championship.is_empty() and _free_choice():
+		race.race_over.connect(_championship_round_over)
 	race.car_finished.connect(func(e: RaceManager.Entry) -> void:
 		if e.is_player:
 			var cool := AutoDriver.new()
-			cool.name = "CoolDownDriver"
-			cool.vehicle = car
+			cool.name = "CoolDownDriver" if e.vehicle == car else "CoolDownDriver2"
+			cool.vehicle = e.vehicle
 			cool.track = track
 			cool.opponents = all
 			cool.pace = 0.6
 			add_child(cool))
 
+
+
+## Championship (D-066): points for this round, the standings, and the next round's track (pressing
+## Enter to race again goes on to it). After the last round the champion is announced.
+func _championship_round_over() -> void:
+	var ch := GameSettings.championship
+	var pts: Dictionary = ch["points"]
+	for r in race.results():
+		var pos: int = r["position"]
+		var add: int = GameSettings.CHAMPIONSHIP_POINTS[pos - 1] if pos <= GameSettings.CHAMPIONSHIP_POINTS.size() and r["finished"] else 0
+		pts[r["name"]] = int(pts.get(r["name"], 0)) + add
+	var names := pts.keys()
+	names.sort_custom(func(a: String, b: String) -> bool: return pts[a] > pts[b])
+	var tracks: Array = ch["tracks"]
+	var rnd: int = ch["round"]
+	var lines: Array[String] = ["CHAMPIONSHIP  ·  after round %d of %d" % [rnd + 1, tracks.size()]]
+	for i in mini(names.size(), 8):
+		lines.append("%d. %-14s %3d pts" % [i + 1, names[i], pts[names[i]]])
+	if rnd + 1 < tracks.size():
+		ch["round"] = rnd + 1
+		GameSettings.track_id = tracks[rnd + 1]
+		lines.append("Enter: round %d  ·  %s" % [rnd + 2, GameSettings.TRACKS[tracks[rnd + 1]]["name"]])
+	else:
+		lines.append("CHAMPION: %s" % names[0])
+		GameSettings.championship = {}
+	var hud := find_children("*", "Hud", true, false)
+	for h: Hud in hud:
+		h.reward_text = "\n".join(lines)
 
 
 func _add_audio(v: Vehicle, player: bool) -> void:
@@ -318,8 +483,15 @@ func _setup_career(hud: Hud) -> void:
 				return
 			var place := race.finish_order.find(e) + 1
 			var prize := career.record_race(place, race.entries.size(), race.laps, GameSettings.difficulty)
+			# D-063: harder conditions pay extra; the next race on this track rolls new ones.
+			var cond: Dictionary = GameSettings.career_rolls.get(track_id, {})
+			var extra := int(prize * Weather.career_bonus(cond))
+			GameSettings.career_rolls.erase(track_id)
+			if extra > 0:
+				career.earn(extra)
+			var bonus_text := ("  (+%s conditions)" % Economy.format_money(extra)) if extra > 0 else ""
 			var repairs := _repair_bill(career, e.vehicle)
-			hud.reward_text = "Prize %s%s   ·   Balance %s" % [Economy.format_money(prize), repairs, Economy.format_money(career.money)]
+			hud.reward_text = "Prize %s%s%s   ·   Balance %s" % [Economy.format_money(prize), bonus_text, repairs, Economy.format_money(career.money)]
 			SaveGame.save_game())
 	elif lap_timer:
 		lap_timer.lap_completed.connect(func(_n: int, time: float, valid: bool) -> void:
@@ -339,6 +511,8 @@ func _event_conditions() -> Dictionary:
 		return Story.event(GameSettings.story_event)
 	if GameSettings.mission_id != "":
 		return Missions.find(GameSettings.mission_id)
+	if GameSettings.career_mode >= 0 and not GameSettings.test_drive:
+		return GameSettings.career_rolls.get(GameSettings.track_id, {})
 	return {}
 
 

@@ -13,6 +13,8 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 ## shown with the Tribute badge in the menus.
 @export var tribute: bool = false
 @export var points: PackedVector3Array = PackedVector3Array()
+## Set on a reversed copy (D-066): the course runs the other way (see reversed_copy()).
+var reversed := false
 ## Road width multiplier at each control point (empty = constant width); the road, kerbs, shoulders
 ## and barriers narrow and widen smoothly between points.
 @export var width_scale: PackedFloat32Array = PackedFloat32Array()
@@ -136,3 +138,29 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 ## (radians, from the track centre).
 @export var volcano: bool = false
 @export var volcano_bearing: float = 0.0
+
+
+## Reverse layout (D-066): the same course driven the other way. The start stays where it is; the
+## control points (with their width and banking) run backwards, and the pits stay on the same side
+## of the road. Banking follows the corners by itself.
+func reversed_copy() -> TrackDefinition:
+	var d: TrackDefinition = duplicate()
+	d.points = _reverse_keep_first(points)
+	var w := PackedFloat32Array()
+	var b := PackedFloat32Array()
+	for i in points.size():
+		var j := 0 if i == 0 else points.size() - i
+		w.append(width_scale[j] if j < width_scale.size() else 1.0)
+		b.append(banking_deg[j] if j < banking_deg.size() else 0.0)
+	d.width_scale = w
+	d.banking_deg = b
+	d.pit_side = -pit_side
+	d.reversed = true
+	return d
+
+
+static func _reverse_keep_first(a: PackedVector3Array) -> PackedVector3Array:
+	var out := PackedVector3Array([a[0]])
+	for i in range(a.size() - 1, 0, -1):
+		out.append(a[i])
+	return out

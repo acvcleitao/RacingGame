@@ -3,6 +3,8 @@ extends RefCounted
 ## Defines all input actions (keyboard + gamepad) in code so bindings live in one readable place.
 
 const DEADZONE := 0.15
+## Split screen: the gamepad of player 1 and player 2 (-1 = none), set by setup_split().
+static var split_pad: Array[int] = [-1, -1]
 
 ## Driving actions whose main key the player can change in Settings, with their display names.
 ## The arrow keys stay as fixed second keys for the first four.
@@ -50,23 +52,77 @@ static func setup() -> void:
 	_action("quit", [KEY_ESCAPE], [JOY_BUTTON_START], [])
 
 
-static func _action(action_name: String, keys: Array, buttons: Array, axes: Array) -> void:
+## One action: keyboard keys plus gamepad buttons and axes. `pad` = -1 accepts every connected
+## gamepad (single player, D-064); split screen gives each player one pad.
+static func _action(action_name: String, keys: Array, buttons: Array, axes: Array, pad: int = -1) -> void:
 	if InputMap.has_action(action_name):
 		InputMap.erase_action(action_name)
 	InputMap.add_action(action_name, DEADZONE)
 	for k in keys:
 		var ev := InputEventKey.new()
 		ev.physical_keycode = k
+		ev.device = -1
 		InputMap.action_add_event(action_name, ev)
+	if pad < -1:
+		return
 	for b in buttons:
 		var jb := InputEventJoypadButton.new()
 		jb.button_index = b
+		jb.device = pad
 		InputMap.action_add_event(action_name, jb)
 	for a in axes:
 		var jm := InputEventJoypadMotion.new()
 		jm.axis = a[0]
 		jm.axis_value = a[1]
+		jm.device = pad
 		InputMap.action_add_event(action_name, jm)
+
+
+## Split screen (D-064): driving actions "p1_*" and "p2_*". With two gamepads each player has one
+## (player 1 also keeps the keyboard); with one gamepad player 1 drives on the keyboard and player 2
+## on the pad; with none, player 1 uses the main keys and player 2 the arrow keys and numpad.
+## Returns a description of who drives with what, for the race screen.
+static func setup_split() -> String:
+	var pads := Input.get_connected_joypads()
+	var p1_pad := -2
+	var p2_pad := -2
+	if pads.size() >= 2:
+		p1_pad = pads[0]
+		p2_pad = pads[1]
+	elif pads.size() == 1:
+		p2_pad = pads[0]
+	split_pad = [p1_pad if p1_pad >= 0 else -1, p2_pad if p2_pad >= 0 else -1]
+	var arrows := pads.is_empty()
+	_split_set("p1_", [[key_for("accelerate")] + ([] if arrows else [KEY_UP]), [key_for("brake")] + ([] if arrows else [KEY_DOWN]),
+		[key_for("steer_left")] + ([] if arrows else [KEY_LEFT]), [key_for("steer_right")] + ([] if arrows else [KEY_RIGHT]),
+		[key_for("handbrake")], [key_for("shift_up")], [key_for("shift_down")], [key_for("reset_car")], [key_for("change_camera")],
+		[key_for("ability")]], p1_pad)
+	if arrows:
+		_split_set("p2_", [[KEY_UP], [KEY_DOWN], [KEY_LEFT], [KEY_RIGHT], [KEY_KP_0], [KEY_KP_ADD], [KEY_KP_SUBTRACT],
+			[KEY_BACKSPACE], [KEY_KP_PERIOD], [KEY_KP_1]], -2)
+		return "Player 1: keyboard (main keys)   ·   Player 2: arrow keys, Numpad 0 handbrake, Numpad +/- gears"
+	_split_set("p2_", [[], [], [], [], [], [], [], [], [], []], p2_pad)
+	if pads.size() >= 2:
+		return "Player 1: keyboard or first controller   ·   Player 2: second controller"
+	return "Player 1: keyboard   ·   Player 2: controller"
+
+
+static func _split_set(prefix: String, keys: Array, pad: int) -> void:
+	_action(prefix + "accelerate", keys[0], [], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], pad)
+	_action(prefix + "brake", keys[1], [], [[JOY_AXIS_TRIGGER_LEFT, 1.0]], pad)
+	_action(prefix + "steer_left", keys[2], [], [[JOY_AXIS_LEFT_X, -1.0]], pad)
+	_action(prefix + "steer_right", keys[3], [], [[JOY_AXIS_LEFT_X, 1.0]], pad)
+	_action(prefix + "handbrake", keys[4], [JOY_BUTTON_A], [], pad)
+	_action(prefix + "shift_up", keys[5], [JOY_BUTTON_RIGHT_SHOULDER], [], pad)
+	_action(prefix + "shift_down", keys[6], [JOY_BUTTON_LEFT_SHOULDER], [], pad)
+	_action(prefix + "reset_car", keys[7], [JOY_BUTTON_Y], [], pad)
+	_action(prefix + "change_camera", keys[8], [JOY_BUTTON_X], [], pad)
+	_action(prefix + "ability", keys[9], [JOY_BUTTON_B], [], pad)
+	_action(prefix + "toggle_transmission", [], [JOY_BUTTON_LEFT_STICK], [], pad)
+
+
+## Gamepad layout for the controls page and help.
+const PAD_LAYOUT := "Controller: RT accelerate · LT brake · left stick steer · A handbrake/drift · LB/RB gears · X camera · Y reset · B wonky ability · L3 auto/manual · Back mode · Start pause\nMenus: D-pad/stick move · A select · B back · LB/RB tabs"
 
 
 ## Gives `action_name` the key `code`. A key another driving action uses is swapped over to it;

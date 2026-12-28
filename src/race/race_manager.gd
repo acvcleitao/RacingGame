@@ -59,12 +59,20 @@ func add_car(vehicle: Vehicle, driver_name: String, ai: AutoDriver = null) -> En
 	e.timer.vehicle = vehicle
 	add_child(e.timer)
 	entries.append(e)
-	if e.is_player:
+	if e.is_player and player == null:
 		player = e
 	vehicle.controls_locked = true
 	if ai:
 		ai.enabled = false
 	return e
+
+
+## True when every human driver (one, or two on a split screen, D-064) has finished.
+func humans_finished() -> bool:
+	for e in entries:
+		if e.is_player and not e.finished:
+			return false
+	return true
 
 
 func cars() -> Array[Vehicle]:
@@ -97,7 +105,7 @@ func _physics_process(delta: float) -> void:
 			_update_rubber_band()
 			if _grace >= 0.0:
 				_grace -= delta
-			if finish_order.size() == entries.size() or (_grace < 0.0 and player and player.finished):
+			if finish_order.size() == entries.size() or (_grace < 0.0 and player and humans_finished()):
 				_end()
 
 
@@ -115,7 +123,7 @@ func _finish(e: Entry) -> void:
 	e.finished = true
 	e.finish_time = race_time
 	finish_order.append(e)
-	if e.is_player:
+	if e.is_player and humans_finished():
 		_grace = FINISH_GRACE
 	car_finished.emit(e)
 

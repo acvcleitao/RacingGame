@@ -65,27 +65,27 @@ func _draw() -> void:
 		_draw_tribute_badge(size - Vector2(10, 10))
 
 
-## The game's own Tribute badge, bottom right corner at `br`: a chequered-flag shield and a laurel
-## sprig beside the word TRIBUTE on a dark plate.
+## Tribute badge, bottom right corner at `br` (D-063, director decision): a slanted "GT" monogram
+## (blue G, red T) beside the word TRIBUTE on a dark plate. Lettering drawn by the game with its
+## own font; not the official logo artwork.
 func _draw_tribute_badge(br: Vector2) -> void:
 	var font := get_theme_default_font()
-	var fs := 15
-	var tw := font.get_string_size("TRIBUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	var plate := Rect2(br - Vector2(tw + 62.0, 30.0), Vector2(tw + 62.0, 30.0))
-	draw_rect(plate, Color(0.0, 0.0, 0.0, 0.75))
-	draw_rect(plate, UiTheme.YELLOW, false, 2.0)
-	var o := plate.position + Vector2(8, 5)
-	var shield := PackedVector2Array([o, o + Vector2(20, 0), o + Vector2(20, 12), o + Vector2(10, 20), o + Vector2(0, 12)])
-	draw_colored_polygon(shield, UiTheme.YELLOW)
-	for r in 3:
-		for c in 4:
-			if (r + c) % 2 == 0:
-				draw_rect(Rect2(o + Vector2(2 + c * 4, 2 + r * 4), Vector2(4, 4)), Color(0.05, 0.05, 0.1))
-	for k in 3:
-		var leaf := o + Vector2(26, 16 - k * 5)
-		draw_line(leaf, leaf + Vector2(5, -3), UiTheme.YELLOW, 2.0)
-	draw_line(o + Vector2(26, 18), o + Vector2(26, 4), UiTheme.YELLOW, 1.5)
-	draw_string(font, plate.position + Vector2(52, 21), "TRIBUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.YELLOW)
+	var fs := 14
+	var big := 26
+	var gw := font.get_string_size("G", HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+	var tw := font.get_string_size("T", HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+	var word := font.get_string_size("TRIBUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var w := gw + tw + word + 34.0
+	var plate := Rect2(br - Vector2(w, 34.0), Vector2(w, 34.0))
+	draw_rect(plate, Color(0.0, 0.0, 0.0, 0.8))
+	draw_rect(plate, Color(0.92, 0.92, 0.95), false, 1.5)
+	var base := plate.position + Vector2(12.0, 27.0)
+	draw_set_transform_matrix(Transform2D(Vector2(1.0, 0.0), Vector2(-0.28, 1.0), base))
+	draw_string(font, Vector2.ZERO, "G", HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color(0.16, 0.42, 0.95))
+	draw_string(font, Vector2(gw - 1.0, 0.0), "T", HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color(0.92, 0.16, 0.16))
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+	draw_line(plate.position + Vector2(gw + tw + 16.0, 7.0), plate.position + Vector2(gw + tw + 16.0, 27.0), Color(0.6, 0.6, 0.65), 1.0)
+	draw_string(font, plate.position + Vector2(gw + tw + 24.0, 22.0), "TRIBUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.95, 0.95, 0.97))
 
 
 ## Lap length of a track's course (m), from its control points.

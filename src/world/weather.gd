@@ -13,6 +13,10 @@ static var _thunder: AudioStreamWAV
 static var _wind_sound: AudioStreamWAV
 
 var kind: Kind = Kind.CLEAR
+## Split screen (D-064): the camera this weather follows (else the viewport's camera); the second
+## player's copy only draws the rain, snow or sand (no sound, no lightning).
+var follow: Camera3D
+var secondary := false
 var env: Environment
 var sun: DirectionalLight3D
 var flashes := 0
@@ -109,6 +113,46 @@ static func wind(k: Kind) -> float:
 	return 0.0
 
 
+## Career races (D-063): conditions rolled for one race, fitting the track's setting. Night tracks
+## stay at night; snow on alpine tracks, sandstorms on rocky ones, rain or storms elsewhere.
+static func roll_career(def: TrackDefinition, rng: RandomNumberGenerator) -> Dictionary:
+	var out := {}
+	if TimeOfDay.default_for(def) != TimeOfDay.Kind.NIGHT:
+		var t := rng.randf()
+		out["time"] = TimeOfDay.Kind.DAY if t < 0.6 else (TimeOfDay.Kind.DUSK if t < 0.83 else TimeOfDay.Kind.NIGHT)
+	var special := Kind.STORM
+	if def.scenery == "alpine":
+		special = Kind.SNOW
+	elif def.scenery == "rocks":
+		special = Kind.SAND
+	var w := rng.randf()
+	out["weather"] = Kind.CLEAR if w < 0.6 else (Kind.RAIN if w < 0.82 else (special if w < 0.94 else Kind.STORM))
+	if def.rain and out["weather"] == Kind.CLEAR:
+		out["weather"] = Kind.RAIN
+	out["hazards"] = rng.randf() < 0.1
+	return out
+
+
+## Extra prize for harder career conditions (D-063), as a fraction of the prize.
+static func career_bonus(ev: Dictionary) -> float:
+	var b := 0.0
+	match int(ev.get("weather", Kind.CLEAR)):
+		Kind.RAIN:
+			b += 0.15
+		Kind.STORM:
+			b += 0.3
+		Kind.SNOW, Kind.SAND:
+			b += 0.25
+	match int(ev.get("time", TimeOfDay.Kind.DAY)):
+		TimeOfDay.Kind.DUSK:
+			b += 0.05
+		TimeOfDay.Kind.NIGHT:
+			b += 0.1
+	if ev.get("hazards", false):
+		b += 0.2
+	return b
+
+
 ## The fixed conditions of a mission or story event (D-051) as one line, e.g. "Night  ·  Rain  ·
 ## Hazards"; empty when it keeps the track's own.
 static func conditions_text(ev: Dictionary) -> String:
@@ -138,16 +182,20 @@ func _ready() -> void:
 			var rain := Rain.new()
 			rain.name = "Rain"
 			rain.heavy = kind == Kind.STORM
+			rain.follow = follow
+			rain.secondary = secondary
 			add_child(rain)
-			if kind == Kind.STORM:
+			if kind == Kind.STORM and not secondary:
 				_build_storm()
 		Kind.SNOW:
 			_fall = _flakes(10000, 7.0, Vector3(0.6, -1.0, 0.2), 1.6, 2.6, Color(1, 1, 1, 0.95), Vector2(0.22, 0.22))
-			_add_wind_sound(-22.0)
+			if not secondary:
+				_add_wind_sound(-22.0)
 		Kind.SAND:
 			_fall = _flakes(5000, 1.6, Vector3(1.0, -0.06, 0.25), 14.0, 22.0, Color(0.85, 0.66, 0.42, 0.55), Vector2(0.5, 0.04))
 			_dust = _flakes(260, 3.5, Vector3(1.0, 0.0, 0.2), 9.0, 14.0, Color(0.82, 0.62, 0.4, 0.22), Vector2(9.0, 9.0), true)
-			_add_wind_sound(-12.0)
+			if not secondary:
+				_add_wind_sound(-12.0)
 
 
 ## Snow flakes, sand grains or dust clouds in a box that follows the camera.
@@ -197,7 +245,7 @@ func _flakes(count: int, life: float, dir: Vector3, v_min: float, v_max: float, 
 
 
 func _process(delta: float) -> void:
-	var cam := get_viewport().get_camera_3d()
+	var cam := follow if follow else get_viewport().get_camera_3d()
 	if cam:
 		var ahead := -cam.global_transform.basis.z
 		ahead.y = 0.0
@@ -206,7 +254,7 @@ func _process(delta: float) -> void:
 			_fall.global_position = at + Vector3.UP * (10.0 if kind == Kind.SNOW else 2.0) - Vector3(AREA.x * 0.3, 0.0, 0.0) * (1.0 if kind == Kind.SAND else 0.0)
 		if _dust:
 			_dust.global_position = at + Vector3.UP * 2.0
-	if kind == Kind.STORM:
+	if kind == Kind.STORM and not secondary:
 		_storm_step(delta, cam)
 
 

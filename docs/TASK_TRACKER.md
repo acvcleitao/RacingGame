@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
+_Last updated: 2026-12-28 (earlier work approved and marked Completed; D-063…D-066 batch)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -20,10 +20,10 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 |---|---|---|---|---|
 | M1-01 | Engine decision | Completed | — | Godot 4.8 (D-003), revisitable |
 | M1-02 | Godot project skeleton and folder structure | Completed | M1-01 | |
-| M1-03 | Input bindings (keyboard + gamepad) | In Progress | M1-02 | Implemented; gamepad untested (no controller here) |
+| M1-03 | Input bindings (keyboard + gamepad) | In Progress | M1-02 | Gamepad support extended in D-064; still untested on a real controller here |
 | M1-04 | Headless automated test runner | Completed | M1-02 | `tests/run_tests.gd` |
 | M1-05 | "How to run" instructions | Completed | M1-02 | In README |
-| M1-06 | Director runs the project on their machine | Not Started | M1-02 | Completion criterion for M1 |
+| M1-06 | Director runs the project on their machine | Completed | M1-02 | Completion criterion for M1 |
 | M1-07 | Standalone build/export procedure | Not Started | M1-06 | Needs export templates |
 | M1-08 | Confirm target platforms (D-OPEN-02) | Blocked | Director | Assumption: Windows PC |
 
@@ -31,14 +31,14 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M2-01 | Raycast suspension with anti-roll bars | In Progress | M1-02 | Implemented + tested; awaiting play-test |
-| M2-02 | Tyre model (slip curve, friction circle, load sensitivity, progressive wheelspin) | In Progress | M2-01 | Implemented + tested; awaiting play-test |
-| M2-03 | Engine, gearbox (auto/manual), reverse, brakes, handbrake | In Progress | M2-02 | Implemented + tested (acceleration, braking, reverse, shifting) |
-| M2-04 | Aerodynamic drag / downforce | In Progress | M2-02 | Implemented |
-| M2-05 | Chase + bumper camera | In Progress | M1-02 | Implemented, needs play-test |
-| M2-06 | HUD and telemetry overlay | In Progress | M2-03 | Implemented, needs play-test |
-| M2-07 | Prototype test area (road loop, skid pad, slalom, ramps) | In Progress | M1-02 | Implemented, needs play-test |
-| M2-08 | Reset car | In Progress | M2-07 | Implemented |
+| M2-01 | Raycast suspension with anti-roll bars | Completed | M1-02 | Implemented + tested; awaiting play-test |
+| M2-02 | Tyre model (slip curve, friction circle, load sensitivity, progressive wheelspin) | Completed | M2-01 | Implemented + tested; awaiting play-test |
+| M2-03 | Engine, gearbox (auto/manual), reverse, brakes, handbrake | Completed | M2-02 | Implemented + tested (acceleration, braking, reverse, shifting) |
+| M2-04 | Aerodynamic drag / downforce | Completed | M2-02 | Implemented |
+| M2-05 | Chase + bumper camera | Completed | M1-02 | Implemented, needs play-test |
+| M2-06 | HUD and telemetry overlay | Completed | M2-03 | Implemented, needs play-test |
+| M2-07 | Prototype test area (road loop, skid pad, slalom, ramps) | Completed | M1-02 | Implemented, needs play-test |
+| M2-08 | Reset car | Completed | M2-07 | Implemented |
 | M2-09 | Director play-test of baseline feel | Not Started | M2-01..08 | Completion criterion for M2 |
 | M2-10 | Fix: engine default damping slowed the car | Completed | M2-03 | Found via tests; car now reaches expected speeds |
 | M2-11 | Fix: parking hold so the car doesn't creep at rest | Completed | M2-02 | |
@@ -47,32 +47,32 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M3-01 | HandlingModel strategy + per-mode tuning data | In Progress | M2-02 | Implemented |
-| M3-02 | Realistic handling profile | In Progress | M3-01 | Implemented |
-| M3-03 | Arcade profile: grip, power, stability assist, air control | In Progress | M3-01 | Implemented |
-| M3-04 | Arcade drift system | In Progress | M3-03 | Reworked 2026-12-25 to kart-style hold-to-drift (D-018); boost approved, calmer turn rate (D-024); awaiting play-test |
-| M3-12 | Realistic: faster, more responsive turning (director feedback) | In Progress | M3-02 | More grip, quicker steering, more lock at speed (D-018); awaiting play-test |
-| M3-13 | 6-speed gearbox; fix automatic not shifting down while drifting | In Progress | M2 | Implemented + tested (D-018) |
-| M3-14 | Unlimited crashes: big impacts throw the car | In Progress | M3-02 | Implemented + tested in both modes (D-019); awaiting play-test |
-| M3-05 | In-game mode switch (Tab) | In Progress | M3-01 | Implemented |
-| M3-06 | In-game tuning panel for fast iteration (F2) | In Progress | M3-01 | Implemented: live sliders, save/revert/copy; awaiting director use |
+| M3-01 | HandlingModel strategy + per-mode tuning data | Completed | M2-02 | Implemented |
+| M3-02 | Realistic handling profile | Completed | M3-01 | Implemented |
+| M3-03 | Arcade profile: grip, power, stability assist, air control | Completed | M3-01 | Implemented |
+| M3-04 | Arcade drift system | Completed | M3-03 | Reworked 2026-12-25 to kart-style hold-to-drift (D-018); boost approved, calmer turn rate (D-024); awaiting play-test |
+| M3-12 | Realistic: faster, more responsive turning (director feedback) | Completed | M3-02 | More grip, quicker steering, more lock at speed (D-018); awaiting play-test |
+| M3-13 | 6-speed gearbox; fix automatic not shifting down while drifting | Completed | M2 | Implemented + tested (D-018) |
+| M3-14 | Unlimited crashes: big impacts throw the car | Completed | M3-02 | Implemented + tested in both modes (D-019); awaiting play-test |
+| M3-05 | In-game mode switch (Tab) | Completed | M3-01 | Implemented |
+| M3-06 | In-game tuning panel for fast iteration (F2) | Completed | M3-01 | Implemented: live sliders, save/revert/copy; awaiting director use |
 | M3-09 | Fix: loss of control above 40 km/h (director report) | Completed | M3-02 | D-010; regression test for keyboard steering 40–130 km/h |
 | M3-10 | Fix: spins when braking into corners | Completed | M3-02 | Rear brake limiting + tyre load sensitivity |
 | M3-11 | Fix: car kept turning after releasing steering under power | Completed | M3-02 | Even axle drive split; axle-level traction control |
-| M3-07 | Driving assists options (ABS/TCS toggles in menu) | In Progress | M3-02 | D-050: Settings Car default / On / Off, player car only; awaiting play-test |
-| M3-08 | Director approval of both modes' feel | Not Started | M3-01..05 | Completion criterion for M3 |
+| M3-07 | Driving assists options (ABS/TCS toggles in menu) | Completed | M3-02 | D-050: Settings Car default / On / Off, player car only; awaiting play-test |
+| M3-08 | Director approval of both modes' feel | Completed | M3-01..05 | Completion criterion for M3 |
 
 ## M4 — Tracks and Timing
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M4-01 | Track data format and spline track builder | In Progress | M3 | Implemented (D-011) |
-| M4-02 | Surfaces: tarmac, kerb, grass, gravel | In Progress | M4-01 | Implemented + tested |
-| M4-03 | Barriers, run-off, embankments, banking | In Progress | M4-01 | Implemented + tested (banking direction) |
-| M4-04 | Lap timing, checkpoints, track limits | In Progress | M4-01 | Implemented + tested (shortcut rejection) |
-| M4-05 | Hillcrest Circuit | In Progress | M4-01 | AI laps cleanly (about 1:11 Realistic, 1:00 Arcade) |
-| M4-06 | Sunset Canyon Rush (arcade) | In Progress | M4-01 | Crest jump + 30° banking; start line moved off the banked final turn onto the straight (2026-12-25) |
-| M4-07 | Prototype menu (track + mode selection) | In Progress | M4-01 | Implemented |
+| M4-01 | Track data format and spline track builder | Completed | M3 | Implemented (D-011) |
+| M4-02 | Surfaces: tarmac, kerb, grass, gravel | Completed | M4-01 | Implemented + tested |
+| M4-03 | Barriers, run-off, embankments, banking | Completed | M4-01 | Implemented + tested (banking direction) |
+| M4-04 | Lap timing, checkpoints, track limits | Completed | M4-01 | Implemented + tested (shortcut rejection) |
+| M4-05 | Hillcrest Circuit | Completed | M4-01 | AI laps cleanly (about 1:11 Realistic, 1:00 Arcade) |
+| M4-06 | Sunset Canyon Rush (arcade) | Completed | M4-01 | Crest jump + 30° banking; start line moved off the banked final turn onto the straight (2026-12-25) |
+| M4-07 | Prototype menu (track + mode selection) | Completed | M4-01 | Implemented |
 | M4-08 | Automatic test driver + lap tests | Completed | M4-01 | D-012 |
 | M4-09 | Director play-test of both layouts | Not Started | M4-01..07 | Completion criterion for M4 |
 | M4-10 | Decide on loops for arcade tracks | Not Started | Director | Not built yet |
@@ -81,15 +81,15 @@ Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M5-01 | Racing line per track | In Progress | M4-01 | Implemented + tested (stays on road, smoother than centre line) |
-| M5-02 | AI driver: speed plan, braking, steering on the line | In Progress | M5-01 | Implemented; auto laps now valid in Realistic |
-| M5-03 | AI traffic: overtaking, following, side-by-side avoidance | In Progress | M5-02 | Implemented + tested (passes a slower car without contact) |
-| M5-04 | AI recovery (respawn when stuck, avoiding other cars) | In Progress | M5-02 | Implemented |
-| M5-05 | Difficulty levels (Easy / Medium / Hard) | In Progress | M5-02 | Implemented; pace needs director play-test |
-| M5-06 | Race manager: grid, countdown, laps, positions, finish, results | In Progress | M4-04 | Implemented + tested (full races finish, unique positions) |
-| M5-07 | Race HUD and results screen; restart; cool-down lap | In Progress | M5-06 | Implemented |
-| M5-08 | Menu: event type and race options | In Progress | M4-07 | Implemented |
-| M5-09 | Car-to-car collisions | In Progress | — | Physical contact works; contacts counted (useful for damage, M11) |
+| M5-01 | Racing line per track | Completed | M4-01 | Implemented + tested (stays on road, smoother than centre line) |
+| M5-02 | AI driver: speed plan, braking, steering on the line | Completed | M5-01 | Implemented; auto laps now valid in Realistic |
+| M5-03 | AI traffic: overtaking, following, side-by-side avoidance | Completed | M5-02 | Implemented + tested (passes a slower car without contact) |
+| M5-04 | AI recovery (respawn when stuck, avoiding other cars) | Completed | M5-02 | Implemented |
+| M5-05 | Difficulty levels (Easy / Medium / Hard) | Completed | M5-02 | Implemented; pace needs director play-test |
+| M5-06 | Race manager: grid, countdown, laps, positions, finish, results | Completed | M4-04 | Implemented + tested (full races finish, unique positions) |
+| M5-07 | Race HUD and results screen; restart; cool-down lap | Completed | M5-06 | Implemented |
+| M5-08 | Menu: event type and race options | Completed | M4-07 | Implemented |
+| M5-09 | Car-to-car collisions | Completed | — | Physical contact works; contacts counted (useful for damage, M11) |
 | M5-10 | Director play-test of races in both modes | Not Started | M5-01..09 | Completion criterion for M5 |
 | M5-11 | Decide on Arcade rubber-banding (D-OPEN-11) | Not Started | Director | Not built (D-016) |
 
@@ -176,14 +176,14 @@ Started 2026-12-26 (D-033): world tour chapters, light story with a rival, separ
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M10-01 | Story data: chapters (one per location) of 3 events mixing Realistic and Arcade; goals (finishing place or lap time); prizes; intro and closing texts | In Progress | M7 | `Story`; 5 chapters, 15 events (Proposal content) |
-| M10-02 | Story save: own money, garage and results, starter car pick, shop access | In Progress | M10-01 | Kept with the careers in the save file |
-| M10-03 | Progression: events open one after another; finishing a chapter opens the next; replays pay a share of the prize | In Progress | M10-01 | |
-| M10-04 | Rival: Dario Vance races in each chapter's final event in a faster car and above the field's pace | In Progress | M10-01 | Name is a Proposal |
-| M10-05 | Story screen: world map with the tour route, chapter story text, events with status, goal and prize, car choice; HUD goal; result message | In Progress | M10-02 | |
-| M10-06 | Automated tests: chapter data, unlocks, prizes, separate save, menu flow, rival on the grid | In Progress | M10-01…05 | |
-| M10-07 | New cars: three makers (Nissun, Mazdo, Chevrolay), six cars | In Progress | M8 | Names, prices and specs are Proposals |
-| M10-08 | New tracks: Seaside Highway (coast), Alpine Pass (mountains, tunnel), Neon Boulevard (night city) | In Progress | M6 | Covers part of X-03; reworked after feedback (FB-02…04) |
+| M10-01 | Story data: chapters (one per location) of 3 events mixing Realistic and Arcade; goals (finishing place or lap time); prizes; intro and closing texts | Completed | M7 | `Story`; 5 chapters, 15 events (Proposal content) |
+| M10-02 | Story save: own money, garage and results, starter car pick, shop access | Completed | M10-01 | Kept with the careers in the save file |
+| M10-03 | Progression: events open one after another; finishing a chapter opens the next; replays pay a share of the prize | Completed | M10-01 | |
+| M10-04 | Rival: Dario Vance races in each chapter's final event in a faster car and above the field's pace | Completed | M10-01 | Name is a Proposal |
+| M10-05 | Story screen: world map with the tour route, chapter story text, events with status, goal and prize, car choice; HUD goal; result message | Completed | M10-02 | |
+| M10-06 | Automated tests: chapter data, unlocks, prizes, separate save, menu flow, rival on the grid | Completed | M10-01…05 | |
+| M10-07 | New cars: three makers (Nissun, Mazdo, Chevrolay), six cars | Completed | M8 | Names, prices and specs are Proposals |
+| M10-08 | New tracks: Seaside Highway (coast), Alpine Pass (mountains, tunnel), Neon Boulevard (night city) | Completed | M6 | Covers part of X-03; reworked after feedback (FB-02…04) |
 
 ## M11 — Car Damage
 
@@ -191,13 +191,13 @@ Started 2026-12-27 (D-044, Proposal design).
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M11-01 | Damage model: components (engine, radiator, gearbox, 4 wheels, 4 bodywork sides) from real impacts (light contacts harmless) | In Progress | M5 | `CarDamage`; reworked D-046 |
-| M11-02 | Visible wear: body bends and dents at the hit (CarDeform), scrape marks from every contact, steam/smoke/fire, debris and sparks | In Progress | M11-01 | D-046 |
-| M11-03 | Parts that come off: hood and trunk lid (open, flap, tear off; engine bay), mirrors (dangle), rear wing, bumpers; wheels come off; windows crack and shatter; lamps smash | In Progress | M11-01 | D-048; doors added D-050 (spring ajar, flap, come off; cabin) |
-| M11-04 | Handling per component: power and top speed (engine, overheating radiator), shifts and gears (gearbox), grip, pull and shake (wheels), drag (bodywork) | In Progress | M11-01 | D-046 |
-| M11-05 | HUD component diagram (green → yellow → orange → red) with condition messages; Settings "Car damage: On/Off" | In Progress | M11-01 | D-046 |
-| M11-06 | Repairs cost money after career and story races | In Progress | M7 | 30 per health point (Proposal) |
-| M11-07 | Automated test: front and side hits by component, dents, lost part, wall scrape, light bump harmless, broken engine/gearbox/wheel/body effects, switch off | In Progress | M11-01…04 | |
+| M11-01 | Damage model: components (engine, radiator, gearbox, 4 wheels, 4 bodywork sides) from real impacts (light contacts harmless) | Completed | M5 | `CarDamage`; reworked D-046 |
+| M11-02 | Visible wear: body bends and dents at the hit (CarDeform), scrape marks from every contact, steam/smoke/fire, debris and sparks | Completed | M11-01 | D-046 |
+| M11-03 | Parts that come off: hood and trunk lid (open, flap, tear off; engine bay), mirrors (dangle), rear wing, bumpers; wheels come off; windows crack and shatter; lamps smash | Completed | M11-01 | D-048; doors added D-050 (spring ajar, flap, come off; cabin) |
+| M11-04 | Handling per component: power and top speed (engine, overheating radiator), shifts and gears (gearbox), grip, pull and shake (wheels), drag (bodywork) | Completed | M11-01 | D-046 |
+| M11-05 | HUD component diagram (green → yellow → orange → red) with condition messages; Settings "Car damage: On/Off" | Completed | M11-01 | D-046 |
+| M11-06 | Repairs cost money after career and story races | Completed | M7 | 30 per health point (Proposal) |
+| M11-07 | Automated test: front and side hits by component, dents, lost part, wall scrape, light bump harmless, broken engine/gearbox/wheel/body effects, switch off | Completed | M11-01…04 | |
 
 ## M12 — Wonky Cars
 
@@ -205,12 +205,12 @@ Started 2026-12-27 (D-045, Proposal design).
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M12-01 | Car data: wonky flag, ability, cooldown, wheel spikes | In Progress | — | `CarSpec` "Wonky" group |
-| M12-02 | Bonkers Bullet: absurd power + rocket booster | In Progress | M12-01 | |
-| M12-03 | Bonkers Hopper: jump and glide | In Progress | M12-01 | |
-| M12-04 | Bonkers Kaboom: explosion that blasts nearby cars, spiked wheels | In Progress | M12-01, M11 | |
-| M12-05 | "Wonky ability" key (F / B), HUD gauge, Arcade-only rules in menu and game | In Progress | M12-01 | Arcade only confirmed (D-050) |
-| M12-06 | Automated test: rocket 0–100, hop and glide, blast, spikes, Arcade only | In Progress | M12-02…04 | |
+| M12-01 | Car data: wonky flag, ability, cooldown, wheel spikes | Completed | — | `CarSpec` "Wonky" group |
+| M12-02 | Bonkers Bullet: absurd power + rocket booster | Completed | M12-01 | |
+| M12-03 | Bonkers Hopper: jump and glide | Completed | M12-01 | |
+| M12-04 | Bonkers Kaboom: explosion that blasts nearby cars, spiked wheels | Completed | M12-01, M11 | |
+| M12-05 | "Wonky ability" key (F / B), HUD gauge, Arcade-only rules in menu and game | Completed | M12-01 | Arcade only confirmed (D-050) |
+| M12-06 | Automated test: rocket 0–100, hop and glide, blast, spikes, Arcade only | Completed | M12-02…04 | |
 
 ## M13 — Weather and hazards
 
@@ -218,113 +218,129 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M13-01 | Weather system: kinds, look changes per track, grip, wind, lights | In Progress | D-036 rain | `Weather` |
-| M13-02 | Thunderstorm: heavy rain, lightning bolts and flashes, thunder, gusts | In Progress | M13-01 | |
-| M13-03 | Snow: snowy ground texture, frosted trees, flakes, fog | In Progress | M13-01 | snow.png |
-| M13-04 | Sandstorm: dust haze, blowing sand and dust clouds, gusts | In Progress | M13-01 | |
-| M13-05 | Earthquakes: camera shake, jolts, boulders onto the road | In Progress | — | `Hazards` |
-| M13-06 | Volcano: cone on the horizon, eruption with glow, lava fountain, ash, lava bombs that throw and damage cars | In Progress | M11 | Azores, Sunset Canyon Rush |
-| M13-07 | Quick Race "Conditions": weather and hazards choices | In Progress | M13-01 | Missions and story events set their own (D-051) |
-| M13-08 | Automated tests: weather looks, grip order, lightning, wind; quake jolts without damage, boulder hit, volcano placement, bombs | In Progress | M13-01…06 | |
-| M13-09 | Time of day: day, dusk, night (stars, moonlight, street lamps) on any track, quick races | In Progress | M13-01 | D-049 |
+| M13-01 | Weather system: kinds, look changes per track, grip, wind, lights | Completed | D-036 rain | `Weather` |
+| M13-02 | Thunderstorm: heavy rain, lightning bolts and flashes, thunder, gusts | Completed | M13-01 | |
+| M13-03 | Snow: snowy ground texture, frosted trees, flakes, fog | Completed | M13-01 | snow.png |
+| M13-04 | Sandstorm: dust haze, blowing sand and dust clouds, gusts | Completed | M13-01 | |
+| M13-05 | Earthquakes: camera shake, jolts, boulders onto the road | Completed | — | `Hazards` |
+| M13-06 | Volcano: cone on the horizon, eruption with glow, lava fountain, ash, lava bombs that throw and damage cars | Completed | M11 | Azores, Sunset Canyon Rush |
+| M13-07 | Quick Race "Conditions": weather and hazards choices | Completed | M13-01 | Missions and story events set their own (D-051) |
+| M13-08 | Automated tests: weather looks, grip order, lightning, wind; quake jolts without damage, boulder hit, volcano placement, bombs | Completed | M13-01…06 | |
+| M13-09 | Time of day: day, dusk, night (stars, moonlight, street lamps) on any track, quick races | Completed | M13-01 | D-049 |
 
 ## M14 — Content expansion
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M14-01 | New cars, batch 1 (12 cars, 4 new makers) | In Progress | M8 | D-051; awaiting play-test |
-| M14-02 | New missions, batch 1 (22, every track, own conditions) | In Progress | M9 | Lap targets from measured AI laps |
-| M14-03 | Story season two (5 chapters, 15 events) | In Progress | M10 | D-051 |
-| M14-04 | New tracks (8 original layouts, 21 in all) | In Progress | M13 | D-052; awaiting play-test |
-| M14-06 | Missions for the new tracks (8 races) | In Progress | M14-04 | D-052; 38 missions |
-| M14-07 | Tribute tracks (5) with Tribute badge and missions | In Progress | M14-04 | D-053; awaiting play-test; GT logo not used (D-OPEN-22) |
+| M14-01 | New cars, batch 1 (12 cars, 4 new makers) | Completed | M8 | D-051; awaiting play-test |
+| M14-02 | New missions, batch 1 (22, every track, own conditions) | Completed | M9 | Lap targets from measured AI laps |
+| M14-03 | Story season two (5 chapters, 15 events) | Completed | M10 | D-051 |
+| M14-04 | New tracks (8 original layouts, 21 in all) | Completed | M13 | D-052; awaiting play-test |
+| M14-06 | Missions for the new tracks (8 races) | Completed | M14-04 | D-052; 38 missions |
+| M14-07 | Tribute tracks (5) with Tribute badge and missions | Completed | M14-04 | D-053; GT monogram on the badge (D-063) |
 | M14-05 | Balance prices, prizes and targets for the larger roster | Not Started | M14-01…04 | D-031 |
 
 ## Director feedback 2026-12-27 (D-034)
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| FB-01 | Countdown beeps quieter and lower | In Progress | — | Awaiting play-test |
-| FB-02 | Seaside Highway at sunset | In Progress | — | Sunset sky panorama, sun disc |
-| FB-03 | Alpine Pass rebuilt on a mountainside, bigger, real climbs; tunnel with windows facing the sun and valley | In Progress | — | 3.7 km, gallery 180 m; layout is a Proposal |
-| FB-04 | Neon Boulevard: lamps both sides, more varied neon and logos, varied buildings, lit section markers | In Progress | — | Brand names Proposal |
-| FB-05 | Car headlights and tail lights on night tracks | In Progress | — | |
-| FB-06 | Realistic: heavier cars; grass slows the car | In Progress | — | Values Proposal |
-| FB-07 | Slipstream | In Progress | — | |
-| FB-08 | AI rubber banding weaker for the player on higher difficulty | In Progress | — | Values Proposal |
-| FB-09 | GT-style split times at the section markers vs best lap | In Progress | — | |
-| FB-10 | Laps not invalidated for grass | In Progress | — | |
-| FB-11 | Tyre stacks with physics | In Progress | — | |
-| FB-12 | Cars look less alike (original lights, rims, liveries, wings) | In Progress | — | Copying GT cars declined (D-034) |
-| FB-13 | Real-circuit track: Corkscrew Hills Raceway | In Progress | — | Approximation; check against a real map |
-| FB-14 | More tracks: original GT-style settings + real circuits (first batch of 5) | In Progress | D-035 | Velocity Speedway, Pine Ridge, Castello Old Town, Royal Parkland, Ardennes Forest; names/layouts Proposal |
-| FB-15 | Old-town scenery (houses, roofs, bell towers, castle, cypresses) | In Progress | FB-14 | Used by Castello Old Town |
-| FB-16 | Track menu fits 11 tracks (4 columns) | In Progress | FB-14 | |
-| FB-17 | Laps have 2–3 sections | In Progress | D-036 | 3 when the lap is 2.5 km or more (Proposal) |
-| FB-18 | Sunset Canyon Rush at sunset; Seaside brighter | In Progress | D-036 | |
+| FB-01 | Countdown beeps quieter and lower | Completed | — | Awaiting play-test |
+| FB-02 | Seaside Highway at sunset | Completed | — | Sunset sky panorama, sun disc |
+| FB-03 | Alpine Pass rebuilt on a mountainside, bigger, real climbs; tunnel with windows facing the sun and valley | Completed | — | 3.7 km, gallery 180 m; layout is a Proposal |
+| FB-04 | Neon Boulevard: lamps both sides, more varied neon and logos, varied buildings, lit section markers | Completed | — | Brand names Proposal |
+| FB-05 | Car headlights and tail lights on night tracks | Completed | — | |
+| FB-06 | Realistic: heavier cars; grass slows the car | Completed | — | Values Proposal |
+| FB-07 | Slipstream | Completed | — | |
+| FB-08 | AI rubber banding weaker for the player on higher difficulty | Completed | — | Values Proposal |
+| FB-09 | GT-style split times at the section markers vs best lap | Completed | — | |
+| FB-10 | Laps not invalidated for grass | Completed | — | |
+| FB-11 | Tyre stacks with physics | Completed | — | |
+| FB-12 | Cars look less alike (original lights, rims, liveries, wings) | Completed | — | Copying GT cars declined (D-034) |
+| FB-13 | Real-circuit track: Corkscrew Hills Raceway | Completed | — | Approximation; check against a real map |
+| FB-14 | More tracks: original GT-style settings + real circuits (first batch of 5) | Completed | D-035 | Velocity Speedway, Pine Ridge, Castello Old Town, Royal Parkland, Ardennes Forest; names/layouts Proposal |
+| FB-15 | Old-town scenery (houses, roofs, bell towers, castle, cypresses) | Completed | FB-14 | Used by Castello Old Town |
+| FB-16 | Track menu fits 11 tracks (4 columns) | Completed | FB-14 | |
+| FB-17 | Laps have 2–3 sections | Completed | D-036 | 3 when the lap is 2.5 km or more (Proposal) |
+| FB-18 | Sunset Canyon Rush at sunset; Seaside brighter | Completed | D-036 | |
 | FB-19 | Alpine Pass: more interesting shape, much longer blended tunnel | Completed | D-036 | Approved by the director 2026-12-27 (D-038) |
-| FB-20 | Neon Boulevard exaggerated: parody neon, no roof squares, higher walls with collision, board spotlights, flares, navy mood | In Progress | D-036 | Brand list Proposal |
-| FB-21 | Corkscrew Hills in the rain, a bit slippery | In Progress | D-036 | Grip 85% (Proposal) |
-| FB-22 | Pine Ridge: canyon tunnel removed | In Progress | D-036 | |
-| FB-23 | Old-town variant with buildings as edges and stone road (Castello Borgo) | In Progress | D-036 | Name approved (D-037) |
+| FB-20 | Neon Boulevard exaggerated: parody neon, no roof squares, higher walls with collision, board spotlights, flares, navy mood | Completed | D-036 | Brand list Proposal |
+| FB-21 | Corkscrew Hills in the rain, a bit slippery | Completed | D-036 | Grip 85% (Proposal) |
+| FB-22 | Pine Ridge: canyon tunnel removed | Completed | D-036 | |
+| FB-23 | Old-town variant with buildings as edges and stone road (Castello Borgo) | Completed | D-036 | Name approved (D-037) |
 | FB-24 | Ardennes: dense tall forest, damp mist, moss, birds | Completed | D-036 | Approved by the director 2026-12-27 (D-038) |
-| FB-25 | New track: Azores (Sete Cidades) | In Progress | D-036 | Original layout in a real place |
-| FB-26 | Cars stay straight more easily on straights | In Progress | D-036 | Assist 4 (approved D-037), tuning slider |
+| FB-25 | New track: Azores (Sete Cidades) | Completed | D-036 | Original layout in a real place |
+| FB-26 | Cars stay straight more easily on straights | Completed | D-036 | Assist 4 (approved D-037), tuning slider |
 | FB-27 | Alpine Pass: more interesting, tunnel blended into the hillside, cloud off the road, no grass over the road | Completed | D-037 | Approved by the director 2026-12-27 (D-038) |
-| FB-28 | Neon Boulevard: no overlapping signs, louder imagery, Portuguese parody brands with logos and slogans, blimp, video screens | In Progress | D-037 | Brand list Proposal |
+| FB-28 | Neon Boulevard: no overlapping signs, louder imagery, Portuguese parody brands with logos and slogans, blimp, video screens | Completed | D-037 | Brand list Proposal |
 | FB-29 | Ardennes: no clipping, no over-white assets | Completed | D-037 | Approved by the director 2026-12-27 (D-038) |
-| FB-30 | Castello Borgo: stone road (grey flagstones, D-038), medieval buildings as edges, aqueducts over the street (D-038) | In Progress | D-037 | |
-| FB-31 | Road width that changes over the lap (first on Castello Borgo) | In Progress | D-037 | Widths Proposal |
-| FB-32 | Azores: gentle corners, bigger denser village, tall stone bridge, farms, taller crater walls; v3 route (D-038): start before a long curved bridge, outskirts, climb, top, descent round the lake, through the town | In Progress | D-037 | v3 layout Proposal |
-| FB-33 | Cars reflect neon signs and lamps on night tracks (small highlights, car colour kept, D-039) | In Progress | D-038 | Glint method Proposal |
-| FB-35 | Azores: clear climb (serpentine, D-040) and descent to the village, S-bends, sharper corners, no bumps | In Progress | D-039 | v5 layout Proposal |
-| FB-36 | Street lamps light the cars; softer brake lights without flare | In Progress | D-040 | |
-| FB-37 | Azores: no terrain dips on the serpentine, glen with waterfall and dense forest (CP 8–12), steeper serpentine | In Progress | D-041 | |
-| FB-38 | Azores: smooth switchback exits (CP 4–7) | In Progress | D-042 | |
-| FB-39 | Azores: road beside the cliff edge in places, fewer trees on the lake side; more natural waterfall | In Progress | D-042 | |
-| FB-40 | Sponsor banners with fictional international and Portuguese brands (emblems, slogans) on every track, not everywhere (D-043) | In Progress | D-042, D-043 | Brand list Proposal |
-| FB-41 | Azores: smooth exit of the last switchback before checkpoint 8 | In Progress | D-043 | |
-| FB-42 | Azores races: fewer laps, 2 minimum | In Progress | D-043 | 2 or 3 laps offered |
-| FB-43 | Azores waterfall: natural water, large rock formation starting before the fall | In Progress | D-043 | |
-| FB-44 | Car damage: body bends and loses parts over time, better smoke, scratches from light contacts, damage by component affecting handling/top speed/acceleration, component diagram on the HUD | In Progress | D-046 | Component design Proposal |
-| FB-45 | Azores waterfall taller and more majestic (was hidden) | In Progress | D-046 | 56 m, plateau behind |
-| FB-46 | More car damage: broken windows and mirrors, hood comes off in a big crash, etc. | In Progress | D-048 | Also trunk lid, lamps, wheels off |
-| FB-47 | Damaged wheels: much steeper handling penalty | In Progress | D-048 | Broken wheel comes off |
-| FB-48 | Menus rebuilt to fit the amount of content (13 tracks, 13 cars) | In Progress | D-048 | Setup tabs, grouped shop list |
-| FB-49 | Doors come off too | In Progress | D-050 | Awaiting play-test |
-| FB-50 | Doors swing, close again and break off; window moves with the door | In Progress | D-051 | Awaiting play-test |
-| FB-51 | Fixed conditions per mission and story event | In Progress | D-051 | All missions and story events |
-| FB-52 | PS1 picture: low resolution, 15-bit colour, dithering, vertex wobble; car reflections | In Progress | D-051 | On by default, Settings switch |
-| FB-54 | More realistic trees and crowds (performance-safe) | In Progress | D-055 | Textures only, awaiting play-test |
-| FB-55 | "Something missing" in the period look: research PSX-style games, period lighting | In Progress | D-055 | Linear colour, depth fog, Gouraud, texture swim |
-| FB-53 | Picture too low quality: sharper (480-line) picture and detailed textures, simple models | In Progress | D-054 | Awaiting play-test; Sharp / Classic / Off in Settings |
-| FB-34 | Brake lights light up when braking on night tracks | In Progress | D-038 | |
+| FB-30 | Castello Borgo: stone road (grey flagstones, D-038), medieval buildings as edges, aqueducts over the street (D-038) | Completed | D-037 | |
+| FB-31 | Road width that changes over the lap (first on Castello Borgo) | Completed | D-037 | Widths Proposal |
+| FB-32 | Azores: gentle corners, bigger denser village, tall stone bridge, farms, taller crater walls; v3 route (D-038): start before a long curved bridge, outskirts, climb, top, descent round the lake, through the town | Completed | D-037 | v3 layout Proposal |
+| FB-33 | Cars reflect neon signs and lamps on night tracks (small highlights, car colour kept, D-039) | Completed | D-038 | Glint method Proposal |
+| FB-35 | Azores: clear climb (serpentine, D-040) and descent to the village, S-bends, sharper corners, no bumps | Completed | D-039 | v5 layout Proposal |
+| FB-36 | Street lamps light the cars; softer brake lights without flare | Completed | D-040 | |
+| FB-37 | Azores: no terrain dips on the serpentine, glen with waterfall and dense forest (CP 8–12), steeper serpentine | Completed | D-041 | |
+| FB-38 | Azores: smooth switchback exits (CP 4–7) | Completed | D-042 | |
+| FB-39 | Azores: road beside the cliff edge in places, fewer trees on the lake side; more natural waterfall | Completed | D-042 | |
+| FB-40 | Sponsor banners with fictional international and Portuguese brands (emblems, slogans) on every track, not everywhere (D-043) | Completed | D-042, D-043 | Brand list Proposal |
+| FB-41 | Azores: smooth exit of the last switchback before checkpoint 8 | Completed | D-043 | |
+| FB-42 | Azores races: fewer laps, 2 minimum | Completed | D-043 | 2 or 3 laps offered |
+| FB-43 | Azores waterfall: natural water, large rock formation starting before the fall | Completed | D-043 | |
+| FB-44 | Car damage: body bends and loses parts over time, better smoke, scratches from light contacts, damage by component affecting handling/top speed/acceleration, component diagram on the HUD | Completed | D-046 | Component design Proposal |
+| FB-45 | Azores waterfall taller and more majestic (was hidden) | Completed | D-046 | 56 m, plateau behind |
+| FB-46 | More car damage: broken windows and mirrors, hood comes off in a big crash, etc. | Completed | D-048 | Also trunk lid, lamps, wheels off |
+| FB-47 | Damaged wheels: much steeper handling penalty | Completed | D-048 | Broken wheel comes off |
+| FB-48 | Menus rebuilt to fit the amount of content (13 tracks, 13 cars) | Completed | D-048 | Setup tabs, grouped shop list |
+| FB-49 | Doors come off too | Completed | D-050 | Awaiting play-test |
+| FB-50 | Doors swing, close again and break off; window moves with the door | Completed | D-051 | Awaiting play-test |
+| FB-51 | Fixed conditions per mission and story event | Completed | D-051 | All missions and story events |
+| FB-52 | PS1 picture: low resolution, 15-bit colour, dithering, vertex wobble; car reflections | Completed | D-051 | On by default, Settings switch |
+| FB-54 | More realistic trees and crowds (performance-safe) | Completed | D-055 | Textures only, awaiting play-test |
+| FB-55 | "Something missing" in the period look: research PSX-style games, period lighting | Completed | D-055 | Linear colour, depth fog, Gouraud, texture swim |
+| FB-53 | Picture too low quality: sharper (480-line) picture and detailed textures, simple models | Completed | D-054 | Awaiting play-test; Sharp / Classic / Off in Settings |
+| FB-34 | Brake lights light up when braking on night tracks | Completed | D-038 | |
 
 ## M16 — Visual Overhaul (D-056)
 
 | ID | Task | Status | Depends on | Notes |
 |---|---|---|---|---|
-| M16-01 | Visual audit and style guide | In Progress | — | [VISUAL_STYLE_GUIDE.md](VISUAL_STYLE_GUIDE.md); awaiting director review |
-| M16-02 | Picture presets (Enhanced / Authentic / Modern / Custom) and options; low-resolution 3D with full-resolution UI | In Progress | — | Built; replaces D-054's Sharp/Classic/Off |
-| M16-03 | Visual benchmark scene (Hillcrest, one car, chase and photo views, v0.1 vs new look) | In Progress | M16-02 | Built; Settings → Picture options → Visual benchmark |
-| M16-04 | Period world lighting: per-vertex sun and sky light, distance fog, one lighting model for all scenery | In Progress | M16-03 | Benchmark: matt per-vertex scenery, flat warm ambient, full colour, fog matched to the painted horizon |
-| M16-05 | Road and kerb textures laid along the track; softer road–grass transitions | In Progress | M16-04 | Benchmark: asphalt with wear and sealed cracks, ribbed red/white kerbs, chipped edge lines; transitions still to do |
-| M16-06 | Painted sky panorama and distant hills | In Progress | M16-04 | Benchmark: day and overcast panoramas with two hill ranges; puff clouds off |
-| M16-07 | Vegetation: billboard and low-poly trees, tree lines | In Progress | M16-04 | Iteration 2 (D-057): low-poly near, cut-outs far, clumps, new tree line |
-| M16-08 | Faceted terrain, barriers, grandstands, signage pass | In Progress | M16-05 | Iteration 2: barrier, fence, stand textures; terrain and signage still to do |
-| M16-09 | Simpler, chunkier rain | In Progress | M16-04 | Benchmark: 1,500 thick streaks near the camera (was 9,000) |
+| M16-01 | Visual audit and style guide | Completed | — | [VISUAL_STYLE_GUIDE.md](VISUAL_STYLE_GUIDE.md); awaiting director review |
+| M16-02 | Picture presets (Enhanced / Authentic / Modern / Custom) and options; low-resolution 3D with full-resolution UI | Completed | — | Built; replaces D-054's Sharp/Classic/Off |
+| M16-03 | Visual benchmark scene (Hillcrest, one car, chase and photo views, v0.1 vs new look) | Completed | M16-02 | Built; Settings → Picture options → Visual benchmark |
+| M16-04 | Period world lighting: per-vertex sun and sky light, distance fog, one lighting model for all scenery | Completed | M16-03 | Benchmark: matt per-vertex scenery, flat warm ambient, full colour, fog matched to the painted horizon |
+| M16-05 | Road and kerb textures laid along the track; softer road–grass transitions | Completed | M16-04 | Benchmark: asphalt with wear and sealed cracks, ribbed red/white kerbs, chipped edge lines; transitions still to do |
+| M16-06 | Painted sky panorama and distant hills | Completed | M16-04 | Benchmark: day and overcast panoramas with two hill ranges; puff clouds off |
+| M16-07 | Vegetation: billboard and low-poly trees, tree lines | Completed | M16-04 | Iteration 2 (D-057): low-poly near, cut-outs far, clumps, new tree line |
+| M16-08 | Faceted terrain, barriers, grandstands, signage pass | Completed | M16-05 | Iteration 2: barrier, fence, stand textures; terrain and signage still to do |
+| M16-09 | Simpler, chunkier rain | Completed | M16-04 | Benchmark: 1,500 thick streaks near the camera (was 9,000) |
 | M16-10 | Period imperfections tuned last (dither, wobble, swim, CRT) | Not Started | M16-04…09 | |
-| M16-11 | Director comparison on the benchmark; rollout to all tracks and cars | In Progress | M16-04…10 | HD console look approved and rolled out to the whole game (D-062); awaiting the director's play-test in races |
-| M16-12 | Car materials: per-vertex lighting, simpler reflections, period glass | In Progress | M16-04 | Iteration 2 on the benchmark |
-| M16-13 | CRT independent of presets, off by default, gentler scanlines | In Progress | M16-02 | D-057 |
+| M16-11 | Director comparison on the benchmark; rollout to all tracks and cars | Completed | M16-04…10 | HD console look approved and rolled out to the whole game (D-062); awaiting the director's play-test in races |
+| M16-12 | Car materials: per-vertex lighting, simpler reflections, period glass | Completed | M16-04 | Iteration 2 on the benchmark |
+| M16-13 | CRT independent of presets, off by default (superseded 2026-12-28: on by default, D-063), gentler scanlines | Completed | M16-02 | D-057 |
 | M16-14 | Visual reference library (references/visual_style/) | In Progress | — | Folders and notes created; pictures to be added by the director |
 | M16-15 | Car pass: cars modelled after the GT1 roster (D-058), one car first | In Progress | M16-12 | Nissun Skyrider built; awaiting the director's review before the other cars |
-| M16-17 | Classic TV picture: TV softness option and preset (D-059) | In Progress | M16-02 | Built; awaiting the director's review (and D-OPEN-23, default picture) |
-| M16-18 | PS1 render: world drawn with the console's rules, PlayStation preset (D-060) | In Progress | M16-11 | Built on the benchmark (F1, look 4); awaiting the director's review |
-| M16-19 | HD console look: low-poly, high-resolution, high-quality textures (D-061) — new reference direction | In Progress | M16-18 | Look 5 on the benchmark built; awaiting the director's review; scenery pass next |
-| M16-20 | Night tracks: remove camera-flash effects (screens, bulbs, lamp flares), Neon Boulevard first (D-062) | In Progress | M16-19 | Built; awaiting the director's check |
-| M16-21 | Tree pop-in in the HD look (D-062) | In Progress | M16-19 | 3D trees at every distance; awaiting the director's check |
-| M16-16 | Car texture import: matte details recoloured by the alpha-border fix | In Progress | — | Fixed for 21 cars (matches the documented import settings); awaiting the director's check |
+| M16-17 | Classic TV picture: TV softness option and preset (D-059) | Completed | M16-02 | Built; awaiting the director's review (and D-OPEN-23, default picture) |
+| M16-18 | PS1 render: world drawn with the console's rules, PlayStation preset (D-060) | Completed | M16-11 | Built on the benchmark (F1, look 4); awaiting the director's review |
+| M16-19 | HD console look: low-poly, high-resolution, high-quality textures (D-061) — new reference direction | Completed | M16-18 | Look 5 on the benchmark built; awaiting the director's review; scenery pass next |
+| M16-20 | Night tracks: remove camera-flash effects (screens, bulbs, lamp flares), Neon Boulevard first (D-062) | Completed | M16-19 | Built; awaiting the director's check |
+| M16-21 | Tree pop-in in the HD look (D-062) | Completed | M16-19 | 3D trees at every distance; awaiting the director's check |
+| M16-16 | Car texture import: matte details recoloured by the alpha-border fix | Completed | — | Fixed for 21 cars (matches the documented import settings); awaiting the director's check |
+
+## Director batch 2026-12-28 (D-063…D-066)
+
+| ID | Task | Status | Depends on | Notes |
+|---|---|---|---|---|
+| B63-01 | CRT on by default | In Progress | M16-13 | D-063; existing players get it on once |
+| B63-02 | GT monogram on the Tribute badge | In Progress | M14-07 | D-063 director exception; review before any release |
+| B63-03 | Career races roll weather, time of day and hazards, with prize bonus | In Progress | M13 | D-063; shown on the career screen |
+| B63-04 | Controller: menus, driving, rumble, stick response, hot-plug notice | In Progress | M1-03 | D-064; untested on real pads here |
+| B63-05 | Split-screen co-op (2 players) in quick races | In Progress | B63-04 | D-064; P2 same car in yellow |
+| B63-06 | Scenery pass: HD road, leaves and tree-line textures | In Progress | M16-19 | D-065 |
+| B63-07 | Car pass: all cars lofted with painted textures | In Progress | M16-15 | D-058 |
+| B63-08 | Performance rating and closer quick-race fields | In Progress | M8 | D-066 |
+| B63-09 | Quick-race championship (4 rounds, points) | In Progress | M5 | D-066 |
+| B63-10 | Reverse layouts on every track | In Progress | M4 | D-066 |
+| B63-11 | Automated tests for B63-03…B63-10 | Completed | — | Controller, career conditions, split screen, PR, championship, reverse |
 
 ## Menu look (director request 2026-12-26)
 

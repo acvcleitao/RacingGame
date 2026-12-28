@@ -98,6 +98,31 @@ func _build_controls() -> void:
 		row.add_child(key)
 		_key_buttons[action_name] = key
 		_controls.add_child(row)
+	var vib := Button.new()
+	vib.custom_minimum_size = Vector2(385, 34)
+	vib.add_theme_font_size_override("font_size", 17)
+	vib.text = _vibration_text()
+	vib.pressed.connect(func() -> void:
+		GameSettings.vibration = not GameSettings.vibration
+		GameSettings.save_settings()
+		vib.text = _vibration_text())
+	_controls.add_child(vib)
+	var stick := Button.new()
+	stick.custom_minimum_size = Vector2(385, 34)
+	stick.add_theme_font_size_override("font_size", 17)
+	stick.text = _stick_text()
+	stick.pressed.connect(func() -> void:
+		GameSettings.stick_response = (GameSettings.stick_response + 1) % 3
+		GameSettings.save_settings()
+		stick.text = _stick_text())
+	_controls.add_child(stick)
+	var pad := Label.new()
+	pad.text = InputSetup.PAD_LAYOUT
+	pad.add_theme_font_size_override("font_size", 14)
+	pad.modulate = Color(0.85, 0.9, 1.0)
+	pad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pad.custom_minimum_size = Vector2(380, 0)
+	_controls.add_child(pad)
 	_note = Label.new()
 	_note.add_theme_font_size_override("font_size", 15)
 	_note.modulate = Color(0.8, 0.8, 0.8)
@@ -310,6 +335,14 @@ static func _next_assist(v: int) -> int:
 
 static func _assist_text(name: String, v: int) -> String:
 	return "%s: %s" % [name, "Car default" if v < 0 else ("On" if v == 1 else "Off")]
+
+
+static func _vibration_text() -> String:
+	return "Controller vibration: " + ("On" if GameSettings.vibration else "Off")
+
+
+static func _stick_text() -> String:
+	return "Stick steering: " + GameSettings.STICK_RESPONSE_NAMES[clampi(GameSettings.stick_response, 0, 2)]
 
 
 static func _crt_text() -> String:

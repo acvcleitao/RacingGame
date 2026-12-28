@@ -22,6 +22,8 @@ const BOMB_RADIUS := 9.0
 ## Camera shake strength right now (0..1), read by ChaseCamera.
 static var shake := 0.0
 
+## Split screen (D-064): the camera the ash follows (else the viewport's camera).
+var follow: Camera3D
 var track: Track
 var player: Vehicle
 var kinds: Array[Kind] = [Kind.EARTHQUAKE]
@@ -89,7 +91,7 @@ func trigger(kind: Kind) -> void:
 
 func _process(delta: float) -> void:
 	if _ash:
-		var cam := get_viewport().get_camera_3d()
+		var cam := follow if follow else get_viewport().get_camera_3d()
 		if cam:
 			_ash.global_position = cam.global_position + Vector3.UP * 14.0
 

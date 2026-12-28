@@ -30,6 +30,9 @@ func _initialize() -> void:
 	_save(_far_tree.bind("broad"), "gt2_far_broad")
 	_save(_treeline2, "gt2_treeline")
 	_save(_road2, "gt2_road")
+	_save(_road4, "gt4_road")
+	_save(_leaves4, "gt4_leaves")
+	_save(_treeline4, "gt4_treeline")
 	_save(_barrier2, "gt2_barrier")
 	_save(_fence2, "gt2_fence")
 	_save(_crowd2, "gt2_crowd")
@@ -630,6 +633,124 @@ func _road2() -> Image:
 			for o in [0, 7]:
 				var q := Vector2i(clampi(px + o, 0, s.x - 1), py)
 				img.set_pixelv(q, img.get_pixelv(q) * 0.9)
+	return img
+
+
+# --- HD console look (D-065): high-detail versions, swapped in by PsxLook in the HD look --------------
+
+## Road, HD (512 x 1024 for the same 24 m): fine aggregate, long streaks running along the road (the
+## polished look of period racing tarmac), rubber in the tyre lanes. Lighter than iteration 2.
+func _road4() -> Image:
+	var s := Vector2i(512, 1024)
+	var grain := _tile(931, s, 0.9, 1)
+	var pebble := _tile(932, s, 0.25, 2)
+	var patch := _tile(933, s, 0.006, 3)
+	var streak := _tile(934, Vector2i(512, 16), 0.12, 3)
+	var streak2 := _tile(935, Vector2i(512, 8), 0.35, 2)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGB8)
+	for y in s.y:
+		for x in s.x:
+			var u := float(x) / s.x
+			var g := 0.95 + (_v(grain, x, y) - 0.5) * 0.11 + (_v(pebble, x, y) - 0.5) * 0.06 + (_v(patch, x, y) - 0.5) * 0.07
+			g += (_bil(streak, x, y / 64.0) - 0.5) * 0.09 + (_bil(streak2, x, y / 128.0) - 0.5) * 0.05
+			var lanes := exp(-pow((u - 0.31) / 0.07, 2.0)) + exp(-pow((u - 0.69) / 0.07, 2.0))
+			g -= lanes * 0.07
+			var r := _rng.randf()
+			if r < 0.03:
+				g += _rng.randf_range(0.05, 0.12)
+			elif r < 0.07:
+				g -= _rng.randf_range(0.04, 0.1)
+			img.set_pixel(x, y, Color(g, g, g * 1.01))
+	return img
+
+
+## Foliage, HD (256 x 256, tiling): thousands of small leaf clusters lit from above-left, dark gaps
+## between them, larger clumps of light and shade: reads as photographed foliage at any distance.
+func _leaves4() -> Image:
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var clump := _tile(941, Vector2i(n, n), 0.03, 2)
+	var buf := PackedFloat32Array()
+	buf.resize(n * n)
+	for i in n * n:
+		buf[i] = 0.34 + (_v(clump, i % n, i / n) - 0.5) * 0.12
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 942
+	for k in 5200:
+		var cx := rng.randf() * n
+		var cy := rng.randf() * n
+		var r := rng.randf_range(2.2, 5.5)
+		var light := (_v(clump, int(cx) % n, int(cy) % n) - 0.5) * 0.5 + rng.randf_range(-0.08, 0.08)
+		var ang := rng.randf() * TAU
+		var ax := Vector2(cos(ang), sin(ang))
+		for dy in range(int(-r) - 1, int(r) + 2):
+			for dx in range(int(-r) - 1, int(r) + 2):
+				var pv := Vector2(dx, dy)
+				var along := pv.dot(ax)
+				var across := pv.dot(Vector2(-ax.y, ax.x))
+				var e := (along * along) / (r * r) + (across * across) / (r * r * 0.35)
+				if e > 1.0:
+					continue
+				var shade := 0.62 + light + (-dx - dy) / (r * 2.8) * 0.22 - e * 0.12
+				var idx := posmod(int(cy) + dy, n) * n + posmod(int(cx) + dx, n)
+				buf[idx] = clampf(shade, 0.18, 1.05)
+	for i in n * n:
+		var g := buf[i]
+		img.set_pixel(i % n, i / n, Color(g, g, g * 0.95, 1.0))
+	return img
+
+
+## Tree line strip, HD (1024 x 256): the iteration 2 strip at twice the resolution, each crown
+## filled with leaf-cluster detail instead of flat tones.
+func _treeline4() -> Image:
+	var s := Vector2i(1024, 256)
+	var img := Image.create(s.x, s.y, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 821
+	var clump := _tile(822, s, 0.045, 2)
+	var leaf := _leaves4()
+	var edge := _noise(823, 0.09, 2)
+	var greens := [Color(0.19, 0.29, 0.2), Color(0.24, 0.33, 0.19), Color(0.28, 0.36, 0.2), Color(0.21, 0.31, 0.25), Color(0.3, 0.34, 0.21)]
+	var crowns := []
+	var x := 0.0
+	while x < s.x + 80:
+		var pine := rng.randf() < 0.5
+		var w := rng.randf_range(30.0, 44.0) if pine else rng.randf_range(44.0, 76.0)
+		var h := (rng.randf_range(0.62, 1.0) if pine else rng.randf_range(0.42, 0.72)) * s.y
+		crowns.append([x, w, h, pine, greens[rng.randi() % greens.size()] * rng.randf_range(0.88, 1.08), rng.randf() * 100.0])
+		x += w * rng.randf_range(0.55, 0.95)
+	crowns.sort_custom(func(a, b): return a[2] > b[2])
+	for c in crowns:
+		var cx: float = c[0]
+		var w: float = c[1]
+		var hgt: float = c[2]
+		var col: Color = c[4]
+		var off: float = c[5]
+		for yy in s.y:
+			var t := float(s.y - yy) / hgt
+			if t > 1.05:
+				continue
+			for dx in range(int(-w * 1.2), int(w * 1.2) + 1):
+				var px := posmod(int(cx) + dx, s.x)
+				var fx := dx / w
+				var nn := edge.get_noise_2d(px + off * 7.0, yy) * 0.22
+				var inside := false
+				var lit := 0.45 - fx * 0.6
+				if c[3]:
+					var tier := fposmod(t * 4.0, 1.0)
+					inside = absf(fx) < pow(1.0 - t, 0.75) * (0.6 + (1.0 - tier) * 0.45) + nn * 0.5
+					lit += (1.0 - tier) * 0.35 - 0.2
+				else:
+					var e := Vector2(fx * 0.95, (t - 0.55) * 2.0).length()
+					inside = e < 1.0 + nn * 1.6 or (t < 0.5 and absf(fx) < 0.9 + nn)
+					lit += (t - 0.5) * 0.8
+				if inside:
+					var k := clampf(lit + (_v(clump, px, yy) - 0.5) * 0.9, 0.0, 1.0)
+					var tone := 0.72 + k * 0.34
+					tone *= 0.6 + leaf.get_pixel(px % 256, yy % 256).r * 0.55
+					tone *= 0.75 + 0.25 * clampf(t * 2.0, 0.0, 1.0)
+					img.set_pixel(px, yy, Color(col.r * tone, col.g * tone, col.b * tone, 1.0))
 	return img
 
 

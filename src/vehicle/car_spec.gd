@@ -124,6 +124,14 @@ func peak_power_hp() -> float:
 	return best
 
 
+## Performance rating (D-066): one number to compare cars and match race fields: power to weight
+## first, then drivetrain traction and drag. Roughly 250 (small hatch) to 600 (supercar).
+func performance_rating() -> int:
+	var per_tonne := peak_power_hp() * 1000.0 / maxf(mass, 400.0)
+	var traction: float = [0.94, 1.0, 1.04, 1.08][drivetrain]
+	return int(round((per_tonne * 1.9 + 60.0) * traction * (1.12 - drag * 0.3)))
+
+
 func summary() -> String:
 	var layout: String = ["Front-wheel drive", "Rear-wheel drive", "Mid-engine", "Four-wheel drive"][drivetrain]
-	return "%s  ·  %d hp  ·  %d kg" % [layout, int(round(peak_power_hp())), int(mass)]
+	return "%s  ·  %d hp  ·  %d kg  ·  PR %d" % [layout, int(round(peak_power_hp())), int(mass), performance_rating()]

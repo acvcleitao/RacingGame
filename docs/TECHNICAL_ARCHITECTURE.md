@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
+_Last updated: 2026-12-28 (D-063…D-066: controller input, split screen, career conditions, championship, reverse tracks, PR)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -124,13 +124,18 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Countdown sound | `CountdownSound` (src/race): watches `RaceManager.lights()`; synthesised square-wave beeps on the SFX bus (660 Hz short for 1–3, 1320 Hz ringing for GO) | Implemented |
 | Start lights | `StartLights` (src/race): lamp box on the start gantry; reads `RaceManager.lights()` each frame (0 dark, 1–3 red columns, 4 green); `main.gd` hands it the race; dark in time trial (D-028) | Implemented |
 | Pause menu / settings | `PauseMenu` (CanvasLayer, process always): Esc or Start toggles `get_tree().paused`; Resume, Restart (reload scene), `SettingsPanel`, Quit to menu. `SettingsPanel` (shared with the main menu overlay): volume sliders → `GameSettings.apply_audio()` (buses Master → SFX, Music; created at runtime), driving line and CRT toggles, and a Controls page (`InputSetup.REBINDABLE`, `rebind()` swaps duplicates and refuses `RESERVED_KEYS`, custom keys in `GameSettings.key_bindings`, section "controls"); all saved in user://settings.cfg (D-027) | Implemented |
+| Input and controllers (D-064) | `InputSetup` (src/core) builds the actions: keys on device -1, gamepad events on all pads or one pad; `setup_split()` adds `p1_`/`p2_` action sets and fills `split_pad` (two pads, one pad or shared keyboard). `PlayerController` has `prefix`, `entry`, `pad`; `stick_curve()` (GameSettings `stick_response` 1 / 1.5 / 2 power); rumble from `Vehicle.impacted(strength)` and off-road every 0.1 s (`GameSettings.vibration`); hot-plug notice via `Input.joy_connection_changed` | Implemented |
+| Split screen (D-064) | `main.gd` `_split_screen()`: CanvasLayer with two `SubViewportContainer`s sharing `world_3d`, each with its own camera and `Hud` (`Hud.entry`, `size_2d_override` for scale 0.78); audio listener in view 1; second `Weather` marked `secondary` (no sound, no lightning) following camera 2. `RaceManager` keeps the first human as `player` and ends the race through `humans_finished()` | Implemented |
+| Career conditions (D-063) | `Weather.roll_career(def, rng)` stored in `GameSettings.career_rolls[track_id]` (rolled when the career screen opens, cleared after the race); `Weather.career_bonus()` adds to the career payout in `main.gd` | Implemented |
+| Championship, reverse, PR (D-066) | `GameSettings.series/championship/start_championship()` (4 rounds, points table) and `main.gd` `_championship_round_over`; `TrackDefinition.reversed_copy()` (keeps the start point, reverses the rest, mirrors pit side and tunnel); `CarSpec.performance_rating()` used for the garage order and quick-race opponents | Implemented |
+| Settings file | `GameSettings.settings_path` (static, default `user://settings.cfg`; tests use their own file). CRT saved under a new key so existing players get the new default (D-063) | Implemented |
 | Race manager | Grid, countdown, laps, live positions, finishing order, results (D-016) | Implemented (awaiting play-test) |
 | AI drivers | Racing line, braking plan, overtaking, avoidance, recovery, difficulty (D-016) | Implemented (awaiting play-test) |
 | Car visuals | Textured low-poly body (chamfered, smooth-shaded) built from the car's `BodyShape` data, and wheels, from one atlas per car; paint/rim tint per car; reflections sampled from the track panorama, blurred by material (D-015, D-020) | Implemented (awaiting approval) |
 | Screen filter | `CrtFilter` autoload: top CanvasLayer with a screen-texture shader (scanlines, mask, curvature, vignette); setting saved in `user://settings.cfg` via GameSettings (D-017) | Implemented |
 | Progression (save, currency, garage, shop, missions, story) | See ROADMAP M7–M10 | Confirmed — future |
-| Damage | HP, visual wear, detachable parts, handling penalty | Confirmed — future (M11) |
-| Environment | Time of day, weather, hazards | Weather and hazards implemented (D-047) |
+| Damage | Components, visible wear, detachable parts, handling penalty (D-044, D-046) | Verified (approved 2026-12-28) |
+| Environment | Time of day, weather, hazards | Implemented (D-047, D-049, D-051, D-063) |
 | Audio | `CarAudio` per car: looped samples (on the SFX bus) synthesised once per engine type at race load (engine low/high rpm × off/on throttle, pitched by rpm and cross-faded; tyre squeal; wind) plus an impact WAV; 3D positional (D-021, D-025). Music: planned, tracks from the director (D-022) | Implemented (sound effects) |
 | Front-end | Menus, settings, save data | Implemented |
 

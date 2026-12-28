@@ -1,6 +1,6 @@
 # Visual Style Guide
 
-_Last updated: 2026-12-28 (D-061 HD console look: new reference direction)_
+_Last updated: 2026-12-28 (D-063 CRT on by default; D-065 HD scenery textures; D-058 car pass)_
 
 The authoritative description of how the game should look and how that look is built. Decision record: [DECISIONS.md](DECISIONS.md) D-056, D-057. Picture references: [references/](../references/README.md). Status of the work: [ROADMAP.md](ROADMAP.md) M16, [TASK_TRACKER.md](TASK_TRACKER.md) M16-xx.
 
@@ -157,3 +157,8 @@ Each car is modelled after the real car GT1 featured, under our parody maker. No
 - **Leave out:** per-polygon depth sorting glitches (road, kerbs and lines would flicker).
 - **Big polygons are split** (edges over 5 m) so warp and lighting stay in proportion.
 
+## 2026-12-28 updates (D-063, D-065, D-058)
+
+- **CRT:** on by default (D-063); gentle scanlines from D-057 kept; still a player setting.
+- **HD scenery textures (D-065):** road 512×1024 with lengthwise wear streaks and a slightly brighter tint, leaf clusters 256×256, tree line 1024×256. Used only by the HD console look; the period looks keep their own textures.
+- **Car pass (D-058, in progress):** every car being rebuilt as a lofted low-poly body with its own painted texture atlas, in the spirit of the mid-90s roster; no GT assets, no real brands.

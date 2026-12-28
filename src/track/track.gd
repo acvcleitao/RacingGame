@@ -2772,6 +2772,8 @@ func _plan_tunnel() -> void:
 	var span := definition.tunnel_samples
 	if definition.tunnel_at >= 0.0:
 		tunnel_start = int(definition.tunnel_at * n) % n
+		if definition.reversed:
+			tunnel_start = posmod(n - tunnel_start - span, n)
 		tunnel_length = span
 		for side in [-1.0, 1.0]:
 			_blocked.append([posmod(tunnel_start - 4, n), span + 8, side])

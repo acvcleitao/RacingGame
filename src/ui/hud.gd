@@ -31,6 +31,8 @@ var vehicle: Vehicle
 var camera: ChaseCamera
 var lap_timer: LapTimer
 var race: RaceManager
+## Split screen (D-064): this screen's race entry (null = the race's player).
+var entry: RaceManager.Entry
 ## The career being played (null in Quick Race) and the prize line shown with the results.
 var career: Career
 var reward_text: String = ""
@@ -57,6 +59,10 @@ var _flash_time: float = 0.0
 var _go_time: float = 0.0
 
 
+func _me() -> RaceManager.Entry:
+	return entry if entry else (race.player if race else null)
+
+
 func _ready() -> void:
 	_gauge = RevGauge.new()
 	_gauge.vehicle = vehicle
@@ -77,6 +83,8 @@ func _ready() -> void:
 	_telemetry.visible = false
 	_help = _label(14, Vector2(20, -310), Control.PRESET_BOTTOM_LEFT)
 	_help.text = help_text()
+	# Split screen (D-064): no room for the controls list in a half-height view (H shows it).
+	_help.visible = entry == null
 	_laps = _label(22, Vector2(20, 80), Control.PRESET_TOP_LEFT)
 	_message = _label(30, Vector2(-250, 110), Control.PRESET_CENTER_TOP)
 	_message.size = Vector2(500, 40)
@@ -172,9 +180,9 @@ func _process(delta: float) -> void:
 		var charge := clampf((ah.drift_time - 0.6) / 1.9, 0.0, 1.0)
 		_drift.text = "DRIFT" + "!".repeat(1 + int(charge * 2.0))
 		_drift.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1).lerp(Color(1.0, 0.35, 0.1), charge))
-	var timer := race.player.timer if race and race.player else lap_timer
+	var timer := _me().timer if race and _me() else lap_timer
 	var wrong := timer != null and timer.wrong_way
-	if race and (race.state != RaceManager.State.RACING or (race.player and race.player.finished)):
+	if race and (race.state != RaceManager.State.RACING or (_me() and _me().finished)):
 		wrong = false
 	_wrong_way.active = wrong
 	if wrong:
@@ -200,7 +208,7 @@ func _process(delta: float) -> void:
 ## (green when faster, red when slower).
 func _update_split(timer: LapTimer) -> void:
 	var show := timer != null and timer.split_show_time > 0.0
-	if race and race.player and race.player.finished:
+	if race and _me() and _me().finished:
 		show = false
 	_split.visible = show
 	_split_delta.visible = show and timer.split_has_delta
@@ -243,7 +251,7 @@ func _update_laps() -> void:
 
 
 func _update_race(delta: float) -> void:
-	var p := race.player
+	var p := _me()
 	var t := p.timer
 	var n := race.entries.size()
 	match race.state:
@@ -283,7 +291,7 @@ func _results_text() -> String:
 				time_text = "+%.3f" % (r["time"] - leader_time)
 		elif final:
 			time_text = "DNF (%d laps)" % r["laps"]
-		s += "%s%d. %-14s %12s   best %s\n" % ["> " if r["player"] else "  ", r["position"], r["name"], time_text,
+		s += "%s%d. %-14s %12s   best %s\n" % ["> " if (r["player"] if entry == null else r["name"] == entry.driver_name) else "  ", r["position"], r["name"], time_text,
 			LapTimer.format_time(r["best"])]
 	if reward_text != "":
 		s += "\n" + reward_text + "\n"

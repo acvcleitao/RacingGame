@@ -20,6 +20,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	print("=== RacingGame headless tests ===")
+	GameSettings.settings_path = "user://test_settings.cfg"
 	_begin("car data is valid"); _test_car_data(); _end()
 	_begin("car settles on its suspension"); await _test_settles(); _end()
 	_begin("realistic: accelerates straight, shifts up, weight moves rearward"); await _test_accelerates(); _end()
@@ -63,6 +64,12 @@ func _run() -> void:
 	_begin("faster AI overtakes a slower car without crashing into it"); await _test_overtake(); _end()
 	_begin("full races finish: Hillcrest (realistic), Canyon (arcade)"); await _test_races(); _end()
 	_begin("every car in the roster drives, stays stable and laps"); await _test_roster(); _end()
+	_begin("controller: stick response, split-screen actions, any pad in single player"); _test_controller(); _end()
+	_begin("career races roll conditions that fit the track and pay a bonus"); _test_career_conditions(); _end()
+	_begin("split screen: two players, two views and HUDs, both race the AI"); await _test_split_screen(); _end()
+	_begin("performance ratings rank the roster sensibly"); _test_performance_rating(); _end()
+	_begin("championship: four different tracks, points and standings, next round"); await _test_championship(); _end()
+	_begin("reverse layouts: every track builds and the AI laps it the other way"); await _test_reverse_tracks(); _end()
 	print("=== %d passed, %d failed ===" % [_passed, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -1892,3 +1899,176 @@ func _test_races() -> void:
 		_world.queue_free()
 		_world = null
 		await _steps(1)
+
+
+func _test_controller() -> void:
+	GameSettings.stick_response = 0
+	_check(is_equal_approx(PlayerController.stick_curve(0.5), 0.5), "linear stick response")
+	GameSettings.stick_response = 1
+	_check(PlayerController.stick_curve(0.5) < 0.5 and PlayerController.stick_curve(-0.5) > -0.5, "smooth stick response softens small movements")
+	_check(is_equal_approx(PlayerController.stick_curve(1.0), 1.0) and is_equal_approx(PlayerController.stick_curve(-1.0), -1.0), "full lock stays full lock")
+	InputSetup.setup()
+	var pad_any := false
+	for ev in InputMap.action_get_events("handbrake"):
+		if ev is InputEventJoypadButton and ev.device == -1:
+			pad_any = true
+	_check(pad_any, "single player accepts every gamepad")
+	var info := InputSetup.setup_split()
+	_check(info != "", "split setup describes who drives with what")
+	for a in ["accelerate", "brake", "steer_left", "steer_right", "handbrake", "shift_up", "shift_down", "reset_car", "change_camera", "ability"]:
+		_check(InputMap.has_action("p1_" + a) and InputMap.has_action("p2_" + a), "split action %s exists for both players" % a)
+	if Input.get_connected_joypads().is_empty():
+		var up := InputEventKey.new()
+		up.physical_keycode = KEY_UP
+		_check(InputMap.action_has_event("p2_accelerate", up) and not InputMap.action_has_event("p1_accelerate", up), "without pads player 2 drives on the arrow keys")
+
+
+func _test_career_conditions() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var alpine: TrackDefinition = load("res://data/tracks/alpine_pass.tres")
+	var neon: TrackDefinition = load("res://data/tracks/neon_boulevard.tres")
+	var kinds := {}
+	for i in 300:
+		var c := Weather.roll_career(alpine, rng)
+		kinds[c["weather"]] = true
+		_check(c["weather"] != Weather.Kind.SAND, "no sandstorms on an alpine track")
+		var n := Weather.roll_career(neon, rng)
+		_check(not n.has("time"), "night tracks stay at night")
+	_check(kinds.has(Weather.Kind.CLEAR) and kinds.has(Weather.Kind.SNOW), "alpine races see clear skies and snow")
+	_check(Weather.career_bonus({}) == 0.0, "no bonus in fine conditions")
+	_check(Weather.career_bonus({"weather": Weather.Kind.STORM, "time": TimeOfDay.Kind.NIGHT, "hazards": true}) > 0.5, "storm at night with hazards pays well")
+
+
+func _test_split_screen() -> void:
+	GameSettings.career_mode = -1
+	GameSettings.mission_id = ""
+	GameSettings.story_event = ""
+	GameSettings.players = 2
+	GameSettings.track_id = "hillcrest_circuit"
+	GameSettings.race_type = GameSettings.RaceType.RACE
+	GameSettings.opponents = 3
+	GameSettings.mode = Vehicle.Mode.REALISTIC
+	GameSettings.car_path = CAR
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	_check(main.car2 != null, "player 2 has a car")
+	var humans := 0
+	for e in main.race.entries:
+		if e.is_player:
+			humans += 1
+	_check(humans == 2 and main.race.entries.size() == 5, "two players and three AI cars race")
+	_check(main.race.player.vehicle == main.car, "player 1 is the race's main player")
+	var views := main.find_children("Player*View", "SubViewport", true, false)
+	_check(views.size() == 2, "two views")
+	var huds := 0
+	for v in views:
+		_check(v.get_camera_3d() != null, "each view has its own camera")
+		for c in v.get_children():
+			if c is Hud:
+				huds += 1
+	_check(huds == 2, "each view has its own HUD")
+	_check(main.get_node_or_null("Player2Controller") != null, "player 2 has controls")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	GameSettings.players = 1
+	GameSettings.opponents = 5
+	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+	InputSetup.setup()
+
+
+func _test_performance_rating() -> void:
+	var civic: CarSpec = load("res://data/cars/hondo_civvy.tres")
+	var viper: CarSpec = load("res://data/cars/dodgy_viperion.tres")
+	_check(civic.performance_rating() < viper.performance_rating(), "a hot hatch rates below a supercar")
+	for path: String in GameSettings.CARS:
+		var pr := (load(path) as CarSpec).performance_rating()
+		_check(pr > 150 and pr < 900, "%s has a sensible rating (%d)" % [path.get_file(), pr])
+	_check("PR " in civic.summary(), "the rating shows in the car summary")
+
+
+func _test_championship() -> void:
+	GameSettings.career_mode = -1
+	GameSettings.mission_id = ""
+	GameSettings.story_event = ""
+	GameSettings.players = 1
+	GameSettings.mode = Vehicle.Mode.REALISTIC
+	GameSettings.track_id = "hillcrest_circuit"
+	GameSettings.start_championship()
+	var tracks: Array = GameSettings.championship["tracks"]
+	_check(tracks.size() == GameSettings.CHAMPIONSHIP_ROUNDS and tracks[0] == "hillcrest_circuit", "four rounds starting on the chosen track")
+	var unique := {}
+	for t in tracks:
+		unique[t] = true
+	_check(unique.size() == tracks.size(), "every round is on a different track")
+	GameSettings.race_type = GameSettings.RaceType.RACE
+	GameSettings.opponents = 3
+	GameSettings.car_path = CAR
+	var main: Node = load("res://scenes/main.tscn").instantiate()
+	root.add_child(main)
+	await process_frame
+	await process_frame
+	for e in main.race.entries:
+		e.position = main.race.entries.find(e) + 1
+		e.finished = true
+	main._championship_round_over()
+	var pts: Dictionary = GameSettings.championship.get("points", {})
+	_check(pts.size() == 4 and pts.values().max() == GameSettings.CHAMPIONSHIP_POINTS[0], "points awarded by finishing position")
+	_check(GameSettings.track_id == tracks[1] and GameSettings.championship["round"] == 1, "the next race goes to round two's track")
+	var hud: Hud = main.find_children("*", "Hud", true, false)[0]
+	_check("CHAMPIONSHIP" in hud.reward_text, "standings shown with the results")
+	main.queue_free()
+	await process_frame
+	await process_frame
+	GameSettings.championship = {}
+	GameSettings.track_id = "hillcrest_circuit"
+	GameSettings.opponents = 5
+	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
+
+
+func _test_reverse_tracks() -> void:
+	var world := Node3D.new()
+	root.add_child(world)
+	for id: String in GameSettings.TRACKS:
+		var path: String = GameSettings.TRACKS[id]["path"]
+		if path == "":
+			continue
+		var def: TrackDefinition = (load(path) as TrackDefinition).reversed_copy()
+		_check(def.reversed and def.points[0] == (load(path) as TrackDefinition).points[0], "%s: reversed copy starts at the same place" % id)
+		var track := Track.new()
+		track.definition = def
+		world.add_child(track)
+		await process_frame
+		_check(track.length > 100.0 and track.samples.size() > 10, "%s reversed builds" % id)
+		var v := Vehicle.new()
+		v.spec = load(CAR)
+		v.mode = Vehicle.Mode.ARCADE
+		v.transform = track.grid_transform(0)
+		world.add_child(v)
+		var ai := AutoDriver.new()
+		ai.vehicle = v
+		ai.track = track
+		world.add_child(ai)
+		var timer := LapTimer.new()
+		timer.track = track
+		timer.vehicle = v
+		world.add_child(timer)
+		await physics_frame
+		timer.begin_race()
+		var t := 0.0
+		var stuck := 0.0
+		while t < 30.0:
+			await physics_frame
+			t += 1.0 / 120.0
+			stuck = stuck + 1.0 / 120.0 if v.linear_velocity.length() < 2.0 else 0.0
+			if stuck > 6.0:
+				break
+		_check(timer.race_distance() > 250.0, "%s reversed: the AI drives on (%.0f m in 30 s)" % [id, timer.race_distance()])
+		for n: Node in [timer, ai, v, track]:
+			n.queue_free()
+		await process_frame
+	world.queue_free()
+	await process_frame
