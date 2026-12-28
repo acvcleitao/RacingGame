@@ -864,7 +864,10 @@ func apply_finish() -> void:
 		mi.set_instance_shader_parameter("decal_number", float(decal_number))
 		mi.set_instance_shader_parameter("body_lo", lo)
 		mi.set_instance_shader_parameter("body_hi", hi)
+		mi.set_instance_shader_parameter("car_number", Vector4(float(spec.number), float(spec.number_style), 0.0, 0.0))
+		mi.set_instance_shader_parameter("car_number_color", spec.number_color)
 	CarExtras.rebuild(self)
+	CarSignature.rebuild(self)
 
 
 ## Dims the car (body, glass and wheels) to `amount` of full light, e.g. inside a tunnel.

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Laguna Seca"
 display_name = "Corkscrew Hills Raceway"
 description = "Classic Californian hill circuit (approximation of a real track's corner sequence): a downhill kink into a tight hairpin, an infield of square corners, a long climb to the summit and a blind plunging left-right corkscrew, then a sweeping downhill curve back to the final hairpin. Raced in the rain: the road is wet and slippery."
 intended_mode = 0

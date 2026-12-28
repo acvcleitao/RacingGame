@@ -12,6 +12,9 @@ enum IntendedMode { REALISTIC, ARCADE, ANY }
 ## A Tribute track (D-053): an original layout made in the mood of the classic PS1-era racers;
 ## shown with the Tribute badge in the menus.
 @export var tribute: bool = false
+## The original a Tribute track is made after, or the real circuit a track reproduces (D-078,
+## director): shown beside the badge and in the track facts.
+@export var inspired_by: String = ""
 @export var points: PackedVector3Array = PackedVector3Array()
 ## Set on a reversed copy (D-066): the course runs the other way (see reversed_copy()).
 var reversed := false

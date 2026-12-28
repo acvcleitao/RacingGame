@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Hong Kong"
 display_name = "Jade Harbour"
 description = "A street race through a crowded harbour city at night: the start straight runs along the waterfront below a wall of glittering skyscrapers, then the circuit dives into the neon canyons of the old town."
 intended_mode = 1

@@ -345,6 +345,9 @@ func _setup_race() -> void:
 		race.race_over.connect(_championship_round_over)
 	race.car_finished.connect(func(e: RaceManager.Entry) -> void:
 		if e.is_player:
+			var sig := e.vehicle.find_child("Signature", true, false) as CarSignature
+			if sig:
+				sig.say_finish()
 			var cool := AutoDriver.new()
 			cool.name = "CoolDownDriver" if e.vehicle == car else "CoolDownDriver2"
 			cool.vehicle = e.vehicle
@@ -388,6 +391,7 @@ func _add_audio(v: Vehicle, player: bool) -> void:
 	audio.vehicle = v
 	audio.is_player = player
 	v.add_child(audio)
+	CarSignature.set_voice(v, player)
 
 
 ## Story event (D-033): show the goal, judge the finishing place (race) or a valid lap (time

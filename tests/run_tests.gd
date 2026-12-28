@@ -74,6 +74,7 @@ func _run() -> void:
 	_begin("garage: upgrades, paint, finishes, decals, saved, on the car, menus"); await _test_garage(); _end()
 	_begin("crates: catalogue, drops, opening, inventory, extras on the car, menu"); await _test_crates(); _end()
 	_begin("joke parts: worse car, bigger prizes, saved, square tyres thump"); await _test_joke_parts(); _end()
+	_begin("film-car signatures: KITT voice and scanner, light bar, time trails, smoke, horns; electric sound"); await _test_signatures(); _end()
 	_begin("performance ratings rank the roster sensibly"); _test_performance_rating(); _end()
 	_begin("championship: four different tracks, points and standings, next round"); await _test_championship(); _end()
 	_begin("reverse layouts: every track builds and the AI laps it the other way"); await _test_reverse_tracks(); _end()
@@ -696,6 +697,7 @@ func _test_weather() -> void:
 
 
 func _test_hazards() -> void:
+	seed(20261228)
 	# Earthquake on open ground: the camera shakes, cars are jolted but take no damage.
 	var v := _spawn(Vehicle.Mode.REALISTIC)
 	var hz := Hazards.new()
@@ -719,6 +721,7 @@ func _test_hazards() -> void:
 	v.global_transform = Transform3D(Basis.IDENTITY, Vector3(v.global_position.x, 0.6, v.global_position.z))
 	v.angular_velocity = Vector3.ZERO
 	v.linear_velocity = Vector3.ZERO
+	seed(77)
 	var rock := hz.spawn_boulder(v.global_position + Vector3(0, 0.8, -14), Vector3.ZERO, 1.3)
 	rock.angular_velocity = Vector3.ZERO
 	await _steps(TICK)
@@ -1105,6 +1108,21 @@ func _test_wrong_way() -> void:
 	_check(not results[false], "no warning when driving the right way")
 
 
+## Deliberately slow cars (classic bug, utility 4x4s, the tow truck...): they only need to reach
+## SLOW_TOP_KMH in the roster's top-speed check instead of 150 km/h.
+const SLOW_CARS := [
+	"res://data/cars/folks_beedle.tres",
+	"res://data/cars/folks_beedle53.tres",
+	"res://data/cars/umn_altar.tres",
+	"res://data/cars/rovar_ranger.tres",
+	"res://data/cars/jeap_wrangle.tres",
+	"res://data/cars/jeap_cherroky.tres",
+	"res://data/cars/deloreon_dm82.tres",
+	"res://data/cars/tow_matter.tres",
+]
+const SLOW_TOP_KMH := 95.0
+
+
 ## Every car in the menu: drives straight and stable at top speed, survives a steering tap at
 ## 100 km/h, and the AI can lap Hillcrest cleanly with it (both modes).
 func _test_roster() -> void:
@@ -1120,7 +1138,8 @@ func _test_roster() -> void:
 			print("    %s: %s · 6 s %.0f km/h · top %.0f km/h" % [label, spec.summary(), accel, v.speed_kmh()])
 			_check(_finite(v) and v.global_transform.basis.y.y > 0.97, label + ": upright at top speed")
 			_check(absf(v.global_position.x) < 4.0, label + ": straight line")
-			_check(v.speed_kmh() > 150.0, label + ": reaches 150 km/h")
+			var need := SLOW_TOP_KMH if path in SLOW_CARS else 150.0
+			_check(v.speed_kmh() > need, label + ": reaches %.0f km/h" % need)
 			_world.queue_free()
 			_world = null
 			await _steps(2)
@@ -1225,6 +1244,12 @@ func _test_pause() -> void:
 	await _steps(TICK)
 	var moved := v.global_position.distance_to(p0)
 	_check(paused and pm.is_open(), "game paused")
+	# The menu must fit a 720-pixel-high screen: its settings scroll, so the column's minimum height
+	# stays small however many settings there are.
+	var scroll := pm.find_child("SettingsScroll", true, false) as ScrollContainer
+	var column := scroll.get_parent() as Control
+	var need := column.get_combined_minimum_size().y
+	_check(scroll != null and need <= 720.0 - 48.0, "pause menu fits a 720-pixel screen (needs %d px)" % need)
 	_check(moved < 0.01, "car frozen while paused (moved %.3f m)" % moved)
 	pm.resume()
 	await _steps(TICK / 2)
@@ -1897,6 +1922,105 @@ func _test_joke_parts() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
 	SaveGame.path = real_path
 	SaveGame.reset_cache()
+
+
+func _test_signatures() -> void:
+	var area := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4000, 2, 4000)
+	shape.shape = box
+	shape.position = Vector3(0, -1, 0)
+	area.add_child(shape)
+	root.add_child(area)
+	var base: CarSpec = load("res://data/cars/hondo_civvy.tres")
+	var kinds := ["kitt", "ecto", "timemachine", "batmobile", "interceptor", "bumblebee", "racer95", "towtruck", "beetle53", "agent"]
+	for k in kinds:
+		var spec: CarSpec = base.duplicate(true)
+		spec.signature = k
+		if k == "kitt":
+			spec.ability = WonkyAbility.Kind.HOP
+		var v := Vehicle.new()
+		v.spec = spec
+		v.mode = Vehicle.Mode.ARCADE
+		v.position = Vector3(0, 0.7, 0)
+		v.controls_locked = true
+		root.add_child(v)
+		var audio := CarAudio.new()
+		audio.vehicle = v
+		audio.is_player = true
+		v.add_child(audio)
+		CarSignature.set_voice(v, true)
+		await physics_frame
+		var sig := v.find_child("Signature", true, false) as CarSignature
+		_check(sig != null and sig.kind == k, "%s: signature built" % k)
+		if sig == null:
+			v.queue_free()
+			continue
+		await process_frame
+		v.controls_locked = false
+		match k:
+			"kitt":
+				var before := sig._scan_mats.map(func(m: StandardMaterial3D) -> float: return m.albedo_color.r)
+				for i in 20:
+					await process_frame
+				var after := sig._scan_mats.map(func(m: StandardMaterial3D) -> float: return m.albedo_color.r)
+				_check(sig._scan_mats.size() == 8 and before != after, "KITT's scanner sweeps")
+				_check(sig.lines_said() >= 1 and sig._voice != null and sig._voice.playing, "KITT speaks at the start (%d line)" % sig.lines_said())
+				sig._voice_cool = 0.0
+				sig._on_impact(9.0)
+				_check(sig.lines_said() >= 2, "and after a crash")
+				sig.say_finish()
+				_check(sig.lines_said() >= 3, "and at the finish")
+			"ecto":
+				v.ability_input = true
+				await process_frame
+				v.ability_input = false
+				await process_frame
+				_check(sig._siren_on and sig._loop.volume_db > -10.0, "Ecto: the ability key starts the siren and lights")
+			"timemachine":
+				v.linear_velocity = -v.global_transform.basis.z * 40.0
+				await process_frame
+				_check(sig._trail_t > 0.0 and sig._trails[0].emitting and sig._shot.playing, "time machine: fire trails and a boom at 88 mph")
+			"batmobile":
+				v.throttle_input = 1.0
+				for i in 30:
+					await physics_frame
+				_check(sig._flame.emitting, "Batmobile: afterburner under throttle")
+			"interceptor":
+				_check(sig._loop != null and sig._loop.playing, "Interceptor: supercharger whine")
+			"agent":
+				v.ability_input = true
+				await process_frame
+				_check(sig._smoke.emitting and sig._cool > 0.0, "agent car: smoke screen")
+			_:
+				v.ability_input = true
+				await process_frame
+				_check(sig._shot.playing, "%s: its own horn" % k)
+				if k == "towtruck":
+					v.ability_input = false
+					v.throttle_input = 1.0
+					var most := 0.0
+					for i in 90:
+						await physics_frame
+						most = maxf(most, sig.hook_swing())
+					_check(sig._hook_pivot != null and most > 0.05, "tow truck: the hook swings (%.2f rad)" % most)
+		v.queue_free()
+		await process_frame
+	var ev: CarSpec = base.duplicate(true)
+	ev.electric = true
+	var e := Vehicle.new()
+	e.spec = ev
+	e.position = Vector3(0, 0.7, 0)
+	root.add_child(e)
+	var ea := CarAudio.new()
+	ea.vehicle = e
+	e.add_child(ea)
+	await process_frame
+	_check(ea._engine.size() == 4 and CarAudio._engine_cache.has(-1), "electric car: motor-whine loops")
+	e.queue_free()
+	area.queue_free()
+	await process_frame
 
 
 func _test_shop() -> void:

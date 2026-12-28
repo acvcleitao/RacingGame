@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Città di Aria"
 display_name = "Montevento"
 description = "A hill-top old town in the Italian sun: paved streets climbing in loops round the hill, through stone arches and narrow lanes, across the cathedral square under the striped bell tower, and down again past the gates with the whole valley below."
 intended_mode = 1

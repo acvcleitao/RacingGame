@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Trial Mountain Circuit"
 display_name = "Cascade Ridge"
 description = "A mountain circuit carved through dense pine forest: from the grandstand straight it climbs through three rock tunnels, swings round the foot of a great cliff and its waterfall, and plunges back down through the trees."
 intended_mode = 0

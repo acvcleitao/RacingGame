@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Suzuka Circuit"
 display_name = "Ise Bay Figure Eight"
 description = "Technical figure-eight circuit near the bay (reproduction of a famous Japanese circuit's layout): downhill into the first corners, the climbing esses, two tight rights under the crossover bridge, a slow hairpin, the long double-apex spoon curve, then the back straight over the bridge into the flat-out 130 R and the final chicane."
 intended_mode = 0

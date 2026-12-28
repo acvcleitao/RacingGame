@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Costa di Amalfi"
 display_name = "Costa Limonara"
 description = "A coast road high on the cliffs above a blue sea: through pastel villages stacked on the rocks, between terraces of lemon groves under their pergolas, past the tiled church dome and the old watchtower on the point."
 intended_mode = 0

@@ -796,7 +796,9 @@ func _select_track(id: String) -> void:
 			if def.volcano:
 				facts.append("volcano")
 			if def.tribute:
-				facts.append("Tribute track")
+				facts.append("Tribute track" + ((" after " + def.inspired_by) if def.inspired_by != "" else ""))
+			elif def.inspired_by != "":
+				facts.append("real circuit: " + def.inspired_by)
 			var cond := _career_conditions(id, def)
 			if not cond.is_empty():
 				var line := Weather.conditions_text(cond)
@@ -1572,15 +1574,21 @@ func _build_quick_race_step(row: HBoxContainer) -> void:
 	mid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(mid)
 	_outline = TrackOutline.new()
-	_outline.custom_minimum_size = Vector2(240, 240)
+	_outline.custom_minimum_size = Vector2(230, 230)
 	_outline.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	mid.add_child(_outline)
 	_track_name = UiTheme.heading("", 22, UiTheme.YELLOW)
 	mid.add_child(_track_name)
 	_track_facts = MenuWidgets.wrap_label("", 300, 14, UiTheme.DIM)
 	mid.add_child(_track_facts)
-	_info = MenuWidgets.wrap_label("", 300, 14)
-	mid.add_child(_info)
+	# Long descriptions scroll inside a fixed box so they never run over the buttons below.
+	var desc := ScrollContainer.new()
+	desc.name = "TrackDescScroll"
+	desc.custom_minimum_size = Vector2(300, 84)
+	desc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	mid.add_child(desc)
+	_info = MenuWidgets.wrap_label("", 290, 14)
+	desc.add_child(_info)
 	var opts := VBoxContainer.new()
 	opts.add_theme_constant_override("separation", 3)
 	opts.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -76,6 +76,8 @@ func _paint_car(spec: CarSpec) -> void:
 	_fill(CarModel.UNDER_RECT, _matte(Color(0.05, 0.05, 0.055)))
 	_fill(CarModel.PAINT_RECT, _paint(0.78))
 	_fill(CarModel.BLACK_RECT, _matte(Color(0.06, 0.06, 0.065)))
+	if bool(look.get("brushed", false)):
+		_brush()
 	_dither()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/cars"))
 	var err := img.save_png(spec.texture_path)
@@ -552,6 +554,32 @@ func _paint_tread() -> void:
 			img.set_pixel(int(r.position.x) + px, int(r.position.y) + py, _matte(c))
 
 
+# --- Brushed-metal paint: fine horizontal grain over the paint channel -----------------------------
+
+func _brush() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7301
+	var w := img.get_width()
+	for y in img.get_height():
+		var row := rng.randf_range(-0.05, 0.05)
+		var seg := 0.0
+		for x in w:
+			if x % 24 == 0:
+				seg = rng.randf_range(-0.03, 0.03)
+			var c := img.get_pixel(x, y)
+			if absf(c.a - PAINT) > 0.01:
+				continue
+			var k := 1.0 + row + seg
+			img.set_pixel(x, y, Color(clampf(c.r * k, 0.0, 1.0), clampf(c.g * k, 0.0, 1.0), clampf(c.b * k, 0.0, 1.0), c.a))
+
+
+## Distance used for the wheel-arch rings: round, or box-shaped for squared arches.
+func _arch_d(pt: Vector2, wz: float) -> float:
+	if loft.square_arches:
+		return maxf(absf(pt.x - wz), pt.y - loft.arch_y)
+	return pt.distance_to(Vector2(wz, loft.arch_y))
+
+
 # --- PS1-style 15-bit colour with ordered dithering ------------------------------------------------
 
 func _dither() -> void:
@@ -611,7 +639,7 @@ func _loft_side(z: float, y: float) -> Color:
 	var edge := sec[5].y
 	var pt := Vector2(z, y)
 	for wz in [-loft.wheel_z, loft.wheel_z]:
-		var d := pt.distance_to(Vector2(wz, loft.arch_y))
+		var d := _arch_d(pt, wz)
 		if d < loft.arch_radius:
 			return _matte(Color(0.025, 0.025, 0.03))
 		if d < loft.arch_radius + 0.02:
@@ -1172,7 +1200,7 @@ func _fabric(a: float) -> Color:
 func _side3d(z: float, y: float, sec: PackedVector2Array) -> Color:
 	var pt := Vector2(z, y)
 	for wz in [-loft.wheel_z, loft.wheel_z]:
-		var d := pt.distance_to(Vector2(wz, loft.arch_y))
+		var d := _arch_d(pt, wz)
 		if d < loft.arch_radius:
 			return _matte(Color(0.025, 0.025, 0.03))
 		if d < loft.arch_radius + 0.02:

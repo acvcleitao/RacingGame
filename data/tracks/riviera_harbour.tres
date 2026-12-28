@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Circuit de Monaco"
 display_name = "Riviera Harbour Circuit"
 description = "Tight street circuit in a glamorous harbour town on the Riviera (reproduction of a famous street circuit's layout): uphill from the first corner past the hotels to the casino square, down through the hairpin to the seafront, through the tunnel, then the chicane, the harbour-side swimming-pool section and the last tight corners. Barriers everywhere."
 intended_mode = 0

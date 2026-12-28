@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Special Stage Route 5"
 display_name = "Metro Skyway"
 description = "Night on the elevated city expressway: long straights and fast sweepers above the streets, between lit towers, under big green direction boards."
 intended_mode = 2

@@ -22,12 +22,12 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.anchor_left = 0.5
 	box.anchor_right = 0.5
-	box.anchor_top = 0.5
-	box.anchor_bottom = 0.5
-	box.offset_left = -200
-	box.offset_right = 200
-	box.offset_top = -250
-	box.offset_bottom = 250
+	box.anchor_top = 0.0
+	box.anchor_bottom = 1.0
+	box.offset_left = -230
+	box.offset_right = 230
+	box.offset_top = 24
+	box.offset_bottom = -24
 	box.add_theme_constant_override("separation", 12)
 	shade.add_child(box)
 	box.add_child(UiTheme.title("PAUSED", 40))
@@ -38,7 +38,15 @@ func _ready() -> void:
 	var opts := SettingsPanel.new()
 	_settings = opts
 	opts.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(opts)
+	opts.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# The settings grew (controls, assists, guides): they scroll so the menu always fits the screen.
+	var scroll := ScrollContainer.new()
+	scroll.name = "SettingsScroll"
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(opts)
+	box.add_child(scroll)
 	var quit := _button(box, "Back to shop" if GameSettings.test_drive else ("Back to missions" if GameSettings.mission_id != "" else ("Back to story" if GameSettings.story_event != "" else "Quit to menu")), func() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://scenes/menu.tscn"))

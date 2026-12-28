@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Tsukuba Circuit"
 display_name = "Kanto Club Circuit"
 description = "Short, flat club circuit on the plain (reproduction of a famous Japanese club circuit's layout): a fast first corner, the esses, two hairpins either side of the curve under the footbridge, a long back straight and the long final corner. A time-attack favourite."
 intended_mode = 0

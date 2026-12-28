@@ -7,6 +7,8 @@ const MARGIN := 18.0
 
 var length_m := 0.0
 var tribute := false
+## The original the track is after (D-078), drawn by the badge.
+var inspired_by := ""
 var _pts := PackedVector2Array()
 
 
@@ -20,6 +22,7 @@ func show_track(def: TrackDefinition) -> void:
 	_pts = PackedVector2Array()
 	length_m = 0.0
 	tribute = def != null and def.tribute
+	inspired_by = def.inspired_by if def != null else ""
 	if def != null and def.points.size() >= 3:
 		var p := def.points
 		var n := p.size()
@@ -63,6 +66,8 @@ func _draw() -> void:
 	draw_circle(a + dir * 14.0, 4.0, UiTheme.YELLOW)
 	if tribute:
 		_draw_tribute_badge(size - Vector2(10, 10))
+	elif inspired_by != "":
+		_draw_origin(size - Vector2(10, 10), "REAL CIRCUIT")
 
 
 ## Tribute badge, bottom right corner at `br` (D-063, director decision): a slanted "GT" monogram
@@ -86,6 +91,30 @@ func _draw_tribute_badge(br: Vector2) -> void:
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	draw_line(plate.position + Vector2(gw + tw + 16.0, 7.0), plate.position + Vector2(gw + tw + 16.0, 27.0), Color(0.6, 0.6, 0.65), 1.0)
 	draw_string(font, plate.position + Vector2(gw + tw + 24.0, 22.0), "TRIBUTE", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.95, 0.95, 0.97))
+	if inspired_by != "":
+		_draw_origin_line(Vector2(br.x, plate.position.y - 4.0), "after " + inspired_by)
+
+
+## Plate for a real circuit (D-078): a label and the circuit's real name, bottom right at `br`.
+func _draw_origin(br: Vector2, label: String) -> void:
+	var font := get_theme_default_font()
+	var fs := 13
+	var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x + 24.0
+	var plate := Rect2(br - Vector2(w, 28.0), Vector2(w, 28.0))
+	draw_rect(plate, Color(0.0, 0.0, 0.0, 0.8))
+	draw_rect(plate, Color(0.92, 0.92, 0.95), false, 1.5)
+	draw_string(font, plate.position + Vector2(12.0, 19.0), label, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, UiTheme.YELLOW)
+	_draw_origin_line(Vector2(br.x, plate.position.y - 4.0), inspired_by)
+
+
+## The original's name right-aligned above the badge, bottom right at `br`.
+func _draw_origin_line(br: Vector2, text: String) -> void:
+	var font := get_theme_default_font()
+	var fs := 14
+	var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	var box := Rect2(br - Vector2(w + 16.0, 22.0), Vector2(w + 16.0, 22.0))
+	draw_rect(box, Color(0.0, 0.0, 0.0, 0.65))
+	draw_string(font, box.position + Vector2(8.0, 16.0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.95, 0.95, 0.97))
 
 
 ## Lap length of a track's course (m), from its control points.

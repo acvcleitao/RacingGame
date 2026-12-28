@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Grand Valley Speedway"
 display_name = "Cape Estuary Speedway"
 description = "A fast coastal speedway: long sweepers above the sea, a great arched bridge across the river mouth, tunnels through the headland and a climb into the hills behind."
 intended_mode = 0

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Red Rock Valley Speedway"
 display_name = "Crimson Gulch Speedway"
 description = "A speedway laid through a red-rock canyon: fast sweepers between towering buttes and mesas, under a natural stone arch and along the dry wash, in the heat of the desert afternoon."
 intended_mode = 1

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Mount Panorama, Bathurst"
 display_name = "Tablelands Mountain Circuit"
 description = "Public mountain roads closed for racing (reproduction of a famous Australian mountain circuit's layout): up the steep straight, through the narrow cutting and along the ridge to the summit, a plunge through the esses and the dipper, then the long, fast downhill straight and the chase back to the pits."
 intended_mode = 0

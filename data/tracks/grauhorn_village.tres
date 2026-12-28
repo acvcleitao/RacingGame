@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Matterhorn"
 display_name = "Grauhorn Village"
 description = "A summer circuit round an alpine village: past wooden chalets and flower meadows, over the church square and up through the larch woods, always under the lone pyramid of the Grauhorn."
 intended_mode = 1

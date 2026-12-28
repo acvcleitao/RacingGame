@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Seattle Circuit"
 display_name = "Bayview Heights"
 description = "Daytime street circuit up and down a steep hillside city: square corners at every block, long climbs and plunging straights where the cars go light over the crests."
 intended_mode = 2

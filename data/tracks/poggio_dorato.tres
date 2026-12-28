@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Apricot Hill Raceway"
 display_name = "Poggio Dorato"
 description = "Rolling sunny hills in the Italian countryside: sweepers between apricot orchards and cypress rows, over two old stone bridges across the creeks, with the walled village on its hill-top always on the horizon."
 intended_mode = 1

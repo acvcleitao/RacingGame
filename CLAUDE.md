@@ -100,3 +100,7 @@ Explain technical decisions in accessible language. Avoid implementation detail 
 The game is *inspired by* Gran Turismo 1 but must not copy its name, branding, assets, music, track layouts or UI. Do not use real car manufacturer names/logos unless the director decides to and the implications are documented (see DECISIONS / open questions).
 
 Director exception (D-063, 2026-12-28): a drawn "GT" monogram on the Tribute track badge only. Review it before any public or commercial release; no other GT branding.
+
+Further director exceptions (2026-12-28), all to review before any public or commercial release:
+- D-076: film and cartoon cars as very close low-poly versions with close parody names; parody brands stay close to their originals.
+- D-078: the original Gran Turismo course name beside each Tribute track's badge, and the real name of each real circuit.

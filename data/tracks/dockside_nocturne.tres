@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Special Stage Route 11"
 display_name = "Dockside Nocturne"
 description = "Midnight in the port city: flat-out straights between the towers, hard braking into square corners, under the ring-road flyovers and through the cut-and-cover tunnel, then a long blast along the harbour wall past the cranes."
 intended_mode = 0

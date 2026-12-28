@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
+[ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
+[ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/vehicle/car_loft.gd" id="4_loft"]
+
+[sub_resource type="Resource" id="Resource_realistic"]
+script = ExtResource("2_tuning")
+grip = 1.45
+rear_grip_mult = 1.08
+peak_slip_angle_deg = 9.0
+slide_grip = 0.8
+load_sensitivity = 0.15
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.75
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 30.0
+steer_rate_deg = 180.0
+high_speed_steer_factor = 0.62
+steer_grip_limit = 1.4
+power_mult = 1.0
+final_drive_mult = 1.0
+drag_mult = 1.0
+offroad_penalty = 1.0
+grass_drag = 0.1
+downforce = 0.5
+extra_gravity = 0.0
+roll_reduction = 0.1
+spring_mult = 1.0
+inertia_mult = 1.45
+stability_assist = 0.0
+crash_launch = 0.7
+drift_enabled = false
+air_control = 0.0
+[sub_resource type="Resource" id="Resource_arcade"]
+script = ExtResource("2_tuning")
+grip = 1.35
+rear_grip_mult = 1.1
+peak_slip_angle_deg = 9.0
+slide_grip = 0.85
+load_sensitivity = 0.05
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.85
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 32.0
+steer_rate_deg = 300.0
+high_speed_steer_factor = 0.55
+steer_grip_limit = 1.1
+power_mult = 1.7
+final_drive_mult = 0.9
+drag_mult = 0.8
+offroad_penalty = 0.4
+downforce = 1.2
+extra_gravity = 4.0
+roll_reduction = 0.6
+spring_mult = 1.3
+stability_assist = 15.0
+crash_launch = 1.0
+drift_enabled = true
+drift_min_speed = 10.0
+drift_rear_grip = 0.3
+drift_yaw_assist = 2.5
+drift_max_angle_deg = 42.0
+drift_min_angle_deg = 18.0
+drift_tight_radius = 18.0
+drift_wide_radius = 60.0
+drift_boost = 3.0
+drift_speed_retention = 0.85
+air_control = 3.0
+landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_loft"]
+script = ExtResource("4_loft")
+top = PackedVector2Array(-2.12, 0.37, -2.09, 0.46, -2.03, 0.5, -1.7445, 0.5474, -1.72, 0.5515, -1.6615, 0.5558, -1.5163, 0.5578, -1.288, 0.561, -1.0597, 0.5642, -1.05, 0.5643, -1, 0.563, -0.8315, 0.5664, -0.75, 0.568, -0.585, 0.8948, -0.42, 1.085, -0.2, 1.1, 0.8315, 1.1, 1.0597, 1.1, 1.288, 1.1, 1.5163, 1.1, 1.63, 1.1, 1.7445, 1.0922, 1.85, 1.085, 1.94, 0.875, 2.03, 0.62, 2.08, 0.6, 2.12, 0.55)
+bottom = PackedVector2Array(-2.12, 0.02, -1.92, -0.04, 1.92, -0.04, 2.12, 0.04)
+belt = PackedVector2Array(-2.12, 0.42, -2, 0.5, -1.7445, 0.5204, -1.5163, 0.5387, -1.288, 0.557, -1.0597, 0.5752, -0.8315, 0.5935, -0.75, 0.6, 0.8315, 0.5772, 1.0597, 0.5739, 1.288, 0.5706, 1.5163, 0.5673, 1.7445, 0.564, 2.02, 0.56, 2.03, 0.62, 2.12, 0.5)
+shoulder = PackedVector2Array(-2.12, 0.3, -1.92, 0.4, -1.7445, 0.4, -1.5163, 0.4, -1.288, 0.4, -1.0597, 0.4, -0.8315, 0.4, 0, 0.4, 0.8315, 0.4087, 1.0597, 0.411, 1.288, 0.4134, 1.5163, 0.4158, 1.7445, 0.4182, 1.92, 0.42, 2.12, 0.3)
+half_width = PackedVector2Array(-2.12, 0.74, -2.04, 0.81, -1.82, 0.84, -1.288, 0.86, -0.7, 0.855, 0.5, 0.855, 1.288, 0.86, 1.82, 0.848, 2.04, 0.82, 2.12, 0.78)
+top_half = PackedVector2Array(-2.12, 0.66, -1.97, 0.73, -0.85, 0.74, -0.75, 0.72, -0.5, 0.82, -0.42, 0.79, 1.85, 0.79, 2.03, 0.71, 2.1, 0.73, 2.12, 0.73)
+crown = PackedVector2Array(-2.2, 0.01, 2.2, 0.01)
+glass_z = Vector2(-0.75, 2.03)
+stations = PackedFloat32Array(-2.12, -2.09, -2.04, -1.892, -1.744, -1.587, -1.437, -1.288, -1.139, -0.989, -0.832, -0.75, -0.71, -0.585, -0.42, -0.2, -0.025, 0.15, 0.377, 0.605, 0.832, 0.989, 1.139, 1.288, 1.437, 1.587, 1.744, 1.85, 2.03, 2.08, 2.12)
+arch_y = -0.04
+arch_radius = 0.415
+wheel_z = 1.288
+door_z = 0.15
+round_side = 0
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("3_shape")
+profile = PackedVector2Array(-2.07, -0.02, -2.12, 0.08, -2.12, 0.37, -2.03, 0.5, -0.75, 0.568, -0.42, 1.085, 1.85, 1.085, 2.03, 0.62, 2.08, 0.6, 2.12, 0.55, 2.12, 0.06, 2.04, -0.02)
+width_factor = PackedFloat32Array(0.82, 0.84, 0.86, 0.9, 1, 1, 1, 1, 0.94, 0.9, 0.9, 0.88)
+half_width = 0.87
+roof_half_width = 0.79
+rear_wing = false
+wing_style = 2
+hood_scoop = false
+loft = SubResource("Resource_loft")
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Jeap Cherroky 4.0"
+maker = "Jeap"
+price = 7500
+description = "Square-cut unibody off-roader with a torquey straight-six. Light for its class, quick off the line, soft in the corners."
+mass = 1500.0
+wheelbase = 2.576
+track_width = 1.46
+wheel_radius = 0.37
+weight_front = 0.55
+cg_height = 0.26
+body_size = Vector3(1.72, 0.6, 4.24)
+body_color = Color(0.12, 0.22, 0.15, 1)
+texture_path = "res://assets/cars/jeap_cherroky_atlas.png"
+trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 1
+taillight_style = 1
+rim_style = 1
+livery = 0
+livery_color = Color(0.1, 0.1, 0.12, 1)
+spring_front = 25000.0
+spring_rear = 23000.0
+damper = 2600.0
+anti_roll_front = 15000.0
+anti_roll_rear = 10000.0
+torque_curve = PackedVector2Array(1000, 260, 2500, 305, 3000, 305, 4750, 285, 5200, 250)
+idle_rpm = 750.0
+redline_rpm = 5200.0
+gear_ratios = PackedFloat32Array(3.83, 2.33, 1.44, 1.0, 0.79)
+final_drive = 3.55
+drivetrain = 3
+awd_front_split = 0.45
+drivetrain_efficiency = 0.8
+brake_force = 15000.0
+drag = 0.52
+body_shape = SubResource("Resource_shape")
+mount_height = 0.35
+rest_length = 0.552
+rolling_resistance = 0.015
+engine_braking = 0.12
+shift_time = 0.25
+reverse_ratio = 3.2
+brake_bias_front = 0.65
+handbrake_force = 7000.0
+realistic = SubResource("Resource_realistic")
+arcade = SubResource("Resource_arcade")

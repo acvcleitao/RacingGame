@@ -1,6 +1,6 @@
 # Visual Style Guide
 
-_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
+_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
 
 The authoritative description of how the game should look and how that look is built. Decision record: [DECISIONS.md](DECISIONS.md) D-056, D-057. Picture references: [references/](../references/README.md). Status of the work: [ROADMAP.md](ROADMAP.md) M16, [TASK_TRACKER.md](TASK_TRACKER.md) M16-xx.
 
@@ -173,3 +173,4 @@ Each car is modelled after the real car GT1 featured, under our parody maker. No
 - Decals are flat-colour shapes drawn on the body (no textures), sized to read from the chase camera; numbers are seven-segment digits in a roundel.
 - Crate cosmetics are deliberately playful (roof toppers, trails, underglow) and never change a car's shape or speed.
 - Every new car must read as its class from the side: sedans show a boot step, hatches a steep tailgate, coupes a long bonnet (D-074).
+- Film cars (D-076): close low-poly versions; each must be recognisable from the side; numbers come from the paint (not the atlas) so they read right on both sides.

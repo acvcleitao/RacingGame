@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Madrid"
 display_name = "Avenida Castellar"
 description = "A street circuit through a grand old capital by day: down the tree-lined boulevards between stone palaces with domed corner towers, round the fountains of the great plazas and under the triumphal gate."
 intended_mode = 1

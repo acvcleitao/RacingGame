@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
+_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -620,6 +620,29 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Accuracy:** outlines from OpenStreetMap and heights from public elevation data; our lines stay within about 2 m of the real ones (Monaco's hairpin widened, up to 6 m). Monaco's climb is halved (about 22 m instead of 44 m) so the stacked streets fit.
 - **No real names or branding:** circuit names, sponsor boards and landmarks are made up.
 - **Open points:** the figure eight and the 20 km ring don't fit two automatic track checks (a road crossing itself; length and lap-time limits), so they are checked by a separate lap run; the long ring takes about half a minute to load.
+
+## D-076 — Film and cartoon cars as close low-poly versions; parody brands stay close (director)
+- **Date:** 2026-12-28 · **Decided by:** Director ("No stand ins. I want basically a copy of them but in low poly"; "CTC Correios is nice leave it as is. They should all be very close to the original").
+- **Context:** Claude flagged that the Batmobile, Ecto-1, KITT, Lightning McQueen, Tow Mater, the gadget DB5 and the Interceptor are protected film/TV/cartoon character designs, and proposed original stand-ins. The director declined the stand-ins.
+- **Decision:** these cars are built as very close low-poly versions (shape, colours, signature details), with parody names close to the originals and emblems drawn from our own simple shapes. Also added under "etc.": the time-machine DeLorean and the number-53 Beetle. Movie paint schemes (Bullitt green, Bandit black-and-gold with bonnet bird, the T-bird road-trip turquoise) are applied to the matching cars. Parody brands in general (cars, banners) should stay very close to their originals (confirms D-013, D-037; "CTC Correios" kept).
+- **Each car unique (director: "try to make each of these cars unique"; Bumblebee added):** every film car has its own body, handling character and a signature effect: KITT's sweeping red scanner and a talking car computer (with a turbo-boost jump), Ecto-Uno's flashing light bar and siren, the time machine's sparks, flash, boom and fire trails at 88 mph, the Batmobile's afterburner (rocket boost), the Interceptor's supercharger whine, Bumblebee's radio-dial chatter, own horns for the No. 95 racer, the tow truck and the No. 53 Beetle, and the agent DB5's smoke screen. Effects and horns are synthesised in the game (no audio files to license).
+- **KITT's voice (Claude's choice):** 21 original lines (start, turbo, crash, speed, off-road, spin, reset, finish, idle remarks) spoken by the computer's built-in synthetic voice and processed to sound like a calm in-car computer. It does not imitate the actor's voice or quote the series; heard by the player only.
+- **Consequences / risk:** these are recognisable copies of characters owned by film studios. Acceptable for a private project; **before any public or commercial release** they must be reviewed, licensed or removed (together with the D-063 monogram and D-075 circuits; see D-OPEN-13).
+
+## D-077 — Thirty-four more cars: candidates, iconic, off-road, electric and film cars (director request)
+- **Date:** 2026-12-28 · **Decided by:** Director ("Add the Demio with a bit more power as well as cars not from GT1 from the list of likely candidates. Also add iconic cars… Add Jeeps, Range rovers and UMM as well as Tesla Model S and cybertruck"; film cars per D-076). Names (parody makers per D-013/D-076), specs and prices are Claude's **Proposals**.
+- **Candidates:** Mazdo Demia GT (+17% power), Toyoda Aristoc V300, Mazdo Presto V6, Mitsubashi Legnam VR-4.
+- **Iconic:** DeLoreon DM-82, Folksvagen Beedle 1303, Jagwire Series E 4.2, Fjord Mustanger '68 Fastback (red), Ashton Marvin DV5, BMV Dreier 325i, Fjord Falkon GT Coupe, Pontiax Fyrebird T/A '77 (black and gold, bonnet bird), Dodgy Charjer RT '70, Ferraro 250 Californio, Fjord GT-41, Fjord Thunderburd '66 (cream). The MX-5 and the '94 Supra were already in (Mazdo Eunice Roadster, Toyoda Supremo).
+- **Off-road:** Jeap Wrangle 4.0, Jeap Cherroky 4.0, Rovar Ranger 3.9, UMN Altar II (tall, long-travel, all-wheel drive). **Electric:** Teslo Model Ess, Teslo Cyburtruck (brushed steel).
+- **Film cars (D-076):** Batmobeel '89, Ecto-Uno, Nite Ryder K.I.T.T., Ashton DV5 Agent, Fjord Mustanger '68 Pursuit, Fjord Falkon Interceptor, Lightnin' McKween, Tow Matter, Fjord Thunderburd '66 Road Trip, DeLoreon DM-82 Time Racer, Folks Beedle 53, Bumbelbi Camarro. Each has its own body, handling character and signature (D-076).
+- **Racing numbers:** a car can carry its own number (McKween 95, Beedle 53), drawn by the paint on both doors so it reads correctly on each side.
+- **Consequences:** 88 cars. Slow cars (Beetles, Jeeps, Range Rover, UMM, DeLorean, Tow Matter) only need 95 km/h in the roster check. McKween and GT-41 are the dearest normal cars ($70,000). The Batmobeel's rocket and KITT's turbo jump work in normal races and the AI does not use them — balance to review. Limits of the body system: Batmobeel fins, Ecto-Uno's roof equipment and Tow Matter's hook are partly painted; the DB5 and Beetle are close but not exact.
+
+## D-078 — Original names on Tribute tracks and real circuits; play-test fixes (director)
+- **Date:** 2026-12-28 · **Decided by:** Director ("Add to each homage track the original name where it was inspired from near the GT logo"; after Claude explained the conflict with "no other GT branding": "yes, show both names on all of them").
+- **Decision:** every Tribute track (23) shows "after <original>" above the GT badge and in its facts line (e.g. Montevento — after Città di Aria; Darkpine Gorge — after Deep Forest Raceway); every real-circuit track (10) shows a REAL CIRCUIT plate with the circuit's real name (e.g. Riviera Harbour Circuit — Circuit de Monaco). Our own track names stay. Extends the D-063 exception.
+- **Play-test fixes (same session):** the pause menu no longer runs off the screen (settings scroll); long track descriptions scroll in their own box; Tow Matter gets a modelled tow boom with a chain and hook that swing with the car; McKween, the Beetles and the DeLoreans are being reshaped.
+- **Consequences / risk:** the original course names are Gran Turismo's and the circuit names their owners'. Fine for a private project; **review before any public or commercial release** (with D-063, D-075, D-076; D-OPEN-13).
 
 ## Open decisions
 

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "El Capitan"
 display_name = "Sentinel Valley"
 description = "Circuit on the floor of a deep glacier valley: sheer granite walls tower over the pines, the road sweeps between them and dives through a tunnel in the rock."
 intended_mode = 2

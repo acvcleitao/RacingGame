@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
+_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -365,8 +365,13 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | B68-16 | Real circuits under descriptive names (7) | In Progress | M14 | D-075; built with missions, awaiting the director |
 | B68-17 | Twenty-six more cars + body rework | In Progress | M14 | D-074; 54 cars |
 | B68-18 | Electric cars (motor sound) | In Progress | — | D-074 |
-| B68-19 | Iconic real cars, off-roaders, EVs, Demio and candidates | In Progress | B68-18 | being built |
-| B68-20 | Film/cartoon character cars | Blocked | — | IP: protected character designs; awaiting the director |
+| B68-19 | Iconic real cars, off-roaders, EVs, Demio and candidates (22) | In Progress | B68-18 | D-077; built, awaiting the director |
+| B68-20 | Film/cartoon cars as close low-poly versions (Batmobile, Ecto-1, KITT, McQueen, Mater, gadget DB5, Interceptor, time-machine DeLorean, No. 53 Beetle, Bumblebee) | In Progress | B68-19 | D-076, D-077; built (12 cars), review before any release |
+| B68-21 | Film-car signatures: KITT voice and scanner, light bar and siren, time trails, afterburner, blower, radio, horns, smoke screen | In Progress | B68-20 | D-076; built and tested |
+| B68-22 | Racing numbers that read right on both sides | In Progress | B68-20 | D-077 |
+| B68-23 | Original names beside the Tribute badge and on real circuits | In Progress | — | D-078 |
+| B68-24 | Pause menu fits the screen; track descriptions scroll | In Progress | — | D-078 |
+| B68-25 | Tow Matter's swinging hook; McKween, Beetle, DeLorean reshaped | In Progress | B68-20 | D-078 |
 
 ## Menu look (director request 2026-12-26)
 

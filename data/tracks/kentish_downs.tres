@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Brands Hatch"
 display_name = "Kentish Downs Circuit"
 description = "Rolling parkland circuit in the English countryside (reproduction of a famous English circuit's Grand Prix layout): the plunging, cambered first corner, a climb to the tight hairpin, then out into the woods of the long loop and back down through the stadium bends."
 intended_mode = 0

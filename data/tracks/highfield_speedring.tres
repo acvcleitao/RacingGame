@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "High Speed Ring"
 display_name = "Highfield Speedring"
 description = "A fast, flowing ring among open farmland: long banked sweepers taken flat out, huge grandstands round the start, a road bridge over the back straight and nothing but fields and hay bales to the horizon."
 intended_mode = 0

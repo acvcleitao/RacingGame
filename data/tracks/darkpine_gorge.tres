@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Deep Forest Raceway"
 display_name = "Darkpine Gorge"
 description = "A dark, fast forest circuit: long straights between walls of fir trees, two rock tunnels through the ridges and a tall steel arch bridge flung across the river gorge."
 intended_mode = 0

@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Test Course"
 display_name = "Westmark Proving Ground"
 description = "A manufacturer's high-speed test track out on the plain: two flat-out straights of a mile and a half joined by wide banked bends, with the control tower, the speed-trap gantries and the skid pan in the middle."
 intended_mode = 0

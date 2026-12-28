@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Nürburgring Nordschleife"
 display_name = "Eifel Mountain Ring"
 description = "The longest, hardest circuit of all (reproduction of a legendary German mountain circuit's 20.8 km northern loop): over 150 corners through dark forest, blind crests, the plunge to the valley under the road bridge, the long climb to the banked concrete bowl and the high point, then the long straight home."
 intended_mode = 0

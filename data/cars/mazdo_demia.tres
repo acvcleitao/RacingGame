@@ -1,0 +1,146 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
+[ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
+[ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/vehicle/car_loft.gd" id="4_loft"]
+
+[sub_resource type="Resource" id="Resource_realistic"]
+script = ExtResource("2_tuning")
+grip = 1.45
+rear_grip_mult = 1.08
+peak_slip_angle_deg = 9.0
+slide_grip = 0.8
+load_sensitivity = 0.15
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.75
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 30.0
+steer_rate_deg = 180.0
+high_speed_steer_factor = 0.62
+steer_grip_limit = 1.4
+power_mult = 1.0
+final_drive_mult = 1.0
+drag_mult = 1.0
+offroad_penalty = 1.0
+grass_drag = 0.1
+downforce = 0.5
+extra_gravity = 0.0
+roll_reduction = 0.1
+spring_mult = 1.0
+inertia_mult = 1.45
+stability_assist = 0.0
+crash_launch = 0.7
+drift_enabled = false
+air_control = 0.0
+[sub_resource type="Resource" id="Resource_arcade"]
+script = ExtResource("2_tuning")
+grip = 1.35
+rear_grip_mult = 1.1
+peak_slip_angle_deg = 9.0
+slide_grip = 0.85
+load_sensitivity = 0.05
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.85
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 32.0
+steer_rate_deg = 300.0
+high_speed_steer_factor = 0.55
+steer_grip_limit = 1.1
+power_mult = 1.7
+final_drive_mult = 0.9
+drag_mult = 0.8
+offroad_penalty = 0.4
+downforce = 1.2
+extra_gravity = 4.0
+roll_reduction = 0.6
+spring_mult = 1.3
+stability_assist = 15.0
+crash_launch = 1.0
+drift_enabled = true
+drift_min_speed = 10.0
+drift_rear_grip = 0.3
+drift_yaw_assist = 2.5
+drift_max_angle_deg = 42.0
+drift_min_angle_deg = 18.0
+drift_tight_radius = 18.0
+drift_wide_radius = 60.0
+drift_boost = 3.0
+drift_speed_retention = 0.85
+air_control = 3.0
+landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_loft"]
+script = ExtResource("4_loft")
+top = PackedVector2Array(-1.9, 0.42, -1.87, 0.51, -1.81, 0.55, -1.5635, 0.5936, -1.5, 0.6048, -1.4965, 0.6057, -1.3793, 0.6291, -1.195, 0.666, -1.15, 0.675, -1.1, 0.683, -1.0108, 0.6848, -0.85, 0.688, -0.8265, 0.7117, -0.6, 0.9404, -0.35, 1.085, -0.13, 1.1, 0.8265, 1.1, 1.0108, 1.1, 1.195, 1.1, 1.23, 1.1, 1.3793, 1.0898, 1.45, 1.085, 1.5635, 1.0175, 1.635, 0.975, 1.82, 0.82, 1.86, 0.8, 1.9, 0.72)
+bottom = PackedVector2Array(-1.9, 0.02, -1.7, -0.04, 1.7, -0.04, 1.9, 0.04)
+belt = PackedVector2Array(-1.9, 0.47, -1.78, 0.55, -1.5635, 0.5896, -1.3793, 0.6233, -1.195, 0.6569, -1.0108, 0.6906, -0.85, 0.72, -0.8265, 0.7204, 0.8265, 0.7453, 1.0108, 0.7481, 1.195, 0.7509, 1.3793, 0.7536, 1.5635, 0.7564, 1.8, 0.76, 1.82, 0.74, 1.9, 0.7)
+shoulder = PackedVector2Array(-1.9, 0.35, -1.7, 0.45, -1.5635, 0.5, -1.3793, 0.5024, -1.195, 0.5047, -1.0108, 0.5071, -0.8265, 0.5094, 0, 0.52, 0.8265, 0.5297, 1.0108, 0.5319, 1.195, 0.5341, 1.3793, 0.5362, 1.5635, 0.5384, 1.7, 0.54, 1.9, 0.5)
+half_width = PackedVector2Array(-1.9, 0.715, -1.82, 0.785, -1.6, 0.815, -1.195, 0.835, -0.7, 0.83, 0.5, 0.83, 1.195, 0.835, 1.6, 0.823, 1.82, 0.795, 1.9, 0.755)
+top_half = PackedVector2Array(-1.9, 0.635, -1.75, 0.705, -0.95, 0.715, -0.85, 0.695, -0.6, 0.685, -0.35, 0.655, 1.45, 0.655, 1.82, 0.685, 1.88, 0.705, 1.9, 0.705)
+crown = PackedVector2Array(-1.9, 0.015, -1.6, 0.03, -0.85, 0.035, -0.73, 0.02, -0.35, 0.035, 1.45, 0.035, 1.82, 0.02, 1.9, 0.025)
+glass_z = Vector2(-0.85, 1.82)
+stations = PackedFloat32Array(-1.9, -1.87, -1.82, -1.692, -1.564, -1.436, -1.316, -1.195, -1.074, -0.954, -0.85, -0.827, -0.6, -0.475, -0.35, -0.13, 0.035, 0.2, 0.409, 0.618, 0.827, 0.954, 1.074, 1.195, 1.316, 1.436, 1.564, 1.692, 1.82, 1.86, 1.9)
+arch_y = 0.14
+arch_radius = 0.335
+wheel_z = 1.195
+door_z = 0.2
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("3_shape")
+profile = PackedVector2Array(-1.85, -0.02, -1.9, 0.08, -1.9, 0.42, -1.81, 0.55, -0.85, 0.688, -0.35, 1.085, 1.45, 1.085, 1.82, 0.82, 1.86, 0.8, 1.9, 0.72, 1.9, 0.06, 1.82, -0.02)
+width_factor = PackedFloat32Array(0.82, 0.84, 0.86, 0.9, 1, 1, 1, 1, 0.94, 0.9, 0.9, 0.88)
+half_width = 0.845
+roof_half_width = 0.655
+rear_wing = false
+wing_style = 0
+hood_scoop = false
+loft = SubResource("Resource_loft")
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Mazdo Demia GT"
+maker = "Mazdo"
+price = 6000
+description = "Tall, boxy city hatch with a lightly breathed-on 1.5. Practical, cheerful and a little quicker than it has any right to be."
+mass = 960.0
+wheelbase = 2.39
+track_width = 1.42
+wheel_radius = 0.29
+weight_front = 0.62
+cg_height = 0.3
+body_size = Vector3(1.67, 0.6, 3.8)
+body_color = Color(0.35, 0.6, 0.85, 1)
+texture_path = "res://assets/cars/mazdo_demia_atlas.png"
+trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 1
+taillight_style = 2
+rim_style = 3
+livery = 0
+livery_color = Color(0.85, 0.1, 0.1, 1)
+spring_front = 26000.0
+spring_rear = 24000.0
+damper = 2100.0
+anti_roll_front = 9000.0
+anti_roll_rear = 7000.0
+torque_curve = PackedVector2Array(1000, 100, 3000, 125, 5000, 140, 6000, 138, 6800, 122)
+idle_rpm = 850.0
+redline_rpm = 6800.0
+gear_ratios = PackedFloat32Array(3.42, 1.84, 1.29, 0.97, 0.76)
+final_drive = 4.1
+drivetrain = 0
+drivetrain_efficiency = 0.88
+brake_force = 13500.0
+drag = 0.4
+body_shape = SubResource("Resource_shape")
+mount_height = 0.35
+rest_length = 0.3
+rolling_resistance = 0.015
+engine_braking = 0.12
+shift_time = 0.25
+reverse_ratio = 3.2
+brake_bias_front = 0.65
+handbrake_force = 7000.0
+realistic = SubResource("Resource_realistic")
+arcade = SubResource("Resource_arcade")

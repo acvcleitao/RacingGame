@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Spa-Francorchamps"
 display_name = "Ardennes Forest Circuit"
 description = "Long, fast circuit through deep, damp forest (approximation of a famous Belgian circuit's layout): a hairpin after the start, a plunge to the valley and a steep climbing left-right-left, a long uphill straight, a sweeping descent through fast curves and a chicane before the line."
 intended_mode = 0

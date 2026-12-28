@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Eiger Nordwand"
 display_name = "Alpweide"
 description = "A mountain road through high farmland: sweeping up the grass slopes past chalets, hay barns and grazing cows, alongside the little red mountain railway, with the snowfields of the great peaks filling the sky behind."
 intended_mode = 2

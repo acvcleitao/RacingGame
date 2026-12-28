@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Fuji Speedway"
 display_name = "Snowcap Peak Speedway"
 description = "High-speed circuit at the foot of a great snow-capped volcano (reproduction of a famous Japanese speedway's current layout): a 1.5 km main straight into a tight first corner, sweeping downhill curves and a hairpin, then a slow, twisting final sector climbing back up to the straight."
 intended_mode = 0

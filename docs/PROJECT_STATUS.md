@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
+_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
 
 ## Current development phase
 
@@ -12,7 +12,9 @@ _Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts an
 
 ## Current active task
 
-**Director batch 3 of 2026-12-28 (D-071…D-074)**: Garage with upgrade parts, paint colours, finishes and decals (D-071); joke parts that raise prize money and loot crates with 38 cosmetics (D-072); 16 more Tribute tracks with missions, dirt roads, Skyway and Cape fixes (47 tracks, D-073); 26 more classic-roster cars, body rework and electric-car sound (54 cars, D-074). Built; awaiting the director's play-test. Seven real circuits under made-up names (54 tracks, D-075). Still being built: iconic real cars, off-roaders, electric cars, the Demio and other candidates. Film and cartoon character cars are on hold (IP).
+**Play-test fixes (D-078):** original names beside the Tribute badge and on real circuits, pause menu fits, Tow Matter's hook built; McKween, Beetles and DeLoreans being reshaped.
+
+**Director batch 3 of 2026-12-28 (D-071…D-074)**: Garage with upgrade parts, paint colours, finishes and decals (D-071); joke parts that raise prize money and loot crates with 38 cosmetics (D-072); 16 more Tribute tracks with missions, dirt roads, Skyway and Cape fixes (47 tracks, D-073); 26 more classic-roster cars, body rework and electric-car sound (54 cars, D-074). Built; awaiting the director's play-test. Seven real circuits under made-up names (54 tracks, D-075). 34 more cars including iconic, off-road, electric and film cars with their own effects and KITT's voice (88 cars, D-076, D-077; film cars to review before any release).
 
 **Director batch 2 of 2026-12-28 (D-068…D-070)**: Quick Race in steps (Race → Car → Race!), player 2's own car and the shared keyboard (arrow keys), controller remapping, licence tests (C/B/A), braking guide; car flaws fixed and new cars, 5 new tracks with missions (31 tracks) and 6 new cars (28 cars) (D-069, D-070). Built; awaiting the director's play-test.
 
@@ -96,6 +98,8 @@ These are built and covered by automated tests. The M6 items among them were app
 - Career rivals are matched on the stock car, so upgraded cars make career races easier (D-071).
 - Kasumi Avenue's daytime towers show lit windows; Montevento's road is pale; a few Costa Limonara houses sit slightly off the slope.
 - New Tribute tracks are not in story mode yet.
+- The hazards test was flaky in full runs; it now uses a fixed random seed.
+- Batmobeel rocket and KITT turbo jump usable in normal races (AI does not use them).
 - Mission medal times were measured before the heavier Realistic feel and new grass drag; Realistic targets may now be a little harder (balancing deferred, D-031).
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
 
@@ -120,7 +124,7 @@ These are built and covered by automated tests. The M6 items among them were app
 See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 - D-OPEN-24: should licences lock career races?
-- Film and cartoon character cars (Batmobile, Ecto-1, KITT, the talking cars, the gadget DB5): protected designs; original stand-ins proposed.
+- D-OPEN-13 now also covers the film and cartoon cars (D-076).
 - D-OPEN-19: car prices and rewards (balancing, deferred).
 - D-OPEN-13: distribution intent; it decides whether the Tribute "GT" monogram (D-063) and the real-circuit tracks need changes before release.
 

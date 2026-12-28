@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
+_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -145,9 +145,10 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Audio | `CarAudio` per car: looped samples (on the SFX bus) synthesised once per engine type at race load (engine low/high rpm × off/on throttle, pitched by rpm and cross-faded; tyre squeal; wind) plus an impact WAV; 3D positional (D-021, D-025). Electric cars (`CarSpec.electric`) use motor-whine loops instead of engine loops (D-074). Music: planned, tracks from the director (D-022) | Implemented (sound effects) |
 | Front-end | Menus, settings, save data | Implemented |
 | Upgrades and looks | `CarMods` (parts, joke parts, paint, finish, decal, extras; `apply` returns a modified copy of the car spec, `apply_look` sets the instance paint parameters); stored per car in `Career.mods` and `GameSettings.quick_looks`. Finishes and decals are drawn by `car_finish.gdshaderinc` in car-local space (instance uniforms after `wear`, so all paint materials share one uniform order); toppers, trails and underglow built by `CarExtras` (D-071, D-072) | Implemented |
+| Film-car signatures | `CarSpec.signature` picks a `CarSignature` (rebuilt with the look, like `CarExtras`): emissive lamps, particles and synthesised horns/siren/boom; KITT's voice lines are WAVs in `assets/audio/kitt/` (generated offline with the system speech voice, then filtered), played for the player car only (`CarSignature.set_voice`) on start, ability, impact, speed, off-road, spin, reset, finish and idle (D-076). Own racing number: `CarSpec.number`, `number_style`, `number_color` → instance uniforms `car_number`, `car_number_color` (appended after `body_hi`), drawn on both doors by `car_own_number()` (D-077) | Implemented |
 | Crates | `Loot` (item table, rarities, crate odds, `roll` without duplicates) and the static `Inventory` (crate counts, owned items), saved under `inventory` in the save file (D-072) | Implemented |
 | Road surface | `TrackDefinition.road_surface` (default tarmac; `dirt` for loose roads); the AI scales its cornering and braking budget by road grip (D-073) | Implemented |
-| Real circuits | `TrackDefinition` "Real circuits" group (`circuit_set`, `circuit_marks`, `crossover`); `TrackCircuits` adds landmarks, ground reach and the figure-eight crossover bridge; tracks generated offline from OpenStreetMap outlines and public elevation data (D-075) | Implemented |
+| Real circuits | `TrackDefinition.inspired_by` (the original; shown by `TrackOutline` beside the badge, D-078); "Real circuits" group (`circuit_set`, `circuit_marks`, `crossover`); `TrackCircuits` adds landmarks, ground reach and the figure-eight crossover bridge; tracks generated offline from OpenStreetMap outlines and public elevation data (D-075) | Implemented |
 
 Principle: systems talk through small, clear interfaces (e.g. the vehicle exposes *controls in* — throttle, brake, steer, handbrake, shift — and *telemetry out*). The player and AI drive cars through the same controls interface.
 

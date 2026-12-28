@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Autumn Ring"
 display_name = "Ambermoor Ring"
 description = "A short, twisting circuit in the hills in high autumn: maples and beeches blazing red and gold, a grandstand cut into the hillside above the start and a stone tunnel under the ridge."
 intended_mode = 1

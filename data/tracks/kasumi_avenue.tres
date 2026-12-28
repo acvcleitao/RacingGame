@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Tokyo R246"
 display_name = "Kasumi Avenue"
 description = "A daytime street circuit in a vast eastern capital: wide avenues between glass towers, tight right-angle corners at the crossings, under the elevated expressway and up onto it for a raised section above the traffic."
 intended_mode = 0

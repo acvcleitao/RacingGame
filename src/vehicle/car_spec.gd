@@ -53,6 +53,13 @@ enum Drivetrain { FF, FR, MR, AWD }
 @export var engine_braking: float = 0.12
 ## Electric motor: the car sounds like a motor whine instead of an engine.
 @export var electric: bool = false
+## Film-car extras (D-076): voice, lights, horns and effects by id (see CarSignature).
+@export var signature: String = ""
+## The car's own racing number on both doors (-1 none), drawn by the paint so it reads right on
+## each side: style 0 roundel (disc colour), 1 big outlined digits (digit colour).
+@export var number: int = -1
+@export var number_style: int = 0
+@export var number_color: Color = Color(0.95, 0.95, 0.95)
 
 @export_group("Gearbox")
 @export var gear_ratios: PackedFloat32Array = PackedFloat32Array([3.3, 2.1, 1.5, 1.15, 0.92])

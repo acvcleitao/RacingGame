@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Mid-Field Raceway"
 display_name = "Lakeshore Grand Prix"
 description = "Sunny resort circuit on the shore of a big blue lake: a long main straight past packed grandstands, fast sweepers along the water and a tight hairpin back to the pits."
 intended_mode = 2

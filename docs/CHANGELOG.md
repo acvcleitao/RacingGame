@@ -1,10 +1,28 @@
 # Changelog
 
-_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
+_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
-## 2026-12-28 — Garage, crates, joke parts, 23 tracks, 26 cars (D-071…D-075)
+## 2026-12-28 — Original names on tracks, play-test fixes (D-078)
+
+### Added
+- Tribute tracks show "after <original>" beside the badge; real circuits show their real name.
+- Tow Matter: modelled tow boom with a swinging chain and hook.
+
+### Fixed
+- Pause menu ran off the screen (settings now scroll).
+- Long track descriptions ran over the buttons on Quick Race step 1.
+- Hazards test made repeatable (fixed random seed).
+
+## 2026-12-28 — Thirty-four more cars and film-car signatures (D-076, D-077)
+
+### Added
+- Cars (88 in all): Demia GT, Aristoc, Presto, Legnam; DeLoreon, Beedle, Series E, Mustanger '68, DV5, Dreier, Falkon, Fyrebird, Charjer, Californio, GT-41, Thunderburd; Wrangle, Cherroky, Ranger, Altar; Model Ess, Cyburtruck; film cars Batmobeel, Ecto-Uno, K.I.T.T., DV5 Agent, Mustanger Pursuit, Falkon Interceptor, McKween, Tow Matter, Thunderburd Road Trip, Time Racer, Beedle 53, Bumbelbi.
+- Film-car signatures: KITT's scanner and voice, Ecto light bar and siren, time-machine fire trails, afterburner, supercharger whine, radio chatter, horns, smoke screen.
+- Racing numbers drawn on both doors (readable on each side).
+
+, joke parts, 23 tracks, 26 cars (D-071…D-075)
 
 ### Added
 - Garage: upgrade parts (engine, weight, tyres, suspension, brakes), paint colours, finishes (gloss, matte, metallic, pearl, chrome), decals with colour and race number; paint and decals also in Quick Race.

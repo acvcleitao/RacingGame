@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Tahiti Road"
 display_name = "Motu Ridge Trail"
 description = "A loose-surface rally trail round a tropical island: red-earth tracks through the palm groves, up over the green volcanic ridge and down to the lagoon, sliding past the stilt huts on the beach."
 intended_mode = 1

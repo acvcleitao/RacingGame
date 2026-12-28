@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Rome Night"
 display_name = "Via Notturna"
 description = "Night street race through an old capital: stone-paved avenues between palaces and arches, tight squares and a fast run along the old walls under the street lamps."
 intended_mode = 2

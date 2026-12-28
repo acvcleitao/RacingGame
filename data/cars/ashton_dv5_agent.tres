@@ -1,0 +1,149 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
+[ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
+[ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/vehicle/car_loft.gd" id="4_loft"]
+
+[sub_resource type="Resource" id="Resource_realistic"]
+script = ExtResource("2_tuning")
+grip = 1.45
+rear_grip_mult = 1.08
+peak_slip_angle_deg = 9.0
+slide_grip = 0.8
+load_sensitivity = 0.15
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.75
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 30.0
+steer_rate_deg = 180.0
+high_speed_steer_factor = 0.62
+steer_grip_limit = 1.4
+power_mult = 1.0
+final_drive_mult = 1.0
+drag_mult = 1.0
+offroad_penalty = 1.0
+grass_drag = 0.1
+downforce = 0.5
+extra_gravity = 0.0
+roll_reduction = 0.1
+spring_mult = 1.0
+inertia_mult = 1.45
+stability_assist = 0.0
+crash_launch = 0.7
+drift_enabled = false
+air_control = 0.0
+[sub_resource type="Resource" id="Resource_arcade"]
+script = ExtResource("2_tuning")
+grip = 1.35
+rear_grip_mult = 1.1
+peak_slip_angle_deg = 9.0
+slide_grip = 0.85
+load_sensitivity = 0.05
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.85
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 32.0
+steer_rate_deg = 300.0
+high_speed_steer_factor = 0.55
+steer_grip_limit = 1.1
+power_mult = 1.7
+final_drive_mult = 0.9
+drag_mult = 0.8
+offroad_penalty = 0.4
+downforce = 1.2
+extra_gravity = 4.0
+roll_reduction = 0.6
+spring_mult = 1.3
+stability_assist = 15.0
+crash_launch = 1.0
+drift_enabled = true
+drift_min_speed = 10.0
+drift_rear_grip = 0.3
+drift_yaw_assist = 2.5
+drift_max_angle_deg = 42.0
+drift_min_angle_deg = 18.0
+drift_tight_radius = 18.0
+drift_wide_radius = 60.0
+drift_boost = 3.0
+drift_speed_retention = 0.85
+air_control = 3.0
+landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_loft"]
+script = ExtResource("4_loft")
+top = PackedVector2Array(-2.2, 0.3, -2.16, 0.4, -2.08, 0.46, -1.9, 0.5066, -1.8, 0.5453, -1.6125, 0.5597, -1.5375, 0.5655, -1.4062, 0.5707, -1.2, 0.579, -0.9937, 0.5873, -0.7875, 0.5955, -0.6, 0.603, -0.55, 0.603, -0.3, 0.608, -0.09, 0.8852, 0.12, 1.045, 0.36, 1.06, 0.6, 1.045, 0.7875, 0.9475, 0.85, 0.915, 0.9937, 0.8029, 1.1, 0.72, 1.2, 0.7147, 1.25, 0.712, 1.4062, 0.7098, 1.6125, 0.7069, 2.11, 0.7, 2.17, 0.66, 2.2, 0.5)
+bottom = PackedVector2Array(-2.2, 0.02, -2, -0.04, 2, -0.04, 2.2, 0.04)
+belt = PackedVector2Array(-2.2, 0.42, -2.08, 0.5, -1.6125, 0.58, -1.4062, 0.58, -1.2, 0.58, -0.9937, 0.58, -0.7875, 0.58, -0.3, 0.6, 0.7875, 0.6155, 0.9937, 0.6185, 1.1, 0.62, 1.2, 0.624, 1.4062, 0.6322, 1.6125, 0.6405, 2.1, 0.66, 2.2, 0.6)
+shoulder = PackedVector2Array(-2.2, 0.3, -2, 0.4, -1.6125, 0.54, -1.4062, 0.54, -1.2, 0.54, -0.9937, 0.54, -0.7875, 0.54, 0, 0.54, 0.7875, 0.54, 0.9937, 0.54, 1.2, 0.54, 1.4062, 0.54, 1.6125, 0.54, 2, 0.42, 2.2, 0.4)
+half_width = PackedVector2Array(-2.2, 0.6, -2.12, 0.71, -2, 0.78, -1.85, 0.815, -1.2, 0.84, -0.7, 0.835, 0.5, 0.835, 1.2, 0.84, 1.9, 0.828, 2.12, 0.8, 2.2, 0.76)
+top_half = PackedVector2Array(-2.2, 0.64, -2.05, 0.71, -0.4, 0.72, -0.3, 0.7, -0.05, 0.61, 0.12, 0.58, 0.6, 0.58, 1.1, 0.69, 1.2, 0.71, 2.2, 0.71)
+crown = PackedVector2Array(-2.2, 0.01, -1.75, -0.02, -1.45, -0.07, -1.1, -0.02, -0.3, 0.035, 0.12, 0.04, 0.6, 0.04, 1.1, 0.02, 1.25, -0.05, 1.6, -0.06, 1.9, -0.02, 2.2, 0.03)
+glass_z = Vector2(-0.3, 1.1)
+stations = PackedFloat32Array(-2.2, -2.17, -2.12, -1.9, -1.8, -1.613, -1.47, -1.335, -1.2, -1.065, -0.93, -0.787, -0.6, -0.45, -0.3, -0.26, -0.09, 0.12, 0.24, 0.36, 0.5, 0.6, 0.787, 0.93, 1.065, 1.1, 1.2, 1.335, 1.47, 1.613, 1.779, 1.944, 2.11, 2.17, 2.2)
+arch_y = 0.14
+arch_radius = 0.375
+wheel_z = 1.2
+door_z = 0.5
+round_side = 0.5
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("3_shape")
+profile = PackedVector2Array(-2.15, -0.02, -2.2, 0.08, -2.2, 0.3, -2.11, 0.5, -0.3, 0.608, 0.12, 1.045, 0.6, 1.045, 1.1, 0.72, 2.11, 0.7, 2.2, 0.5, 2.2, 0.06, 2.12, -0.02)
+width_factor = PackedFloat32Array(0.82, 0.84, 0.86, 0.9, 1, 1, 1, 1, 0.94, 0.9, 0.9, 0.88)
+half_width = 0.85
+roof_half_width = 0.58
+rear_wing = false
+wing_style = 4
+hood_scoop = true
+loft = SubResource("Resource_loft")
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Ashton DV5 Agent"
+maker = "Ashton"
+price = 27000
+description = "The silver sixties grand tourer as delivered to a certain secret service: armour plate, revolving number plates and hidden barrels behind the indicators. Heavier than the standard car, just as smooth."
+mass = 1700.0
+wheelbase = 2.4
+track_width = 1.38
+wheel_radius = 0.33
+weight_front = 0.53
+cg_height = 0.29
+body_size = Vector3(1.68, 0.6, 4.4)
+body_color = Color(0.68, 0.7, 0.68, 1)
+texture_path = "res://assets/cars/ashton_dv5_agent_atlas.png"
+trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 1
+taillight_style = 1
+rim_style = 1
+livery = 0
+livery_color = Color(0.85, 0.82, 0.7, 1)
+spring_front = 31000.0
+spring_rear = 29000.0
+damper = 2500.0
+anti_roll_front = 11000.0
+anti_roll_rear = 8000.0
+torque_curve = PackedVector2Array(1000, 250, 3000, 340, 4500, 390, 5500, 365, 6000, 330)
+idle_rpm = 750.0
+redline_rpm = 6000.0
+gear_ratios = PackedFloat32Array(3.31, 1.92, 1.37, 1.0, 0.83)
+final_drive = 3.77
+drivetrain = 1
+drivetrain_efficiency = 0.8
+brake_force = 16500.0
+drag = 0.4
+signature = "agent"
+crash_threshold = 10.0
+body_shape = SubResource("Resource_shape")
+mount_height = 0.35
+rest_length = 0.343
+rolling_resistance = 0.015
+engine_braking = 0.12
+shift_time = 0.25
+reverse_ratio = 3.2
+brake_bias_front = 0.65
+handbrake_force = 7000.0
+realistic = SubResource("Resource_realistic")
+arcade = SubResource("Resource_arcade")

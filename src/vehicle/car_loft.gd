@@ -40,6 +40,11 @@ extends Resource
 ## Rounder body sides (0 = the usual slab sides): pulls the belt line in toward the top edge and
 ## tucks the sill under, for soft-bodied cars such as the small mid-engined roadster.
 @export var round_side: float = 0.0
+## Opt-in rounder cross-sections (0 = the usual flat facets): each of the section's six segments is
+## split into smooth + 1 pieces along a curve through the 7 points. Only the mesh changes.
+@export var smooth: int = 0
+## Opt-in squared wheel arches: flat-topped openings instead of round ones.
+@export var square_arches: bool = false
 
 ## Atlas layout for lofted cars (wheel and swatch rects are CarModel's).
 const SIDE_RECT := Rect2(0, 0, 512, 160)
@@ -89,7 +94,7 @@ func section(z: float, wheel_z: float) -> PackedVector2Array:
 	for wz in [-wheel_z, wheel_z]:
 		var dz := absf(z - wz)
 		if dz < arch_radius:
-			var ay := arch_y + sqrt(arch_radius * arch_radius - dz * dz)
+			var ay := arch_y + (arch_radius if square_arches else sqrt(arch_radius * arch_radius - dz * dz))
 			sill = maxf(sill, ay)
 			rocker = maxf(rocker, ay + 0.02)
 	sh = maxf(sh, rocker + 0.02)
@@ -154,6 +159,13 @@ func build(body_st: SurfaceTool, part_st: Callable, shape: BodyShape) -> void:
 	var secs: Array[PackedVector2Array] = []
 	for z in stations:
 		secs.append(section(z, wheel_z))
+	var kmap := PackedInt32Array()
+	for k in N - 1:
+		for j in smooth + 1:
+			kmap.append(k)
+	if smooth > 0:
+		for s in secs.size():
+			secs[s] = _smooth_section(secs[s])
 	# Smooth groups: 1 lower side, 2 side glass / fender top, 3 top surfaces, 4 underside.
 	for s in stations.size() - 1:
 		var z0: float = stations[s]
@@ -162,13 +174,15 @@ func build(body_st: SurfaceTool, part_st: Callable, shape: BodyShape) -> void:
 		var a: PackedVector2Array = secs[s]
 		var b: PackedVector2Array = secs[s + 1]
 		for side in [-1.0, 1.0]:
-			for k in N - 1:
+			for kk in kmap.size():
+				var k := kk
 				var p00 := Vector3(side * a[k].x, a[k].y, z0)
 				var p01 := Vector3(side * a[k + 1].x, a[k + 1].y, z0)
 				var p10 := Vector3(side * b[k].x, b[k].y, z1)
 				var p11 := Vector3(side * b[k + 1].x, b[k + 1].y, z1)
 				var target := body_st
 				var group := 1
+				k = kmap[kk]
 				if k == 0:
 					group = 4
 				elif k == 4:
@@ -199,9 +213,9 @@ func build(body_st: SurfaceTool, part_st: Callable, shape: BodyShape) -> void:
 		var sec: PackedVector2Array = secs[end]
 		var z: float = stations[end]
 		var poly := PackedVector2Array()
-		for k in N:
+		for k in sec.size():
 			poly.append(Vector2(sec[k].x, sec[k].y))
-		for k in range(N - 2, 0, -1):
+		for k in range(sec.size() - 2, 0, -1):
 			poly.append(Vector2(-sec[k].x, sec[k].y))
 		var tris := Geometry2D.triangulate_polygon(poly)
 		var nz := -1.0 if end == 0 else 1.0
@@ -214,6 +228,22 @@ func build(body_st: SurfaceTool, part_st: Callable, shape: BodyShape) -> void:
 			for q: Vector3 in v:
 				body_st.set_uv(project(q, Vector3(0, 0, nz)))
 				body_st.add_vertex(q)
+
+
+## The section's polyline with smooth extra points per segment (Catmull-Rom through the 7 points,
+## mirrored across the centreline at both ends).
+func _smooth_section(sec: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var m := smooth + 1
+	for k in N - 1:
+		var p0: Vector2 = sec[k - 1] if k > 0 else Vector2(-sec[1].x, sec[1].y)
+		var p3: Vector2 = sec[k + 2] if k + 2 < N else Vector2(-sec[N - 2].x, sec[N - 2].y)
+		out.append(sec[k])
+		for j in range(1, m):
+			var q := sec[k].cubic_interpolate(sec[k + 1], p0, p3, float(j) / m)
+			out.append(Vector2(maxf(q.x, 0.0), q.y))
+	out.append(sec[N - 1])
+	return out
 
 
 static func _quad(st: SurfaceTool, v: Array, group: int, well: bool = false) -> void:

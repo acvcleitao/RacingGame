@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "Monza"
 display_name = "Royal Parkland Autodrome"
 description = "Classic high-speed circuit in a royal park (approximation of a famous Italian circuit's layout): a long main straight into a tight chicane, a long right-hand curve, a second chicane, two quick right-handers, a fast left-right-left chicane and the long final curve onto the straight."
 intended_mode = 0

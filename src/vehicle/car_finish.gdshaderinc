@@ -12,6 +12,10 @@ instance uniform float decal_number = 7.0;
 // The body's bounding box in car space (xyz); front of the car is -z.
 instance uniform vec4 body_lo = vec4(-0.85, 0.1, -2.2, 0.0);
 instance uniform vec4 body_hi = vec4(0.85, 1.3, 2.2, 0.0);
+// The car's own racing number (D-076), drawn on both doors so it reads right on each side:
+// x number (-1 none), y style (0 roundel, 1 big outlined digits); colour of disc or digits.
+instance uniform vec4 car_number = vec4(-1.0, 0.0, 0.0, 0.0);
+instance uniform vec4 car_number_color : source_color = vec4(0.95, 0.95, 0.95, 1.0);
 
 varying vec3 v_local;
 varying vec3 v_lnormal;
@@ -189,10 +193,55 @@ vec4 car_decal() {
 	return out_c;
 }
 
+// Two digits (or one) of `num` in the box g in [-1,1]² (y up).
+float fin_digits(vec2 g, int num) {
+	if (num >= 10) {
+		return max(fin_digit(vec2((g.x + 0.62) / 0.55, (g.y + 0.5)), num / 10),
+			fin_digit(vec2((g.x - 0.07) / 0.55, (g.y + 0.5)), num % 10));
+	}
+	return fin_digit(vec2((g.x + 0.28) / 0.55, (g.y + 0.5)), num);
+}
+
+// The car's own number on both doors: a roundel, or big digits with a dark outline.
+vec4 car_own_number() {
+	int num = int(car_number.x + 0.5);
+	if (car_number.x < 0.0) {
+		return vec4(0.0);
+	}
+	vec3 p = v_local;
+	vec3 n = normalize(v_lnormal);
+	float side = step(0.55, abs(n.x));
+	float height = max(body_hi.y - body_lo.y, 0.3);
+	float u = p.x > 0.0 ? -p.z : p.z;
+	vec3 c = car_number_color.rgb;
+	if (car_number.y < 0.5) {
+		vec2 q = vec2(u, p.y - (body_lo.y + height * 0.36));
+		float r = min(0.24, height * 0.2);
+		if (step(length(q), r) * side <= 0.0) {
+			return vec4(0.0);
+		}
+		float lit = fin_digits(q / (r * 1.25), num);
+		float lum = dot(c, vec3(0.3, 0.59, 0.11));
+		vec3 ink = lum > 0.45 ? vec3(0.04) : vec3(0.95);
+		float rim = step(r * 0.9, length(q));
+		return vec4(mix(c, ink, max(lit, rim)), 1.0);
+	}
+	vec2 q = vec2(u, p.y - (body_lo.y + height * 0.38));
+	float r = min(0.36, height * 0.3);
+	vec2 g = q / r;
+	float lit = fin_digits(g, num);
+	float o = 0.07;
+	float ring = max(max(fin_digits(g + vec2(o, 0.0), num), fin_digits(g - vec2(o, 0.0), num)),
+		max(fin_digits(g + vec2(0.0, o), num), fin_digits(g - vec2(0.0, o), num)));
+	return vec4(mix(vec3(0.05), c, lit), max(lit, ring) * side);
+}
+
 // Applies the decal over body paint `col` (paint = paint mask, shading = baked atlas shading).
 vec3 car_apply_decal(vec3 col, float paint, vec3 shading) {
 	vec4 d = car_decal();
-	return mix(col, clamp(d.rgb * shading, 0.0, 1.0), d.a * paint);
+	col = mix(col, clamp(d.rgb * shading, 0.0, 1.0), d.a * paint);
+	vec4 own = car_own_number();
+	return mix(col, clamp(own.rgb * shading, 0.0, 1.0), own.a * paint);
 }
 
 // Gloss multiplier of the finish (matte barely shines; chrome and metallic shine most).

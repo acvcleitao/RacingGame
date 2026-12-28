@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_def")
+inspired_by = "New York"
 display_name = "Midtown Grid"
 description = "City-block circuit at dusk: long avenues between skyscrapers, ninety-degree corners at every crossing and a flat-out run down the main avenue to the line."
 intended_mode = 2
