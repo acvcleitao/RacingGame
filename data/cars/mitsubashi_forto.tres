@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
+[ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
+[ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/vehicle/car_loft.gd" id="4_loft"]
+
+[sub_resource type="Resource" id="Resource_realistic"]
+script = ExtResource("2_tuning")
+grip = 1.45
+rear_grip_mult = 1.08
+peak_slip_angle_deg = 9.0
+slide_grip = 0.8
+load_sensitivity = 0.15
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.75
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 30.0
+steer_rate_deg = 180.0
+high_speed_steer_factor = 0.62
+steer_grip_limit = 1.4
+power_mult = 1.0
+final_drive_mult = 1.0
+drag_mult = 1.0
+offroad_penalty = 1.0
+grass_drag = 0.1
+downforce = 0.5
+extra_gravity = 0.0
+roll_reduction = 0.1
+spring_mult = 1.0
+inertia_mult = 1.45
+stability_assist = 0.0
+crash_launch = 0.7
+drift_enabled = false
+air_control = 0.0
+[sub_resource type="Resource" id="Resource_arcade"]
+script = ExtResource("2_tuning")
+grip = 1.35
+rear_grip_mult = 1.1
+peak_slip_angle_deg = 9.0
+slide_grip = 0.85
+load_sensitivity = 0.05
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.85
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 32.0
+steer_rate_deg = 300.0
+high_speed_steer_factor = 0.55
+steer_grip_limit = 1.1
+power_mult = 1.7
+final_drive_mult = 0.9
+drag_mult = 0.8
+offroad_penalty = 0.4
+downforce = 1.2
+extra_gravity = 4.0
+roll_reduction = 0.6
+spring_mult = 1.3
+stability_assist = 15.0
+crash_launch = 1.0
+drift_enabled = true
+drift_min_speed = 10.0
+drift_rear_grip = 0.3
+drift_yaw_assist = 2.5
+drift_max_angle_deg = 42.0
+drift_min_angle_deg = 18.0
+drift_tight_radius = 18.0
+drift_wide_radius = 60.0
+drift_boost = 3.0
+drift_speed_retention = 0.85
+air_control = 3.0
+landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_loft"]
+script = ExtResource("4_loft")
+top = PackedVector2Array(-2.17, 0.29, -2.13, 0.38, -2.05, 0.44, -1.6405, 0.6134, -1.6, 0.6136, -1.5695, 0.6137, -1.4452, 0.6144, -1.25, 0.6154, -1.0548, 0.6164, -0.95, 0.617, -0.8595, 0.6469, -0.6, 0.77, -0.22, 0.95, 0.15, 0.98, 0.55, 0.97, 0.8595, 0.8849, 0.95, 0.86, 1.0548, 0.8349, 1.25, 0.788, 1.4452, 0.7411, 1.45, 0.74, 1.6405, 0.7341, 2.1, 0.72, 2.17, 0.62)
+bottom = PackedVector2Array(-2.17, 0.02, -1.97, -0.04, 1.97, -0.04, 2.17, 0.04)
+belt = PackedVector2Array(-2.17, 0.34, -2.04, 0.45, -1.6405, 0.56, -1.4452, 0.56, -1.25, 0.56, -1.0548, 0.5675, -0.95, 0.58, -0.8595, 0.584, 0.4, 0.64, 0.8595, 0.6663, 1.0548, 0.6774, 1.25, 0.6886, 1.4452, 0.6997, 1.45, 0.7, 1.6405, 0.6947, 2.17, 0.68)
+shoulder = PackedVector2Array(-2.17, 0.26, -1.95, 0.36, -1.6405, 0.52, -1.4452, 0.52, -1.25, 0.52, -1.0548, 0.52, -0.8595, 0.52, 0, 0.52, 0.8595, 0.52, 1.0548, 0.52, 1.25, 0.52, 1.4452, 0.52, 1.6405, 0.52, 2, 0.49, 2.17, 0.45)
+half_width = PackedVector2Array(-2.17, 0.64, -2.08, 0.74, -1.85, 0.82, -1.25, 0.87, -0.6, 0.85, 0.5, 0.85, 1.25, 0.88, 1.85, 0.85, 2.1, 0.8, 2.17, 0.74)
+top_half = PackedVector2Array(-2.17, 0.46, -1.98, 0.64, -1.1, 0.72, -0.95, 0.7, -0.6, 0.62, -0.22, 0.57, 0.55, 0.57, 1, 0.64, 1.45, 0.72, 2.17, 0.7)
+crown = PackedVector2Array(-2.17, 0.02, -1.9, 0.045, -0.95, 0.05, -0.8, 0.02, -0.22, 0.045, 0.55, 0.045, 1.45, 0.02, 2.17, 0.03)
+glass_z = Vector2(-0.95, 1.45)
+stations = PackedFloat32Array(-2.17, -2.14, -2.09, -2.05, -1.845, -1.641, -1.506, -1.378, -1.25, -1.122, -0.994, -0.95, -0.91, -0.859, -0.73, -0.6, -0.41, -0.22, -0.035, 0.15, 0.275, 0.4, 0.55, 0.705, 0.859, 0.994, 1.122, 1.25, 1.378, 1.45, 1.506, 1.641, 1.865, 2.09, 2.14, 2.17)
+arch_y = 0.14
+arch_radius = 0.355
+wheel_z = 1.25
+door_z = 0.4
+round_side = 0.15
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("3_shape")
+profile = PackedVector2Array(-2.12, -0.02, -2.17, 0.08, -2.17, 0.29, -2.05, 0.44, -0.95, 0.617, -0.22, 0.95, 0.55, 0.97, 1.45, 0.74, 2.1, 0.72, 2.17, 0.62, 2.17, 0.06, 2.09, -0.02)
+width_factor = PackedFloat32Array(0.82, 0.84, 0.86, 0.9, 1, 1, 1, 1, 0.94, 0.9, 0.9, 0.88)
+half_width = 0.87
+roof_half_width = 0.57
+rear_wing = true
+wing_style = 0
+hood_scoop = false
+loft = SubResource("Resource_loft")
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Mitsubashi Forto GP"
+maker = "Mitsubashi"
+price = 11000
+description = "Wide, low front-drive coupe with a small high-revving V6 and variable valve timing. Rounded, agile and eager to rev."
+mass = 1190.0
+wheelbase = 2.5
+track_width = 1.49
+wheel_radius = 0.31
+weight_front = 0.63
+cg_height = 0.27
+body_size = Vector3(1.74, 0.6, 4.34)
+body_color = Color(0.55, 0.75, 0.86, 1)
+texture_path = "res://assets/cars/mitsubashi_forto_atlas.png"
+trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 1
+taillight_style = 1
+rim_style = 0
+livery = 0
+livery_color = Color(0.1, 0.1, 0.12, 1)
+spring_front = 26000.0
+spring_rear = 24000.0
+damper = 2100.0
+anti_roll_front = 9000.0
+anti_roll_rear = 7000.0
+torque_curve = PackedVector2Array(1000, 140, 3000, 170, 6000, 200, 7500, 187, 8000, 170)
+idle_rpm = 850.0
+redline_rpm = 8000.0
+gear_ratios = PackedFloat32Array(3.083, 1.947, 1.379, 1.054, 0.838)
+final_drive = 4.32
+drivetrain = 0
+drivetrain_efficiency = 0.88
+brake_force = 16500.0
+drag = 0.34
+body_shape = SubResource("Resource_shape")
+mount_height = 0.35
+rest_length = 0.3
+rolling_resistance = 0.015
+engine_braking = 0.12
+shift_time = 0.25
+reverse_ratio = 3.2
+brake_bias_front = 0.65
+handbrake_force = 7000.0
+realistic = SubResource("Resource_realistic")
+arcade = SubResource("Resource_arcade")

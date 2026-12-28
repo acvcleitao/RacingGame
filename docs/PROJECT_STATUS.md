@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
+_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
 
 ## Current development phase
 
@@ -11,6 +11,8 @@ _Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remap
 **M6 — Vertical Slice** (2026-12-26, D-029) is the last milestone formally closed. The work of M7–M14 and most of M16 was approved on 2026-12-28; [ROADMAP.md](ROADMAP.md) shows which milestones are now complete.
 
 ## Current active task
+
+**Director batch 3 of 2026-12-28 (D-071…D-074)**: Garage with upgrade parts, paint colours, finishes and decals (D-071); joke parts that raise prize money and loot crates with 38 cosmetics (D-072); 16 more Tribute tracks with missions, dirt roads, Skyway and Cape fixes (47 tracks, D-073); 26 more classic-roster cars, body rework and electric-car sound (54 cars, D-074). Built; awaiting the director's play-test. Seven real circuits under made-up names (54 tracks, D-075). Still being built: iconic real cars, off-roaders, electric cars, the Demio and other candidates. Film and cartoon character cars are on hold (IP).
 
 **Director batch 2 of 2026-12-28 (D-068…D-070)**: Quick Race in steps (Race → Car → Race!), player 2's own car and the shared keyboard (arrow keys), controller remapping, licence tests (C/B/A), braking guide; car flaws fixed and new cars, 5 new tracks with missions (31 tracks) and 6 new cars (28 cars) (D-069, D-070). Built; awaiting the director's play-test.
 
@@ -78,6 +80,7 @@ These are built and covered by automated tests. The M6 items among them were app
 ## Features awaiting validation
 
 - The D-063…D-066 batch above (director play-test).
+- D-068…D-074: Quick Race steps, licences, remapping, braking guide, car fixes, garage, crates, joke parts, new tracks and cars.
 - Gamepad and split screen on a real controller (none attached in the dev environment; covered by automated tests).
 - M0 documentation set: director review.
 
@@ -90,8 +93,9 @@ These are built and covered by automated tests. The M6 items among them were app
 - Live tuning in F2 changes the shared car data, so AI cars of the same model change too.
 - Corkscrew Hills Raceway, Royal Parkland Autodrome and Ardennes Forest Circuit follow real circuits from memory and public descriptions only; they should be checked against real maps.
 - The D-052 and D-053 tracks have missions but are not in story mode yet.
-- Split screen: Player 2 always drives Player 1's car (own car choice not built yet).
-- Car pass: a pale smear shows at the front wheel arches of several cars; the Celibra's nose intake looks heavy. Fixes after the director's review.
+- Career rivals are matched on the stock car, so upgraded cars make career races easier (D-071).
+- Kasumi Avenue's daytime towers show lit windows; Montevento's road is pale; a few Costa Limonara houses sit slightly off the slope.
+- New Tribute tracks are not in story mode yet.
 - Mission medal times were measured before the heavier Realistic feel and new grass drag; Realistic targets may now be a little harder (balancing deferred, D-031).
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
 
@@ -116,9 +120,10 @@ These are built and covered by automated tests. The M6 items among them were app
 See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 - D-OPEN-24: should licences lock career races?
+- Film and cartoon character cars (Batmobile, Ecto-1, KITT, the talking cars, the gadget DB5): protected designs; original stand-ins proposed.
 - D-OPEN-19: car prices and rewards (balancing, deferred).
 - D-OPEN-13: distribution intent; it decides whether the Tribute "GT" monogram (D-063) and the real-circuit tracks need changes before release.
 
 ## Last documentation update
 
-2026-12-28: earlier work approved; D-063…D-066 (CRT default, Tribute monogram, career conditions, controller and split screen, scenery and car pass, PR, championships, reverse). 2026-12-28: Classic TV picture and Skyrider round 2 (D-059); car pass, first car (D-058). 2026-12-27: period lighting, trees and crowds (D-055); sharper picture and detailed textures (D-054); Tribute tracks (D-053); eight new tracks (D-052); swinging doors, event conditions, PS1 picture, content batch 1 (D-051); doors, assists, damage rules and wonky cars confirmed (D-050); more damage and new menus (D-048), time of day (D-049); weather and hazards (D-047); damage rework and taller waterfall (D-046); M12 wonky cars (D-045); M11 car damage (D-044); D-043 (fewer banners, Azores laps, waterfall formation); D-042 (sponsor banners on all tracks, Azores corner exits, cliff edges, natural waterfall); D-041 (Azores glen and waterfall, dips fixed, steeper serpentine); D-040 (lamps light cars, softer brake lights, Azores serpentine); D-039 (reflections keep car colour, Azores v4); D-038 (car light reflections, brake lights, Castello aqueducts, Azores v3; Alpine and Ardennes approved); second track feedback round D-037 (Alpine, Neon brands, Ardennes, medieval Borgo with variable width, Azores v2); feedback batch D-036 (sections, rain, track reworks, Castello Borgo, Azores); five new tracks (D-035, resolves D-OPEN-20). Director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-28: D-071…D-074 (garage, upgrades, paint, decals, joke parts, crates, 16 Tribute tracks, 26 cars, electric cars). 2026-12-28: earlier work approved; D-063…D-066 (CRT default, Tribute monogram, career conditions, controller and split screen, scenery and car pass, PR, championships, reverse). 2026-12-28: Classic TV picture and Skyrider round 2 (D-059); car pass, first car (D-058). 2026-12-27: period lighting, trees and crowds (D-055); sharper picture and detailed textures (D-054); Tribute tracks (D-053); eight new tracks (D-052); swinging doors, event conditions, PS1 picture, content batch 1 (D-051); doors, assists, damage rules and wonky cars confirmed (D-050); more damage and new menus (D-048), time of day (D-049); weather and hazards (D-047); damage rework and taller waterfall (D-046); M12 wonky cars (D-045); M11 car damage (D-044); D-043 (fewer banners, Azores laps, waterfall formation); D-042 (sponsor banners on all tracks, Azores corner exits, cliff edges, natural waterfall); D-041 (Azores glen and waterfall, dips fixed, steeper serpentine); D-040 (lamps light cars, softer brake lights, Azores serpentine); D-039 (reflections keep car colour, Azores v4); D-038 (car light reflections, brake lights, Castello aqueducts, Azores v3; Alpine and Ardennes approved); second track feedback round D-037 (Alpine, Neon brands, Ardennes, medieval Borgo with variable width, Azores v2); feedback batch D-036 (sections, rain, track reworks, Castello Borgo, Azores); five new tracks (D-035, resolves D-OPEN-20). Director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

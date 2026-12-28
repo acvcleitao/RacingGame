@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Alpweide"
+description = "A mountain road through high farmland: sweeping up the grass slopes past chalets, hay barns and grazing cows, alongside the little red mountain railway, with the snowfields of the great peaks filling the sky behind."
+intended_mode = 2
+tribute = true
+points = PackedVector3Array(0, 10, 0, 51.2, 10.1, 0, 102.5, 10.5, 0, 153.7, 11, 0, 204.9, 11.8, 0, 256.2, 12.6, 0, 307.4, 13.6, 0, 358.7, 14.5, 0, 409.9, 15.5, 0, 461.1, 16.3, 0.1, 510.6, 17, 12, 551.8, 17.6, 42, 578.2, 17.9, 85.5, 595.7, 18, 133.6, 613.3, 18.2, 181.8, 630.8, 18.8, 229.9, 648.3, 19.6, 278.1, 666.9, 20.8, 325.8, 704.8, 22.1, 358.9, 755, 23.5, 361.9, 798.1, 24.9, 335.1, 837.3, 26.3, 302.2, 876.6, 27.6, 269.3, 916.7, 28.7, 237.4, 961.6, 29.4, 213, 1010.5, 29.9, 197.9, 1061.4, 30, 192.7, 1112.6, 30.3, 192.7, 1163.9, 31, 192.7, 1215.1, 32, 192.7, 1266.3, 33.4, 192.7, 1317.6, 34.9, 192.7, 1368.8, 36.6, 192.7, 1418.7, 38.3, 200.2, 1447.6, 39.9, 240.6, 1435, 41.3, 288.6, 1390.9, 42.5, 313.1, 1342.8, 43.4, 330.6, 1294.7, 43.9, 348.1, 1246.5, 44, 365.7, 1198.4, 43.9, 383.2, 1150.2, 43.5, 400.7, 1102.1, 43.1, 418.2, 1053.9, 42.5, 435.8, 1007.9, 41.8, 458, 969.3, 41.1, 491.4, 940.6, 40.4, 533.7, 921.9, 39.7, 581.4, 904.4, 39.1, 629.5, 886.8, 38.6, 677.7, 869.3, 38.2, 725.8, 851.8, 38, 774, 834.3, 38, 822.1, 805.9, 37.6, 864.2, 761, 36.8, 887.8, 710.3, 35.7, 887.4, 664.4, 34.4, 865.2, 620, 32.8, 839.6, 575.6, 31.1, 814, 531.3, 29.4, 788.4, 486.9, 27.8, 762.8, 443.4, 26.4, 735.8, 404.3, 25.3, 702.7, 370.9, 24.5, 663.9, 343.6, 24.1, 620.6, 318, 24, 576.2, 292.4, 23.7, 531.8, 266.8, 23.1, 487.5, 241.2, 22.3, 443.1, 215.5, 21.3, 398.7, 183.6, 20.1, 359.4, 135, 18.9, 346.4, 84.5, 17.7, 354.9, 34, 16.6, 363.8, -16.4, 15.6, 372.7, -66.9, 14.8, 381.5, -117.6, 14.3, 377.3, -161.7, 14, 352.1, -190.9, 14, 310.5, -199.8, 13.7, 260.5, -187.5, 13.2, 211, -170, 12.5, 162.9, -152.5, 11.8, 114.7, -130.7, 11.1, 68.5, -95.6, 10.5, 31.5, -50.4, 10.1, 7.9)
+banking_deg = PackedFloat32Array(2.9, 2, 2, 2, 2, 2, 2, 2, 2, 4.3, 7.2, 7.2, 3.7, 2, 2, 2, 2, 8.7, 9, 9, 2.7, 2, 2, 3.3, 3.7, 3.7, 2, 2, 2, 2, 2, 2, 2.8, 9, 9, 9, 3, 2, 2, 2, 2, 2, 2, 2, 4.8, 4.8, 4.1, 2, 2, 2, 2, 2, 4.5, 8.9, 8.9, 8, 2, 2, 2, 2, 2, 2.8, 3, 2.8, 2, 2, 2, 2, 2, 3, 9, 7.8, 2, 2, 2, 4.7, 8, 8, 8, 7.6, 2.1, 2, 2, 5.8, 6, 6)
+road_width = 12.0
+kerb_width = 1.0
+shoulder_width = 3.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.0
+checkpoints = 10
+road_color = Color(0.31, 0.31, 0.33, 1)
+shoulder_color = Color(0.42, 0.6, 0.28, 1)
+wall_color = Color(0.85, 0.85, 0.83, 1)
+ground_color = Color(0.44, 0.62, 0.28, 1)
+scenery = "trees"
+scenery_color = Color(0.16, 0.36, 0.18, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+ground_texture = "res://assets/env/grass.png"
+sky_top_color = Color(0.05, 0.25, 0.78, 1)
+sky_horizon_color = Color(0.84, 0.9, 0.98, 1)
+cloud_count = 10
+sun_elevation_deg = 40.0
+sun_azimuth_deg = -60.0
+sun_color = Color(1, 0.97, 0.92, 1)
+sun_energy = 1.3
+ambient_energy = 0.8
+fog_color = Color(0.8, 0.86, 0.95, 1)
+fog_density = 0.00045
+grade_saturation = 0.85
+terrain_height = 34.0
+shoulder_bump = 0.35
+grandstands = 1
+tree_walls = false
+hoardings = true
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true
+extras = "alpine_farm"

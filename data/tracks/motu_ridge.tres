@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Motu Ridge Trail"
+description = "A loose-surface rally trail round a tropical island: red-earth tracks through the palm groves, up over the green volcanic ridge and down to the lagoon, sliding past the stilt huts on the beach."
+intended_mode = 1
+tribute = true
+points = PackedVector3Array(0, 4, 0, 47.9, 4.1, -0, 95.9, 4.3, -0, 143.8, 4.7, -0, 191.8, 5.3, -0, 239.7, 5.9, -0, 287.7, 6.6, -0, 335.6, 7.3, -0, 383.3, 8, 2.6, 424.5, 8.6, 26, 447.2, 9.2, 67.5, 455.6, 9.6, 114.7, 464, 9.9, 161.9, 472.3, 10, 209.2, 488.5, 10.1, 253.5, 530.6, 10.4, 273.4, 575, 10.9, 257.7, 616.5, 11.5, 233.7, 658.1, 12.3, 209.8, 699.6, 13.2, 185.8, 741.2, 14.2, 162, 787, 15.1, 148.9, 834.5, 16, 153.2, 877.8, 16.8, 173.4, 919.3, 17.4, 197.4, 960.8, 17.8, 221.4, 1002.4, 18, 245.3, 1043.9, 18, 269.3, 1084.4, 17.9, 294.7, 1098.7, 17.6, 338.6, 1071.5, 17.3, 375.9, 1024.9, 16.9, 386.3, 977.7, 16.5, 394.6, 930.4, 16, 403, 883.2, 15.5, 411.3, 836, 15.1, 419.6, 790, 14.7, 432.4, 754.1, 14.4, 463.4, 734.3, 14.1, 506.9, 717.9, 14, 551.9, 701.5, 14, 597, 679.8, 13.8, 639.2, 638.1, 13.4, 661.1, 591.8, 12.9, 652.7, 550.2, 12.3, 628.7, 508.7, 11.5, 604.7, 467.2, 10.7, 580.8, 425.7, 9.8, 556.8, 384.2, 9, 532.8, 342.6, 8.3, 508.8, 301.1, 7.7, 484.9, 262.8, 7.3, 456.3, 233.7, 7.1, 418.4, 215.9, 7, 374, 203.5, 6.9, 327.7, 191.1, 6.8, 281.4, 178.7, 6.6, 235.1, 152.3, 6.3, 196.4, 106.8, 6, 183.8, 59, 5.6, 179.6, 11.3, 5.3, 175.4, -35.7, 4.9, 167, -72.5, 4.6, 137.3, -88.3, 4.4, 92.6, -78.4, 4.2, 46.4, -45.8, 4, 12.1)
+banking_deg = PackedFloat32Array(5.1, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 2, 2, 3.5, 6, 6, 3.7, 2, 2, 2, 4.7, 6, 6, 2, 2, 2, 2, 2, 6, 6, 6, 2, 2, 2, 2, 2, 6, 6, 2, 2, 2.6, 6, 6, 6, 2, 2, 2, 2, 2, 2, 2.4, 5.4, 5.4, 2.4, 2, 2, 6, 6, 3.6, 2, 2, 6, 6, 6, 6, 6)
+road_width = 11.0
+kerb_width = 0.2
+shoulder_width = 2.5
+shoulder_surface = "grass"
+walls = true
+wall_height = 0.8
+checkpoints = 10
+road_surface = "dirt"
+road_color = Color(0.66, 0.48, 0.36, 1)
+shoulder_color = Color(0.4, 0.58, 0.26, 1)
+wall_color = Color(0.62, 0.48, 0.32, 1)
+ground_color = Color(0.36, 0.56, 0.24, 1)
+scenery = "coast"
+scenery_color = Color(0.14, 0.42, 0.16, 1)
+road_texture = "res://assets/env/gravel.png"
+road_tile = 8.0
+wall_texture = "res://assets/env/fence.png"
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.0, 0.32, 0.86, 1)
+sky_horizon_color = Color(0.82, 0.94, 1, 1)
+cloud_count = 9
+sun_elevation_deg = 60.0
+sun_azimuth_deg = 70.0
+sun_color = Color(1, 0.97, 0.88, 1)
+sun_energy = 1.45
+ambient_energy = 0.86
+fog_color = Color(0.82, 0.92, 0.96, 1)
+fog_density = 0.0006
+grade_saturation = 1.0
+terrain_height = 22.0
+shoulder_bump = 0.4
+grandstands = 0
+tree_walls = false
+hoardings = false
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true
+sea = true
+sea_shore_x = 1147
+extras = "island_trail"

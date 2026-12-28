@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Kasumi Avenue"
+description = "A daytime street circuit in a vast eastern capital: wide avenues between glass towers, tight right-angle corners at the crossings, under the elevated expressway and up onto it for a raised section above the traffic."
+intended_mode = 0
+tribute = true
+points = PackedVector3Array(0, 2, 0, 46.8, 2, 0, 93.6, 2, 0, 140.4, 2, 0, 187.2, 2, 0, 234, 2, 0, 280.8, 2, 0, 327.7, 2, 0, 374.5, 2, 0, 421.3, 2, 0, 468.1, 2, 0, 514.9, 2.2, 0, 561.7, 2.9, 0, 608.5, 3.8, 0, 651.9, 4.9, 12.3, 663.3, 6.2, 56.1, 663.3, 7.4, 102.9, 663.3, 8.5, 149.7, 668.7, 9.4, 195.6, 708.1, 9.9, 216, 754.9, 10, 216, 801.7, 10.1, 216, 848.5, 10.2, 216, 893.5, 10.5, 224.1, 909.7, 10.8, 265.8, 909.7, 11.1, 312.6, 909.7, 11.4, 359.4, 909.7, 11.7, 406.2, 909.7, 11.9, 453, 909.7, 12, 499.8, 909.7, 12, 546.6, 909.7, 11.7, 593.4, 900, 11, 638.2, 860.9, 10, 661.2, 814.1, 8.8, 661.4, 767.3, 7.6, 661.4, 720.5, 6.3, 661.4, 673.7, 5.3, 661.4, 626.9, 4.5, 661.4, 580.1, 4.1, 661.4, 533.3, 4, 661.4, 486.5, 3.9, 661.4, 439.7, 3.8, 661.4, 392.8, 3.7, 661.4, 348, 3.5, 652.7, 332.6, 3.3, 610.7, 332.6, 3, 563.9, 332.6, 2.8, 517.1, 332.6, 2.6, 470.3, 332.6, 2.4, 423.5, 332.6, 2.2, 376.7, 332.6, 2.1, 329.9, 332.6, 2, 283.1, 332.6, 2, 236.3, 332.6, 2, 189.5, 332.6, 2, 142.6, 315.1, 2, 101.7, 269.8, 2, 94.5, 223, 2, 94.5, 176.2, 2, 94.5, 129.4, 2, 94.5, 82.6, 2, 94.5, 35.8, 2, 94.5, -11, 2, 93.5, -45.4, 2, 64.7, -40.2, 2, 20.1)
+banking_deg = PackedFloat32Array(5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 5, 2, 2.5, 5, 5, 2, 2, 3.7, 5, 5, 2, 2, 2, 2, 2, 2, 4.3, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.9, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 3.3, 2, 2, 2, 2, 2, 5, 5, 5)
+road_width = 13.0
+kerb_width = 0.8
+shoulder_width = 2.0
+shoulder_surface = "tarmac"
+walls = true
+wall_height = 1.1
+checkpoints = 10
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.5, 0.5, 0.5, 1)
+wall_color = Color(0.86, 0.86, 0.86, 1)
+ground_color = Color(0.44, 0.44, 0.45, 1)
+scenery = "city"
+scenery_color = Color(0.5, 0.52, 0.56, 1)
+ground_texture = "res://assets/env/concrete.png"
+shoulder_texture = "res://assets/env/concrete.png"
+catch_fence = true
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.1, 0.34, 0.82, 1)
+sky_horizon_color = Color(0.86, 0.9, 0.96, 1)
+cloud_count = 8
+sun_elevation_deg = 50.0
+sun_azimuth_deg = 20.0
+sun_energy = 1.3
+ambient_energy = 0.85
+fog_color = Color(0.84, 0.87, 0.92, 1)
+fog_density = 0.0008
+grade_saturation = 0.85
+terrain_height = 0.0
+shoulder_bump = 0.0
+grandstands = 2
+tree_walls = false
+hoardings = true
+pit_building = true
+sponsor_bridge = true
+extras = "tokyo_day"

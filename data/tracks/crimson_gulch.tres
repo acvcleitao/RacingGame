@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Crimson Gulch Speedway"
+description = "A speedway laid through a red-rock canyon: fast sweepers between towering buttes and mesas, under a natural stone arch and along the dry wash, in the heat of the desert afternoon."
+intended_mode = 1
+tribute = true
+points = PackedVector3Array(0, 4, 0, 57.8, 4, 0, 115.6, 4.2, 0, 173.4, 4.4, 0, 231.1, 4.7, 0, 288.9, 5.1, 0, 346.7, 5.5, 0, 404.5, 6, 0, 462.3, 6.5, 0, 520.1, 7.1, 0, 577.8, 7.6, 0, 635.6, 8.1, 0, 693.3, 8.6, 2.6, 748.9, 9, 17.9, 799.3, 9.4, 45.8, 841.7, 9.7, 84.9, 874, 9.9, 132.7, 902.8, 10, 182.7, 931.7, 10, 232.8, 960.6, 10.1, 282.8, 994.2, 10.2, 329.7, 1035.4, 10.5, 370.1, 1083.1, 10.8, 402.7, 1135, 11.2, 428, 1187.4, 11.7, 452.4, 1239.8, 12.1, 476.8, 1292.1, 12.7, 501.3, 1335.9, 13.2, 538.2, 1357.8, 13.7, 591, 1352.9, 14.2, 648.1, 1322.4, 14.7, 696.5, 1281.5, 15.1, 737.3, 1240.7, 15.4, 778.2, 1199.8, 15.7, 819.1, 1159, 15.9, 859.9, 1118.1, 16, 900.8, 1076.7, 16, 941, 1031, 15.9, 976.3, 981, 15.7, 1005.4, 927.8, 15.3, 1027.7, 873.5, 14.9, 1047.4, 819.2, 14.5, 1067.2, 764.5, 13.9, 1085.8, 707.1, 13.3, 1086.7, 654, 12.7, 1065, 613.7, 12.1, 1024.2, 584.6, 11.5, 974.2, 555.7, 10.9, 924.2, 526.9, 10.4, 874.1, 498, 9.9, 824.1, 469.1, 9.6, 774.1, 440.2, 9.3, 724, 411.3, 9.1, 674, 382.4, 9, 623.9, 353.5, 9, 573.9, 322.3, 8.9, 525.3, 282.1, 8.7, 483.9, 234.2, 8.5, 451.8, 180.9, 8.2, 429.7, 126.6, 7.8, 409.9, 72.3, 7.4, 390.2, 18, 7, 370.4, -36.3, 6.6, 350.6, -89.5, 6.1, 328.4, -134, 5.7, 291.9, -164.3, 5.3, 243, -177.2, 4.9, 186.9, -171.3, 4.6, 129.7, -147.3, 4.3, 77.4, -107.7, 4.2, 35.7, -56.8, 4, 8.9)
+banking_deg = PackedFloat32Array(2.6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.7, 3.9, 3.9, 3.8, 2, 2, 2, 2, 2.9, 2.9, 2.5, 2, 2, 2, 4.3, 7.7, 7.7, 7.7, 3.7, 2, 2, 2, 2, 2, 2, 2.2, 2.2, 2, 2, 2, 5.1, 6.5, 6.5, 4.1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.3, 3.5, 3.3, 2, 2, 2, 2, 2, 4.8, 5.3, 5.3, 5.3, 5.3, 5.3, 5.3, 5.3)
+road_width = 14.0
+kerb_width = 1.3
+shoulder_width = 6.0
+shoulder_surface = "gravel"
+walls = true
+wall_height = 1.0
+checkpoints = 10
+road_color = Color(0.34, 0.31, 0.3, 1)
+shoulder_color = Color(0.72, 0.42, 0.28, 1)
+wall_color = Color(0.86, 0.82, 0.78, 1)
+ground_color = Color(0.74, 0.44, 0.3, 1)
+scenery = "rocks"
+scenery_color = Color(0.7, 0.32, 0.2, 1)
+sky_texture = "res://assets/env/sky_canyon.png"
+shoulder_texture = "res://assets/env/sand.png"
+ground_texture = "res://assets/env/sand.png"
+sky_top_color = Color(0.12, 0.38, 0.86, 1)
+sky_horizon_color = Color(0.96, 0.86, 0.72, 1)
+cloud_count = 3
+sun_elevation_deg = 38.0
+sun_azimuth_deg = -110.0
+sun_color = Color(1, 0.9, 0.76, 1)
+sun_energy = 1.45
+ambient_energy = 0.8
+fog_color = Color(0.94, 0.8, 0.66, 1)
+fog_density = 0.0006
+grade_saturation = 0.92
+terrain_height = 8.0
+shoulder_bump = 0.25
+grandstands = 3
+hoardings = true
+pit_building = true
+sponsor_bridge = true
+cliff_walls = true
+extras = "red_canyon"

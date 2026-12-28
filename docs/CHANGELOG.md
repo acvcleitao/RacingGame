@@ -1,8 +1,25 @@
 # Changelog
 
-_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
+_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-28 — Garage, crates, joke parts, 23 tracks, 26 cars (D-071…D-075)
+
+### Added
+- Garage: upgrade parts (engine, weight, tyres, suspension, brakes), paint colours, finishes (gloss, matte, metallic, pearl, chrome), decals with colour and race number; paint and decals also in Quick Race.
+- Joke parts: square tyres, lawnmower engine, grand piano, soap brakes, shopping-trolley steering, parachute — each raises prize money.
+- Crates: Tour Crates from story goals, Street Crates after Quick Races (better odds for better places); 38 cosmetics (decals, finishes, roof toppers, trails, underglow, wheel colours); Crates screen with reveal.
+- Tribute tracks: Grauhorn Village, Dockside Nocturne, Poggio Dorato, Cascade Ridge, Montevento, Highfield Speedring, Alpweide, Darkpine Gorge, Ambermoor Ring, Westmark Proving Ground, Crimson Gulch Speedway, Motu Ridge Trail (dirt), Kasumi Avenue, Jade Harbour, Costa Limonara, Avenida Castellar (47 tracks), each with a mission.
+- Real circuits (D-075): Ise Bay Figure Eight, Kanto Club Circuit, Snowcap Peak Speedway, Eifel Mountain Ring, Riviera Harbour Circuit, Tablelands Mountain Circuit, Kentish Downs Circuit (54 tracks), each with a mission.
+- Cars: 26 more from the classic roster (54 cars).
+- Electric cars: motor-whine sound.
+
+### Changed
+- 19 car bodies rebuilt so each class looks distinct; Elisa nose; prices of Gryphon, NXR, Gusto, DV7.
+
+### Fixed
+- Metro Skyway: lit city on the ground below; Cape Estuary: curved natural beach.
 
 ## 2026-12-28 — Car fixes, six new cars, five new tracks (D-069, D-070)
 

@@ -19,6 +19,7 @@ instance uniform float wear = 0.0;
 
 // Paint finish: 0 = satin, 1 = freshly waxed.
 uniform float gloss : hint_range(0.0, 1.0) = 0.7;
+#include "res://src/vehicle/car_finish.gdshaderinc"
 // Rounded-flank trick for extruded bodies; 0 for lofted bodies, whose real curvature does the job.
 uniform float flank_lean : hint_range(0.0, 1.0) = 1.0;
 // Overall reflection strength (scale down for night tracks).
@@ -63,6 +64,8 @@ void vertex() {
 		clip.xy = round(clip.xy / clip.w * grid) / grid * clip.w;
 	}
 	POSITION = clip;
+	v_local = VERTEX;
+	v_lnormal = NORMAL;
 }
 
 void fragment() {
@@ -73,6 +76,8 @@ void fragment() {
 	vec3 col = t.rgb;
 	col = mix(col, clamp(t.rgb / NOMINAL * paint_color.rgb, 0.0, 1.0), paint);
 	col = mix(col, clamp(t.rgb / NOMINAL * trim_color.rgb, 0.0, 1.0), trim);
+	col = finish_albedo(col, paint, clamp(t.rgb / NOMINAL, 0.0, 1.5));
+	col = car_apply_decal(col, paint, clamp(t.rgb / NOMINAL, 0.0, 1.5));
 	col *= 1.0 - wear * 0.15 * (paint + trim);
 
 	vec3 n_w = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
@@ -89,13 +94,16 @@ void fragment() {
 	vec3 v_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 	vec3 r = reflect(-v_w, n_w);
 	float fres = pow(1.0 - clamp(dot(n_w, v_w), 0.0, 1.0), 4.0);
+	// D-071: the paint finish.
+	col = finish_sheen(col, paint, fres);
+	float g = gloss * finish_gloss();
 
 #ifdef GT2
 	// M16 iteration 2 (D-057): simpler, period reflections.
 	// D-059: a smooth, bright sheen of sky on the surfaces facing up (bonnet, roof, boot), fading
 	// down the flanks, and near-black glass with a soft sky streak, as on the period racers' cars.
 	float up = clamp(n_w.y, 0.0, 1.0);
-	float k_paint = paint * (0.12 + fres * 0.45 + up * up * 0.5) * gloss * (1.0 - wear * 0.6);
+	float k_paint = paint * (0.12 + fres * 0.45 + up * up * 0.5 + finish_reflect()) * g * (1.0 - wear * 0.6);
 	float k_glass = glass * (0.22 + fres * 0.35);
 	float k_trim = trim * (0.3 + fres * 0.2);
 	float k = (k_paint + k_glass + k_trim) * reflection;
@@ -104,18 +112,19 @@ void fragment() {
 	col = mix(col, vec3(0.03, 0.035, 0.05), glass);
 	vec3 env = env_p * (k_paint * reflection) + env_g * ((k_glass + k_trim) * reflection);
 #else
-	float k_paint = paint * (0.1 + fres * 0.6) * gloss * (1.0 - wear * 0.6);
+	float k_paint = paint * (0.1 + fres * 0.6 + finish_reflect()) * g * (1.0 - wear * 0.6);
 	float k_glass = glass * (0.3 + fres * 0.6);
 	float k_trim = trim * (0.35 + fres * 0.3);
 	float k = (k_paint + k_glass + k_trim) * reflection;
 	vec3 env = environment(r, paint_blur) * (k_paint * reflection)
 		+ environment(r, glass_blur) * ((k_glass + k_trim) * reflection);
 #endif
+	env += vec3(finish_sparkle(v_w)) * paint * reflection;
 	if (glint_count > 0) {
 		// Small, sharp highlights only (no coloured wash), so the paint keeps its own colour.
 		vec3 wp = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
-		float sharp = mix(mix(160.0, 420.0, gloss), 700.0, clamp(glass + trim, 0.0, 1.0));
-		float spec_k = paint * (0.15 + fres * 0.6) * gloss + glass * 0.9 + trim * 0.8;
+		float sharp = mix(mix(160.0, 420.0, g), 700.0, clamp(glass + trim, 0.0, 1.0));
+		float spec_k = paint * (0.15 + fres * 0.6) * g + glass * 0.9 + trim * 0.8;
 		vec3 glint = vec3(0.0);
 		vec3 lamp = vec3(0.0);
 		for (int i = 0; i < MAX_GLINTS; i++) {
@@ -137,13 +146,13 @@ void fragment() {
 
 	// What is reflected is not also diffusely lit (keeps bright sky reflections from washing out).
 	ALBEDO = col * (1.0 - clamp(k, 0.0, 0.85)) * shade;
-	ROUGHNESS = mix(0.85, mix(0.65, 0.35, gloss), paint) - trim * 0.4 - glass * 0.5;
+	ROUGHNESS = mix(0.85, mix(0.65, 0.35, g), paint) - trim * 0.4 - glass * 0.5;
 	METALLIC = 0.0;
 #ifdef GT2
-	SPECULAR = 0.12 + paint * 0.1 * gloss;
-	ROUGHNESS = mix(0.9, 0.6, paint * gloss);
+	SPECULAR = 0.12 + paint * 0.1 * g;
+	ROUGHNESS = mix(0.9, 0.6, paint * g);
 #else
-	SPECULAR = 0.2 + paint * 0.25 * gloss + glass * 0.2;
+	SPECULAR = 0.2 + paint * 0.25 * g + glass * 0.2;
 #endif
 	EMISSION = env * shade;
 }

@@ -6,12 +6,15 @@ const TARMAC := "tarmac"
 const KERB := "kerb"
 const GRASS := "grass"
 const GRAVEL := "gravel"
+## Packed earth: the road surface of loose-surface (rally) tracks.
+const DIRT := "dirt"
 
 const TABLE := {
 	TARMAC: {"grip": 1.0, "rolling": 0.015},
 	KERB: {"grip": 0.92, "rolling": 0.02},
 	GRASS: {"grip": 0.6, "rolling": 0.08},
 	GRAVEL: {"grip": 0.45, "rolling": 0.2},
+	DIRT: {"grip": 0.74, "rolling": 0.035},
 }
 
 

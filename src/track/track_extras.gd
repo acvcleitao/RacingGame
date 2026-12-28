@@ -30,10 +30,14 @@ static func build(t: Track) -> void:
 			_railway(t)
 		"estuary":
 			_boats(t)
+			TributeScenery.natural_beach(t)
 		"skyway":
 			_skyway_signs(t)
+			TributeScenery.night_streets(t)
 		"beach_resort":
 			_beach_resort(t)
+		_:
+			TributeScenery.build(t)
 
 
 # --- Helpers ---------------------------------------------------------------------------------------
@@ -256,11 +260,13 @@ static func _bridged(t: Track, i: int) -> bool:
 ## and, by track theme, steel arches (river mouth), riveted girders (railway) or T-piers (skyway).
 static func _road_bridges(t: Track) -> void:
 	var n := t.samples.size()
-	var style: String = {"railway": "girder", "estuary": "arch", "skyway": "skyway"}.get(t.definition.extras, "concrete")
+	var style: String = {"railway": "girder", "estuary": "arch", "skyway": "skyway", "orchard_hills": "stone", "darkpine": "arch"}.get(t.definition.extras, "concrete")
 	var outer := _outer(t)
 	var st := _st()
 	var steel := _st()
 	var deck_col := Color(0.62, 0.62, 0.6) if style != "girder" else Color(0.42, 0.3, 0.22)
+	if style == "stone":
+		deck_col = Color(0.8, 0.72, 0.58)
 	var steel_col := Color(0.82, 0.84, 0.86) if style == "arch" else Color(0.45, 0.28, 0.18)
 	# Runs of bridged samples (one closed run when the whole lap is bridged).
 	var runs: Array[Vector2i] = []
@@ -313,6 +319,8 @@ static func _road_bridges(t: Track) -> void:
 			if top - g < 1.0:
 				continue
 			match style:
+				"stone":
+					pass
 				"skyway":
 					var c := t.samples[i]
 					_box(t, st, Vector3(c.x, (top + g) * 0.5, c.z), Vector3(1.3, (top - g) * 0.5, 1.3), basis, Color(0.6, 0.6, 0.62))
@@ -330,6 +338,8 @@ static func _road_bridges(t: Track) -> void:
 			_arches(t, steel, run, outer, steel_col)
 		if style == "girder" and not all:
 			_truss(t, steel, run, outer, steel_col)
+		if style == "stone" and not all:
+			TributeScenery.stone_arches(t, st, run, outer)
 	_commit(t, "RoadBridge", st, Track.surface_material(CONCRETE, 4.0, true))
 	if style == "arch" or style == "girder":
 		_commit(t, "BridgeSteel", steel, Track.surface_material(CONCRETE, 3.0, true))

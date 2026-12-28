@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Westmark Proving Ground"
+description = "A manufacturer's high-speed test track out on the plain: two flat-out straights of a mile and a half joined by wide banked bends, with the control tower, the speed-trap gantries and the skid pan in the middle."
+intended_mode = 0
+tribute = true
+points = PackedVector3Array(0, 2, 0, 69.9, 2, -0, 139.8, 2, -0, 209.6, 2, -0, 279.5, 2, -0, 349.4, 2, -0, 419.3, 2.1, -0, 489.2, 2.1, -0, 559, 2.1, -0, 628.9, 2.1, -0, 698.8, 2.2, -0, 768.7, 2.2, -0, 838.6, 2.2, -0, 908.4, 2.2, -0, 978.3, 2.3, -0, 1048.2, 2.3, -0, 1118.1, 2.4, -0, 1188, 2.4, -0, 1257.8, 2.4, -0, 1327.7, 2.5, -0, 1397.6, 2.5, -0, 1467.5, 2.6, -0, 1537.3, 2.6, 2.4, 1605.2, 2.6, 18.3, 1668, 2.7, 48.6, 1722.8, 2.7, 91.7, 1766.9, 2.8, 145.7, 1798.3, 2.8, 208, 1815.4, 2.8, 275.6, 1818.5, 2.8, 345.4, 1818.5, 2.9, 415.2, 1818.5, 2.9, 485.1, 1818.1, 2.9, 555, 1807.3, 2.9, 623.9, 1781.8, 3, 688.8, 1742.8, 3, 746.6, 1692.3, 3, 794.7, 1632.5, 3, 830.6, 1566.4, 3, 852.7, 1497, 3, 860, 1427.1, 3, 860, 1357.2, 3, 860, 1287.4, 3, 860, 1217.5, 3, 860, 1147.6, 3, 860, 1077.7, 2.9, 860, 1007.8, 2.9, 860, 938, 2.9, 860, 868.1, 2.9, 860, 798.2, 2.8, 860, 728.3, 2.8, 860, 658.4, 2.8, 860, 588.6, 2.8, 860, 518.7, 2.7, 860, 448.8, 2.7, 860, 378.9, 2.6, 860, 309, 2.6, 860, 239.2, 2.6, 860, 169.3, 2.5, 860, 99.4, 2.5, 860, 29.5, 2.4, 860, -40.3, 2.4, 857.6, -108.2, 2.4, 841.7, -171, 2.3, 811.4, -225.8, 2.3, 768.3, -269.9, 2.2, 714.3, -301.3, 2.2, 652, -318.4, 2.2, 584.4, -321.5, 2.2, 514.6, -321.5, 2.1, 444.8, -321.5, 2.1, 374.9, -321.2, 2.1, 305, -310.3, 2.1, 236.1, -284.8, 2, 171.2, -245.8, 2, 113.4, -195.3, 2, 65.3, -135.5, 2, 29.4, -69.4, 2, 7.3)
+banking_deg = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 10, 10, 10, 10, 10, 10, 0, 0, 0, 0, 10, 10, 10, 10, 10, 10)
+road_width = 18.0
+kerb_width = 1.0
+shoulder_width = 10.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.2
+checkpoints = 10
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.5, 0.6, 0.34, 1)
+wall_color = Color(0.9, 0.9, 0.9, 1)
+ground_color = Color(0.52, 0.6, 0.34, 1)
+scenery = "trees"
+scenery_color = Color(0.2, 0.4, 0.2, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.08, 0.32, 0.86, 1)
+sky_horizon_color = Color(0.9, 0.94, 1, 1)
+cloud_count = 6
+sun_elevation_deg = 55.0
+sun_azimuth_deg = 30.0
+sun_energy = 1.35
+ambient_energy = 0.82
+fog_density = 0.0005
+terrain_height = 3.0
+shoulder_bump = 0.2
+grandstands = 1
+tree_walls = false
+hoardings = false
+pit_building = true
+sponsor_bridge = false
+extras = "proving_ground"

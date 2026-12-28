@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
+[ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
+[ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/vehicle/car_loft.gd" id="4_loft"]
+
+[sub_resource type="Resource" id="Resource_realistic"]
+script = ExtResource("2_tuning")
+grip = 1.45
+rear_grip_mult = 1.08
+peak_slip_angle_deg = 9.0
+slide_grip = 0.8
+load_sensitivity = 0.15
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.75
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 30.0
+steer_rate_deg = 180.0
+high_speed_steer_factor = 0.62
+steer_grip_limit = 1.4
+power_mult = 1.0
+final_drive_mult = 1.0
+drag_mult = 1.0
+offroad_penalty = 1.0
+grass_drag = 0.1
+downforce = 0.5
+extra_gravity = 0.0
+roll_reduction = 0.1
+spring_mult = 1.0
+inertia_mult = 1.45
+stability_assist = 0.0
+crash_launch = 0.7
+drift_enabled = false
+air_control = 0.0
+[sub_resource type="Resource" id="Resource_arcade"]
+script = ExtResource("2_tuning")
+grip = 1.35
+rear_grip_mult = 1.1
+peak_slip_angle_deg = 9.0
+slide_grip = 0.85
+load_sensitivity = 0.05
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.85
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 32.0
+steer_rate_deg = 300.0
+high_speed_steer_factor = 0.55
+steer_grip_limit = 1.1
+power_mult = 1.7
+final_drive_mult = 0.9
+drag_mult = 0.8
+offroad_penalty = 0.4
+downforce = 1.2
+extra_gravity = 4.0
+roll_reduction = 0.6
+spring_mult = 1.3
+stability_assist = 15.0
+crash_launch = 1.0
+drift_enabled = true
+drift_min_speed = 10.0
+drift_rear_grip = 0.3
+drift_yaw_assist = 2.5
+drift_max_angle_deg = 42.0
+drift_min_angle_deg = 18.0
+drift_tight_radius = 18.0
+drift_wide_radius = 60.0
+drift_boost = 3.0
+drift_speed_retention = 0.85
+air_control = 3.0
+landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_loft"]
+script = ExtResource("4_loft")
+top = PackedVector2Array(-1.99, 0.45, -1.96, 0.54, -1.9, 0.58, -1.5945, 0.6306, -1.59, 0.6313, -1.5255, 0.6405, -1.4048, 0.6507, -1.215, 0.6668, -1.05, 0.6808, -1.0252, 0.6819, -1, 0.683, -0.8355, 0.6863, -0.75, 0.688, -0.475, 0.9404, -0.2, 1.085, 0.02, 1.1, 0.8355, 1.1, 1.0252, 1.1, 1.13, 1.1, 1.215, 1.0942, 1.35, 1.085, 1.4048, 1.0631, 1.5945, 0.9872, 1.6, 0.985, 1.85, 0.84, 1.95, 0.82, 1.99, 0.74)
+bottom = PackedVector2Array(-1.99, 0.02, -1.79, -0.04, 1.79, -0.04, 1.99, 0.04)
+belt = PackedVector2Array(-1.99, 0.5, -1.87, 0.58, -1.5945, 0.6169, -1.4048, 0.6423, -1.215, 0.6677, -1.0252, 0.6931, -0.8355, 0.7185, -0.75, 0.73, 0.8355, 0.7422, 1.0252, 0.7437, 1.215, 0.7451, 1.4048, 0.7466, 1.5945, 0.748, 1.85, 0.75, 1.89, 0.78, 1.99, 0.72)
+shoulder = PackedVector2Array(-1.99, 0.38, -1.79, 0.48, -1.5945, 0.51, -1.4048, 0.5124, -1.215, 0.5148, -1.0252, 0.5171, -0.8355, 0.5195, 0, 0.53, 0.8355, 0.5393, 1.0252, 0.5415, 1.215, 0.5436, 1.4048, 0.5457, 1.5945, 0.5478, 1.79, 0.55, 1.99, 0.52)
+half_width = PackedVector2Array(-1.99, 0.725, -1.91, 0.795, -1.69, 0.825, -1.215, 0.845, -0.7, 0.84, 0.5, 0.84, 1.215, 0.845, 1.69, 0.833, 1.91, 0.805, 1.99, 0.765)
+top_half = PackedVector2Array(-1.99, 0.645, -1.84, 0.715, -0.85, 0.725, -0.75, 0.705, -0.5, 0.645, -0.2, 0.615, 1.35, 0.615, 1.85, 0.695, 1.95, 0.715, 1.99, 0.715)
+crown = PackedVector2Array(-1.99, 0.015, -1.69, 0.03, -0.75, 0.035, -0.63, 0.02, -0.2, 0.035, 1.35, 0.035, 1.85, 0.02, 1.99, 0.025)
+glass_z = Vector2(-0.75, 1.85)
+stations = PackedFloat32Array(-1.99, -1.96, -1.91, -1.752, -1.595, -1.463, -1.339, -1.215, -1.091, -0.967, -0.836, -0.75, -0.71, -0.475, -0.338, -0.2, 0.02, 0.18, 0.34, 0.5, 0.668, 0.836, 0.967, 1.091, 1.215, 1.339, 1.463, 1.595, 1.723, 1.85, 1.91, 1.95, 1.99)
+arch_y = 0.14
+arch_radius = 0.345
+wheel_z = 1.215
+door_z = 0.5
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("3_shape")
+profile = PackedVector2Array(-1.94, -0.02, -1.99, 0.08, -1.99, 0.45, -1.9, 0.58, -0.75, 0.688, -0.2, 1.085, 1.35, 1.085, 1.85, 0.84, 1.95, 0.82, 1.99, 0.74, 1.99, 0.06, 1.91, -0.02)
+width_factor = PackedFloat32Array(0.82, 0.84, 0.86, 0.9, 1, 1, 1, 1, 0.94, 0.9, 0.9, 0.88)
+half_width = 0.855
+roof_half_width = 0.615
+rear_wing = true
+wing_style = 2
+hood_scoop = true
+loft = SubResource("Resource_loft")
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Nissun Pulsor GTi-R"
+maker = "Nissun"
+price = 19500
+description = "Stubby rally hatch with a turbo, four-wheel drive and a huge bonnet scoop. Explosive out of slow corners."
+mass = 1220.0
+wheelbase = 2.43
+track_width = 1.46
+wheel_radius = 0.3
+weight_front = 0.62
+cg_height = 0.28
+body_size = Vector3(1.69, 0.6, 3.98)
+body_color = Color(0.92, 0.92, 0.9, 1)
+texture_path = "res://assets/cars/nissun_pulsor_atlas.png"
+trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 1
+taillight_style = 1
+rim_style = 1
+livery = 0
+livery_color = Color(0.2, 0.3, 0.8, 1)
+spring_front = 31000.0
+spring_rear = 29000.0
+damper = 2500.0
+anti_roll_front = 11000.0
+anti_roll_rear = 8000.0
+torque_curve = PackedVector2Array(1000, 180, 2500, 255, 4800, 284, 6400, 252, 7000, 215)
+idle_rpm = 800.0
+redline_rpm = 7000.0
+gear_ratios = PackedFloat32Array(3.31, 1.96, 1.36, 1.06, 0.84)
+final_drive = 4.47
+drivetrain = 3
+awd_front_split = 0.45
+drivetrain_efficiency = 0.8
+brake_force = 16500.0
+drag = 0.4
+body_shape = SubResource("Resource_shape")
+mount_height = 0.35
+rest_length = 0.3
+rolling_resistance = 0.015
+engine_braking = 0.12
+shift_time = 0.25
+reverse_ratio = 3.2
+brake_bias_front = 0.65
+handbrake_force = 7000.0
+realistic = SubResource("Resource_realistic")
+arcade = SubResource("Resource_arcade")

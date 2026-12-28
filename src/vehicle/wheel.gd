@@ -25,6 +25,8 @@ var spin_excess: float = 0.0
 var surface: String = "tarmac"
 var sliding: bool = false
 var spin_angle: float = 0.0
+## Joke part (D-072): a square tyre; its rolling radius changes as it turns, so the car thumps.
+var square: bool = false
 ## How hard the tyre is marking the road this step (0..1), for skid marks.
 var mark: float = 0.0
 var visual: Node3D
@@ -32,7 +34,11 @@ var visual: Node3D
 
 func cast(space: PhysicsDirectSpaceState3D, up: Vector3, exclude: Array[RID]) -> void:
 	var from := global_position
-	var to := from - up * (rest_length + radius)
+	var r := radius
+	if square:
+		var phi := fposmod(spin_angle, PI * 0.5) - PI * 0.25
+		r = radius * 0.884 / cos(phi)
+	var to := from - up * (rest_length + r)
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = exclude
 	var hit := space.intersect_ray(query)
@@ -46,7 +52,7 @@ func cast(space: PhysicsDirectSpaceState3D, up: Vector3, exclude: Array[RID]) ->
 	contact_point = hit.position
 	contact_normal = hit.normal
 	surface = Surface.of_collider(hit.collider)
-	compression = rest_length + radius - from.distance_to(contact_point)
+	compression = rest_length + r - from.distance_to(contact_point)
 	if not was_grounded:
 		prev_compression = compression
 

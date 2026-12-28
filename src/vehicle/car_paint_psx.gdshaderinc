@@ -19,6 +19,7 @@ instance uniform vec4 paint_color : source_color = vec4(0.62, 0.04, 0.07, 1.0);
 instance uniform vec4 trim_color : source_color = vec4(0.85, 0.85, 0.88, 1.0);
 instance uniform float shade = 1.0;
 instance uniform float wear = 0.0;
+#include "res://src/vehicle/car_finish.gdshaderinc"
 
 const float NOMINAL = 0.578;
 
@@ -58,6 +59,8 @@ void vertex() {
 	v_k = clamp((0.12 + fres * 0.45 + up * up * 0.5) * gloss * reflection * (1.0 - wear * 0.6), 0.0, 0.85);
 	v_world = wp;
 	v_normal = wn;
+	v_local = VERTEX;
+	v_lnormal = NORMAL;
 }
 
 void fragment() {
@@ -68,11 +71,15 @@ void fragment() {
 	vec3 col = t.rgb;
 	col = mix(col, clamp(t.rgb / NOMINAL * paint_color.rgb, 0.0, 1.0), paint);
 	col = mix(col, clamp(t.rgb / NOMINAL * trim_color.rgb, 0.0, 1.0), trim);
+	col = finish_albedo(col, paint, clamp(t.rgb / NOMINAL, 0.0, 1.5));
+	col = car_apply_decal(col, paint, clamp(t.rgb / NOMINAL, 0.0, 1.5));
+	vec3 fv = normalize(CAMERA_POSITION_WORLD - v_world);
+	col = finish_sheen(col, paint, pow(1.0 - clamp(dot(normalize(v_normal), fv), 0.0, 1.0), 4.0));
 	col = mix(col, vec3(0.03, 0.035, 0.05), glass);
 	col *= 1.0 - wear * 0.15 * (paint + trim);
 	vec3 base = col;
 	col *= v_light;
-	float k = v_k * (paint + glass * 0.8 + trim * 0.6);
+	float k = v_k * (paint * finish_gloss() + glass * 0.8 + trim * 0.6) + paint * finish_reflect() * 0.8;
 #ifdef PSX_HD
 	vec3 n = normalize(v_normal);
 	vec3 vv = normalize(CAMERA_POSITION_WORLD - v_world);
@@ -81,6 +88,7 @@ void fragment() {
 #else
 	col = mix(col, v_sheen, k);
 #endif
+	col += vec3(finish_sparkle(fv)) * paint * shade;
 	float fogf = psx_fog(distance(CAMERA_POSITION_WORLD, v_world));
 	col = mix(col, psx_fog_color, fogf);
 	PSX_WRITE(base, col, fogf)

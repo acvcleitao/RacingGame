@@ -23,6 +23,8 @@ var reversed := false
 @export var kerb_width: float = 1.2
 @export var shoulder_width: float = 8.0
 @export var shoulder_surface: String = "grass"
+## Surface of the road itself (Surface.TARMAC, or Surface.DIRT for a loose-surface rally track).
+@export var road_surface: String = "tarmac"
 @export var walls: bool = true
 @export var wall_height: float = 1.0
 @export var checkpoints: int = 8
@@ -149,6 +151,15 @@ var reversed := false
 ## Themed scenery set built by TrackExtras: "" (none), "caverns", "railway", "estuary", "skyway" or
 ## "beach_resort".
 @export var extras: String = ""
+
+@export_group("Real circuits")
+## Landmark set of a real-circuit reproduction built by TrackCircuits: "" (none), "suzuka",
+## "tsukuba", "fuji", "nords", "monaco", "bathurst" or "brands".
+@export var circuit_set: String = ""
+## Where that set's landmarks stand, as fractions of the lap (meaning depends on the set).
+@export var circuit_marks: PackedFloat32Array = PackedFloat32Array()
+## Figure-eight crossover (x, 0, z): near it the ground follows the lower road, not the bridge above.
+@export var crossover: Vector3 = Vector3.ZERO
 
 
 ## Reverse layout (D-066): the same course driven the other way. The start stays where it is; the

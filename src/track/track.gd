@@ -365,7 +365,7 @@ func _build_surfaces() -> void:
 	var embank := _Builder.new()
 	var line_white := Color(0.78, 0.78, 0.76) if definition.scenery != "deep_forest" else Color(0.55, 0.56, 0.52)
 	# M16 (D-056) GT look: road, edge lines and kerbs carry textures laid along the track.
-	var gt := GameSettings.gt_style and not d.town_edge
+	var gt := GameSettings.gt_style and not d.town_edge and d.road_surface == Surface.TARMAC
 	var gt2 := gt and GameSettings.gt_iter >= 2
 	var lines := _Builder.new()
 	for i in n:
@@ -377,7 +377,7 @@ func _build_surfaces() -> void:
 		else:
 			road.quad(_point(i, -road_half), _point(j, -road_half), _point(j, road_half), _point(i, road_half), d.road_color, ups[i])
 		# Edge lines
-		if not d.town_edge and not gt:
+		if not d.town_edge and not gt and d.road_surface == Surface.TARMAC:
 			road.quad(_point(i, -road_half, 0.005), _point(j, -road_half, 0.005), _point(j, -road_half + 0.25, 0.005), _point(i, -road_half + 0.25, 0.005), line_white, ups[i])
 			road.quad(_point(i, road_half - 0.25, 0.005), _point(j, road_half - 0.25, 0.005), _point(j, road_half, 0.005), _point(i, road_half, 0.005), line_white, ups[i])
 		var kc := Color(0.6, 0.15, 0.13) if (i / 2) % 2 == 0 else Color(0.78, 0.78, 0.76)
@@ -462,7 +462,7 @@ func _build_surfaces() -> void:
 		_finish(kerbs, "Kerbs", Surface.KERB, true, gt_strip_material("res://assets/env/gt/gt_kerb.png", wet))
 	else:
 		_finish(kerbs, "Kerbs", Surface.KERB, true, asphalt)
-	_finish(road, "Road", Surface.TARMAC, true, asphalt)
+	_finish(road, "Road", d.road_surface, true, asphalt)
 	_finish(shoulders, "Shoulders", d.shoulder_surface, true, surface_material(d.shoulder_texture, 6.0))
 	_finish(walls, "Walls", Surface.TARMAC, true, gt_strip_material("res://assets/env/gt/gt2_barrier.png") if gt2 else surface_material(d.wall_texture, 4.0))
 	_finish(embank, "Embankments", Surface.GRASS, true, surface_material(d.ground_texture, 8.0))
@@ -558,6 +558,7 @@ func _build_terrain() -> void:
 	for i in range(0, samples.size(), 3):
 		pts.append(Vector2(samples[i].x, samples[i].z))
 		reach.append(outer + maxf(samples[i].y, 0.0) * EMBANK_SLOPE + 18.0)
+	reach = TrackCircuits.ground_reach(self, pts, reach)
 	_terrain_h.resize(_terrain_size.x * _terrain_size.y)
 	var track_box := _bounds(500.0)
 	for gz in _terrain_size.y:
@@ -740,6 +741,8 @@ func _on_bridge(i: int) -> bool:
 	for rb in definition.road_bridges:
 		if Vector2(samples[i].x, samples[i].z).distance_to(Vector2(rb.x, rb.y)) < rb.z:
 			return true
+	if definition.crossover != Vector3.ZERO and TrackCircuits.on_crossover(self, i):
+		return true
 	if definition.bridge_half_length <= 0.0:
 		return false
 	var p := samples[i]
@@ -1034,6 +1037,8 @@ func _build_scenery() -> void:
 		_build_backdrop_ring("res://assets/env/cliff_wall.png", 85.0, 200.0)
 	if definition.extras != "" or definition.tunnel_lamps or not definition.road_bridges.is_empty():
 		TrackExtras.build(self)
+	if definition.circuit_set != "":
+		TrackCircuits.build(self)
 
 
 ## Rows of sprite trees close to the track (a forest wall, as on classic circuits) plus a scattered

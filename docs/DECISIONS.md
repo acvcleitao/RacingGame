@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
+_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -584,7 +584,42 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Date:** 2026-12-28 · **Decided by:** Director ("make more tracks… based on the priorities we set up before"). Names, layouts and missions are Claude's **Proposals**; all layouts are original (no GT circuit copied).
 - **Tracks:** Glowstone Caverns (Arcade, 3.4 km, lamplit caverns and limestone towers); Rustline Junction (Realistic, 3.5 km, derelict rail yard, engine shed, stone viaduct over the road); Sandpiper Bay (Arcade, 3.1 km, beach resort with boardwalk, huts, dunes, hotels); Cape Estuary Speedway (Tribute, Realistic, 5.3 km, white arch bridge over a river mouth, two tunnels); Metro Skyway (Tribute, any mode, 5.0 km, night elevated expressway with gantry signs). 31 tracks in all; each also drives reversed.
 - **Missions:** one per track (two time attacks, three races), targets from the AI's laps like "First Steps".
-- **Open points:** the ground below the Metro Skyway reads almost black at night; Cape Estuary's beach patches have straight edges; on reversed Rustline the rail yard sits on a different stretch.
+- **Open points:** the ground below the Metro Skyway reads almost black at night; Cape Estuary's beach patches have straight edges; on reversed Rustline the rail yard sits on a different stretch. (Both visual points fixed in D-073.)
+
+## D-071 — Car upgrades, paint finishes, decals and a Garage (director request)
+- **Date:** 2026-12-28 · **Decided by:** Director ("Add car upgrades, decals and finishes for the paint… your decisions seem fine"). Parts, prices and looks are Claude's **Proposals**. Resolves the "upgrades/tuning parts" half of D-OPEN-05.
+- **Garage** (career screen, and "Paint & Decals" on Quick Race step 2): tabs PARTS, JOKES, PAINT, DECALS, EXTRAS in a career; PAINT, DECALS, EXTRAS in Quick Race (free there, saved per car).
+- **Parts (career only, bought per car, priced as a share of the car's price):** Engine Stage 1–3 (+8 / +17 / +30% power), Weight reduction 1–3 (−5 / −10 / −15%), Sports / Racing tyres (+6 / +12% grip), Sports / Racing suspension (stiffer, less roll, lower), Sports / Racing brakes (+12 / +25%). Parts raise the car's PR. Missions and licence tests always use stock cars; career rivals are still matched on the stock car (so upgrades make races easier — revisit if too easy).
+- **Paint:** 16 colours ($400). Finishes: Gloss (free), Matte, Metallic (fine sparkle), Pearl, Chrome ($200–$4,000). **Decals:** stripes, number roundel, stripes + number, side band, flames, chequered roof, colour choice and race number ($300).
+- **Consequences:** the car shader gained finishes and decals drawn in the car's own space (no new textures). All looks are saved with the career.
+
+## D-072 — Joke parts and loot crates (director request)
+- **Date:** 2026-12-28 · **Decided by:** Director ("Add really bad upgrades (debuffs)… like square tires that increase the amount of money you get when winning a race. Create a loot box system… similar to rocket league. You gain loot boxes by playing the story mode or randomly after finishing a quick race with higher chances on better placement on the podium"). Items, odds and bonuses are Claude's **Proposals**.
+- **Joke parts (career, JOKES tab):** Square Tyres (bumpy, less grip, +60% prize money), Lawnmower Engine (−45% power, +50%), Grand Piano in the boot (+350 kg, +30%), Soap Brakes (−60% braking, +35%), Shopping-trolley Steering (wobbly, +40%), Parachute (double drag, +30%). $150–$300 each, removed for free; bonuses stack and are shown after the race.
+- **Crates:** never sold for money (no real or in-game purchase). **Tour Crate** (better odds) the first time a story goal is met, and a 25% chance on story replays (once per run). **Street Crate** after a Quick Race, by finishing place: 1st 60%, 2nd 40%, 3rd 25%, otherwise 8%; each human player rolls. Career races give none.
+- **Contents (38 cosmetic items, 5 rarities Common → Legendary, no duplicates):** 9 decals (pinstripes, polka, camo, chequered flanks, lightning, tiger, sunburst, pixel storm, galaxy), 4 finishes (candy, carbon, holographic, gold), 8 roof toppers, 7 trails, 5 underglows, 5 wheel colours. A Crates screen on the title shows the count and collection; opening shakes the crate and reveals the item in its rarity colour.
+- **Consequences:** inventory saved with the save file; cosmetic only — crates never affect speed.
+
+## D-073 — Sixteen more Tribute tracks, dirt roads, Skyway and Cape fixes (director request)
+- **Date:** 2026-12-28 · **Decided by:** Director ("Copy more GT tracks…"; "more tracks from GT1 and later iterations… popular on that specific game"). **Conflict noted:** the IP rule forbids copying GT track layouts, so per D-035 each famous GT-original location becomes a Tribute with an **original layout and original name** that only borrows its mood. Names, layouts and missions are Claude's **Proposals**.
+- **Tracks (mood source in brackets):** Grauhorn Village (alpine village), Dockside Nocturne (night city harbour), Poggio Dorato (Italian orchard hills), Cascade Ridge (forest mountain with waterfall), Montevento (Italian hilltop town), Highfield Speedring (fast banked ring), Alpweide (Swiss mountain road), Darkpine Gorge (deep forest), Ambermoor Ring (autumn circuit), Westmark Proving Ground (high-speed test course), Crimson Gulch Speedway (red-rock canyon), Motu Ridge Trail (tropical dirt rally), Kasumi Avenue (eastern capital by day), Jade Harbour (harbour city at night), Costa Limonara (cliff coast road), Avenida Castellar (European capital). One mission each.
+- **Dirt roads:** a track can now have a loose road surface (Motu Ridge): less grip, more rolling drag, no white lines; the AI drives to the lower grip.
+- **Fixes:** Metro Skyway has a lit city on the ground below; Cape Estuary's beach is a curved natural shoreline.
+- **Open points:** Kasumi's daytime towers show lit windows; Montevento's road is pale; some Costa Limonara houses sit slightly off the slope.
+
+## D-074 — Twenty-six more cars from the classic roster, body rework, electric cars (director request)
+- **Date:** 2026-12-28 · **Decided by:** Director ("Copy more… cars"; "Add the remaining GT1 cars too"). Names (parody makers per D-013), specs and prices are Claude's **Proposals**.
+- **Cars:** Hondo Integro R, Mazdo Eunice Roadster, Mitsubashi Forto GP, Nissun 108SX, Subaro Legato RS, TVX Cerberon 4.2, Toyoda Soaro GT-T; Hondo Accolade SiR, Hondo Del Sole SiR, Hondo QR-X SiR, Mazdo Kosmo 20B, Mazdo Lantern Type-R, Mazdo Savanah FC, Mitsubashi Gallant VR-4, Mitsubashi Mirago Asti RX, Nissun Primo 2.0Te, Nissun Pulsor GTi-R, Nissun Skyrider 32R, Nissun Sylva 13K, Subaro Alcyon SVR, Toyoda Levyn BZ, Toyoda Exivo 200GT, Toyoda Marque II Tourer, Toyoda Starlite Glance V, Toyoda Supremo 70R, Chevrolay Stingrey '67. 54 cars in all; every car laps cleanly with the AI in both modes.
+- **Prices adjusted:** TVX Gryphon $58,000, Hondo NXR $30,000, Mitsubashi Gusto $20,000, Ashton DV7 $24,000. Lotos Elisa nose reworked.
+- **Body rework:** the 19 later cars were first built on one shared coupe shape; rebuilt so sedans, hatches, the targa, the glass-tailed hatch, the long-bonnet coupe and the '67 fastback each read differently from the side.
+- **Electric cars:** a car can be electric: it sounds like a rising motor whine instead of an engine.
+
+## D-075 — Seven real circuits under descriptive names (director request)
+- **Date:** 2026-12-28 · **Decided by:** Director ("more tracks from GT1 and later iterations… popular on that specific game and that you have enough information to recreate it"). Real circuits may be reproduced under descriptive names (D-014); names, missions and scenery are Claude's **Proposals**.
+- **Circuits (real circuit in brackets):** Ise Bay Figure Eight (Suzuka, with the crossover bridge), Kanto Club Circuit (Tsukuba), Snowcap Peak Speedway (Fuji, volcano on the horizon), Eifel Mountain Ring (Nürburgring Nordschleife, 20.7 km), Riviera Harbour Circuit (Monaco: tunnel, harbour, casino square), Tablelands Mountain Circuit (Mount Panorama), Kentish Downs Circuit (Brands Hatch GP). One mission each. 54 tracks in all.
+- **Accuracy:** outlines from OpenStreetMap and heights from public elevation data; our lines stay within about 2 m of the real ones (Monaco's hairpin widened, up to 6 m). Monaco's climb is halved (about 22 m instead of 44 m) so the stacked streets fit.
+- **No real names or branding:** circuit names, sponsor boards and landmarks are made up.
+- **Open points:** the figure eight and the 20 km ring don't fit two automatic track checks (a road crossing itself; length and lap-time limits), so they are checked by a separate lap run; the long ring takes about half a minute to load.
 
 ## Open decisions
 
@@ -597,7 +632,7 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-02 | Target platforms (Windows only? Linux/macOS? consoles? web?) | Controls, performance budget, builds | Windows PC first |
 | D-OPEN-03 | ~~Input devices~~ | — | Resolved by D-064 (keyboard + gamepad; wheels not planned) |
 | D-OPEN-04 | ~~Car makers: real or fictional?~~ | — | Resolved by D-013 (fictional, parody names) |
-| D-OPEN-05 | ~~Progression~~ — partly resolved by D-009 (currency, shop, missions, story) and D-030 (separate careers per mode). Still open: upgrades/tuning parts? licence tests? | Defines M8–M10 | None |
+| D-OPEN-05 | ~~Progression~~ — resolved by D-009, D-030, D-068 (licence tests) and D-071 (upgrade parts) | — | Resolved (director accepted Claude's proposals, 2026-12-28; play-test pending) |
 | D-OPEN-06 | ~~Content targets~~ | — | Resolved by D-051 (as many as manageable) |
 | D-OPEN-07 | ~~Track authoring approach~~ | — | Resolved by D-011 |
 | D-OPEN-08 | ~~Visual fidelity~~ | — | Resolved by D-051 (faithful PS1 picture, on by default, switchable) |

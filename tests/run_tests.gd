@@ -71,6 +71,9 @@ func _run() -> void:
 	_begin("braking guide: chevrons before the corners that need braking, setting on/off"); await _test_braking_guide(); _end()
 	_begin("controller remapping: rebind, swap, refuse fixed inputs, reset, player 2 on the arrow keys"); await _test_pad_remap(); _end()
 	_begin("licence tests: catalogue, medals and licence bonus, a timed run, failures, menu"); await _test_licences(); _end()
+	_begin("garage: upgrades, paint, finishes, decals, saved, on the car, menus"); await _test_garage(); _end()
+	_begin("crates: catalogue, drops, opening, inventory, extras on the car, menu"); await _test_crates(); _end()
+	_begin("joke parts: worse car, bigger prizes, saved, square tyres thump"); await _test_joke_parts(); _end()
 	_begin("performance ratings rank the roster sensibly"); _test_performance_rating(); _end()
 	_begin("championship: four different tracks, points and standings, next round"); await _test_championship(); _end()
 	_begin("reverse layouts: every track builds and the AI laps it the other way"); await _test_reverse_tracks(); _end()
@@ -1646,6 +1649,256 @@ func _test_assists() -> void:
 	GameSettings.tcs_assist = saved[1]
 
 
+func _test_garage() -> void:
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_garage.json"
+	for f in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	SaveGame.reset_cache()
+	var path := "res://data/cars/nissun_sylva.tres"
+	var spec: CarSpec = load(path)
+	var hp := spec.peak_power_hp()
+	var mass := spec.mass
+	var grip := spec.realistic.grip
+	var mods := CarMods.defaults()
+	_check(CarMods.apply(spec, mods) == spec, "stock car is not copied")
+	mods["engine"] = 3
+	mods["weight"] = 2
+	mods["tyres"] = 2
+	mods["brakes"] = 1
+	var tuned := CarMods.apply(spec, mods)
+	_check(absf(tuned.peak_power_hp() - hp * 1.3) < 1.0 and absf(tuned.mass - mass * 0.9) < 0.5
+		and absf(tuned.realistic.grip - grip * 1.12) < 0.001 and tuned.performance_rating() > spec.performance_rating(),
+		"parts change power, weight and grip (PR %d -> %d)" % [spec.performance_rating(), tuned.performance_rating()])
+	_check(spec.peak_power_hp() == hp and spec.mass == mass and spec.realistic.grip == grip, "the car's own data is untouched")
+	var bad := CarMods.normalized({"engine": 9, "finish": -3, "paint": "nonsense", "number": 400})
+	_check(bad["engine"] == 3 and bad["finish"] == 0 and bad["paint"] == "" and bad["number"] == 99, "old or broken mods are cleaned up")
+	# Career: buying parts and looks, saved.
+	var c := SaveGame.career(Vehicle.Mode.REALISTIC)
+	c.begin(path)
+	var cost := CarMods.part_cost(spec, "engine", 1)
+	c.money = cost - 1
+	_check(not c.buy_part(path, "engine") and c.car_mods(path)["engine"] == 0, "cannot fit a part without the money")
+	c.money = cost + 5000
+	_check(c.buy_part(path, "engine") and c.car_mods(path)["engine"] == 1 and c.money == 5000, "fitting a part costs its price (%d)" % cost)
+	_check(c.set_look(path, "finish", 2, 1500) and c.money == 3500 and c.car_mods(path)["finish"] == 2, "a pearl finish is bought")
+	_check(c.set_look(path, "decal", 3, 300) and c.set_look(path, "paint", CarMods.PALETTE[3].to_html(false), 400), "decal and paint are bought")
+	SaveGame.save_game()
+	SaveGame.reset_cache()
+	var saved := SaveGame.career(Vehicle.Mode.REALISTIC).car_mods(path)
+	_check(saved["engine"] == 1 and saved["finish"] == 2 and saved["decal"] == 3 and saved["paint"] == CarMods.PALETTE[3].to_html(false), "mods are saved with the career")
+	# The car wears its look.
+	var v := Vehicle.new()
+	v.spec = spec
+	CarMods.apply_look(v, saved)
+	root.add_child(v)
+	await process_frame
+	var body: MeshInstance3D = v._visual_meshes[0]
+	_check(int(body.get_instance_shader_parameter("decal")) == 3 and int(body.get_instance_shader_parameter("finish")) == 2
+		and v.paint_color.is_equal_approx(Color.html(CarMods.PALETTE[3].to_html(false))), "the car shows its paint, finish and decal")
+	var hi: Vector4 = body.get_instance_shader_parameter("body_hi")
+	_check(hi.y > 0.8 and hi.z > 1.5, "decals know the body's size %s" % str(hi))
+	v.queue_free()
+	# Garage screen.
+	GameSettings.career_mode = Vehicle.Mode.REALISTIC
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu.show_garage()
+	await process_frame
+	_check(GameSettings.menu_screen == "garage" and menu._garage_tab_buttons.size() == 5, "career garage has parts, jokes, paint, decals and extras")
+	var money := SaveGame.career(Vehicle.Mode.REALISTIC).money
+	menu._show_garage_tab(0)
+	await process_frame
+	menu._buy_part("tyres")
+	var cc := SaveGame.career(Vehicle.Mode.REALISTIC)
+	_check(cc.car_mods(path)["tyres"] == 1 and cc.money == money - CarMods.part_cost(spec, "tyres", 1), "garage fits tyres")
+	menu._show_garage_tab(3)
+	menu._set_look("number", 42, 0)
+	_check(cc.car_mods(path)["number"] == 42, "garage sets the racing number")
+	menu._back_from_garage()
+	await process_frame
+	_check(GameSettings.menu_screen == "setup", "back returns to the setup screen")
+	menu.queue_free()
+	await process_frame
+	# Quick Race: free looks, no parts.
+	GameSettings.career_mode = -1
+	GameSettings.car_path = path
+	var menu2: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu2)
+	await process_frame
+	menu2._garage_car = path
+	menu2.show_garage()
+	await process_frame
+	_check(menu2._garage_tab_buttons.size() == 3, "Quick Race garage has paint, decals and extras only")
+	menu2._show_garage_tab(0)
+	menu2._set_look("finish", 4, 999)
+	_check(int(CarMods.normalized(GameSettings.quick_looks.get(path, {}))["finish"]) == 4, "Quick Race chrome is free")
+	menu2.queue_free()
+	await process_frame
+	GameSettings.quick_looks = {}
+	GameSettings.menu_screen = "title"
+	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(g):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
+	SaveGame.path = real_path
+	SaveGame.reset_cache()
+
+
+func _test_crates() -> void:
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_crates.json"
+	for f in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	SaveGame.reset_cache()
+	# Catalogue and rolls.
+	var ids := {}
+	var decal_values := {}
+	for it: Dictionary in Loot.ITEMS:
+		ids[it["id"]] = true
+		if it["kind"] == "decal":
+			decal_values[it["value"]] = true
+	_check(ids.size() == Loot.ITEMS.size() and Loot.ITEMS.size() >= 30, "%d crate items with unique ids" % Loot.ITEMS.size())
+	_check(decal_values.size() == CarMods.DECALS.size() - CarMods.SHOP_DECALS, "every crate decal has its own design")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var owned: Array = []
+	var dup := false
+	for i in Loot.ITEMS.size():
+		var it := Loot.roll("street", owned, rng)
+		dup = dup or it.is_empty() or it["id"] in owned
+		owned.append(it.get("id", ""))
+	_check(not dup and Loot.roll("street", owned, rng).is_empty(), "crates never repeat an item until the collection is complete")
+	var counts := [0, 0, 0, 0, 0]
+	for i in 2000:
+		counts[Loot.roll("story", [], rng)["rarity"]] += 1
+	_check(counts[0] > counts[2] and counts[2] > counts[4] and counts[4] > 0, "rarer items drop less often %s" % str(counts))
+	_check(Loot.quick_drop_chance(1) > Loot.quick_drop_chance(2) and Loot.quick_drop_chance(2) > Loot.quick_drop_chance(3)
+		and Loot.quick_drop_chance(3) > Loot.quick_drop_chance(8) and Loot.quick_drop_chance(0) == 0.0, "better places drop crates more often")
+	# Inventory, saved with the careers.
+	_check(Inventory.open_crate("street").is_empty(), "no crate, nothing to open")
+	Inventory.add_crate("street")
+	Inventory.add_crate("story")
+	var got := Inventory.open_crate("story")
+	_check(not got.is_empty() and Inventory.owns(got["id"]) and Inventory.crate_count("story") == 0 and Inventory.crate_count("street") == 1, "opening a crate gives an item (%s)" % got.get("name", "?"))
+	SaveGame.reset_cache()
+	_check(Inventory.owns(got["id"]) and Inventory.crate_count("street") == 1, "crates and items are saved")
+	# Crate decals and finishes become available once found.
+	_check(not CarMods.decal_available(15) or Inventory.owns("decal_galaxy"), "crate decals need the item")
+	Inventory.items.append("decal_galaxy")
+	Inventory.items.append("topper_duck")
+	_check(CarMods.decal_available(15) and CarMods.decal_available(3), "found decals can be used")
+	var v := Vehicle.new()
+	v.spec = load("res://data/cars/hondo_civvy.tres")
+	CarMods.apply_look(v, {"decal": 15, "topper": "topper_duck", "trail": "trail_rainbow", "underglow": "glow_rainbow", "wheels": "wheels_gold"})
+	root.add_child(v)
+	await process_frame
+	var ex := v._body_visual.get_node_or_null("Extras")
+	_check(ex != null and ex.get_node_or_null("Topper") != null and ex.get_node_or_null("Trail") != null and ex.get_node_or_null("Underglow") != null, "the car wears its topper, trail and underglow")
+	_check(v.trim_color.is_equal_approx(Loot.item("wheels_gold")["value"]), "gold wheels")
+	v.queue_free()
+	# Menu: title button, crate screen and reveal.
+	GameSettings.career_mode = -1
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu.show_crates()
+	await process_frame
+	_check(GameSettings.menu_screen == "crates", "crate screen opens")
+	var before := Inventory.items.size()
+	var item: Dictionary = menu._open_crate("street")
+	_check(not item.is_empty() and Inventory.items.size() == before + 1 and menu._crate_overlay != null, "the menu opens a crate and shows the reveal")
+	await create_timer(1.5).timeout
+	_check(_find_preview(menu._crate_overlay), "the reveal shows the item on a car")
+	menu._close_reveal()
+	await process_frame
+	_check(menu._crate_overlay == null and GameSettings.menu_screen == "crates", "closing the reveal returns to the crates")
+	menu.queue_free()
+	await process_frame
+	GameSettings.menu_screen = "title"
+	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(g):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
+	SaveGame.path = real_path
+	SaveGame.reset_cache()
+
+
+func _find_preview(n: Node) -> bool:
+	if n == null:
+		return false
+	if n is CarPreview:
+		return true
+	for c in n.get_children():
+		if _find_preview(c):
+			return true
+	return false
+
+
+func _test_joke_parts() -> void:
+	var real_path := SaveGame.path
+	SaveGame.path = "user://test_jokes.json"
+	for f in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(f):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(f))
+	SaveGame.reset_cache()
+	var path := "res://data/cars/hondo_civvy.tres"
+	var spec: CarSpec = load(path)
+	var mods := CarMods.defaults()
+	mods["jokes"] = ["lawnmower", "piano", "square_tyres", "soap_brakes"]
+	var bad := CarMods.apply(spec, mods)
+	_check(bad.peak_power_hp() < spec.peak_power_hp() * 0.6 and absf(bad.mass - spec.mass - 350.0) < 0.5
+		and bad.brake_force < spec.brake_force * 0.5 and bad.realistic.grip < spec.realistic.grip, "joke parts make the car worse")
+	_check(absf(CarMods.prize_multiplier(mods) - 2.75) < 0.001, "and pay more (x%.2f)" % CarMods.prize_multiplier(mods))
+	var c := SaveGame.career(Vehicle.Mode.REALISTIC)
+	c.begin(path)
+	c.money = 1000
+	_check(c.toggle_joke(path, "square_tyres") and c.money == 750 and CarMods.has_joke(c.car_mods(path), "square_tyres"), "square tyres are fitted for their price")
+	_check(c.toggle_joke(path, "square_tyres") and c.money == 750 and not CarMods.has_joke(c.car_mods(path), "square_tyres"), "removing a joke part is free")
+	c.toggle_joke(path, "square_tyres")
+	c.toggle_joke(path, "trolley")
+	SaveGame.save_game()
+	SaveGame.reset_cache()
+	var saved := SaveGame.career(Vehicle.Mode.REALISTIC).car_mods(path)
+	_check(saved["jokes"] == ["square_tyres", "trolley"], "joke parts are saved %s" % str(saved["jokes"]))
+	# Square tyres thump: the car still drives, bouncing.
+	var area := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(4000, 2, 4000)
+	shape.shape = box
+	shape.position = Vector3(0, -1, 0)
+	area.add_child(shape)
+	root.add_child(area)
+	var v := Vehicle.new()
+	v.spec = CarMods.apply(spec, saved)
+	CarMods.apply_look(v, saved)
+	v.mode = Vehicle.Mode.REALISTIC
+	v.position = Vector3(0, 0.7, 0)
+	root.add_child(v)
+	await physics_frame
+	_check(v.wheels[0].square and v.wobbly_steering, "square tyres and trolley steering on the car")
+	var lo := 99.0
+	var hi := -99.0
+	for i in 600:
+		v.throttle_input = 1.0
+		await physics_frame
+		if i > 240:
+			lo = minf(lo, v.global_position.y)
+			hi = maxf(hi, v.global_position.y)
+	var kmh := v.linear_velocity.length() * 3.6
+	_check(kmh > 25.0 and hi - lo > 0.02 and v.global_position.y < 3.0, "the car thumps along on square tyres (%d km/h, bounce %.2f m)" % [kmh, hi - lo])
+	v.queue_free()
+	area.queue_free()
+	await process_frame
+	for g in [SaveGame.path, SaveGame.path + ".bak", SaveGame.path + ".tmp"]:
+		if FileAccess.file_exists(g):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(g))
+	SaveGame.path = real_path
+	SaveGame.reset_cache()
+
+
 func _test_shop() -> void:
 	var real_path := SaveGame.path
 	SaveGame.path = "user://test_shop.json"
@@ -1965,7 +2218,14 @@ var new_track_runs := [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pas
 	["lakeshore_gp", Vehicle.Mode.REALISTIC], ["bayview_heights", Vehicle.Mode.ARCADE], ["sentinel_valley", Vehicle.Mode.REALISTIC],
 	["via_notturna", Vehicle.Mode.ARCADE], ["midtown_grid", Vehicle.Mode.REALISTIC],
 	["glowstone_caverns", Vehicle.Mode.ARCADE], ["rustline_junction", Vehicle.Mode.REALISTIC], ["sandpiper_bay", Vehicle.Mode.ARCADE],
-	["cape_estuary", Vehicle.Mode.REALISTIC], ["metro_skyway", Vehicle.Mode.REALISTIC]]
+	["cape_estuary", Vehicle.Mode.REALISTIC], ["metro_skyway", Vehicle.Mode.REALISTIC],
+	["grauhorn_village", Vehicle.Mode.ARCADE], ["dockside_nocturne", Vehicle.Mode.REALISTIC], ["poggio_dorato", Vehicle.Mode.ARCADE], ["cascade_ridge", Vehicle.Mode.REALISTIC],
+	["montevento", Vehicle.Mode.ARCADE], ["highfield_speedring", Vehicle.Mode.REALISTIC], ["alpweide", Vehicle.Mode.ARCADE],
+	["darkpine_gorge", Vehicle.Mode.REALISTIC], ["ambermoor_ring", Vehicle.Mode.ARCADE], ["westmark_proving_ground", Vehicle.Mode.REALISTIC],
+	["crimson_gulch", Vehicle.Mode.ARCADE], ["motu_ridge", Vehicle.Mode.ARCADE], ["kasumi_avenue", Vehicle.Mode.REALISTIC],
+	["jade_harbour", Vehicle.Mode.ARCADE], ["costa_limonara", Vehicle.Mode.REALISTIC], ["avenida_castellar", Vehicle.Mode.ARCADE],
+	["kanto_club", Vehicle.Mode.REALISTIC], ["snowcap_peak", Vehicle.Mode.ARCADE], ["riviera_harbour", Vehicle.Mode.ARCADE],
+	["tablelands_mountain", Vehicle.Mode.REALISTIC], ["kentish_downs", Vehicle.Mode.ARCADE]]
 
 
 func _test_new_tracks() -> void:

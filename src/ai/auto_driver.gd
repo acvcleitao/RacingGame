@@ -101,8 +101,9 @@ func _build_profile() -> void:
 	var n := track.sample_count()
 	var line := track.racing_line()
 	var realistic := vehicle.mode == Vehicle.Mode.REALISTIC
-	var grip := vehicle.tuning.grip * Vehicle.GRAVITY * (0.82 if realistic else 1.0) * pace * Vehicle.weather_grip
-	var decel := brake_decel * (0.7 if realistic else 1.0)
+	var road_grip := Surface.grip(track.definition.road_surface)
+	var grip := vehicle.tuning.grip * Vehicle.GRAVITY * (0.82 if realistic else 1.0) * pace * Vehicle.weather_grip * road_grip
+	var decel := brake_decel * (0.7 if realistic else 1.0) * road_grip
 	_profile.resize(n)
 	for i in n:
 		var kappa := maxf(line.curvature[i] if use_racing_line else track.curvature[i], 0.0005)

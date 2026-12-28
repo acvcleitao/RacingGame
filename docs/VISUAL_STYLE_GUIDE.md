@@ -1,6 +1,6 @@
 # Visual Style Guide
 
-_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
+_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
 
 The authoritative description of how the game should look and how that look is built. Decision record: [DECISIONS.md](DECISIONS.md) D-056, D-057. Picture references: [references/](../references/README.md). Status of the work: [ROADMAP.md](ROADMAP.md) M16, [TASK_TRACKER.md](TASK_TRACKER.md) M16-xx.
 
@@ -167,3 +167,9 @@ Each car is modelled after the real car GT1 featured, under our parody maker. No
 - Inside walls of wheel-arch openings are wheel-well black (no front/rear paint bleeding into them).
 - Diagonal livery slashes sit on the doors, never on a fender cut by an arch.
 - Front and rear screens: frame placed by height, no wipers drawn in the front/rear drawings.
+
+## 2026-12-28 finishes, decals and cosmetics (D-071, D-072)
+- Finishes stay in the period palette: gloss is the default; metallic sparkle is fine and sparse (no "snow"); chrome and gold reflect the sky panorama; pearl and holographic shift hue with the view angle.
+- Decals are flat-colour shapes drawn on the body (no textures), sized to read from the chase camera; numbers are seven-segment digits in a roundel.
+- Crate cosmetics are deliberately playful (roof toppers, trails, underglow) and never change a car's shape or speed.
+- Every new car must read as its class from the side: sedans show a boot step, hatches a steep tailgate, coupes a long bonnet (D-074).

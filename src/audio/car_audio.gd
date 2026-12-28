@@ -42,7 +42,13 @@ func _ready() -> void:
 	var unit := 10.0 if is_player else 6.0
 	var redline := vehicle.spec.redline_rpm if vehicle else 7000.0
 	var key := int(round(redline / 100.0))
-	if not _engine_cache.has(key):
+	if vehicle and vehicle.spec.electric:
+		key = -1
+		if not _engine_cache.has(key):
+			_engine_cache[key] = [
+				_make_motor(LOW_RPM, 0.0), _make_motor(LOW_RPM, 1.0),
+				_make_motor(HIGH_RPM, 0.0), _make_motor(HIGH_RPM, 1.0)]
+	elif not _engine_cache.has(key):
 		_engine_cache[key] = [
 			_make_engine(LOW_RPM, 0.0, redline), _make_engine(LOW_RPM, 1.0, redline),
 			_make_engine(HIGH_RPM, 0.0, redline), _make_engine(HIGH_RPM, 1.0, redline)]
@@ -155,6 +161,22 @@ static func _make_engine(rpm: float, load: float, redline: float) -> AudioStream
 			e += _noise(rs) * (0.04 + 0.12 * load)
 			lp += cutoff * (e - lp)
 			out[i] = lp
+	return _to_wav(out, 1.0)
+
+
+## One electric-motor loop: a rising whine (motor tone plus harmonics and an inverter overtone)
+## over a soft gear hum, brighter and louder under power. Frequencies hold whole cycles per loop.
+static func _make_motor(rpm: float, load: float) -> AudioStreamWAV:
+	var f := rpm * 0.12
+	var rs := [919]
+	var out := PackedFloat32Array()
+	out.resize(LOOP_SAMPLES)
+	for i in LOOP_SAMPLES:
+		var t := float(i) / RATE
+		var p := f * t * TAU
+		var e := 0.42 * sin(p) + (0.08 + 0.18 * load) * sin(2.0 * p) + (0.03 + 0.1 * load) * sin(3.5 * p)
+		e += 0.18 * sin(p / 6.0) + _noise(rs) * 0.03
+		out[i] = e * (0.55 + 0.45 * load)
 	return _to_wav(out, 1.0)
 
 

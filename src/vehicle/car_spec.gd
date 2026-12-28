@@ -51,6 +51,8 @@ enum Drivetrain { FF, FR, MR, AWD }
 @export var idle_rpm: float = 900.0
 @export var redline_rpm: float = 7500.0
 @export var engine_braking: float = 0.12
+## Electric motor: the car sounds like a motor whine instead of an engine.
+@export var electric: bool = false
 
 @export_group("Gearbox")
 @export var gear_ratios: PackedFloat32Array = PackedFloat32Array([3.3, 2.1, 1.5, 1.15, 0.92])

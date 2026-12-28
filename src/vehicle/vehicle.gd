@@ -17,6 +17,19 @@ var mode: Mode = Mode.REALISTIC
 ## Paint and trim (rim) colours; transparent means "use the car's default colours".
 var paint_color: Color = Color(0, 0, 0, 0)
 var trim_color: Color = Color(0, 0, 0, 0)
+## Paint finish and decal (D-071, CarMods): finish 0 gloss · 1 metallic · 2 pearl · 3 matte · 4 chrome;
+## decal index into CarMods.DECALS, its colour and racing number.
+var finish: int = 0
+var decal: int = 0
+var decal_color: Color = Color(0.95, 0.95, 0.95)
+var decal_number: int = 7
+## Crate extras (D-072, Loot item ids, "" = none) and joke parts that change the car itself.
+var topper: String = ""
+var trail: String = ""
+var underglow: String = ""
+var square_tyres: bool = false
+var wobbly_steering: bool = false
+var _wobble_t: float = 0.0
 ## Current light level on the car (see set_shade).
 var shade: float = 1.0
 var handling: HandlingModel
@@ -369,8 +382,13 @@ func _update_steering(delta: float) -> void:
 	if absf(target) < absf(_steer_angle) and signf(target) != -signf(_steer_angle):
 		rate *= 2.0
 	_steer_angle = move_toward(_steer_angle, target, rate)
-	wheels[0].steer_angle = _steer_angle
-	wheels[1].steer_angle = _steer_angle
+	var wob := 0.0
+	if wobbly_steering:
+		# Joke part (D-072): shopping-trolley steering wobbles more the faster the car goes.
+		_wobble_t += delta
+		wob = (sin(_wobble_t * 5.3) * 0.6 + sin(_wobble_t * 11.7) * 0.4) * 0.07 * clampf(absf(speed_forward) / 15.0, 0.0, 1.0)
+	wheels[0].steer_angle = _steer_angle + wob
+	wheels[1].steer_angle = _steer_angle + wob
 
 
 ## Straight-line help (HandlingTuning.straight_assist): once the wheel has been centred for a
@@ -634,7 +652,9 @@ func _build_visuals() -> void:
 		add_child(holder)
 		var spin := Node3D.new()
 		holder.add_child(spin)
-		var mesh := CarModel.build_wheel(spin, w.radius, 0.22, mat)
+		# Joke part (D-072): square tyres (the physics wheel thumps in step, see Wheel.square).
+		w.square = square_tyres
+		var mesh := CarModel.build_wheel(spin, w.radius * (1.25 if square_tyres else 1.0), 0.22, mat, 4 if square_tyres else 12)
 		mesh.position.x = 0.03 if w.is_left else -0.03
 		if w.is_left:
 			mesh.rotation.y = PI
@@ -650,6 +670,7 @@ func _build_visuals() -> void:
 	damage.setup(self, _visual_meshes[0], paint_color)
 	damage.lamp_broken.connect(_on_lamp_broken)
 	set_colors(paint_color, trim_color)
+	apply_finish()
 	_build_blob_shadow()
 	if headlights_on:
 		_build_lamps()
@@ -827,6 +848,23 @@ func set_colors(paint: Color, trim: Color) -> void:
 	for mi in _all_paint_meshes():
 		mi.set_instance_shader_parameter("paint_color", paint)
 		mi.set_instance_shader_parameter("trim_color", trim)
+
+
+## Sends the paint finish and decal (and the body's size, which places the decals) to the paint.
+func apply_finish() -> void:
+	if _visual_meshes.is_empty():
+		return
+	var box := _visual_meshes[0].mesh.get_aabb()
+	var lo := Vector4(box.position.x, box.position.y, box.position.z, 0.0)
+	var hi := Vector4(box.end.x, box.end.y, box.end.z, 0.0)
+	for mi in _all_paint_meshes():
+		mi.set_instance_shader_parameter("finish", float(finish))
+		mi.set_instance_shader_parameter("decal", float(decal))
+		mi.set_instance_shader_parameter("decal_color", decal_color)
+		mi.set_instance_shader_parameter("decal_number", float(decal_number))
+		mi.set_instance_shader_parameter("body_lo", lo)
+		mi.set_instance_shader_parameter("body_hi", hi)
+	CarExtras.rebuild(self)
 
 
 ## Dims the car (body, glass and wheels) to `amount` of full light, e.g. inside a tunnel.

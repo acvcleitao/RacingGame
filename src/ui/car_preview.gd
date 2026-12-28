@@ -68,11 +68,15 @@ func _ready() -> void:
 	_stage.add_child(_cam)
 
 
-func show_car(path: String) -> void:
+func show_car(path: String, look: Dictionary = {}) -> void:
 	if _car:
 		_car.queue_free()
 	_car = Vehicle.new()
 	_car.spec = load(path)
+	_car.set_meta("showroom", true)
+	# D-071: paint, finish and decal.
+	if not look.is_empty():
+		CarMods.apply_look(_car, look)
 	_car.position = Vector3(0, 0.4, 0)
 	_stage.add_child(_car)
 

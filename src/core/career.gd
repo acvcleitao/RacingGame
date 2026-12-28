@@ -19,6 +19,8 @@ var medals: Dictionary = {}
 var mission_best: Dictionary = {}
 ## Story mode results (event id -> best finishing place or lap time).
 var story_results: Dictionary = {}
+## Upgrades, paint, finish and decal per owned car (car path -> CarMods dictionary, D-071).
+var mods: Dictionary = {}
 
 
 ## Starts the career with a free starter car and the starting money.
@@ -35,6 +37,7 @@ func begin(starter: String) -> void:
 	medals = {}
 	mission_best = {}
 	story_results = {}
+	mods = {}
 
 
 func owns(car_path: String) -> bool:
@@ -47,6 +50,60 @@ func buy(car_path: String, price: int) -> bool:
 		return false
 	money -= price
 	cars.append(car_path)
+	return true
+
+
+## The mods of an owned car (a normalized copy; defaults when it has none).
+func car_mods(car_path: String) -> Dictionary:
+	return CarMods.normalized(mods.get(car_path, {}))
+
+
+## Fits the next level of part `key` to an owned car if there is money for it. Returns true on success.
+func buy_part(car_path: String, key: String) -> bool:
+	if not owns(car_path):
+		return false
+	var m := car_mods(car_path)
+	var lv: int = m[key] + 1
+	if lv > CarMods.max_level(key):
+		return false
+	var cost := CarMods.part_cost(load(car_path) as CarSpec, key, lv)
+	if cost > money:
+		return false
+	money -= cost
+	m[key] = lv
+	mods[car_path] = m
+	return true
+
+
+## Changes a look setting (paint, finish, decal, decal_color, number) of an owned car for `cost`.
+func set_look(car_path: String, key: String, value: Variant, cost: int) -> bool:
+	if not owns(car_path) or cost > money:
+		return false
+	var m := car_mods(car_path)
+	if m[key] == value:
+		return true
+	money -= cost
+	m[key] = value
+	mods[car_path] = CarMods.normalized(m)
+	return true
+
+
+## Fits (paying its price) or removes (free) a joke part on an owned car (D-072). True on success.
+func toggle_joke(car_path: String, id: String) -> bool:
+	if not owns(car_path) or not CarMods.JOKES.has(id):
+		return false
+	var m := car_mods(car_path)
+	var jokes: Array = m["jokes"]
+	if id in jokes:
+		jokes.erase(id)
+	else:
+		var price: int = CarMods.JOKES[id]["price"]
+		if price > money:
+			return false
+		money -= price
+		jokes.append(id)
+	m["jokes"] = jokes
+	mods[car_path] = m
 	return true
 
 
@@ -114,7 +171,7 @@ func to_dict() -> Dictionary:
 	return {
 		"started": started, "money": money, "cars": cars, "active_car": active_car,
 		"races": races, "wins": wins, "podiums": podiums, "earnings": earnings, "best_laps": best_laps,
-		"medals": medals, "mission_best": mission_best, "story_results": story_results,
+		"medals": medals, "mission_best": mission_best, "story_results": story_results, "mods": mods,
 	}
 
 
@@ -145,6 +202,10 @@ static func from_dict(d: Dictionary, for_mode: int) -> Career:
 	var mb: Dictionary = d.get("mission_best", {})
 	for k in mb:
 		c.mission_best[str(k)] = float(mb[k])
+	var mo: Dictionary = d.get("mods", {})
+	for k in mo:
+		if c.owns(str(k)) and mo[k] is Dictionary:
+			c.mods[str(k)] = CarMods.normalized(mo[k])
 	if c.started and c.cars.is_empty():
 		c.started = false
 	return c

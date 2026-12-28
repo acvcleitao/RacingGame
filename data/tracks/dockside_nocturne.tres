@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Dockside Nocturne"
+description = "Midnight in the port city: flat-out straights between the towers, hard braking into square corners, under the ring-road flyovers and through the cut-and-cover tunnel, then a long blast along the harbour wall past the cranes."
+intended_mode = 0
+tribute = true
+points = PackedVector3Array(0, 1, 0, 54.6, 1, 0, 109.2, 1, 0, 163.8, 1, 0, 218.4, 1, 0, 273.1, 1, 0, 327.7, 1, 0, 382.3, 1, 0, 436.9, 1, 0, 491.5, 1, 0, 546.1, 1, 0, 600.7, 1, 0, 655.3, 1, 0, 709.9, 1, 0, 764.6, 1, 0, 819.2, 1, 0, 868.7, 1, 17.7, 882.8, 1, 68.8, 882.8, 1, 123.4, 882.8, 1, 178, 882.8, 1, 232.6, 882.8, 1, 287.2, 882.8, 1, 341.8, 903.4, 1, 391, 941, 1, 430.5, 953.2, 1, 482.6, 953.2, 1, 537.3, 953.2, 1, 591.9, 953.2, 1, 646.5, 953.2, 1, 701.1, 953.2, 1, 755.7, 953.2, 1, 810.3, 953.2, 1, 864.9, 953.2, 1, 919.5, 939.9, 1, 970.7, 889.3, 1, 985.4, 834.7, 1, 985.4, 780.1, 1, 985.4, 725.5, 1, 985.4, 670.9, 1, 985.4, 616.2, 1, 985.4, 561.6, 1, 985.4, 507, 1, 985.4, 452.4, 1, 985.4, 397.8, 1, 985.4, 343.2, 1, 985.4, 288.6, 1, 985.4, 234, 1, 985.4, 179.4, 1, 985.4, 124.7, 1, 985.4, 70.1, 1, 985.4, 15.5, 1, 985.4, -39.1, 1, 985.4, -93.7, 1, 985.4, -148.3, 1, 985.4, -202.9, 1, 984.2, -254.4, 1, 967.2, -296.1, 1, 932.4, -324.9, 1, 886.1, -352.2, 1, 838.8, -379.5, 1, 791.5, -406.8, 1, 744.2, -434.1, 1, 696.9, -461.4, 1, 649.6, -488.7, 1, 602.3, -487.6, 1, 550.6, -440.2, 1, 529.4, -385.6, 1, 529.4, -330.9, 1, 529.4, -276.3, 1, 529.4, -221.7, 1, 529.4, -167.1, 1, 529.4, -112.5, 1, 529.4, -63.5, 1, 512.1, -55.5, 1, 459.1, -55.5, 1, 404.5, -55.5, 1, 349.9, -55.5, 1, 295.3, -55.5, 1, 240.7, -55.5, 1, 186.1, -55.5, 1, 131.5, -55.5, 1, 76.9, -46.5, 1, 24)
+banking_deg = PackedFloat32Array(6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5.9, 6, 4.7, 2, 2, 2, 2, 6, 6, 6, 4, 2, 2, 2, 2, 2, 2, 2, 4.5, 6, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5.1, 6, 5.4, 2, 2, 2, 2, 2, 2, 6, 6, 6, 2, 2, 2, 2, 2, 5.9, 6, 2.7, 2, 2, 2, 2, 2, 2, 3, 6)
+road_width = 14.0
+kerb_width = 0.8
+shoulder_width = 2.0
+shoulder_surface = "tarmac"
+walls = true
+wall_height = 1.1
+checkpoints = 10
+road_color = Color(0.22, 0.22, 0.24, 1)
+shoulder_color = Color(0.32, 0.32, 0.34, 1)
+wall_color = Color(0.74, 0.74, 0.76, 1)
+ground_color = Color(0.2, 0.2, 0.22, 1)
+scenery = "city"
+scenery_color = Color(0.3, 0.3, 0.35, 1)
+sky_texture = "res://assets/env/sky_city.png"
+ground_texture = "res://assets/env/concrete.png"
+shoulder_texture = "res://assets/env/concrete.png"
+catch_fence = true
+sky_top_color = Color(0.01, 0.02, 0.08, 1)
+sky_horizon_color = Color(0.14, 0.12, 0.26, 1)
+cloud_count = 0
+sun_elevation_deg = 40.0
+sun_azimuth_deg = 60.0
+sun_color = Color(0.5, 0.6, 0.95, 1)
+sun_energy = 0.3
+ambient_energy = 0.5
+fog_color = Color(0.06, 0.07, 0.16, 1)
+fog_density = 0.001
+grade_saturation = 1.0
+grade_brightness = 1.0
+grade_contrast = 1.1
+terrain_height = 0.0
+shoulder_bump = 0.0
+grandstands = 2
+tree_walls = false
+hoardings = true
+pit_building = true
+sponsor_bridge = true
+street_lights = true
+stars = true
+sea = true
+sea_shore_x = 1002
+extras = "dockside"

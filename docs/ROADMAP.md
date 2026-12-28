@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
+_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -166,7 +166,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** as much content as manageable (D-051, director): cars, tracks, missions, story chapters.
 - **Dependencies:** M7–M13.
 - **Completion criteria:** director satisfied with the amount and balance of content.
-- **Status:** In Progress — first batch 2026-12-27 (D-051): 12 new cars (22), 22 new missions (30), story season two (10 chapters); 8 new tracks (21) and 8 more missions (38) (D-052); 5 Tribute tracks (26) and 5 more missions (43) (D-053); 6 cars (28) (D-069); 5 tracks (31) with 5 missions (D-070). Next: balancing.
+- **Status:** In Progress — first batch 2026-12-27 (D-051): 12 new cars (22), 22 new missions (30), story season two (10 chapters); 8 new tracks (21) and 8 more missions (38) (D-052); 5 Tribute tracks (26) and 5 more missions (43) (D-053); 6 cars (28) (D-069); 5 tracks (31) with 5 missions (D-070); upgrades, paint, decals, garage (D-071); joke parts and crates (D-072); 16 Tribute tracks (47) with 16 missions (D-073); 26 cars (54) (D-074); 7 real circuits (54 tracks) with 7 missions (D-075). Next: iconic cars, balancing.
 
 ## M15 — Polish and Release Preparation
 

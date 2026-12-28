@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Montevento"
+description = "A hill-top old town in the Italian sun: paved streets climbing in loops round the hill, through stone arches and narrow lanes, across the cathedral square under the striped bell tower, and down again past the gates with the whole valley below."
+intended_mode = 1
+tribute = true
+points = PackedVector3Array(0, 10, 0, 48.7, 10.1, -0, 97.3, 10.4, -0, 146, 10.8, -0, 194.7, 11.3, -0, 243.4, 11.9, -0, 292, 12.5, -0, 340.7, 13.1, -0, 389.4, 13.5, -0, 438, 13.8, -0, 483.4, 14, 14.4, 506.7, 14.1, 55.8, 507.4, 14.6, 104.4, 507.4, 15.5, 153.1, 507.4, 16.8, 201.8, 507.4, 18.2, 250.5, 516.2, 19.7, 297.7, 551.3, 21.2, 330.2, 598.6, 22.4, 340.7, 646.6, 23.3, 349.2, 694.5, 23.9, 357.6, 742.4, 24, 366.1, 790.2, 24.3, 375.1, 824.6, 24.9, 407.4, 821.7, 25.8, 454.4, 791.3, 27, 492.3, 760, 28.2, 529.6, 728.7, 29.3, 566.9, 697.4, 30.4, 604.2, 666.1, 31.3, 641.5, 634.8, 31.8, 678.7, 609.3, 32, 719.8, 603.2, 31.9, 767.7, 611.3, 31.7, 815.7, 619.7, 31.3, 863.6, 628.2, 30.7, 911.5, 626.5, 30.1, 959.3, 593.6, 29.5, 993.6, 546, 29, 996.9, 498, 28.5, 988.5, 450.1, 28.2, 980, 402.2, 28, 971.6, 354.2, 27.9, 963.1, 306.4, 27.4, 954.3, 264.7, 26.5, 930.4, 240.6, 25.3, 888.7, 231.8, 23.9, 840.8, 223.4, 22.4, 792.9, 214.9, 20.9, 745, 206.5, 19.6, 697, 198, 18.7, 649.1, 189.6, 18.1, 601.2, 181.1, 18, 553.2, 172.7, 17.8, 505.3, 152.8, 17.3, 461.8, 110.6, 16.7, 439.3, 62.5, 15.8, 443.6, 14.5, 14.9, 452.1, -33.6, 14, 458.8, -74.6, 13.2, 435.5, -84.8, 12.6, 389, -84.8, 12.2, 340.3, -84.8, 12, 291.6, -84.8, 11.9, 243, -84.8, 11.6, 194.3, -84.8, 11.2, 145.6, -84.8, 10.8, 97, -77.5, 10.4, 49.3, -46.2, 10.1, 13)
+banking_deg = PackedFloat32Array(5.3, 2, 2, 2, 2, 2, 2, 2, 2, 6, 7, 7, 2, 2, 2, 3.7, 7, 7, 2, 2, 2, 2, 7, 7, 7, 2, 2, 2, 2, 2, 2.8, 7, 5.7, 2, 2, 4.1, 7, 7, 4.7, 2, 2, 2, 2, 6.5, 7, 6.6, 2, 2, 2, 2, 2, 2, 2, 4.9, 7, 7, 2, 2, 7, 7, 4.2, 2, 2, 2, 2, 2, 3, 7, 7)
+road_width = 10.0
+kerb_width = 0.6
+shoulder_width = 1.2
+shoulder_surface = "tarmac"
+walls = true
+wall_height = 1.6
+checkpoints = 8
+road_color = Color(0.64, 0.6, 0.54, 1)
+shoulder_color = Color(0.74, 0.68, 0.58, 1)
+wall_color = Color(0.9, 0.78, 0.6, 1)
+ground_color = Color(0.6, 0.6, 0.36, 1)
+scenery = "town"
+scenery_color = Color(0.26, 0.38, 0.18, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+shoulder_texture = "res://assets/env/concrete.png"
+wall_texture = "res://assets/env/old_facade.png"
+road_texture = "res://assets/env/stone_paving.png"
+road_tile = 12.0
+hoardings = false
+catch_fence = false
+sky_top_color = Color(0.1, 0.34, 0.88, 1)
+sky_horizon_color = Color(0.94, 0.92, 0.86, 1)
+cloud_count = 4
+sun_elevation_deg = 55.0
+sun_azimuth_deg = 160.0
+sun_color = Color(1, 0.94, 0.82, 1)
+sun_energy = 1.4
+ambient_energy = 0.78
+fog_color = Color(0.9, 0.88, 0.82, 1)
+fog_density = 0.0006
+terrain_height = 22.0
+grandstands = 0
+tree_walls = false
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true
+medieval = true
+extras = "hill_town"

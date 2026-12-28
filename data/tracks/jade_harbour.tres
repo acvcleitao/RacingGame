@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Jade Harbour"
+description = "A street race through a crowded harbour city at night: the start straight runs along the waterfront below a wall of glittering skyscrapers, then the circuit dives into the neon canyons of the old town."
+intended_mode = 1
+tribute = true
+points = PackedVector3Array(0, 1, 0, -0, 1, 43.1, -0, 1, 86.1, -0, 1, 129.2, -0, 1, 172.3, -0, 1, 215.4, -0, 1, 258.4, -0, 1, 301.5, -0, 1, 344.6, -0, 1, 387.6, -0, 1, 430.7, -0, 1, 473.8, -0, 1, 516.9, -0, 1, 559.9, -0, 1, 603, -0, 1, 646.1, -0, 1, 689.2, -19, 1, 726.1, -60.2, 1, 734.8, -103.3, 1, 734.8, -146.3, 1, 734.6, -179.5, 1, 710.4, -182.7, 1, 667.8, -182.7, 1, 624.7, -182.7, 1, 581.7, -182.7, 1, 538.6, -182.7, 1, 495.5, -182.7, 1, 452.5, -188.9, 1, 410.7, -227.1, 1, 395.9, -270.2, 1, 395.9, -313.3, 1, 395.9, -356, 1, 399.2, -389.8, 1, 425.1, -422.5, 1, 452.7, -464.8, 1, 457.9, -507.9, 1, 457.9, -551, 1, 457.9, -594, 1, 457.9, -635.5, 1, 450.2, -652.1, 1, 412.6, -652.1, 1, 369.5, -652.1, 1, 326.4, -652.1, 1, 283.4, -652.1, 1, 240.3, -652.1, 1, 197.2, -652.1, 1, 154.1, -652.1, 1, 111.1, -652.1, 1, 68, -652.1, 1, 24.9, -652.1, 1, -18.1, -652.1, 1, -61.2, -652.1, 1, -104.3, -645.6, 1, -146.2, -610.5, 1, -168.3, -567.4, 1, -168.5, -524.3, 1, -168.5, -481.3, 1, -168.5, -438.2, 1, -168.5, -395.1, 1, -168.5, -352, 1, -168.5, -311.3, 1, -159.4, -300.2, 1, -119.5, -300.2, 1, -76.4, -276.8, 1, -43.6, -233.9, 1, -41.7, -190.9, 1, -41.7, -147.8, 1, -41.7, -104.7, 1, -41.7, -61.6, 1, -41.7, -19.6, 1, -36.1)
+banking_deg = PackedFloat32Array(5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 4.6, 2, 5, 5, 2, 2, 2, 2, 2, 3.3, 5, 5, 2, 2, 5, 2, 5, 2.8, 2, 2, 4, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.5, 5, 5, 2, 2, 2, 2, 2, 4.9, 5, 5, 5, 5, 2, 2, 2, 2, 3, 5)
+road_width = 13.0
+kerb_width = 0.8
+shoulder_width = 2.0
+shoulder_surface = "tarmac"
+walls = true
+wall_height = 1.1
+checkpoints = 10
+road_color = Color(0.22, 0.22, 0.24, 1)
+shoulder_color = Color(0.32, 0.32, 0.34, 1)
+wall_color = Color(0.74, 0.74, 0.76, 1)
+ground_color = Color(0.2, 0.2, 0.22, 1)
+scenery = "city"
+scenery_color = Color(0.3, 0.3, 0.35, 1)
+sky_texture = "res://assets/env/sky_city.png"
+ground_texture = "res://assets/env/concrete.png"
+shoulder_texture = "res://assets/env/concrete.png"
+catch_fence = true
+sky_top_color = Color(0.02, 0.03, 0.12, 1)
+sky_horizon_color = Color(0.26, 0.16, 0.34, 1)
+cloud_count = 0
+sun_elevation_deg = 40.0
+sun_azimuth_deg = 60.0
+sun_color = Color(0.5, 0.6, 0.95, 1)
+sun_energy = 0.3
+ambient_energy = 0.5
+fog_color = Color(0.08, 0.07, 0.18, 1)
+fog_density = 0.0009
+grade_saturation = 1.0
+grade_brightness = 1.0
+terrain_height = 0.0
+shoulder_bump = 0.0
+grandstands = 2
+tree_walls = false
+hoardings = true
+pit_building = true
+sponsor_bridge = true
+street_lights = true
+stars = true
+sea = true
+sea_shore_x = 49
+extras = "harbour_city"

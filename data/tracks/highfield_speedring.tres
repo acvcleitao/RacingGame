@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Highfield Speedring"
+description = "A fast, flowing ring among open farmland: long banked sweepers taken flat out, huge grandstands round the start, a road bridge over the back straight and nothing but fields and hay bales to the horizon."
+intended_mode = 0
+tribute = true
+points = PackedVector3Array(0, 3, 0, 60, 3, -0, 119.9, 3, -0, 179.9, 3.1, -0, 239.9, 3.2, -0, 299.9, 3.3, -0, 359.8, 3.4, -0, 419.8, 3.5, -0, 479.8, 3.6, -0, 539.7, 3.8, -0, 599.7, 3.9, -0, 659.7, 4.1, -0, 719.7, 4.2, -0, 779.6, 4.4, -0, 839.6, 4.5, -0, 899.6, 4.6, -0, 959, 4.8, 7.3, 1014.9, 4.8, 28.4, 1064.2, 4.9, 62.3, 1104.1, 5, 106.9, 1132.2, 5, 159.7, 1147, 5, 217.7, 1147.6, 5, 277.5, 1137.7, 5.1, 336.6, 1127.3, 5.2, 395.7, 1116.9, 5.4, 454.7, 1106.4, 5.6, 513.8, 1096.3, 5.8, 572.9, 1092.3, 6.1, 632.7, 1097.4, 6.4, 692.4, 1111.2, 6.7, 750.7, 1131.5, 7, 807.1, 1152, 7.3, 863.5, 1172.5, 7.6, 919.8, 1185.8, 7.8, 978.1, 1179.5, 8.1, 1037.4, 1154.1, 8.3, 1091.5, 1112.5, 8.6, 1134.2, 1059.1, 8.7, 1161, 999.9, 8.9, 1169, 940, 8.9, 1169, 880, 9, 1169, 820, 9, 1169, 760.1, 8.9, 1169, 700.1, 8.9, 1169, 640.1, 8.7, 1169, 580.2, 8.6, 1169, 520.2, 8.3, 1169, 460.2, 8.1, 1169, 400.2, 7.8, 1168.9, 340.8, 7.6, 1161.7, 284, 7.3, 1142.8, 232.1, 7, 1112.9, 185.6, 6.7, 1075.1, 139.7, 6.4, 1036.5, 93.7, 6.1, 998, 47.8, 5.8, 959.4, 1.7, 5.6, 921.1, -53.4, 5.4, 899, -112.9, 5.2, 903.8, -171.9, 5.1, 914.2, -231, 5, 924.6, -290.7, 5, 927.2, -348.9, 5, 913.6, -401.3, 5, 884.8, -444.1, 4.9, 843, -473.9, 4.8, 791.2, -488.8, 4.8, 733.3, -487.5, 4.6, 673.5, -470.8, 4.5, 616, -450.3, 4.4, 559.7, -429.8, 4.2, 503.3, -409.3, 4.1, 447, -388.7, 3.9, 390.6, -368.2, 3.8, 334.3, -347.7, 3.6, 277.9, -327.1, 3.5, 221.6, -300.4, 3.4, 167.9, -265, 3.3, 119.6, -221.9, 3.2, 78.1, -172.3, 3.1, 44.5, -117.7, 3, 19.8, -59.7, 3, 4.9)
+banking_deg = PackedFloat32Array(2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.8, 3.8, 3.8, 3.8, 3.8, 3.8, 2.8, 2, 2, 2, 2, 2, 2.5, 2.5, 2, 2, 2, 2.1, 5.2, 5.2, 5.2, 5.2, 5.2, 2.2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.2, 3.2, 2.6, 2, 2, 2, 2, 4.9, 7.2, 2, 2, 2.2, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 4.1, 2, 2, 2, 2, 2, 2, 2, 2, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8)
+road_width = 16.0
+kerb_width = 1.4
+shoulder_width = 8.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.2
+checkpoints = 10
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.48, 0.62, 0.34, 1)
+wall_color = Color(0.88, 0.88, 0.88, 1)
+ground_color = Color(0.5, 0.62, 0.32, 1)
+scenery = "trees"
+scenery_color = Color(0.18, 0.42, 0.2, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+catch_fence = true
+hoardings = true
+sky_top_color = Color(0.06, 0.3, 0.84, 1)
+sky_horizon_color = Color(0.88, 0.93, 1, 1)
+cloud_count = 9
+sun_elevation_deg = 50.0
+sun_azimuth_deg = 75.0
+sun_energy = 1.3
+ambient_energy = 0.8
+fog_density = 0.0007
+terrain_height = 6.0
+grandstands = 8
+tree_walls = false
+pit_building = true
+sponsor_bridge = true
+extras = "speedring"

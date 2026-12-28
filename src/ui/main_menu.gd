@@ -181,6 +181,8 @@ func _show_title() -> void:
 		var label := "Realistic Career" if m == Vehicle.Mode.REALISTIC else "Arcade Career"
 		var sub := "%s   ·   %s   ·   %s   ·   %s" % [Economy.format_money(c.money), Economy.count(c.cars.size(), "car"), Economy.count(c.wins, "win"), Economy.count(c.medal_count(), "medal")] if c.started else "New career: pick a free starter car"
 		_title_button(box, label, sub, _open_career.bind(m))
+	var waiting := Inventory.total_crates()
+	_title_button(box, "Crates", ("%s to open   ·   " % Economy.count(waiting, "crate") if waiting > 0 else "") + "%d / %d items collected" % [Inventory.items.size(), Loot.ITEMS.size()], show_crates)
 	_title_button(box, "Settings", "", _open_settings)
 	_title_button(box, "Quit", "", func() -> void: get_tree().quit())
 	if SaveGame.recovered:
@@ -353,6 +355,11 @@ func _show_setup() -> void:
 		shop.custom_minimum_size = Vector2(150, 48)
 		shop.pressed.connect(show_shop)
 		bottom.add_child(shop)
+		var garage := Button.new()
+		garage.text = "Garage"
+		garage.custom_minimum_size = Vector2(130, 48)
+		garage.pressed.connect(show_garage)
+		bottom.add_child(garage)
 		var missions := Button.new()
 		missions.text = "Missions"
 		missions.custom_minimum_size = Vector2(150, 48)
@@ -553,7 +560,7 @@ func _showroom(garage_note: bool) -> VBoxContainer:
 func _show_car_details(path: String) -> void:
 	var spec: CarSpec = load(path)
 	if _preview:
-		_preview.show_car(path)
+		_preview.show_car(path, _look_for(path))
 	if _car_name:
 		_car_name.text = spec.display_name
 	if _car_stats:
@@ -872,6 +879,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().quit()
 		elif GameSettings.menu_screen == "shop":
 			_back_from_shop()
+		elif GameSettings.menu_screen == "garage":
+			_back_from_garage()
+		elif GameSettings.menu_screen == "crates":
+			if _crate_overlay and is_instance_valid(_crate_overlay):
+				_close_reveal()
+			else:
+				_show_title()
 		elif GameSettings.menu_screen == "missions" or GameSettings.menu_screen == "licences":
 			_show_setup()
 		elif GameSettings.menu_screen == "setup" and _is_quick():
@@ -1136,6 +1150,11 @@ func show_story() -> void:
 	shop.custom_minimum_size = Vector2(150, 50)
 	shop.pressed.connect(show_shop)
 	buttons.add_child(shop)
+	var garage := Button.new()
+	garage.text = "Garage"
+	garage.custom_minimum_size = Vector2(130, 50)
+	garage.pressed.connect(show_garage)
+	buttons.add_child(garage)
 	var back := Button.new()
 	back.text = "Back"
 	back.custom_minimum_size = Vector2(110, 50)
@@ -1652,7 +1671,16 @@ func _build_quick_car_step(row: HBoxContainer) -> void:
 		b.pressed.connect(_select_car.bind(path))
 		col.add_child(b)
 		_car_buttons.append(b)
-	row.add_child(_showroom(false))
+	var right := _showroom(false)
+	row.add_child(right)
+	var look := Button.new()
+	look.text = "Paint & Decals"
+	look.custom_minimum_size = Vector2(200, 38)
+	look.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	look.pressed.connect(func() -> void:
+		_garage_car = _current_pick()
+		show_garage())
+	right.add_child(look)
 	_select_car(_current_pick())
 
 
@@ -1856,3 +1884,590 @@ func start_licence(id: String) -> void:
 	GameSettings.race_type = GameSettings.RaceType.TIME_TRIAL
 	GameSettings.menu_screen = "licences"
 	_drive()
+
+
+## The look (paint, finish, decal) a car has in the current career or Quick Race (D-071).
+func _look_for(path: String) -> Dictionary:
+	var career := _career()
+	if career:
+		return career.car_mods(path) if career.owns(path) else {}
+	return GameSettings.quick_looks.get(path, {})
+
+
+# --- Garage (D-071): upgrades, paint, finishes and decals -------------------------------------
+
+var _garage_car: String = ""
+var _garage_tab: int = 0
+var _garage_area: VBoxContainer
+var _garage_money: Label
+var _garage_status: Label
+var _garage_parts_line: Label
+var _garage_tab_buttons: Array[Button] = []
+var _garage_names: Array = []
+
+
+## The garage: in a career (or story) every owned car can be upgraded, painted and decorated for
+## money; in Quick Race the car being chosen gets a free paint, finish and decal (no parts).
+func show_garage() -> void:
+	_clear()
+	GameSettings.menu_screen = "garage"
+	var career := _career()
+	_set_footer("Back")
+	_summary = null
+	_tab_area = null
+	_quick_area = null
+	_car_buttons = []
+	_car_paths = []
+	var box := _page()
+	box.custom_minimum_size = Vector2(1120, 0)
+	box.add_child(UiTheme.title("GARAGE" if career else "PAINT & DECALS", 34))
+	_garage_money = Label.new()
+	_garage_money.add_theme_font_size_override("font_size", 18)
+	_garage_money.add_theme_color_override("font_color", UiTheme.MONEY)
+	_garage_money.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_garage_money)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 22)
+	box.add_child(row)
+	var cars: Array = career.cars.duplicate() if career else [_current_pick()]
+	if not _garage_car in cars:
+		_garage_car = career.active_car if career else cars[0]
+	if cars.size() > 1:
+		var l := MenuWidgets.scroll_list(Vector2(250, 440))
+		row.add_child(l[0])
+		var list: VBoxContainer = l[1]
+		_car_buttons = []
+		_car_paths = []
+		for path: String in _sorted_cars(cars):
+			var b := MenuWidgets.row((load(path) as CarSpec).display_name, "", 230)
+			b.pressed.connect(_pick_garage_car.bind(path))
+			list.add_child(b)
+			_car_buttons.append(b)
+			_car_paths.append(path)
+	row.add_child(_showroom(false))
+	var right := VBoxContainer.new()
+	right.custom_minimum_size = Vector2(390, 440)
+	right.add_theme_constant_override("separation", 8)
+	row.add_child(right)
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	right.add_child(tabs)
+	_garage_tab_buttons = []
+	var names := ["PARTS", "JOKES", "PAINT", "DECALS", "EXTRAS"] if career else ["PAINT", "DECALS", "EXTRAS"]
+	_garage_names = names
+	for i in names.size():
+		var tb := _toggle(names[i])
+		tb.custom_minimum_size = Vector2(74 if career else 124, 36)
+		tb.add_theme_font_size_override("font_size", 14)
+		tb.pressed.connect(_show_garage_tab.bind(i))
+		tabs.add_child(tb)
+		_garage_tab_buttons.append(tb)
+	_garage_area = VBoxContainer.new()
+	_garage_area.add_theme_constant_override("separation", 6)
+	right.add_child(_garage_area)
+	_garage_parts_line = MenuWidgets.wrap_label("", 1080, 15, UiTheme.CYAN)
+	_garage_parts_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_garage_parts_line)
+	_garage_status = Label.new()
+	_garage_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_garage_status.add_theme_color_override("font_color", UiTheme.YELLOW)
+	box.add_child(_garage_status)
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(140, 48)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.pressed.connect(_back_from_garage)
+	box.add_child(back)
+	_garage_tab = mini(_garage_tab, names.size() - 1)
+	_pick_garage_car(_garage_car)
+	back.grab_focus()
+
+
+func _back_from_garage() -> void:
+	if GameSettings.career_mode == Story.MODE:
+		show_story()
+	else:
+		_show_setup()
+
+
+## The mods of the car in the garage (career save or Quick Race looks).
+func _garage_mods() -> Dictionary:
+	var career := _career()
+	if career:
+		return career.car_mods(_garage_car)
+	return CarMods.normalized(GameSettings.quick_looks.get(_garage_car, {}))
+
+
+func _pick_garage_car(path: String) -> void:
+	_garage_car = path
+	for i in _car_buttons.size():
+		_car_buttons[i].button_pressed = _car_paths[i] == path
+	_show_garage_tab(_garage_tab)
+
+
+func _show_garage_tab(i: int) -> void:
+	_garage_tab = i
+	for k in _garage_tab_buttons.size():
+		_garage_tab_buttons[k].button_pressed = k == i
+	_refresh_garage()
+
+
+## Rebuilds the open tab and the showroom after any change.
+func _refresh_garage() -> void:
+	if _garage_area == null or not is_instance_valid(_garage_area):
+		return
+	var career := _career()
+	var mods := _garage_mods()
+	var spec: CarSpec = load(_garage_car)
+	var tuned := CarMods.apply(spec, mods)
+	if _preview:
+		_preview.show_car(_garage_car, mods)
+	if _car_name:
+		_car_name.text = spec.display_name
+	if _car_stats:
+		for c in _car_stats.get_children():
+			c.queue_free()
+		_car_stats.add_child(MenuWidgets.car_stats(tuned))
+	if _car_info:
+		_car_info.text = "PR %d%s" % [tuned.performance_rating(),
+			"  (stock %d)" % spec.performance_rating() if tuned != spec else ""]
+	_garage_money.text = ("Balance %s" % Economy.format_money(career.money)) if career else "Free in Quick Race  ·  upgrades are bought in the careers"
+	var parts := CarMods.parts_text(mods)
+	_garage_parts_line.text = ("Fitted: " + parts) if parts != "" else ("Stock parts" if career else "")
+	for c in _garage_area.get_children():
+		c.queue_free()
+		_garage_area.remove_child(c)
+	match _garage_names[_garage_tab]:
+		"PARTS":
+			_build_parts_tab(spec, mods)
+		"JOKES":
+			_build_jokes_tab(mods)
+		"PAINT":
+			_build_paint_tab(spec, mods)
+		"DECALS":
+			_build_decal_tab(mods)
+		_:
+			_build_extras_tab(mods)
+
+
+func _build_parts_tab(spec: CarSpec, mods: Dictionary) -> void:
+	var career := _career()
+	for key: String in CarMods.PART_ORDER:
+		var lv: int = mods[key]
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
+		_garage_area.add_child(line)
+		var l := Label.new()
+		l.text = "%s\n%s" % [CarMods.PARTS[key]["name"], CarMods.level_name(key, lv)]
+		l.custom_minimum_size = Vector2(170, 0)
+		l.add_theme_font_size_override("font_size", 15)
+		line.add_child(l)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(210, 44)
+		if lv >= CarMods.max_level(key):
+			b.text = "Fully upgraded"
+			b.disabled = true
+		else:
+			var cost := CarMods.part_cost(spec, key, lv + 1)
+			b.text = "%s  ·  %s" % [CarMods.level_name(key, lv + 1), Economy.format_money(cost)]
+			b.disabled = cost > career.money
+			b.pressed.connect(_buy_part.bind(key))
+		line.add_child(b)
+	_garage_area.add_child(MenuWidgets.wrap_label(
+		"Engine: more power. Weight reduction: lighter. Tyres: more grip. Suspension: stiffer, lower, less roll. Brakes: shorter stops. Parts stay on the car; rivals are matched to its stock rating.",
+		380, 13, UiTheme.DIM))
+
+
+func _buy_part(key: String) -> void:
+	var career := _career()
+	if career and career.buy_part(_garage_car, key):
+		SaveGame.save_game()
+		_garage_status.text = "%s fitted: %s." % [CarMods.PARTS[key]["name"], CarMods.level_name(key, career.car_mods(_garage_car)[key])]
+	_refresh_garage()
+
+
+## Sets a look setting: paid in a career, free in Quick Race.
+func _set_look(key: String, value: Variant, cost: int) -> void:
+	var career := _career()
+	if career:
+		if career.car_mods(_garage_car)[key] == value:
+			return
+		if not career.set_look(_garage_car, key, value, cost):
+			_garage_status.text = "You need %s for that." % Economy.format_money(cost)
+			return
+		SaveGame.save_game()
+		_garage_status.text = "Done%s." % ("" if cost == 0 else " (%s)" % Economy.format_money(cost))
+	else:
+		var m := CarMods.normalized(GameSettings.quick_looks.get(_garage_car, {}))
+		m[key] = value
+		GameSettings.quick_looks[_garage_car] = m
+	_refresh_garage()
+
+
+func _swatch(c: Color, selected: bool, cb: Callable) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(40, 32)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = c
+	sb.set_border_width_all(4 if selected else 1)
+	sb.border_color = UiTheme.YELLOW if selected else Color(0, 0, 0, 0.7)
+	var fb: StyleBoxFlat = sb.duplicate()
+	fb.set_border_width_all(4)
+	fb.border_color = UiTheme.CYAN
+	for st: String in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(st, sb)
+	b.add_theme_stylebox_override("focus", fb)
+	b.pressed.connect(cb)
+	return b
+
+
+func _build_paint_tab(spec: CarSpec, mods: Dictionary) -> void:
+	var career := _career()
+	var paint_cost := CarMods.PAINT_COST if career else 0
+	_garage_area.add_child(UiTheme.heading("Body colour" + ("  ·  %s" % Economy.format_money(paint_cost) if career else ""), 17))
+	var grid := GridContainer.new()
+	grid.columns = 8
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	_garage_area.add_child(grid)
+	for c: Color in CarMods.PALETTE:
+		var hex := c.to_html(false)
+		grid.add_child(_swatch(c, mods["paint"] == hex, _set_look.bind("paint", hex, paint_cost)))
+	var factory := Button.new()
+	factory.text = "Factory colour"
+	factory.toggle_mode = true
+	factory.button_pressed = mods["paint"] == ""
+	factory.custom_minimum_size = Vector2(180, 36)
+	factory.pressed.connect(_set_look.bind("paint", "", paint_cost))
+	_garage_area.add_child(factory)
+	_garage_area.add_child(UiTheme.heading("Finish", 17))
+	var fin := GridContainer.new()
+	fin.columns = 3
+	fin.add_theme_constant_override("h_separation", 6)
+	fin.add_theme_constant_override("v_separation", 6)
+	_garage_area.add_child(fin)
+	for i in CarMods.FINISHES.size():
+		if not CarMods.finish_available(i):
+			continue
+		var cost: int = CarMods.FINISH_COST[i] if career and i < CarMods.SHOP_FINISHES else 0
+		var b := _toggle(CarMods.FINISHES[i] + ("\n%s" % Economy.format_money(cost) if cost > 0 else ""))
+		_tint_loot(b, Loot.item_for_value("finish", i))
+		b.button_pressed = mods["finish"] == i
+		b.custom_minimum_size = Vector2(124, 44)
+		b.add_theme_font_size_override("font_size", 13)
+		b.pressed.connect(_set_look.bind("finish", i, cost))
+		fin.add_child(b)
+	_garage_area.add_child(MenuWidgets.wrap_label(
+		"Metallic sparkles, pearl changes colour with the light, matte has no shine, chrome is a mirror.", 380, 13, UiTheme.DIM))
+
+
+func _build_decal_tab(mods: Dictionary) -> void:
+	var career := _career()
+	var cost := CarMods.DECAL_COST if career else 0
+	_garage_area.add_child(UiTheme.heading("Design" + ("  ·  %s" % Economy.format_money(cost) if career else ""), 17))
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 5)
+	_garage_area.add_child(grid)
+	for i in CarMods.DECALS.size():
+		if not CarMods.decal_available(i):
+			continue
+		var b := _toggle(CarMods.DECALS[i])
+		_tint_loot(b, Loot.item_for_value("decal", i))
+		b.button_pressed = mods["decal"] == i
+		b.custom_minimum_size = Vector2(124, 30)
+		b.add_theme_font_size_override("font_size", 13)
+		b.pressed.connect(_set_look.bind("decal", i, cost if i < CarMods.SHOP_DECALS else 0))
+		grid.add_child(b)
+	_garage_area.add_child(UiTheme.heading("Decal colour", 17))
+	var colours := GridContainer.new()
+	colours.columns = 8
+	colours.add_theme_constant_override("h_separation", 6)
+	_garage_area.add_child(colours)
+	for c: Color in CarMods.DECAL_COLORS:
+		var hex := c.to_html(false)
+		colours.add_child(_swatch(c, mods["decal_color"] == hex, _set_look.bind("decal_color", hex, 0)))
+	var num := HBoxContainer.new()
+	num.add_theme_constant_override("separation", 8)
+	_garage_area.add_child(num)
+	var nl := Label.new()
+	nl.text = "Racing number  %d" % int(mods["number"])
+	nl.custom_minimum_size = Vector2(190, 0)
+	num.add_child(nl)
+	for d: int in [-1, 1]:
+		var b := Button.new()
+		b.text = "−" if d < 0 else "+"
+		b.custom_minimum_size = Vector2(52, 34)
+		b.pressed.connect(func() -> void: _set_look("number", posmod(int(mods["number"]) + d, 100), 0))
+		num.add_child(b)
+
+
+## Crate items show their rarity colour.
+func _tint_loot(b: Button, it: Dictionary) -> void:
+	if it.is_empty():
+		return
+	var col: Color = Loot.RARITY_COLORS[it["rarity"]]
+	b.add_theme_color_override("font_color", col)
+	b.add_theme_color_override("font_hover_color", col.lightened(0.3))
+
+
+## Joke parts (D-072): worse car, more prize money in career and story races.
+func _build_jokes_tab(mods: Dictionary) -> void:
+	var career := _career()
+	var mult := CarMods.prize_multiplier(mods)
+	_garage_area.add_child(UiTheme.heading("Prize money  x%.2f" % mult, 17, UiTheme.MONEY))
+	for id: String in CarMods.JOKE_ORDER:
+		var j: Dictionary = CarMods.JOKES[id]
+		var on := CarMods.has_joke(mods, id)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
+		_garage_area.add_child(line)
+		var l := Label.new()
+		l.text = "%s  (+%d%%)\n%s" % [j["name"], int(round(float(j["bonus"]) * 100.0)), j["desc"]]
+		l.custom_minimum_size = Vector2(230, 0)
+		l.add_theme_font_size_override("font_size", 13)
+		line.add_child(l)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(140, 40)
+		b.text = "Remove" if on else "Fit  ·  %s" % Economy.format_money(j["price"])
+		b.disabled = not on and int(j["price"]) > career.money
+		b.pressed.connect(_toggle_joke.bind(id))
+		line.add_child(b)
+	_garage_area.add_child(MenuWidgets.wrap_label("Each joke part makes the car worse and adds to the prize of career and story races. Removing one is free.", 380, 13, UiTheme.DIM))
+
+
+func _toggle_joke(id: String) -> void:
+	var career := _career()
+	if career and career.toggle_joke(_garage_car, id):
+		SaveGame.save_game()
+		var on := CarMods.has_joke(career.car_mods(_garage_car), id)
+		_garage_status.text = "%s %s." % [CarMods.JOKES[id]["name"], "fitted. Good luck" if on else "removed"]
+	_refresh_garage()
+
+
+## Crate extras (D-072): roof topper, exhaust trail, underglow and wheel colour, from the inventory.
+func _build_extras_tab(mods: Dictionary) -> void:
+	var any := false
+	for kind: String in CarMods.EXTRAS:
+		var owned := Loot.items_of(kind).filter(func(it: Dictionary) -> bool: return Inventory.owns(it["id"]))
+		if owned.is_empty():
+			continue
+		any = true
+		_garage_area.add_child(UiTheme.heading(Loot.KIND_NAMES[kind], 16))
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 6)
+		grid.add_theme_constant_override("v_separation", 4)
+		_garage_area.add_child(grid)
+		var none := _toggle("None")
+		none.button_pressed = mods[kind] == ""
+		none.custom_minimum_size = Vector2(124, 28)
+		none.add_theme_font_size_override("font_size", 13)
+		none.pressed.connect(_set_look.bind(kind, "", 0))
+		grid.add_child(none)
+		for it: Dictionary in owned:
+			var b := _toggle(it["name"])
+			_tint_loot(b, it)
+			b.button_pressed = mods[kind] == it["id"]
+			b.custom_minimum_size = Vector2(124, 28)
+			b.add_theme_font_size_override("font_size", 13)
+			b.pressed.connect(_set_look.bind(kind, it["id"], 0))
+			grid.add_child(b)
+	if not any:
+		_garage_area.add_child(MenuWidgets.wrap_label("No extras yet. Win crates in story mode or on the podium in Quick Race, then open them from the title screen (Crates).", 380, 15, UiTheme.DIM))
+
+
+# --- Crates (D-072) ----------------------------------------------------------------------------
+
+var _crate_status: Label
+var _crate_overlay: Control
+var _reveal_tween: Tween
+
+
+## Crate screen: the crates waiting to be opened and the collection so far.
+func show_crates() -> void:
+	_clear()
+	GameSettings.menu_screen = "crates"
+	_set_footer("Back")
+	_summary = null
+	_tab_area = null
+	_quick_area = null
+	_crate_overlay = null
+	var box := _page()
+	box.custom_minimum_size = Vector2(1080, 0)
+	box.add_child(UiTheme.title("CRATES", 34))
+	box.add_child(UiTheme.heading("Collection %d / %d   ·   %s opened" % [Inventory.items.size(), Loot.ITEMS.size(), Economy.count(Inventory.opened, "crate")], 17, UiTheme.DIM))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 30)
+	box.add_child(row)
+	var crates_col := VBoxContainer.new()
+	crates_col.add_theme_constant_override("separation", 14)
+	row.add_child(crates_col)
+	var first_open: Button = null
+	for kind: String in Loot.CRATE_ORDER:
+		var c: Dictionary = Loot.CRATES[kind]
+		var card := HBoxContainer.new()
+		card.add_theme_constant_override("separation", 12)
+		crates_col.add_child(card)
+		card.add_child(_crate_box(c["color"], 120, "x%d" % Inventory.crate_count(kind)))
+		var info := VBoxContainer.new()
+		card.add_child(info)
+		info.add_child(UiTheme.heading(c["name"], 20, c["color"]))
+		var odds: Array = c["odds"]
+		info.add_child(MenuWidgets.wrap_label("%s\nRare or better: %d%%" % [
+			"From story events" if kind == "story" else "From Quick Race podiums (and sometimes further back)",
+			int(odds[2]) + int(odds[3]) + int(odds[4])], 270, 13, UiTheme.DIM))
+		var open := Button.new()
+		open.text = "Open"
+		open.custom_minimum_size = Vector2(160, 42)
+		open.disabled = Inventory.crate_count(kind) <= 0
+		open.pressed.connect(func() -> void: _open_crate(kind))
+		info.add_child(open)
+		if first_open == null and not open.disabled:
+			first_open = open
+	var l := MenuWidgets.scroll_list(Vector2(470, 400))
+	row.add_child(l[0])
+	var list: VBoxContainer = l[1]
+	for kind: String in ["decal", "finish", "topper", "trail", "underglow", "wheels"]:
+		list.add_child(MenuWidgets.group_heading(Loot.KIND_NAMES[kind]))
+		for it: Dictionary in Loot.items_of(kind):
+			var owned := Inventory.owns(it["id"])
+			var lab := Label.new()
+			lab.text = "%s   ·   %s" % [it["name"] if owned else "???", Loot.RARITY_NAMES[it["rarity"]]]
+			lab.add_theme_font_size_override("font_size", 15)
+			lab.add_theme_color_override("font_color", Loot.RARITY_COLORS[it["rarity"]] if owned else UiTheme.DIM.darkened(0.3))
+			list.add_child(lab)
+	_crate_status = Label.new()
+	_crate_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_crate_status.add_theme_color_override("font_color", UiTheme.YELLOW)
+	box.add_child(_crate_status)
+	box.add_child(MenuWidgets.wrap_label("Crate items are cosmetic and shared by every career, the story and Quick Race. Wear them in the Garage (Quick Race: Paint & Decals).", 900, 14, UiTheme.DIM))
+	var back := Button.new()
+	back.text = "Back"
+	back.custom_minimum_size = Vector2(140, 46)
+	back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	back.pressed.connect(_show_title)
+	box.add_child(back)
+	(first_open if first_open else back).grab_focus()
+
+
+## A crate drawn as a box with a lid band and a label.
+func _crate_box(col: Color, size: float, text: String) -> Control:
+	var p := Panel.new()
+	p.custom_minimum_size = Vector2(size, size * 0.8)
+	p.pivot_offset = p.custom_minimum_size * 0.5
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = col.darkened(0.35)
+	sb.border_color = col
+	sb.set_border_width_all(4)
+	sb.set_corner_radius_all(6)
+	p.add_theme_stylebox_override("panel", sb)
+	var band := ColorRect.new()
+	band.color = col
+	band.position = Vector2(0, size * 0.22)
+	band.size = Vector2(size, size * 0.1)
+	p.add_child(band)
+	var lock := ColorRect.new()
+	lock.color = Color(0.95, 0.85, 0.3)
+	lock.size = Vector2(size * 0.16, size * 0.18)
+	lock.position = Vector2(size * 0.42, size * 0.18)
+	p.add_child(lock)
+	var lab := Label.new()
+	lab.text = text
+	lab.add_theme_font_size_override("font_size", int(size * 0.2))
+	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lab.position = Vector2(0, size * 0.42)
+	lab.size = Vector2(size, size * 0.3)
+	p.add_child(lab)
+	return p
+
+
+## Opens a crate: rolls the item now (and saves), then plays the reveal. Returns the item.
+func _open_crate(kind: String) -> Dictionary:
+	var it := Inventory.open_crate(kind)
+	if it.is_empty():
+		if _crate_status:
+			_crate_status.text = "You already own everything! Keep the crate for later updates." if Inventory.crate_count(kind) > 0 else "No crate to open."
+		return it
+	_show_reveal(kind, it)
+	return it
+
+
+func _show_reveal(kind: String, it: Dictionary) -> void:
+	_crate_overlay = Control.new()
+	_crate_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_crate_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_crate_overlay)
+	var dim := ColorRect.new()
+	dim.color = Color(0.02, 0.02, 0.06, 0.88)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_crate_overlay.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_crate_overlay.add_child(center)
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 14)
+	center.add_child(col)
+	var crate_col: Color = Loot.CRATES[kind]["color"]
+	var crate := _crate_box(crate_col, 220, "")
+	crate.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(crate)
+	var msg := UiTheme.heading("Opening %s..." % Loot.CRATES[kind]["name"], 22)
+	col.add_child(msg)
+	var tw := create_tween()
+	_reveal_tween = tw
+	for i in 10:
+		var a := 0.12 * (1.0 + i * 0.15) * (1.0 if i % 2 == 0 else -1.0)
+		tw.tween_property(crate, "rotation", a, 0.07)
+	tw.tween_property(crate, "scale", Vector2(1.25, 1.25), 0.12)
+	tw.tween_callback(_reveal_item.bind(col, crate, msg, it))
+
+
+func _reveal_item(col: Variant, crate: Variant, msg: Variant, it: Dictionary) -> void:
+	if not is_instance_valid(col):
+		return
+	crate.queue_free()
+	msg.queue_free()
+	var rc: Color = Loot.RARITY_COLORS[it["rarity"]]
+	var flash := ColorRect.new()
+	flash.color = Color(rc.r, rc.g, rc.b, 0.5)
+	flash.set_anchors_preset(Control.PRESET_FULL_RECT)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_crate_overlay.add_child(flash)
+	create_tween().tween_property(flash, "color:a", 0.0, 0.6)
+	col.add_child(UiTheme.heading(Loot.RARITY_NAMES[it["rarity"]].to_upper(), 22, rc))
+	col.add_child(UiTheme.title(it["name"], 40))
+	col.add_child(UiTheme.heading(Loot.KIND_NAMES[it["kind"]], 18, UiTheme.DIM))
+	var preview := CarPreview.new()
+	preview.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	col.add_child(preview)
+	var car := GameSettings.car_path if ResourceLoader.exists(GameSettings.car_path) else Economy.STARTER_CARS[0]
+	var look := _look_for(car).duplicate()
+	match it["kind"]:
+		"decal":
+			look["decal"] = it["value"]
+		"finish":
+			look["finish"] = it["value"]
+		_:
+			look[it["kind"]] = it["id"]
+	preview.show_car(car, look)
+	var ok := Button.new()
+	ok.text = "Nice!"
+	ok.custom_minimum_size = Vector2(180, 46)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ok.pressed.connect(_close_reveal)
+	col.add_child(ok)
+	ok.grab_focus()
+
+
+func _close_reveal() -> void:
+	if _reveal_tween and _reveal_tween.is_valid():
+		_reveal_tween.kill()
+	if _crate_overlay and is_instance_valid(_crate_overlay):
+		_crate_overlay.queue_free()
+	_crate_overlay = null
+	show_crates()

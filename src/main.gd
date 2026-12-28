@@ -76,6 +76,10 @@ func _ready() -> void:
 	car = Vehicle.new()
 	car.name = "PlayerCar"
 	car.spec = load(GameSettings.car_path)
+	# D-071: the car's upgrades, paint, finish and decal.
+	var mods := _player_mods(GameSettings.car_path)
+	car.spec = CarMods.apply(car.spec, mods)
+	CarMods.apply_look(car, mods)
 	if car.spec.wonky:
 		GameSettings.mode = Vehicle.Mode.ARCADE
 	car.mode = GameSettings.mode
@@ -96,9 +100,11 @@ func _ready() -> void:
 		car2.spec = spec2
 		car2.mode = car.mode
 		car2.uses_player_assists = true
-		if spec2 == car.spec:
+		if spec2 == car.spec or spec2.resource_path == GameSettings.car_path:
 			car2.paint_color = P2_PAINT
 			car2.trim_color = P2_TRIM
+		else:
+			CarMods.apply_look(car2, GameSettings.quick_looks.get(spec2.resource_path, {}))
 		car2.transform = (track_node as Track).grid_transform(GameSettings.opponents + 1) if is_race else spawn.translated_local(Vector3(3.5, 0.0, 0.0))
 		add_child(car2)
 		_add_audio(car2, true)
@@ -394,11 +400,19 @@ func _setup_story(hud: Hud) -> void:
 	hud.mission_text = "STORY: %s\nGoal: %s" % [ev["title"], Story.goal_text(ev)]
 	if ev.get("rival", false):
 		hud.mission_text += "\nRival: %s" % Story.RIVAL
+	var run := {"crate": false, "roll": randf()}
 	var judge := func(result: float) -> String:
+		var first := not Story.passed(career, ev["id"])
 		var paid := Story.record(career, ev, result)
+		var joke := _joke_bonus(career, paid)
+		var crate := ""
+		if Story.goal_met(ev, result) and not run["crate"] and (first or run["roll"] < Loot.STORY_REPLAY_DROP):
+			run["crate"] = true
+			Inventory.add_crate("story", false)
+			crate = "\nYou earned a %s!" % Loot.CRATES["story"]["name"]
 		SaveGame.save_game()
 		if Story.goal_met(ev, result):
-			var line := "GOAL MET!  +%s   (balance %s)" % [Economy.format_money(paid), Economy.format_money(career.money)]
+			var line := "GOAL MET!  +%s%s   (balance %s)%s" % [Economy.format_money(paid), _joke_text(joke), Economy.format_money(career.money), crate]
 			var ci := Story.chapter_of(ev["id"])
 			if Story.chapter_done(career, ci) and ci + 1 < Story.CHAPTERS.size():
 				line += "\nNext chapter unlocked: %s" % Story.CHAPTERS[ci + 1]["title"]
@@ -505,6 +519,8 @@ func _setup_career(hud: Hud) -> void:
 		if lap_timer:
 			lap_timer.announce("TEST DRIVE  ·  Esc to return to the shop", 8.0)
 		return
+	if GameSettings.career_mode < 0 and race and not GameSettings.test_drive:
+		_setup_quick_drops(hud)
 	if GameSettings.career_mode < 0 or not track_node is Track:
 		return
 	var career := SaveGame.career(GameSettings.career_mode)
@@ -529,6 +545,7 @@ func _setup_career(hud: Hud) -> void:
 			if extra > 0:
 				career.earn(extra)
 			var bonus_text := ("  (+%s conditions)" % Economy.format_money(extra)) if extra > 0 else ""
+			bonus_text += _joke_text(_joke_bonus(career, prize))
 			var repairs := _repair_bill(career, e.vehicle)
 			hud.reward_text = "Prize %s%s%s   ·   Balance %s" % [Economy.format_money(prize), bonus_text, repairs, Economy.format_money(career.money)]
 			SaveGame.save_game())
@@ -555,6 +572,54 @@ func _event_conditions() -> Dictionary:
 	if GameSettings.career_mode >= 0 and not GameSettings.test_drive:
 		return GameSettings.career_rolls.get(GameSettings.track_id, {})
 	return {}
+
+
+## Quick Race (D-072): a chance of a Street Crate for each player who finishes, better for a
+## higher place.
+func _setup_quick_drops(hud: Hud) -> void:
+	race.car_finished.connect(func(e: RaceManager.Entry) -> void:
+		if not e.is_player:
+			return
+		var place := race.finish_order.find(e) + 1
+		if randf() < Loot.quick_drop_chance(place):
+			Inventory.add_crate("street")
+			var line := "You found a %s! Open it from the title screen." % Loot.CRATES["street"]["name"]
+			hud.reward_text = line if hud.reward_text == "" else hud.reward_text + "\n" + line)
+
+
+## Joke parts (D-072): the extra prize they earn on top of `prize`, paid now. Returns it.
+func _joke_bonus(career: Career, prize: int) -> int:
+	if prize <= 0:
+		return 0
+	var mult := CarMods.prize_multiplier(career.car_mods(GameSettings.car_path)) if career.owns(GameSettings.car_path) else 1.0
+	var extra := int(round(prize * (mult - 1.0) / 10.0)) * 10
+	if extra > 0:
+		career.earn(extra)
+	return extra
+
+
+func _joke_text(extra: int) -> String:
+	return ("  (+%s joke parts)" % Economy.format_money(extra)) if extra > 0 else ""
+
+
+## The player's car mods (D-071): the career's or story's garage, Quick Race looks; licences use
+## stock lent cars and missions keep stock parts (their targets are set with stock cars).
+func _player_mods(path: String) -> Dictionary:
+	if GameSettings.licence_test != "":
+		return {}
+	var mods: Dictionary = GameSettings.quick_looks.get(path, {})
+	var career: Career = null
+	if GameSettings.story_event != "":
+		career = SaveGame.career(Story.MODE)
+	elif GameSettings.career_mode >= 0:
+		career = SaveGame.career(GameSettings.career_mode)
+	if career and career.owns(path):
+		mods = career.car_mods(path)
+	if GameSettings.mission_id != "":
+		mods = mods.duplicate()
+		for key: String in CarMods.PART_ORDER:
+			mods[key] = 0
+	return mods
 
 
 ## Quick races only: the player picks weather, time of day and hazards (career races keep the

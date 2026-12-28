@@ -28,6 +28,7 @@ static func load_game() -> void:
 	_loaded = true
 	_careers = {}
 	recovered = false
+	Inventory.reset()
 	if not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".bak"):
 		return
 	var data: Variant = _read(path)
@@ -36,6 +37,8 @@ static func load_game() -> void:
 		data = _read(path + ".bak")
 	if data == null:
 		return
+	if data.get("inventory") is Dictionary:
+		Inventory.from_dict(data["inventory"])
 	var all: Dictionary = data.get("careers", {})
 	for key in [["realistic", Vehicle.Mode.REALISTIC], ["arcade", Vehicle.Mode.ARCADE], ["story", Story.MODE]]:
 		if all.has(key[0]) and all[key[0]] is Dictionary:
@@ -47,7 +50,7 @@ static func save_game() -> bool:
 		"realistic": career(Vehicle.Mode.REALISTIC).to_dict(),
 		"arcade": career(Vehicle.Mode.ARCADE).to_dict(),
 		"story": career(Story.MODE).to_dict(),
-	}}
+	}, "inventory": Inventory.to_dict()}
 	var tmp := path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -63,6 +66,7 @@ static func save_game() -> bool:
 static func reset_cache() -> void:
 	_loaded = false
 	_careers = {}
+	Inventory.reset()
 
 
 static func _read(file: String) -> Variant:

@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
+_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -357,6 +357,16 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | B68-08 | Car flaws fixed (arch smear, Celibra intake, Elisa, Familio, Stingrey) | In Progress | B63-07 | D-069; built, awaiting the director |
 | B68-09 | New cars from the mid-90s roster (6) | In Progress | M14 | D-069; NXR, Gusto, Mister GT, Gryphon, DV7, Chazer |
 | B68-10 | New tracks (5: cavern, railway, coastal valley, night expressway, beach) | In Progress | M14 | D-070; built with missions, awaiting the director |
+| B68-11 | Car upgrade parts and the Garage | In Progress | M8 | D-071; built, awaiting the director |
+| B68-12 | Paint colours, finishes and decals | In Progress | B68-11 | D-071; also in Quick Race |
+| B68-13 | Joke parts (debuffs that raise prize money) | In Progress | B68-11 | D-072 |
+| B68-14 | Loot crates (story and Quick Race drops, 38 cosmetics) | In Progress | B68-12 | D-072; never bought |
+| B68-15 | Sixteen Tribute tracks + Skyway/Cape fixes + dirt roads | In Progress | M14 | D-073; original layouts |
+| B68-16 | Real circuits under descriptive names (7) | In Progress | M14 | D-075; built with missions, awaiting the director |
+| B68-17 | Twenty-six more cars + body rework | In Progress | M14 | D-074; 54 cars |
+| B68-18 | Electric cars (motor sound) | In Progress | — | D-074 |
+| B68-19 | Iconic real cars, off-roaders, EVs, Demio and candidates | In Progress | B68-18 | being built |
+| B68-20 | Film/cartoon character cars | Blocked | — | IP: protected character designs; awaiting the director |
 
 ## Menu look (director request 2026-12-26)
 

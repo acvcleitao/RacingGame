@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Costa Limonara"
+description = "A coast road high on the cliffs above a blue sea: through pastel villages stacked on the rocks, between terraces of lemon groves under their pergolas, past the tiled church dome and the old watchtower on the point."
+intended_mode = 0
+tribute = true
+points = PackedVector3Array(0, 8, 0, -0, 8.2, 45.6, -0, 8.7, 91.2, -0, 9.5, 136.8, -0, 10.5, 182.4, -0, 11.7, 228, -0, 12.9, 273.6, -0, 14, 319.2, -0, 14.9, 364.8, -6.2, 15.6, 409.7, -30.4, 16, 447.9, -67.9, 16.1, 473.6, -107.3, 16.7, 496.4, -138.9, 17.9, 528.1, -142.8, 19.5, 572.6, -118.7, 21.4, 610.7, -89.3, 23.5, 645.7, -60, 25.6, 680.6, -30.7, 27.4, 715.5, -1.4, 28.8, 750.5, 27.9, 29.7, 785.4, 57.2, 30, 820.3, 84.4, 30.3, 856.8, 100.7, 31, 899.2, 108.8, 32.3, 944.1, 116.7, 33.8, 989, 124.7, 35.6, 1033.9, 132.6, 37.3, 1078.8, 139.4, 39, 1123.8, 119.5, 40.4, 1163.2, 76.4, 41.4, 1173.1, 40.4, 41.9, 1147, 11, 42, 1112.1, -18.3, 41.7, 1077.2, -47.6, 41.2, 1042.2, -76.9, 40.5, 1007.3, -106.2, 39.7, 972.4, -135.7, 38.8, 937.6, -172.8, 37.9, 911.6, -216.8, 37.1, 900.4, -261.8, 36.5, 892.4, -306.7, 36.1, 884.5, -351.5, 36, 876.3, -389.5, 35.7, 852.3, -407.9, 34.8, 811.3, -403.6, 33.4, 766.1, -395.7, 31.6, 721.2, -387.8, 29.5, 676.3, -379.9, 27.4, 631.4, -372, 25.5, 586.5, -364, 23.9, 541.6, -356.1, 22.7, 496.7, -346.6, 22.1, 452.1, -328, 21.9, 410.6, -300.7, 21.5, 374.1, -271.4, 20.7, 339.2, -242.1, 19.5, 304.3, -212.8, 18.1, 269.4, -183.5, 16.6, 234.4, -154.2, 15.2, 199.5, -134.8, 13.9, 159.3, -145.3, 12.9, 115.3, -160.9, 12.2, 72.5, -176.5, 12, 29.6, -180.9, 11.8, -15.3, -163.3, 11.2, -56.8, -127.8, 10.4, -84.7, -83.3, 9.6, -92.2, -40.7, 8.8, -77.4, -10.5, 8.2, -43.9)
+banking_deg = PackedFloat32Array(4.8, 2, 2, 2, 2, 2, 2, 2, 2.9, 7, 7, 2, 5.5, 7, 7, 2.9, 2, 2, 2, 2, 2, 2, 5.6, 4, 2, 2, 2, 2, 7, 7, 7, 5.1, 2, 2, 2, 2, 2, 5.3, 7, 2, 2, 2, 7, 7, 7, 2, 2, 2, 2, 2, 2, 2, 4.4, 4.6, 2, 2, 2, 2, 2, 5.2, 7, 2.5, 2, 5.2, 7, 7, 7, 7, 7, 7)
+road_width = 11.0
+kerb_width = 0.8
+shoulder_width = 2.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.1
+checkpoints = 10
+road_color = Color(0.3, 0.3, 0.31, 1)
+shoulder_color = Color(0.5, 0.56, 0.3, 1)
+wall_color = Color(0.92, 0.9, 0.84, 1)
+ground_color = Color(0.5, 0.56, 0.3, 1)
+scenery = "coast"
+scenery_color = Color(0.22, 0.4, 0.18, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.04, 0.3, 0.86, 1)
+sky_horizon_color = Color(0.86, 0.92, 1, 1)
+cloud_count = 5
+sun_elevation_deg = 48.0
+sun_azimuth_deg = 100.0
+sun_color = Color(1, 0.96, 0.86, 1)
+sun_energy = 1.4
+ambient_energy = 0.82
+fog_color = Color(0.84, 0.9, 0.96, 1)
+fog_density = 0.0005
+grade_saturation = 0.95
+terrain_height = 46.0
+shoulder_bump = 0.3
+grandstands = 1
+tree_walls = false
+hoardings = true
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true
+sea = true
+sea_shore_x = 250
+extras = "amalfi"

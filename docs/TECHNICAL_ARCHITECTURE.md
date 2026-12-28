@@ -6,7 +6,7 @@ Maturity labels: **Proposed** · **Planned** · **Implemented** · **Verified**.
 ## 1. Selected technologies
 
 | Area | Choice | Status |
-_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car loft fixes; D-070 track extras)_
+_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
 | Game engine | **Godot 4.8** (stable) | Decided by Claude under director delegation (D-003); revisitable |
 | Language | **GDScript** | Decided (D-003) |
 | Physics backend | Godot's built-in 3D physics (rigid body for the car chassis); vehicle dynamics are our own code | Decided (D-004) |
@@ -142,8 +142,12 @@ Planned additions: recorded audio and music under `assets/` if needed.
 | Progression (save, currency, garage, shop, missions, story) | See ROADMAP M7–M10 | Confirmed — future |
 | Damage | Components, visible wear, detachable parts, handling penalty (D-044, D-046) | Verified (approved 2026-12-28) |
 | Environment | Time of day, weather, hazards | Implemented (D-047, D-049, D-051, D-063) |
-| Audio | `CarAudio` per car: looped samples (on the SFX bus) synthesised once per engine type at race load (engine low/high rpm × off/on throttle, pitched by rpm and cross-faded; tyre squeal; wind) plus an impact WAV; 3D positional (D-021, D-025). Music: planned, tracks from the director (D-022) | Implemented (sound effects) |
+| Audio | `CarAudio` per car: looped samples (on the SFX bus) synthesised once per engine type at race load (engine low/high rpm × off/on throttle, pitched by rpm and cross-faded; tyre squeal; wind) plus an impact WAV; 3D positional (D-021, D-025). Electric cars (`CarSpec.electric`) use motor-whine loops instead of engine loops (D-074). Music: planned, tracks from the director (D-022) | Implemented (sound effects) |
 | Front-end | Menus, settings, save data | Implemented |
+| Upgrades and looks | `CarMods` (parts, joke parts, paint, finish, decal, extras; `apply` returns a modified copy of the car spec, `apply_look` sets the instance paint parameters); stored per car in `Career.mods` and `GameSettings.quick_looks`. Finishes and decals are drawn by `car_finish.gdshaderinc` in car-local space (instance uniforms after `wear`, so all paint materials share one uniform order); toppers, trails and underglow built by `CarExtras` (D-071, D-072) | Implemented |
+| Crates | `Loot` (item table, rarities, crate odds, `roll` without duplicates) and the static `Inventory` (crate counts, owned items), saved under `inventory` in the save file (D-072) | Implemented |
+| Road surface | `TrackDefinition.road_surface` (default tarmac; `dirt` for loose roads); the AI scales its cornering and braking budget by road grip (D-073) | Implemented |
+| Real circuits | `TrackDefinition` "Real circuits" group (`circuit_set`, `circuit_marks`, `crossover`); `TrackCircuits` adds landmarks, ground reach and the figure-eight crossover bridge; tracks generated offline from OpenStreetMap outlines and public elevation data (D-075) | Implemented |
 
 Principle: systems talk through small, clear interfaces (e.g. the vehicle exposes *controls in* — throttle, brake, steer, handbrake, shift — and *telemetry out*). The player and AI drive cars through the same controls interface.
 

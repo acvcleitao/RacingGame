@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+display_name = "Ambermoor Ring"
+description = "A short, twisting circuit in the hills in high autumn: maples and beeches blazing red and gold, a grandstand cut into the hillside above the start and a stone tunnel under the ridge."
+intended_mode = 1
+tribute = true
+points = PackedVector3Array(0, 6, 0, 51.7, 6.1, -0, 103.5, 6.5, -0, 155.2, 7, -0, 206.9, 7.7, -0, 258.7, 8.5, -0, 310.4, 9.3, -0, 362.1, 10.1, -0, 413.8, 10.9, -0, 465.6, 11.4, -0, 517.3, 11.8, 0.4, 563.2, 12, 21.9, 585.6, 12.1, 67.5, 579.8, 12.6, 118.7, 570.8, 13.5, 169.7, 565.2, 14.6, 220.9, 582.1, 15.9, 269.2, 620.3, 17.3, 303.3, 665.1, 18.7, 329.2, 709.8, 19.9, 355.1, 738.7, 20.9, 396.6, 731, 21.6, 446.5, 691.9, 22, 479.2, 647.1, 22, 505.1, 602.3, 21.8, 530.9, 557.5, 21.5, 556.8, 512.7, 21.1, 582.7, 467.9, 20.6, 608.5, 421.6, 20, 631.3, 371.1, 19.4, 642.2, 319.6, 18.9, 640.1, 268.6, 18.5, 631.1, 217.7, 18.2, 622.2, 166.7, 18, 613.2, 118.7, 18, 627.4, 97.4, 17.7, 673.2, 85, 17.1, 723.2, 48, 16.3, 757.8, -2.6, 15.3, 761.7, -44.5, 14.2, 733.1, -70.7, 13.1, 688.5, -96.6, 12.1, 643.7, -122.5, 11.2, 598.9, -148.3, 10.5, 554.1, -174.2, 10.1, 509.3, -200.1, 10, 464.5, -225.9, 9.9, 419.7, -242.7, 9.6, 371.2, -237.5, 9.2, 320.1, -213.8, 8.8, 274.2, -188, 8.2, 229.4, -162.1, 7.7, 184.6, -136.2, 7.1, 139.8, -110.4, 6.7, 95, -84.5, 6.3, 50.2, -49.4, 6.1, 13.1)
+banking_deg = PackedFloat32Array(4.8, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7, 7, 7, 2, 2, 7, 7, 3.8, 2, 7, 7, 7, 3.2, 2, 2, 2, 2, 2, 4.5, 4.6, 2.5, 2, 2, 7, 7, 3.6, 7, 7, 7, 7, 2, 2, 2, 2, 2, 2, 3.5, 7, 6.7, 2, 2, 2, 2, 2, 4.3, 7)
+road_width = 12.0
+kerb_width = 1.2
+shoulder_width = 3.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.0
+checkpoints = 8
+road_color = Color(0.29, 0.28, 0.29, 1)
+shoulder_color = Color(0.5, 0.5, 0.26, 1)
+wall_color = Color(0.86, 0.85, 0.82, 1)
+ground_color = Color(0.5, 0.5, 0.25, 1)
+scenery = "trees"
+scenery_color = Color(0.55, 0.3, 0.12, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.1, 0.3, 0.8, 1)
+sky_horizon_color = Color(0.94, 0.88, 0.78, 1)
+cloud_count = 7
+sun_elevation_deg = 28.0
+sun_azimuth_deg = 120.0
+sun_color = Color(1, 0.9, 0.74, 1)
+sun_energy = 1.3
+ambient_energy = 0.8
+fog_color = Color(0.9, 0.84, 0.74, 1)
+fog_density = 0.0008
+grade_saturation = 0.95
+terrain_height = 30.0
+shoulder_bump = 0.35
+grandstands = 2
+tree_walls = false
+hoardings = true
+pit_building = true
+sponsor_bridge = true
+tunnel = true
+tunnel_samples = 34
+tunnel_at = 0.55
+terrain_follows_road = true
+extras = "autumn_ring"

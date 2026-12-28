@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-28 (D-068 quick race in steps, licences, controller remapping, braking guide; D-069 car fixes and 6 new cars; D-070 5 new tracks)_
+_Last updated: 2026-12-28 (D-071 upgrades, paint and garage; D-072 joke parts and crates; D-073 sixteen Tribute tracks; D-074 twenty-six cars and electric cars; D-075 seven real circuits)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -166,6 +166,10 @@ Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.tx
 - Arcade: unlock tracks/cars through challenges and medals.
 
 **Implemented 2026-12-28 (D-063, director "Yes"; values Proposal):** free career races roll their own weather, time of day and hazards (night tracks stay night, wet tracks stay wet, snow only in mountains, sandstorms only in deserts). The roll is shown before the race; harder conditions add to the prize (rain +15%, storm +30%, snow or sandstorm +25%, dusk +5%, night +10%, hazards +20%). Missions and story events keep their fixed conditions (D-051).
+
+**Implemented 2026-12-28 (D-071, director request; values Proposal):** a Garage per car. Career: upgrade parts (engine stages 1–3, weight reduction 1–3, sports/racing tyres, suspension and brakes), priced from the car's price and raising its PR. Career and Quick Race: paint colour, finish (gloss, matte, metallic, pearl, chrome) and decal (stripes, roundel, side band, flames, chequered roof…), with decal colour and race number. Missions and licence tests use stock cars.
+
+**Implemented 2026-12-28 (D-072, director request; values Proposal):** *Joke parts* — deliberately bad parts (square tyres, lawnmower engine, grand piano in the boot, soap brakes, shopping-trolley steering, parachute) that each raise the prize money (+30% to +60%, stacking). *Crates* — earned, never bought: a Tour Crate for each first story goal met (25% on replays), a Street Crate after a Quick Race by finishing place (60 / 40 / 25 / 8%). 38 cosmetic items in five rarities (decals, finishes, roof toppers, trails, underglow, wheel colours), no duplicates; cosmetic only.
 
 ## 6. Tracks and environments
 

@@ -19,6 +19,13 @@ const TRACKS := {
 	"castello_borgo": {"name": "Castello Borgo", "path": "res://data/tracks/castello_borgo.tres"},
 	"royal_parkland": {"name": "Royal Parkland Autodrome", "path": "res://data/tracks/royal_parkland.tres"},
 	"ardennes_forest": {"name": "Ardennes Forest Circuit", "path": "res://data/tracks/ardennes_forest.tres"},
+	"ise_bay_eight": {"name": "Ise Bay Figure Eight", "path": "res://data/tracks/ise_bay_eight.tres", "laps": [2, 3]},
+	"kanto_club": {"name": "Kanto Club Circuit", "path": "res://data/tracks/kanto_club.tres"},
+	"snowcap_peak": {"name": "Snowcap Peak Speedway", "path": "res://data/tracks/snowcap_peak.tres"},
+	"eifel_ring": {"name": "Eifel Mountain Ring", "path": "res://data/tracks/eifel_ring.tres", "laps": [1, 2]},
+	"riviera_harbour": {"name": "Riviera Harbour Circuit", "path": "res://data/tracks/riviera_harbour.tres"},
+	"tablelands_mountain": {"name": "Tablelands Mountain Circuit", "path": "res://data/tracks/tablelands_mountain.tres", "laps": [2, 3]},
+	"kentish_downs": {"name": "Kentish Downs Circuit", "path": "res://data/tracks/kentish_downs.tres"},
 	"azores": {"name": "Azores", "path": "res://data/tracks/azores.tres", "laps": [2, 3]},
 	"palm_bay": {"name": "Palm Bay Promenade", "path": "res://data/tracks/palm_bay.tres"},
 	"redrock_mesa": {"name": "Redrock Mesa Raceway", "path": "res://data/tracks/redrock_mesa.tres"},
@@ -38,6 +45,22 @@ const TRACKS := {
 	"midtown_grid": {"name": "Midtown Grid", "path": "res://data/tracks/midtown_grid.tres"},
 	"cape_estuary": {"name": "Cape Estuary Speedway", "path": "res://data/tracks/cape_estuary.tres"},
 	"metro_skyway": {"name": "Metro Skyway", "path": "res://data/tracks/metro_skyway.tres"},
+	"grauhorn_village": {"name": "Grauhorn Village", "path": "res://data/tracks/grauhorn_village.tres"},
+	"dockside_nocturne": {"name": "Dockside Nocturne", "path": "res://data/tracks/dockside_nocturne.tres"},
+	"poggio_dorato": {"name": "Poggio Dorato", "path": "res://data/tracks/poggio_dorato.tres"},
+	"cascade_ridge": {"name": "Cascade Ridge", "path": "res://data/tracks/cascade_ridge.tres"},
+	"montevento": {"name": "Montevento", "path": "res://data/tracks/montevento.tres"},
+	"highfield_speedring": {"name": "Highfield Speedring", "path": "res://data/tracks/highfield_speedring.tres"},
+	"alpweide": {"name": "Alpweide", "path": "res://data/tracks/alpweide.tres"},
+	"darkpine_gorge": {"name": "Darkpine Gorge", "path": "res://data/tracks/darkpine_gorge.tres"},
+	"ambermoor_ring": {"name": "Ambermoor Ring", "path": "res://data/tracks/ambermoor_ring.tres"},
+	"westmark_proving_ground": {"name": "Westmark Proving Ground", "path": "res://data/tracks/westmark_proving_ground.tres"},
+	"crimson_gulch": {"name": "Crimson Gulch Speedway", "path": "res://data/tracks/crimson_gulch.tres"},
+	"motu_ridge": {"name": "Motu Ridge Trail", "path": "res://data/tracks/motu_ridge.tres"},
+	"kasumi_avenue": {"name": "Kasumi Avenue", "path": "res://data/tracks/kasumi_avenue.tres"},
+	"jade_harbour": {"name": "Jade Harbour", "path": "res://data/tracks/jade_harbour.tres"},
+	"costa_limonara": {"name": "Costa Limonara", "path": "res://data/tracks/costa_limonara.tres"},
+	"avenida_castellar": {"name": "Avenida Castellar", "path": "res://data/tracks/avenida_castellar.tres"},
 }
 ## Selectable cars (fictional parody makers, D-013).
 const CARS := [
@@ -69,6 +92,32 @@ const CARS := [
 	"res://data/cars/tvx_gryphon.tres",
 	"res://data/cars/ashton_dv7.tres",
 	"res://data/cars/toyoda_chazer.tres",
+	"res://data/cars/hondo_integro.tres",
+	"res://data/cars/mazdo_eunice.tres",
+	"res://data/cars/mitsubashi_forto.tres",
+	"res://data/cars/nissun_108sx.tres",
+	"res://data/cars/subaro_legato.tres",
+	"res://data/cars/tvx_cerberon.tres",
+	"res://data/cars/toyoda_soaro.tres",
+	"res://data/cars/hondo_accolade.tres",
+	"res://data/cars/hondo_delsole.tres",
+	"res://data/cars/hondo_qrx.tres",
+	"res://data/cars/mazdo_kosmo.tres",
+	"res://data/cars/mazdo_lantern.tres",
+	"res://data/cars/mazdo_savanah.tres",
+	"res://data/cars/mitsubashi_gallant.tres",
+	"res://data/cars/mitsubashi_mirago.tres",
+	"res://data/cars/nissun_primo.tres",
+	"res://data/cars/nissun_pulsor.tres",
+	"res://data/cars/nissun_skyrider32.tres",
+	"res://data/cars/nissun_sylva13.tres",
+	"res://data/cars/subaro_alcyon.tres",
+	"res://data/cars/toyoda_levyn.tres",
+	"res://data/cars/toyoda_exivo.tres",
+	"res://data/cars/toyoda_marque.tres",
+	"res://data/cars/toyoda_starlite.tres",
+	"res://data/cars/toyoda_supremo70.tres",
+	"res://data/cars/chevrolay_stingrey67.tres",
 ]
 ## Wonky cars (M12, D-045): Arcade quick races only (working assumption for D-OPEN-18).
 const WONKY_CARS := [
@@ -293,6 +342,8 @@ const P2_INPUT_NAMES := ["Auto", "Keyboard (arrows)", "Controller"]
 static var car2_path: String = ""
 ## Quick Race setup step (D-068): 0 Race (track and settings), 1 Car (cars and players).
 static var quick_step: int = 0
+## Quick Race paint, finish and decal per car (car path -> CarMods dictionary, looks only; D-071).
+static var quick_looks: Dictionary = {}
 ## On-track braking guide (D-068): markers before corners where braking starts.
 static var braking_guide: bool = false
 
