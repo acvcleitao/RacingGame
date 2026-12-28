@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-28 (D-063…D-066: approvals, CRT default, Tribute monogram, career conditions, controller and split screen, scenery, PR/championship/reverse)_
+_Last updated: 2026-12-28 (D-067 cleaner race screen)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -558,6 +558,12 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Championship:** Quick Race → Series "Championship (4 rounds)": the chosen track plus three more of the same mode, points 10-8-6-5-4-3-2-1, standings after every round, a champion at the end. No prize money (quick races).
 - **Reverse:** Quick Race → Direction "Reverse" drives any track the other way (same start line, pit and tunnels mirrored).
 - **Not chosen:** licence tests and parts upgrades (bigger, need director design input, D-OPEN-05).
+
+## D-067 — Cleaner race screen (director approval)
+- **Date:** 2026-12-28 · **Decided by:** Director (felt the game looked worse than the renders; a side-by-side showed the same picture, with the on-screen text and driving line making the difference; approved the clean-up). Details are Claude's **Proposals**.
+- **Controls list:** shown only for 8 seconds at the start of the first drive of each session, then fades; H brings it back at any time.
+- **Car and mode line (top left):** smaller, fades out after 5 seconds and comes back for a moment when the camera, gearbox or mode changes. Lap and position info moves up.
+- **Driving line:** off by default (supersedes the "on by default" part of D-026); Settings switch unchanged. Existing players get it off once (new settings key).
 
 ## Open decisions
 

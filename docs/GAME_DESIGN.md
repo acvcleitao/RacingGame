@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-28 (D-063…D-066: career conditions, controller, split screen, championship, reverse, PR, CRT default, Tribute monogram)_
+_Last updated: 2026-12-28 (D-067 cleaner race screen)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -238,6 +238,8 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 - Full controller support; rebindable controls **Verified (approved 2026-12-26):** Settings → Controls changes the main key of each driving action (taking a used key swaps the two; arrow keys, Esc and other fixed keys stay; Reset to defaults); the in-game help shows the current keys. Gamepad buttons are not remappable yet. **Pause menu Implemented (2026-12-25):** Esc or gamepad Start pauses the game; Resume, Restart, the settings panel, Quit to menu. **Settings Implemented (D-027):** master, effects and music volume, driving line, CRT filter — the same panel in the main menu (Settings button) and the pause menu, saved between sessions.
 
 - **Controller support (D-064, Implemented 2026-12-28, awaiting play-test):** gamepad in every menu (B goes back) and in the game, rumble on impacts and off road (Settings switch), stick steering response (Linear / Smooth / Precise), pad layout shown in Settings → Controls, notice when a controller is plugged in or out. Gamepad buttons are not rebindable yet (Proposal for later).
+
+- **Clean race screen (D-067, Implemented 2026-12-28):** controls list only briefly on the first drive (H toggles it), small fading car/mode line, driving line off by default.
 
 ## 8. Audio and visual direction
 

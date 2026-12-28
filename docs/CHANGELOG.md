@@ -1,8 +1,15 @@
 # Changelog
 
-_Last updated: 2026-12-28 (D-063…D-066: controller, split screen, career conditions, championships)_
+_Last updated: 2026-12-28 (D-067 cleaner race screen)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-28 — Cleaner race screen (D-067)
+
+### Changed
+- Controls list shows for 8 s on the first drive of a session, then fades (H shows it again).
+- Car/mode line in the top left is smaller and fades out after 5 s; it reappears briefly when camera, gearbox or mode changes.
+- Driving line off by default (Settings switch kept).
 
 ## 2026-12-28 — Controller, split screen, career conditions, championships (D-063…D-066)
 

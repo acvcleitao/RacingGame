@@ -219,8 +219,8 @@ static func playstation_picture() -> bool:
 static func next_picture_preset(p: int) -> int:
 	var i := PRESET_CYCLE.find(p)
 	return PRESET_CYCLE[(i + 1) % PRESET_CYCLE.size()] if i >= 0 else PRESET_CYCLE[0]
-## Realistic-mode driving guide line (on by default, D-026).
-static var driving_line: bool = true
+## Realistic-mode driving guide line (D-026; off by default since D-067, a cleaner screen).
+static var driving_line: bool = false
 ## Car damage on/off (M11, D-044; on by default).
 static var damage: bool = true
 ## Driving assists for the player's car (M3-07): -1 = the car's own setting for the mode, 0 off, 1 on.
@@ -288,7 +288,7 @@ static func load_settings() -> void:
 			wobble = cfg.get_value("video", "wobble", false)
 			swim = cfg.get_value("video", "swim", false)
 			tv_soft = cfg.get_value("video", "tv_soft", false)
-		driving_line = cfg.get_value("gameplay", "driving_line", true)
+		driving_line = cfg.get_value("gameplay", "driving_line_v2", false)
 		vibration = cfg.get_value("controls_pad", "vibration", true)
 		stick_response = cfg.get_value("controls_pad", "stick_response", 1)
 		damage = cfg.get_value("gameplay", "damage", true)
@@ -320,7 +320,7 @@ static func save_settings() -> void:
 	cfg.set_value("video", "wobble", wobble)
 	cfg.set_value("video", "swim", swim)
 	cfg.set_value("video", "tv_soft", tv_soft)
-	cfg.set_value("gameplay", "driving_line", driving_line)
+	cfg.set_value("gameplay", "driving_line_v2", driving_line)
 	cfg.set_value("gameplay", "damage", damage)
 	cfg.set_value("gameplay", "abs", abs_assist)
 	cfg.set_value("gameplay", "tcs", tcs_assist)

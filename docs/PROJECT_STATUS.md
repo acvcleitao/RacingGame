@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-28 (earlier work approved; D-063…D-066 batch)_
+_Last updated: 2026-12-28 (D-067 cleaner race screen)_
 
 ## Current development phase
 
@@ -18,6 +18,7 @@ _Last updated: 2026-12-28 (earlier work approved; D-063…D-066 batch)_
 - Controller support everywhere (rumble, stick response, pad layout) and 2-player split screen in quick races (Player 2 in the same car, painted yellow).
 - Scenery pass for the HD look (road, leaves, tree line).
 - Car pass (D-058): the other cars rebuilt with painted textures after the Skyrider.
+- Cleaner race screen (D-067): controls list only briefly, fading info line, driving line off by default.
 - From the scope (Claude's choice): performance rating per car with closer quick-race fields, 4-round championships, reverse layouts.
 
 ## Features already implemented

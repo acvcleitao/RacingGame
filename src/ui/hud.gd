@@ -57,6 +57,14 @@ var _wrong_way: WrongWayIndicator
 var _flash_text: String = ""
 var _flash_time: float = 0.0
 var _go_time: float = 0.0
+## D-067 clean screen: the controls list shows once per session for a few seconds (H brings it back);
+## the car/mode line is small and fades out, coming back briefly when it changes.
+static var _help_seen := false
+const HELP_TIME := 8.0
+const INFO_TIME := 5.0
+var _help_time: float = 0.0
+var _info_time: float = INFO_TIME
+var _info_last: String = ""
 
 
 func _me() -> RaceManager.Entry:
@@ -76,7 +84,7 @@ func _ready() -> void:
 		_map.player = vehicle
 	else:
 		_map.visible = false
-	_info = _label(20, Vector2(20, 16), Control.PRESET_TOP_LEFT)
+	_info = _label(15, Vector2(20, 14), Control.PRESET_TOP_LEFT)
 	_drift = _label(36, Vector2(-80, 60), Control.PRESET_CENTER_TOP)
 	_drift.add_theme_color_override("font_color", Color(1.0, 0.85, 0.1))
 	_telemetry = _label(15, Vector2(-430, 16), Control.PRESET_TOP_RIGHT)
@@ -84,8 +92,11 @@ func _ready() -> void:
 	_help = _label(14, Vector2(20, -310), Control.PRESET_BOTTOM_LEFT)
 	_help.text = help_text()
 	# Split screen (D-064): no room for the controls list in a half-height view (H shows it).
-	_help.visible = entry == null
-	_laps = _label(22, Vector2(20, 80), Control.PRESET_TOP_LEFT)
+	_help.visible = entry == null and not _help_seen
+	if _help.visible:
+		_help_seen = true
+		_help_time = HELP_TIME
+	_laps = _label(22, Vector2(20, 60), Control.PRESET_TOP_LEFT)
 	_message = _label(30, Vector2(-250, 110), Control.PRESET_CENTER_TOP)
 	_message.size = Vector2(500, 40)
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -150,6 +161,8 @@ func toggle_telemetry() -> void:
 
 func toggle_help() -> void:
 	_help.text = help_text()
+	_help_time = 0.0
+	_help.modulate.a = 1.0
 	_help.visible = not _help.visible
 
 
@@ -172,8 +185,21 @@ func _process(delta: float) -> void:
 		_ability.value = vehicle.wonky.readiness()
 	var v := vehicle
 	var cam := camera.view_name() if camera else "-"
-	_info.text = "%s  ·  %s MODE\nTransmission: %s   Camera: %s" % [
+	var info := "%s  ·  %s MODE\nTransmission: %s   Camera: %s" % [
 		v.spec.display_name, v.handling.mode_name().to_upper(), "Auto" if v.automatic else "Manual", cam]
+	if info != _info_last:
+		if _info_last != "":
+			_info_time = maxf(_info_time, 2.5)
+		_info_last = info
+	_info.text = info
+	_info_time = maxf(_info_time - delta, 0.0)
+	_info.modulate.a = clampf(_info_time / 0.8, 0.0, 1.0)
+	if _help_time > 0.0:
+		_help_time = maxf(_help_time - delta, 0.0)
+		_help.modulate.a = clampf(_help_time / 1.2, 0.0, 1.0)
+		if _help_time == 0.0:
+			_help.visible = false
+			_help.modulate.a = 1.0
 	_drift.text = ""
 	var ah := v.handling as ArcadeHandling
 	if ah and ah.is_drifting:

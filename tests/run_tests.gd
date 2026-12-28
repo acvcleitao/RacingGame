@@ -1171,6 +1171,7 @@ func _test_roster() -> void:
 
 
 func _test_driving_line() -> void:
+	GameSettings.driving_line = true
 	var tr := _make_track(TRACK_PATHS[0])
 	var v := Vehicle.new()
 	v.spec = load(CAR)

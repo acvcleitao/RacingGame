@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-28 (earlier work approved and marked Completed; D-063…D-066 batch)_
+_Last updated: 2026-12-28 (D-067 cleaner race screen)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -340,6 +340,7 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | B63-08 | Performance rating and closer quick-race fields | In Progress | M8 | D-066 |
 | B63-09 | Quick-race championship (4 rounds, points) | In Progress | M5 | D-066 |
 | B63-10 | Reverse layouts on every track | In Progress | M4 | D-066 |
+| B63-12 | Cleaner race screen: controls list once, fading info line, driving line off by default | In Progress | — | D-067; awaiting the director |
 | B63-11 | Automated tests for B63-03…B63-10 | Completed | — | Controller, career conditions, split screen, PR, championship, reverse |
 
 ## Menu look (director request 2026-12-26)
