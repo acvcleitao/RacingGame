@@ -52,9 +52,24 @@ static func rect_center_uv(r: Rect2) -> Vector2:
 static func material(texture_path: String, lofted: bool = false) -> ShaderMaterial:
 	# M16 iteration 2 (D-057): the period paint variant while that look is on.
 	var gt2 := GameSettings.gt_style and GameSettings.gt_iter >= 2
-	var key := texture_path + ("|gt2" if gt2 else "") + ("|loft" if lofted else "")
+	var psx := PsxLook.active()
+	var key := texture_path + (("|hd" if PsxLook.hd() else "|psx") if psx else ("|gt2" if gt2 else "")) + ("|loft" if lofted else "")
 	if _materials.has(key):
 		return _materials[key]
+	if psx:
+		# M16 iteration 3 (D-060): the PS1 render, on a half-size 15-bit copy of the atlas.
+		var p := ShaderMaterial.new()
+		# M16 iteration 4 (D-061): the HD console variant, on the full atlas with smooth filtering.
+		if PsxLook.hd():
+			p.shader = load("res://src/vehicle/car_paint_hd.gdshader")
+			p.set_shader_parameter("atlas", load(texture_path))
+		else:
+			p.shader = load("res://src/vehicle/car_paint_psx.gdshader")
+			p.set_shader_parameter("atlas", PsxLook.car_texture(load(texture_path)))
+		if _env_map:
+			p.set_shader_parameter("env_map", _env_map)
+		_materials[key] = p
+		return p
 	var m := ShaderMaterial.new()
 	m.shader = load("res://src/vehicle/car_paint_gt2.gdshader" if gt2 else "res://src/vehicle/car_paint.gdshader")
 	m.set_shader_parameter("atlas", load(texture_path))

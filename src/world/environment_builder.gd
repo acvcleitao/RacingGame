@@ -94,6 +94,7 @@ static func build(parent: Node, def: TrackDefinition, weather: int = -1) -> void
 	if def.sun_disc:
 		_build_sun_disc(parent, sun.global_transform.basis if sun.is_inside_tree() else sun.transform.basis, def.sun_color)
 	CarModel.set_environment(panorama)
+	PsxLook.set_scene(env, sun, load(gt_sky) if gt_sky != "" else panorama)
 	if gt_sky == "":
 		_build_clouds(parent, def)
 	var kind: Weather.Kind = Weather.default_for(def) if weather < 0 else weather as Weather.Kind

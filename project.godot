@@ -39,3 +39,31 @@ ps1_affine={
 "type": "float",
 "value": 0.0
 }
+psx_lines={
+"type": "float",
+"value": 0.0
+}
+psx_sun_dir={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+psx_sun_color={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+psx_ambient={
+"type": "vec3",
+"value": Vector3(0.4, 0.4, 0.4)
+}
+psx_fog_color={
+"type": "vec3",
+"value": Vector3(0.7, 0.75, 0.8)
+}
+psx_fog_range={
+"type": "vec2",
+"value": Vector2(1000000, 2000000)
+}
+psx_sky={
+"type": "vec3",
+"value": Vector3(0.4, 0.55, 0.85)
+}

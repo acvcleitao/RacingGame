@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
+_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -314,12 +314,16 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | M16-08 | Faceted terrain, barriers, grandstands, signage pass | In Progress | M16-05 | Iteration 2: barrier, fence, stand textures; terrain and signage still to do |
 | M16-09 | Simpler, chunkier rain | In Progress | M16-04 | Benchmark: 1,500 thick streaks near the camera (was 9,000) |
 | M16-10 | Period imperfections tuned last (dither, wobble, swim, CRT) | Not Started | M16-04…09 | |
-| M16-11 | Director comparison on the benchmark; rollout to all tracks and cars | In Progress | M16-04…10 | Benchmark 1 reviewed (direction approved, D-057); iteration 2 awaiting review |
+| M16-11 | Director comparison on the benchmark; rollout to all tracks and cars | In Progress | M16-04…10 | HD console look approved and rolled out to the whole game (D-062); awaiting the director's play-test in races |
 | M16-12 | Car materials: per-vertex lighting, simpler reflections, period glass | In Progress | M16-04 | Iteration 2 on the benchmark |
 | M16-13 | CRT independent of presets, off by default, gentler scanlines | In Progress | M16-02 | D-057 |
 | M16-14 | Visual reference library (references/visual_style/) | In Progress | — | Folders and notes created; pictures to be added by the director |
 | M16-15 | Car pass: cars modelled after the GT1 roster (D-058), one car first | In Progress | M16-12 | Nissun Skyrider built; awaiting the director's review before the other cars |
 | M16-17 | Classic TV picture: TV softness option and preset (D-059) | In Progress | M16-02 | Built; awaiting the director's review (and D-OPEN-23, default picture) |
+| M16-18 | PS1 render: world drawn with the console's rules, PlayStation preset (D-060) | In Progress | M16-11 | Built on the benchmark (F1, look 4); awaiting the director's review |
+| M16-19 | HD console look: low-poly, high-resolution, high-quality textures (D-061) — new reference direction | In Progress | M16-18 | Look 5 on the benchmark built; awaiting the director's review; scenery pass next |
+| M16-20 | Night tracks: remove camera-flash effects (screens, bulbs, lamp flares), Neon Boulevard first (D-062) | In Progress | M16-19 | Built; awaiting the director's check |
+| M16-21 | Tree pop-in in the HD look (D-062) | In Progress | M16-19 | 3D trees at every distance; awaiting the director's check |
 | M16-16 | Car texture import: matte details recoloured by the alpha-border fix | In Progress | — | Fixed for 21 cars (matches the documented import settings); awaiting the director's check |
 
 ## Menu look (director request 2026-12-26)

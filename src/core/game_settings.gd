@@ -143,10 +143,10 @@ static var crt_enabled: bool = false
 ## Picture (D-056, VISUAL_STYLE_GUIDE.md): a preset plus the separate options it sets.
 ## Period lighting (no film tone curve, depth fog, Gouraud surfaces); off only in the Modern preset.
 static var ps1_look: bool = true
-enum PicturePreset { ENHANCED, AUTHENTIC, MODERN, CUSTOM, CLASSIC_TV }
-const PICTURE_PRESET_NAMES := ["Enhanced", "Authentic", "Modern", "Custom", "Classic TV"]
+enum PicturePreset { ENHANCED, AUTHENTIC, MODERN, CUSTOM, CLASSIC_TV, PLAYSTATION }
+const PICTURE_PRESET_NAMES := ["Enhanced", "Authentic", "Modern", "Custom", "Classic TV", "PlayStation"]
 ## Order the preset button and the benchmark's F2 step through (Custom is reached by changing an option).
-const PRESET_CYCLE := [PicturePreset.ENHANCED, PicturePreset.CLASSIC_TV, PicturePreset.AUTHENTIC, PicturePreset.MODERN]
+const PRESET_CYCLE := [PicturePreset.ENHANCED, PicturePreset.PLAYSTATION, PicturePreset.CLASSIC_TV, PicturePreset.AUTHENTIC, PicturePreset.MODERN]
 static var picture_preset: int = PicturePreset.ENHANCED
 ## 3D resolution in lines (0 = native); the HUD and menus always use the full resolution.
 const RENDER_LINES := [0, 480, 360, 240]
@@ -157,11 +157,12 @@ static var wobble: bool = false
 static var swim: bool = false
 ## TV softness (D-059): the low-resolution picture blended like a period TV instead of hard pixels.
 static var tv_soft: bool = false
-## Art style of the world: false = v0.1 look, true = the GT look being built in the visual
-## benchmark (M16); the main game switches only after the director approves the benchmark.
-static var gt_style: bool = false
-## Which iteration of the GT look while gt_style is on: 1 = first benchmark, 2 = iteration 2 (D-057).
-static var gt_iter: int = 2
+## Art style of the world: false = v0.1 look, true = the M16 look. Since D-062 the whole game uses
+## the HD console look (iteration 4) by default; the visual benchmark still switches between looks.
+static var gt_style: bool = true
+## Which iteration of the M16 look while gt_style is on: 1 = first benchmark, 2 = iteration 2 (D-057),
+## 3 = PS1 render (D-060), 4 = HD console (D-061, the default since D-062).
+static var gt_iter: int = 4
 
 
 ## Sets every picture option from a preset (Custom leaves them as they are).
@@ -184,7 +185,7 @@ static func apply_picture_preset(p: int) -> void:
 			wobble = true
 			swim = true
 			tv_soft = false
-		PicturePreset.CLASSIC_TV:
+		PicturePreset.CLASSIC_TV, PicturePreset.PLAYSTATION:
 			ps1_look = true
 			render_lines = 240
 			dither = true
@@ -200,6 +201,13 @@ static func apply_picture_preset(p: int) -> void:
 			wobble = false
 			swim = false
 			tv_soft = false
+
+
+## PlayStation preset (D-060): picture in console pixels (240 lines, widescreen), vertices snapped to
+## whole pixels, a light TV softness; with the PS1 render (PsxLook) colour depth and dither are done
+## by each surface as it is drawn.
+static func playstation_picture() -> bool:
+	return picture_preset == PicturePreset.PLAYSTATION
 
 
 ## The preset after `p` in PRESET_CYCLE (from Custom: the first).

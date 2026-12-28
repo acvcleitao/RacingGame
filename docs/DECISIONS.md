@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
+_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -504,7 +504,31 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Car finish (iteration 2 paint):** smooth bright sky sheen on surfaces facing up (bonnet, roof, boot) fading down the flanks, near-black glass with a soft streak (replaces the banded reflections of D-057). Skyrider: wheels fill the arches, slightly higher waistline (shallower windows), new wide bright five-spoke rims (rim style 5).
 - **Consequences:** no measurable cost (8 samples per pixel on a 240-line picture). Gameplay unchanged.
 
-## Open decisions
+## D-060 — PS1 render: the world drawn the way the console drew it (director request)
+- **Date:** 2026-12-28 · **Decided by:** Director ("That still doesn't look right", pointing to a PSX rendering guide and the godot-psxlike project; then "Yes, build it: widescreen, sharp HUD, light TV softness"). Details are Claude's **Proposals**.
+- **What changes:** instead of filtering a modern picture afterwards, every surface is drawn with the console's own rules: 240 lines (widescreen), corners snapped to whole pixels, textures that slide and warp across large polygons (affine mapping), small textures with no smoothing, lighting worked out per corner and blended across the polygon, fog per pixel, and 15-bit colour with the console's 4×4 dither applied only on shaded surfaces (flat colours stay clean). The HUD stays sharp; a light TV softness blends the pixels.
+- **Where:** a fourth look on the visual benchmark ("PS1 render", F1) with a new picture preset **PlayStation** (cycle: Enhanced → PlayStation → Classic TV → Authentic → Modern). Like iterations 1 and 2, the races keep the current look until the director approves.
+- **Not copied from the guide:** per-polygon depth (the console's sorting glitches) is left out because it makes the road, kerbs and lines flicker through each other. Large ground polygons are cut into smaller ones so the texture warp and the per-corner lighting stay in proportion, as the period games did.
+- **Reverses for this look only:** the detailed ground textures of D-054 (textures are reduced to period size).
+- **Consequences:** about 6× more triangles on the benchmark track (from cutting large polygons), still well over 500 frames per second. Gameplay unchanged.
+- **Superseded as the reference direction by D-061** (same day): kept as an option on the benchmark.
+
+## D-061 — HD console look: low-poly, not pixelated (director direction)
+- **Date:** 2026-12-28 · **Decided by:** Director (after the PS1 render, with GT1/GT2 emulator screenshots: "make a higher quality version of it… something that resembles the DuckStation version of it with high quality textures. It's not pixelized, it's low poly which is different. You're going in a bad direction. Revamp the entire visuals"). Details are Claude's **Proposals**.
+- **Direction:** the reference look is the period game as an emulator renders it at high resolution: **low-poly** shapes, painted textures, the console's lighting and haze, but **full screen resolution, smooth high-detail textures, no wobble, no texture warp, no dither, true colour**. Pixelation (240 lines, hard pixels, dither) is no longer the target; it stays available as options (Authentic, Classic TV, PlayStation presets; PS1 render look).
+- **Supersedes as reference:** the pixel-focused parts of D-059 (Classic TV as "the old feel") and D-060 (PS1 render as the target). D-OPEN-23 (Classic TV/PlayStation as default) is now moot unless the director wants it.
+- **Built (benchmark look 5, "HD console", F1):** the PS1 render's scene conversion with high-resolution variants: full-detail textures with smooth filtering, perspective-correct mapping, no polygon cutting, a slightly punchier colour (contrast +8%, saturation +15%); car paint on the full texture with clear sky reflections; the period car shadow, a hard-edged dark polygon under the car (also in the PS1 render). Picture preset: Enhanced (full resolution).
+- **IP:** look and techniques only; no GT assets, tracks, names, brands or UI (the director's screenshots contain real brands and GT logos; none are used).
+- **Next (Proposal):** scenery in the same spirit (dense textured forest walls, banner walls, brighter road texture), then rollout to the races after approval.
+- **Consequences:** cheaper than the PS1 render (about 60–75k triangles, 730–950 fps on the benchmark). Gameplay unchanged.
+
+## D-062 — HD console look everywhere, by default (director approval)
+- **Date:** 2026-12-28 · **Decided by:** Director (after driving the benchmark: "a really nice improvement, especially with the CRT shaders. Can you apply this new look to everything as default?… apply it everywhere since it looked amazing"; "there's a lot of textures popping in which I don't like"; "take special care of the Tokyo track since the extreme usage of lights might have a weird effect that looks like camera flashes"). Details are Claude's **Proposals**.
+- **Rollout:** every race, test drive and the menu car preview use the HD console look (D-061) by default; the visual benchmark still compares all looks. The picture presets and the CRT setting are unchanged (CRT stays a player setting, off by default per D-057, unless the director decides otherwise).
+- **Pop-in fixed:** trees no longer swap from 3D models to flat cards at 150 m (the swap was the visible pop-in); in the HD look every tree is a 3D model at any distance (benchmark: 640–990 fps on the tracks checked).
+- **Night tracks:** scenery still takes the car headlights and other local lights (flashes, hazard lamps) on top of the period lighting, so night roads stay lit.
+- **Neon Boulevard (the Tokyo-style track) and other night tracks:** the video screens' random white flashes are removed; marquee bulbs pulse softly instead of hard blinking; lamp flares fade out when the camera passes under them, grow less with distance and fade far away — the sources of the "camera flash" effect.
+- **Consequences:** the iteration 2 / v0.1 looks are no longer reachable in races (benchmark only). Cars on night tracks no longer show the per-lamp glints of D-040 in their paint (the HD car reflects the sky); to revisit if missed.
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
 
@@ -531,5 +555,5 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-18 | ~~Where wonky cars can be used?~~ | — | Resolved by D-050 (Arcade only) |
 | D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | Resolved by D-035: (a) + (b) |
 | D-OPEN-22 | GT logo on the Tribute badge: the director asked for it; the IP rule forbids GT branding. Options: (a) keep the game's own Tribute emblem (current); (b) a text-only credit such as "inspired by PS1-era racers" without names or logos; (c) change the IP rule to allow the GT name/logo (not recommended: trademark risk, would need permission before any release) | Track menu; legal exposure | Open |
-| D-OPEN-23 | Make Classic TV the default picture? | First impression of the game | Enhanced stays the default |
+| D-OPEN-23 | ~~Make Classic TV (or PlayStation) the default picture?~~ | — | Moot after D-061 (HD look at full resolution is the direction); Enhanced stays the default |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

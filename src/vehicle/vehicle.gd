@@ -85,6 +85,7 @@ var _vel_history: Array[Vector3] = []
 var _shadow: MeshInstance3D
 var _shadow_size: Vector2 = Vector2(2.2, 4.8)
 static var _shadow_mesh: PlaneMesh
+static var _shadow_mesh_hard: ArrayMesh
 var _crash_cooldown: float = 0.0
 ## Damage zones, wear and lost parts (M11, D-044).
 var damage: CarDamage
@@ -848,6 +849,8 @@ func _all_paint_meshes() -> Array[MeshInstance3D]:
 ## shadow maps. It follows the plane under the wheels and fades as the car leaves the ground.
 func _build_blob_shadow() -> void:
 	if _shadow == null:
+		if PsxLook.active() and _shadow_mesh_hard == null:
+			_shadow_mesh_hard = _hard_shadow_mesh()
 		if _shadow_mesh == null:
 			var grad := Gradient.new()
 			grad.set_color(0, Color(0, 0, 0, 0.62))
@@ -871,12 +874,35 @@ func _build_blob_shadow() -> void:
 			quad.material = mat
 			_shadow_mesh = quad
 		_shadow = MeshInstance3D.new()
-		_shadow.mesh = _shadow_mesh
+		_shadow.mesh = _shadow_mesh_hard if PsxLook.active() else _shadow_mesh
 		_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_shadow.top_level = true
 		add_child(_shadow)
 	var shape := spec.shape()
 	_shadow_size = Vector2(shape.half_width * 2.0 + 0.5, absf(shape.front_z() - shape.rear_z()) + 0.7)
+
+
+## Period racer shadow (M16 iteration 3/4, D-061): one flat, hard-edged dark polygon under the car,
+## a rectangle with cut corners, slightly larger than the body (unit size, scaled like the blob).
+static func _hard_shadow_mesh() -> ArrayMesh:
+	var c := 0.2
+	var ring := [Vector3(-0.5 + c, 0, -0.5), Vector3(0.5 - c, 0, -0.5), Vector3(0.5, 0, -0.5 + c), Vector3(0.5, 0, 0.5 - c),
+		Vector3(0.5 - c, 0, 0.5), Vector3(-0.5 + c, 0, 0.5), Vector3(-0.5, 0, 0.5 - c), Vector3(-0.5, 0, -0.5 + c)]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in ring.size():
+		st.set_normal(Vector3.UP)
+		st.add_vertex(Vector3.ZERO)
+		st.add_vertex(ring[i])
+		st.add_vertex(ring[(i + 1) % ring.size()])
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.0, 0.0, 0.0, 0.82)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.disable_receive_shadows = true
+	st.set_material(mat)
+	return st.commit()
 
 
 func _update_blob_shadow() -> void:

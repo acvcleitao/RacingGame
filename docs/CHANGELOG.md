@@ -1,8 +1,37 @@
 # Changelog
 
-_Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
+_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-28 — HD console look everywhere (D-062, M16)
+
+### Changed
+- The whole game (races, test drives, menu car preview) uses the HD console look by default.
+- Trees are 3D models at every distance in this look (no more pop-in from 3D trees turning into flat cards).
+- Night tracks: no more random white flashes on video screens; softer marquee bulbs; lamp flares fade when passed close and far away (Neon Boulevard "camera flash" effect).
+
+### Technical
+- HD scenery and car shaders take local lights (headlights, flashes) on top of the period lighting.
+
+## 2026-12-28 — HD console look: new visual direction (D-061, M16)
+
+### Requirements
+- Director: the target is the period game upscaled in an emulator, low-poly with high-quality textures, not pixelated. The pixel looks stay as options.
+
+### Added
+- Visual benchmark look 5, **HD console**: full resolution, smooth full-detail textures, no wobble/warp/dither, period lighting and haze, punchier colour, clear reflections on the car.
+- Period car shadow: a hard-edged dark polygon under the car (HD console and PS1 render).
+- Benchmark launch option to open in a given look and picture preset.
+
+## 2026-12-28 — PS1 render on the benchmark (D-060, M16)
+
+### Added
+- Visual benchmark look 4, **PS1 render**: the world and cars drawn with the console's rules (240 lines widescreen, pixel-snapped corners, warping textures, small unsmoothed textures, per-corner lighting, 15-bit colour with the console dither on shaded surfaces only), sharp HUD, light TV softness.
+- Picture preset **PlayStation**; the preset button cycles Enhanced → PlayStation → Classic TV → Authentic → Modern.
+
+### Technical
+- New PSX shaders for track surfaces, other scenery and car paint; large ground polygons are cut into smaller ones on load.
 
 ## 2026-12-28 — Classic TV picture; Skyrider round 2 (D-059, M16)
 

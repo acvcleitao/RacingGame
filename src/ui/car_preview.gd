@@ -39,6 +39,7 @@ func _ready() -> void:
 	sun.light_energy = 1.3
 	sun.shadow_enabled = false
 	_stage.add_child(sun)
+	PsxLook.set_scene(env, sun, sky_tex)
 
 	var floor_body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()

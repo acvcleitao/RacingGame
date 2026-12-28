@@ -51,6 +51,11 @@ func _ready() -> void:
 		track_node = track
 		add_child(track)
 		spawn = track.spawn_transform
+	# M16 look (D-062): the scenery converted to the HD console look, as on the visual benchmark.
+	if GameSettings.gt_style:
+		GtLook.apply(track_node)
+	if PsxLook.active():
+		PsxLook.apply(track_node)
 
 	var is_race := track_node is Track and GameSettings.race_type == GameSettings.RaceType.RACE
 	if is_race:

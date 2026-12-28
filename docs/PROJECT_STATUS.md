@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
+_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
 
 ## Current development phase
 
@@ -13,6 +13,12 @@ _Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
 
 
 ## Current active task
+
+**D-062 — HD console look everywhere** (director: "apply it everywhere since it looked amazing"): every race, test drive and the menu car preview now use the HD console look. Tree pop-in removed (trees stay 3D at any distance); night tracks lose the camera-flash effects (white screen flashes, hard-blinking bulbs, oversized lamp flares), Neon Boulevard first. Awaiting the director's play-test in races.
+
+**D-061 — new visual direction** (director, with GT1/GT2 emulator screenshots: "it's not pixelized, it's low poly… revamp the entire visuals"): the target is now the period game as an emulator shows it at high resolution — low-poly shapes, high-quality textures, full resolution, no pixelation. First pass built as **HD console** (benchmark look 5): smooth detailed textures, period lighting and haze, punchier colour, shiny car paint and the hard dark shadow under the car. Awaiting the director's review; next, the scenery pass (forest walls, banners, road). The pixel looks (PS1 render, Classic TV) remain as options.
+
+**D-060** (director request: "build it: widescreen, sharp HUD, light TV softness"): the **PS1 render** is on the visual benchmark (Settings → visual benchmark, F1 to the fourth look). The track and cars are drawn with the console's own rules (240 lines widescreen, pixel-snapped corners, warping textures, small unsmoothed textures, per-corner lighting, 15-bit colour with the console dither on shaded surfaces), with a sharp HUD and light TV softness; new picture preset **PlayStation**. Awaiting the director's review; races keep the current look until approval.
 
 **D-059** (director feedback with a GT1 screenshot): new **Classic TV** picture preset (TV softness: the low-resolution picture blended like a period TV instead of hard pixels) and a closer period finish on the cars (bright sheen on top surfaces, near-black glass); the Skyrider's wheels now fill the arches, with a higher waistline and new bright five-spoke rims. Awaiting review; open question D-OPEN-23 (Classic TV as the default picture?).
 
@@ -169,6 +175,7 @@ These are built and covered by automated tests. The M6 items among them were app
 
 ## Next planned task
 
+0. Director play-test of the HD console look in races (D-062), Neon Boulevard at night in particular; then the scenery pass in the same spirit (forest walls, banner walls, road texture) and the remaining cars of the car pass (D-058).
 1. Director play-test of D-042 to D-055 (including the period lighting, trees and crowds, the sharper picture, the Tribute tracks, the 8 new tracks, the PS1 picture, swinging doors, new cars, missions and story season two): sponsor banners, the Azores fixes, laps and waterfall, car damage (M11, reworked twice), wonky cars (M12), weather, hazards and time of day (M13), the new menus, doors and driving assists; an answer on D-OPEN-21 (weather, time of day and hazards outside quick races).
 2. M14 content expansion continues: balancing of prices, prizes and targets; more cars if wanted.
 3. Damage follow-ups: damage in careers carried between races if wanted.

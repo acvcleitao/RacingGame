@@ -91,9 +91,20 @@ static func build(parent: Node3D, pines: Array[Transform3D], pine_tints: PackedC
 			ni.multimesh = nm
 			ni.material_override = near_mat
 			ni.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			ni.visibility_range_end = NEAR_END
-			ni.visibility_range_end_margin = 10.0
+			# HD console (D-062): 3D trees at every distance; swapping to flat cards at NEAR_END
+			# showed as pop-in at full resolution.
+			var all_3d := PsxLook.hd()
+			if not all_3d:
+				ni.visibility_range_end = NEAR_END
+				ni.visibility_range_end_margin = 10.0
 			parent.add_child(ni)
+			if all_3d:
+				ni.position = centre
+				for t in nm.instance_count:
+					var x := nm.get_instance_transform(t)
+					x.origin -= centre
+					nm.set_instance_transform(t, x)
+				continue
 			var quad := QuadMesh.new()
 			quad.size = Vector2.ONE
 			quad.center_offset = Vector3(0.0, 0.5, 0.0)

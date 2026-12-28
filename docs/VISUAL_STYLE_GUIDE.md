@@ -1,6 +1,6 @@
 # Visual Style Guide
 
-_Last updated: 2026-12-28 (Classic TV picture, D-059)_
+_Last updated: 2026-12-28 (D-061 HD console look: new reference direction)_
 
 The authoritative description of how the game should look and how that look is built. Decision record: [DECISIONS.md](DECISIONS.md) D-056, D-057. Picture references: [references/](../references/README.md). Status of the work: [ROADMAP.md](ROADMAP.md) M16, [TASK_TRACKER.md](TASK_TRACKER.md) M16-xx.
 
@@ -140,4 +140,20 @@ Each car is modelled after the real car GT1 featured, under our parody maker. No
 
 - **The period picture is soft, not blocky:** few pixels, blended by the TV. Classic TV renders 240 lines with 15-bit colour and dither, then blends each pixel into its neighbours (more across than down). Hard square pixels (Authentic) stay available but are not the reference look.
 - **Car finish:** a smooth, bright sky sheen on the surfaces facing up (bonnet, roof, boot) fading down the flanks; near-black glass with a soft streak; wheels filling the arches; bright, solid-looking rims.
+
+## 12. HD console — the reference look (director, 2026-12-28, D-061)
+
+**Supersedes §10–§11 as the target** (those looks stay as options).
+
+- **Low-poly, not pixelated:** the period game as an emulator renders it at high resolution. Few polygons and painted textures; full screen resolution, sub-pixel precision (no wobble), perspective-correct, smoothly filtered full-detail textures, true colour (no dither).
+- **Keep from the console:** per-corner lighting (sun + ambient), depth haze, flat unlit-looking surfaces, the hard dark polygon shadow under the car, bright sky reflections on car paint, near-black glass.
+- **Colour:** punchier than a modern render (contrast +8%, saturation +15%).
+- **Next:** scenery in the same spirit (dense textured forest walls, banner walls, brighter streaky road).
+
+## 11. PS1 render (director, 2026-12-28, D-060)
+
+- **Draw like the console, don't filter afterwards:** 240 lines (widescreen); polygon corners on whole pixels; affine texture warp; small textures (128 px world, 256 px cars) with no smoothing; lighting per corner, blended across the polygon; 15-bit colour with the 4×4 console dither on shaded surfaces only.
+- **Keep:** sharp HUD, light TV softness, per-pixel fog (per-corner fog smeared across big ground polygons).
+- **Leave out:** per-polygon depth sorting glitches (road, kerbs and lines would flicker).
+- **Big polygons are split** (edges over 5 m) so warp and lighting stay in proportion.
 

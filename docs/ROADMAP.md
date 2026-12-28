@@ -1,6 +1,6 @@
 # Roadmap
 
-_Last updated: 2026-12-27 (D-056 visual overhaul started)_
+_Last updated: 2026-12-28 (D-062 HD console look rolled out to the whole game)_
 
 The whole roadmap is a **proposal** created at project start. Milestone order and scope will be adjusted as requirements evolve. Detailed tasks live in [TASK_TRACKER.md](TASK_TRACKER.md).
 
@@ -184,7 +184,7 @@ The order puts **driving feel first** (M2–M3): it is the biggest risk and the 
 - **Deliverables:** [VISUAL_STYLE_GUIDE.md](VISUAL_STYLE_GUIDE.md); picture presets and options; visual benchmark scene; the new look on the benchmark, then on every track and car.
 - **Dependencies:** none (physics, AI, tracks and HUD unchanged).
 - **Completion criteria:** director approves the look on the benchmark, then after rollout across the game; performance at least as good as v0.1.
-- **Status:** In Progress — style guide, picture presets and benchmark scene built (2026-12-27).
+- **Status:** In Progress — style guide, picture presets and benchmark scene built (2026-12-27); HD console look chosen as the direction (D-061) and rolled out to the whole game (D-062, 2026-12-28), awaiting play-test; next the scenery pass and the remaining cars.
 
 ## Not yet placed on the roadmap
 

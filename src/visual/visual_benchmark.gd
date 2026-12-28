@@ -5,11 +5,12 @@ extends Node3D
 ## It switches between the v0.1 look and the GT look being built, and between fixed photo
 ## viewpoints, so the two can be compared before the look reaches the rest of the game.
 ##
-## Keys: F1 look (v0.1 / iteration 1 / iteration 2) · F2 picture preset · F3 3D resolution · F4 dithering · F5 colours ·
+## Keys: F1 look (v0.1 / iteration 1 / iteration 2 / PS1 render / HD console) · F2 picture preset · F3 3D resolution · F4 dithering · F5 colours ·
 ## F6 vertex wobble · F7 texture swim · F8 CRT · F9 weather (clear / rain) · V viewpoint ·
 ## P pause · F12 screenshot · Esc back to the menu.
 ##
-## Command line (screenshots): -- bench <out.png> <look 0|1|2> <view> [preset] [weather 0|1] [crt 0|1]
+## Command line (screenshots): -- bench <out.png> <look 0-4> <view> [preset] [weather 0|1] [crt 0|1]
+## Command line (live): -- look <0-4> [preset]
 
 const TRACK := "res://data/tracks/hillcrest_circuit.tres"
 const CAR := "res://data/cars/nissun_skyrider.tres"
@@ -24,7 +25,7 @@ const VIEWS := [
 const VIEW_NAMES := ["Chase camera (live)", "Main straight", "First corner", "Back section", "High view"]
 
 static var view := 0
-const LOOK_NAMES := ["v0.1", "Iteration 1", "Iteration 2 (new)"]
+const LOOK_NAMES := ["v0.1", "Iteration 1", "Iteration 2", "PS1 render (iteration 3)", "HD console (iteration 4, new)"]
 static var rain := false
 
 var track: Track
@@ -53,7 +54,13 @@ func _ready() -> void:
 		var crt := get_node_or_null("/root/CrtFilter")
 		if crt:
 			crt.set_enabled(args.size() > 6 and args[6] == "1")
-	var look: TrackDefinition = load(TRACK)
+	elif args.size() >= 2 and args[0] == "look":
+		_set_look(int(args[1]))
+		var filter := get_node_or_null("/root/CrtFilter")
+		GameSettings.apply_picture_preset(int(args[2]) if args.size() > 2 else GameSettings.picture_preset)
+		if filter:
+			filter.apply()
+	var look: TrackDefinition = load(OS.get_environment("BENCH_TRACK") if OS.get_environment("BENCH_TRACK") != "" else TRACK)
 	var kind := Weather.Kind.RAIN if rain else Weather.Kind.CLEAR
 	look = Weather.apply(look, kind)
 	EnvironmentBuilder.build(self, look, kind)
@@ -65,6 +72,8 @@ func _ready() -> void:
 	add_child(track)
 	if GameSettings.gt_style:
 		GtLook.apply(track)
+	if PsxLook.active():
+		PsxLook.apply(track)
 	car = Vehicle.new()
 	car.name = "BenchCar"
 	car.spec = load(CAR)
@@ -163,6 +172,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	match event.physical_keycode:
 		KEY_F1:
 			_set_look((_look() + 1) % LOOK_NAMES.size())
+			# The PS1 render is shown in the PlayStation picture; other looks (HD console included) go back to Enhanced.
+			if filter:
+				if _look() == 3:
+					filter.set_picture_preset(GameSettings.PicturePreset.PLAYSTATION)
+				elif GameSettings.picture_preset == GameSettings.PicturePreset.PLAYSTATION:
+					filter.set_picture_preset(GameSettings.PicturePreset.ENHANCED)
 			get_tree().reload_current_scene()
 		KEY_F2:
 			var p := GameSettings.next_picture_preset(GameSettings.picture_preset)
@@ -198,7 +213,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_tree().paused = not get_tree().paused
 		KEY_F12:
 			var dir := OS.get_user_data_dir()
-			var path := "%s/benchmark_%s_%d.png" % [dir, ["v01", "it1", "it2"][_look()], Time.get_unix_time_from_system()]
+			var path := "%s/benchmark_%s_%d.png" % [dir, ["v01", "it1", "it2", "it3", "it4"][_look()], Time.get_unix_time_from_system()]
 			get_viewport().get_texture().get_image().save_png(path)
 			print("Saved ", path)
 		KEY_ESCAPE:

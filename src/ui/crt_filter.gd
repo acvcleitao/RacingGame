@@ -54,14 +54,21 @@ func apply() -> void:
 		root.msaa_3d = Viewport.MSAA_2X
 		lines = win_h
 	# Colour depth and dither on the (enlarged) 3D picture, aligned to its own pixels.
-	_ps1.visible = GameSettings.dither or GameSettings.color_15bit or (GameSettings.tv_soft and GameSettings.render_lines > 0)
-	_ps1_mat.set_shader_parameter("soft", 1.0 if GameSettings.tv_soft and GameSettings.render_lines > 0 else 0.0)
+	# D-060: with the PS1 render each surface reduces its own colour and dithers as it is drawn, so
+	# the picture filter only adds the TV softness (light in the PlayStation preset).
+	var psx := PsxLook.active()
+	var soft_on := GameSettings.tv_soft and GameSettings.render_lines > 0
+	_ps1.visible = soft_on or (not psx and (GameSettings.dither or GameSettings.color_15bit))
+	_ps1_mat.set_shader_parameter("soft", (0.5 if GameSettings.playstation_picture() else 1.0) if soft_on else 0.0)
 	_ps1_mat.set_shader_parameter("lines", lines)
-	_ps1_mat.set_shader_parameter("levels", 32.0 if GameSettings.color_15bit else 256.0)
-	_ps1_mat.set_shader_parameter("dither_amount", 1.0 if GameSettings.dither else 0.0)
+	_ps1_mat.set_shader_parameter("levels", 32.0 if GameSettings.color_15bit and not psx else 256.0)
+	_ps1_mat.set_shader_parameter("dither_amount", 1.0 if GameSettings.dither and not psx else 0.0)
 	var snap_lines := lines if GameSettings.render_lines > 0 else 480.0
-	RenderingServer.global_shader_parameter_set("ps1_snap", snap_lines * 0.5 if GameSettings.wobble else 0.0)
-	RenderingServer.global_shader_parameter_set("ps1_affine", 0.5 if GameSettings.swim else 0.0)
+	# The PlayStation preset snaps to whole console pixels (the real wobble); others to a coarser grid.
+	var full := GameSettings.playstation_picture() or psx
+	RenderingServer.global_shader_parameter_set("ps1_snap", (snap_lines if full else snap_lines * 0.5) if GameSettings.wobble else 0.0)
+	RenderingServer.global_shader_parameter_set("ps1_affine", (1.0 if full else 0.5) if GameSettings.swim else 0.0)
+	RenderingServer.global_shader_parameter_set("psx_lines", lines if GameSettings.wobble else 0.0)
 	var crt := _rect.material as ShaderMaterial
 	crt.set_shader_parameter("scanline_count", clampf(lines, 240.0, 480.0))
 	# D-057: gentler scanlines (were 0.34 / 0.2).
