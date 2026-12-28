@@ -617,7 +617,7 @@ func _build_bays() -> void:
 	var cab := SurfaceTool.new()
 	cab.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var cz0: float = p[4].x + 0.08
-	var cz1: float = lerpf(p[4].x, p[7].x, 0.62)
+	var cz1: float = shape.loft.door_end(shape) if shape.loft else lerpf(p[4].x, p[7].x, 0.62)
 	var belt := minf(p[4].y, p[7].y) - 0.04
 	var floor_y: float = p[0].y + 0.12
 	var chw := shape.half_width - 0.1

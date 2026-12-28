@@ -63,7 +63,10 @@ func _paint_car(spec: CarSpec) -> void:
 	img.fill(_paint(0.78))
 	loft = shape.loft
 	_sec_z = INF
-	if loft:
+	look = Looks.get_look(spec.resource_path.get_file().get_basename())
+	if loft and not look.is_empty():
+		_paint_loft3d()
+	elif loft:
 		_paint_loft()
 	else:
 		_paint_side()
@@ -594,7 +597,7 @@ func _paint_loft() -> void:
 
 
 func _loft_door() -> Vector2:
-	return Vector2(profile[4].x + 0.05, lerpf(profile[4].x, profile[7].x, 0.62) - 0.012)
+	return Vector2(profile[4].x + 0.05, loft.door_end(shape) - 0.012)
 
 
 ## Side view at (z, y).
@@ -815,4 +818,559 @@ func _loft_rear(x: float, y: float) -> Color:
 		g = 0.86
 	if ax > 0.44 and ax < 0.54 and y > 0.34 and y < 0.38:
 		return _matte(Color(0.85, 0.85, 0.82))
+	return _paint(g)
+
+
+# --- Lofted bodies with a per-car look (car pass after the Skyrider) ----------------------------------
+## Every texel of the four views is mapped to the point of the lofted body it lands on, so each car's
+## painted details (lamps, grilles, vents, plates; tools/car_looks.gd) are placed once in car space and
+## line up in whichever view a face is textured from, wrapping round corners on their own.
+
+const Looks := preload("res://tools/car_looks.gd")
+const FSTEP := 0.01
+const NONE := Color(0, 0, 0, -1)
+const PLANES := {"xy": 0, "zx": 1, "zy": 2}
+
+var look := {}
+var _dets: Array = [[], [], [], []]
+var _fsec: Array = []
+var _lnose := 0.0
+var _ltail := 0.0
+var _roof := Vector2.ZERO
+var _hood := Vector2.ZERO
+var _trunk := Vector2.ZERO
+var _dlines: Array = []
+var _pillars: Array = []
+var _cpil: Array = []
+
+
+func _paint_loft3d() -> void:
+	_lnose = loft.stations[0]
+	_ltail = loft.stations[loft.stations.size() - 1]
+	_hood = Vector2(profile[3].x, profile[4].x)
+	_trunk = Vector2(profile[7].x, profile[8].x)
+	_roof = Vector2(profile[5].x, profile[6].x)
+	var door := _loft_door()
+	_dlines = [door.x, door.y]
+	if look.has("door2"):
+		_dlines.append(float(look["door2"]))
+	_pillars = look.get("pillars", [[door.y - 0.115, 0.0, 0.035]])
+	_cpil = look.get("cpillar", [loft.glass_z.y - 0.42, -0.55])
+	_prep_details()
+	_ssec.clear()
+	for z in loft.stations:
+		_ssec.append(loft.section(z, loft.wheel_z))
+	_fsec.clear()
+	var n := int(ceil((_ltail - _lnose) / FSTEP)) + 1
+	for i in n:
+		_fsec.append(_msec(minf(_lnose + i * FSTEP, _ltail)))
+	var r := CarLoft.SIDE_RECT
+	for px in int(r.size.x):
+		var z := lerpf(CarLoft.VIEW_Z.x, CarLoft.VIEW_Z.y, (px + 0.5) / r.size.x)
+		var on := z >= _lnose and z <= _ltail
+		var sec := _msec(z) if on else PackedVector2Array()
+		for py in int(r.size.y):
+			var y := lerpf(CarLoft.VIEW_Y.x, CarLoft.VIEW_Y.y, (py + 0.5) / r.size.y)
+			img.set_pixel(int(r.position.x) + px, int(r.position.y) + py, _side3d(z, y, sec) if on else _paint(0.8))
+	r = CarLoft.TOP_RECT
+	for px in int(r.size.x):
+		var z := lerpf(CarLoft.VIEW_Z.x, CarLoft.VIEW_Z.y, (px + 0.5) / r.size.x)
+		var on := z >= _lnose and z <= _ltail
+		var sec := _msec(z) if on else PackedVector2Array()
+		for py in int(r.size.y):
+			var x := lerpf(CarLoft.VIEW_X.x, CarLoft.VIEW_X.y, (py + 0.5) / r.size.y)
+			var c := _paint(0.8)
+			if on:
+				var y := _y_range(sec, absf(x)).y
+				if y > -INF:
+					c = _top3d(Vector3(x, y, z), sec)
+			img.set_pixel(int(r.position.x) + px, int(r.position.y) + py, c)
+	for front in [true, false]:
+		r = CarLoft.FRONT_RECT if front else CarLoft.REAR_RECT
+		var rows := int(r.size.y)
+		for px in int(r.size.x):
+			var u := (px + 0.5) / r.size.x
+			var x := lerpf(CarLoft.VIEW_X.x, CarLoft.VIEW_X.y, u) if front else lerpf(CarLoft.VIEW_X.y, CarLoft.VIEW_X.x, u)
+			var zs := _march(absf(x), rows, front)
+			for py in rows:
+				var y := lerpf(CarLoft.END_Y.x, CarLoft.END_Y.y, (py + 0.5) / rows)
+				var c := _paint(0.8)
+				if zs[py] < INF:
+					var p := Vector3(x, y, zs[py])
+					c = _end3d(p, front, _fsec[_fidx(p.z)])
+				img.set_pixel(int(r.position.x) + px, int(r.position.y) + py, c)
+
+
+## Look details, sorted per view, with their plane, bounding box and third-axis range resolved.
+func _prep_details() -> void:
+	_dets = [[], [], [], []]
+	for src: Dictionary in look.get("details", []):
+		var d := src.duplicate()
+		d["pl"] = PLANES[String(src.get("pl", "xy"))]
+		var bb := Rect2()
+		if src.has("r"):
+			var q: Array = src["r"]
+			d["sh"] = 0
+			bb = Rect2(q[0], q[2], q[1] - q[0], q[3] - q[2])
+		elif src.has("e"):
+			var q: Array = src["e"]
+			d["sh"] = 1
+			bb = Rect2(q[0] - q[2], q[1] - q[3], q[2] * 2.0, q[3] * 2.0)
+		else:
+			var q: Array = src["p"]
+			var poly := PackedVector2Array()
+			for k in range(0, q.size(), 2):
+				poly.append(Vector2(q[k], q[k + 1]))
+			d["sh"] = 2
+			d["poly"] = poly
+			bb = Rect2(poly[0], Vector2.ZERO)
+			for pt in poly:
+				bb = bb.expand(pt)
+		d["bb"] = bb
+		var rg := Vector2(-9.0, 9.0)
+		if src.has("k"):
+			rg = Vector2(src["k"][0], src["k"][1])
+		elif d["pl"] == 0:
+			rg = Vector2(_ltail - 0.4, 9.0) if String(src.get("end", "f")) == "r" else Vector2(-9.0, _lnose + 0.4)
+		d["rg"] = rg
+		d["signed"] = bool(src.get("signed", false))
+		d["rim"] = float(src.get("rim", 0.0))
+		d["rimc"] = _named(String(src.get("rf", "black")), 0.0, 0.0)
+		var on := String(src.get("on", "stfr"))
+		for view in 4:
+			if on.contains("stfr"[view]):
+				_dets[view].append(d)
+
+
+var _ssec: Array = []
+
+
+## The body's half section at z as the mesh has it: straight between the loft's stations.
+func _msec(z: float) -> PackedVector2Array:
+	var st := loft.stations
+	for k in range(1, st.size()):
+		if z <= st[k] or k == st.size() - 1:
+			var t := clampf((z - st[k - 1]) / maxf(st[k] - st[k - 1], 1e-4), 0.0, 1.0)
+			var a: PackedVector2Array = _ssec[k - 1]
+			var b: PackedVector2Array = _ssec[k]
+			var out := PackedVector2Array()
+			for i in a.size():
+				out.append(a[i].lerp(b[i], t))
+			return out
+	return _ssec[0]
+
+
+func _fidx(z: float) -> int:
+	return clampi(int(roundf((z - _lnose) / FSTEP)), 0, _fsec.size() - 1)
+
+
+## Lowest and highest crossing of a half section with the vertical line at |x| = ax.
+func _y_range(sec: PackedVector2Array, ax: float) -> Vector2:
+	var lo := INF
+	var hi := -INF
+	for k in 6:
+		var a := sec[k]
+		var b := sec[k + 1]
+		if (a.x - ax) * (b.x - ax) <= 0.0 and absf(b.x - a.x) > 1e-6:
+			var y := lerpf(a.y, b.y, (ax - a.x) / (b.x - a.x))
+			lo = minf(lo, y)
+			hi = maxf(hi, y)
+	return Vector2(lo, hi)
+
+
+## Outermost x of a half section at height y (-1 when the section does not reach it).
+func _x_at(sec: PackedVector2Array, y: float) -> float:
+	var best := -1.0
+	for k in 6:
+		var a := sec[k]
+		var b := sec[k + 1]
+		if (a.y - y) * (b.y - y) <= 0.0 and absf(b.y - a.y) > 1e-6:
+			best = maxf(best, lerpf(a.x, b.x, (y - a.y) / (b.y - a.y)))
+	return best
+
+
+## For an end view column at |x| = ax: the z where each row first meets the body (INF: misses it).
+func _march(ax: float, rows: int, front: bool) -> PackedFloat32Array:
+	var zs := PackedFloat32Array()
+	zs.resize(rows)
+	zs.fill(INF)
+	var left := rows
+	var n := _fsec.size()
+	var span := CarLoft.END_Y.x - CarLoft.END_Y.y
+	for s in n:
+		var i := s if front else n - 1 - s
+		var z := minf(_lnose + i * FSTEP, _ltail)
+		if (front and z > 0.6) or (not front and z < -0.6):
+			break
+		var yr := _y_range(_fsec[i], ax)
+		if yr.x > yr.y:
+			continue
+		var p0 := maxi(0, int(ceil((CarLoft.END_Y.x - yr.y) / span * rows - 0.5)))
+		var p1 := mini(rows - 1, int(floor((CarLoft.END_Y.x - yr.x) / span * rows - 0.5)))
+		for py in range(p0, p1 + 1):
+			if zs[py] == INF:
+				zs[py] = z
+				left -= 1
+		if left <= 0:
+			break
+	return zs
+
+
+func _details(p: Vector3, view: int) -> Color:
+	for d: Dictionary in _dets[view]:
+		var xx: float = p.x if d["signed"] else absf(p.x)
+		var a: float
+		var b: float
+		var c: float
+		match d["pl"]:
+			0:
+				a = xx
+				b = p.y
+				c = p.z
+			1:
+				a = p.z
+				b = xx
+				c = p.y
+			_:
+				a = p.z
+				b = p.y
+				c = xx
+		var rg: Vector2 = d["rg"]
+		if c < rg.x or c > rg.y:
+			continue
+		var bb: Rect2 = d["bb"]
+		if a < bb.position.x or a > bb.end.x or b < bb.position.y or b > bb.end.y:
+			continue
+		var e := 0.0
+		match d["sh"]:
+			0:
+				e = minf(minf(a - bb.position.x, bb.end.x - a), minf(b - bb.position.y, bb.end.y - b))
+			1:
+				var hs := bb.size * 0.5
+				var q := Vector2((a - bb.position.x - hs.x) / hs.x, (b - bb.position.y - hs.y) / hs.y)
+				var l := q.length()
+				if l > 1.0:
+					continue
+				e = (1.0 - l) * minf(hs.x, hs.y)
+			_:
+				var pt := Vector2(a, b)
+				var poly: PackedVector2Array = d["poly"]
+				if not Geometry2D.is_point_in_polygon(pt, poly):
+					continue
+				e = INF
+				for k in poly.size():
+					e = minf(e, Geometry2D.get_closest_point_to_segment(pt, poly[k], poly[(k + 1) % poly.size()]).distance_to(pt))
+		if e < d["rim"]:
+			return d["rimc"]
+		var u := (a - bb.position.x) / maxf(bb.size.x, 1e-4)
+		var v := (b - bb.position.y) / maxf(bb.size.y, 1e-4)
+		return _fill3d(d, u, v, a, b)
+	return NONE
+
+
+## Plain named colours for detail fills and rims.
+func _named(f: String, u: float, v: float) -> Color:
+	match f:
+		"black":
+			return _matte(Color(0.03, 0.03, 0.035))
+		"dark":
+			return _matte(Color(0.1, 0.1, 0.11))
+		"grey":
+			return _matte(Color(0.3, 0.31, 0.33))
+		"chrome":
+			return _matte(Color(0.55, 0.57, 0.6).lerp(Color(0.92, 0.93, 0.95), v))
+		"amber":
+			return _matte(Color(0.9, 0.42, 0.08).lerp(Color(1.0, 0.62, 0.16), v))
+		"white":
+			return _matte(Color(0.88, 0.88, 0.85).lerp(Color(0.97, 0.97, 0.95), v))
+		"redd":
+			return _matte(Color(0.3, 0.03, 0.03).lerp(Color(0.45, 0.05, 0.05), v))
+		"fog":
+			return _matte(Color(0.9, 0.88, 0.72).lerp(Color(1.0, 1.0, 0.92), v))
+		"glass":
+			return _glass(_glass_color(0.3 + u * 0.3 + v * 0.4, v).darkened(0.35))
+		"paint":
+			return _paint(0.82)
+	return _matte(Color(1, 0, 1))
+
+
+func _fill3d(d: Dictionary, u: float, v: float, a: float, b: float) -> Color:
+	var f := String(d.get("f", "black"))
+	var bb: Rect2 = d["bb"]
+	var n := int(d.get("n", 0))
+	match f:
+		"paint":
+			return _paint(float(d.get("g", 0.82)))
+		"livery":
+			return _livery(float(d.get("g", 0.8)))
+		"head", "proj", "red":
+			var base: Color
+			if f == "head":
+				base = Color(0.5, 0.55, 0.6).lerp(Color(0.8, 0.84, 0.89), v)
+			elif f == "proj":
+				base = Color(0.12, 0.13, 0.15).lerp(Color(0.3, 0.33, 0.37), v)
+			else:
+				base = Color(0.55, 0.03, 0.03).lerp(Color(0.85, 0.08, 0.06), v)
+			if n > 0:
+				var w := bb.size.x
+				var h := bb.size.y
+				var pr: float = d.get("pod", minf(w / n, h) * 0.42)
+				for i in n:
+					var c := Vector2(bb.position.x + (i + 0.5) / n * w, bb.position.y + h * 0.5)
+					var dd := Vector2(a, b).distance_to(c)
+					if dd < pr:
+						if f == "red":
+							return _matte(Color(1.0, 0.3, 0.22) if dd < pr * 0.45 else Color(0.8, 0.07, 0.05).lerp(Color(0.5, 0.02, 0.02), dd / pr))
+						if dd < pr * 0.42:
+							return _matte(Color(0.97, 0.97, 1.0))
+						return _matte(Color(0.55, 0.6, 0.66).lerp(Color(0.85, 0.88, 0.92), dd / pr))
+					if dd < pr + 0.008:
+						return _trim(0.6) if f != "red" else _matte(Color(0.3, 0.02, 0.02))
+			var bars := int(d.get("bars", 0))
+			if bars > 0 and fposmod(v * bars, 1.0) < 0.22:
+				return _matte(base.darkened(0.6))
+			var vb := int(d.get("vbars", 0))
+			if vb > 0 and fposmod(u * vb, 1.0) < 0.12:
+				return _matte(base.darkened(0.6))
+			return _matte(base)
+		"slats", "vslats":
+			var pitch := float(d.get("pitch", 0.016))
+			var t := (b if f == "slats" else a) / pitch
+			return _matte(Color(0.02, 0.02, 0.025) if fposmod(t, 1.0) < 0.55 else Color(0.13, 0.13, 0.14))
+		"grid":
+			var pitch := float(d.get("pitch", 0.03))
+			if fposmod(a / pitch, 1.0) < 0.2 or fposmod(b / pitch, 1.0) < 0.2:
+				return _matte(Color(0.62, 0.64, 0.67).lerp(Color(0.9, 0.91, 0.93), v))
+			return _matte(Color(0.03, 0.03, 0.035))
+		"mesh":
+			var pitch := float(d.get("pitch", 0.014))
+			var chk := (int(floor(a / pitch)) + int(floor(b / pitch))) % 2 == 0
+			return _matte(Color(0.03, 0.03, 0.035) if chk else Color(0.1, 0.1, 0.11))
+		"vent":
+			var pitch := float(d.get("pitch", 0.022))
+			return _matte(Color(0.2, 0.2, 0.22) if fposmod(b / pitch, 1.0) < 0.3 else Color(0.03, 0.03, 0.035))
+		"plate":
+			if v > 0.28 and v < 0.72 and u > 0.1 and u < 0.9:
+				var cell := fposmod((u - 0.1) / 0.8 * 6.0, 1.0)
+				var idx := int((u - 0.1) / 0.8 * 6.0)
+				if idx != 2 and cell > 0.18 and cell < 0.82:
+					return _matte(Color(0.12, 0.12, 0.16))
+			return _matte(Color(0.93, 0.93, 0.88))
+		"fabric":
+			return _fabric(a)
+	return _named(f, u, v)
+
+
+func _fabric(a: float) -> Color:
+	if fposmod(a, 0.24) < 0.007:
+		return _matte(Color(0.05, 0.05, 0.055))
+	return _matte(Color(0.13, 0.13, 0.14))
+
+
+func _side3d(z: float, y: float, sec: PackedVector2Array) -> Color:
+	var pt := Vector2(z, y)
+	for wz in [-loft.wheel_z, loft.wheel_z]:
+		var d := pt.distance_to(Vector2(wz, loft.arch_y))
+		if d < loft.arch_radius:
+			return _matte(Color(0.025, 0.025, 0.03))
+		if d < loft.arch_radius + 0.02:
+			return _paint(0.42)
+		if d < loft.arch_radius + 0.035:
+			return _paint(0.95)
+	var x := _x_at(sec, y)
+	if x < 0.0:
+		return _paint(0.8)
+	var dc := _details(Vector3(x, y, z), 0)
+	if dc.a >= 0.0:
+		return dc
+	var b := sec[0].y
+	var sh := sec[3].y
+	var be := sec[4].y
+	var ed := sec[5].y
+	if y < b + 0.035:
+		return _matte(Color(0.07, 0.07, 0.08))
+	if loft.in_glass(z) and y > be:
+		return _glass3d(z, y, be, ed)
+	var g := lerpf(0.48, 0.8, smoothstep(0.0, 0.42, y))
+	if y > sh:
+		g = 0.86
+	if be - y < 0.03 and be - y > 0.0:
+		g = 0.95
+	if y > be:
+		g = 0.9
+	if absf(y - sh) < 0.006:
+		g *= 0.72
+	elif y > sh + 0.006 and y < sh + 0.02:
+		g = minf(g + 0.1, 1.0)
+	for lz: float in _dlines:
+		if absf(z - lz) < 0.0065 and y > b + 0.07 and y < be - 0.004:
+			g = 0.26
+	if z > _dlines[0] - 0.01 and z < _dlines[_dlines.size() - 1] + 0.01 and absf(y - (b + 0.07)) < 0.005:
+		g = 0.3
+	if absf(y - float(look.get("sill_y", 0.13))) < 0.005 and absf(z) < loft.wheel_z - loft.arch_radius - 0.02:
+		g = 0.34
+	if (z < -loft.wheel_z - loft.arch_radius and absf(y - float(look.get("seam_f", 0.33))) < 0.005) or (z > loft.wheel_z + loft.arch_radius and absf(y - float(look.get("seam_r", 0.37))) < 0.005):
+		g = 0.3
+	for k in range(1, _dlines.size()):
+		var de: float = _dlines[k]
+		if z > de - 0.27 and z < de - 0.14 and y > be - 0.075 and y < be - 0.05:
+			return _trim(lerpf(0.95, 0.55, (be - 0.05 - y) / 0.025))
+	var fuel: Array = look.get("fuel", [loft.wheel_z + 0.47, 0.6])
+	if not fuel.is_empty() and absf(pt.distance_to(Vector2(fuel[0], fuel[1])) - 0.055) < 0.005:
+		g = 0.32
+	match cur.livery:
+		2:
+			var sy := float(look.get("stripe_y", 0.4))
+			if absf(y - sy) < 0.035 or absf(y - sy + 0.055) < 0.008:
+				return _livery(g)
+		3:
+			var ty := float(look.get("tone_y", b + 0.2))
+			if y < ty:
+				return _livery(g)
+			if absf(y - ty - 0.007) < 0.005:
+				return _matte(Color(0.06, 0.06, 0.07))
+		4:
+			var dd := Vector2(z - (_dlines[0] + _dlines[1]) * 0.5, y - (b + be) * 0.5).length()
+			if dd < 0.13:
+				return _matte(Color(0.95, 0.95, 0.93)) if dd < 0.105 else _matte(Color(0.05, 0.05, 0.06))
+			if dd < 0.14:
+				return _livery(g)
+		5:
+			var uu := z + y * 1.4
+			if y > b + 0.12 and absf(uu - (_lnose + 1.3)) < 0.07 + (y - 0.1) * 0.2:
+				return _livery(g)
+			if y > b + 0.14 and y < b + 0.22 and z > _lnose + 1.3:
+				return _livery(g)
+	return _paint(g)
+
+
+## Side glass: door window and quarter light with pillars and rubber (pillar layout from the look).
+func _glass3d(z: float, y: float, be: float, ed: float) -> Color:
+	var i := _fidx(z)
+	var s0: PackedVector2Array = _fsec[maxi(i - 2, 0)]
+	var s1: PackedVector2Array = _fsec[mini(i + 2, _fsec.size() - 1)]
+	var slope := (s1[5].y - s0[5].y) / 0.04
+	var perp := (ed - y) / sqrt(1.0 + slope * slope)
+	var fab := String(look.get("roof", "")) == "fabric"
+	var frame := _fabric(z) if fab else _paint(0.84)
+	var dark := _matte(Color(0.04, 0.04, 0.05))
+	if y - be < 0.018:
+		return _matte(Color(0.05, 0.05, 0.06))
+	if perp < 0.045:
+		return frame
+	if perp < 0.06:
+		return dark
+	for pl: Array in _pillars:
+		if absf(z - (pl[0] + (y - be) * pl[1])) < pl[2]:
+			return dark
+	var q_end: float = _cpil[0] + (y - be) * _cpil[1]
+	if z > q_end + 0.015:
+		return _fabric(z) if fab else _paint(0.82)
+	if z > q_end:
+		return dark
+	var top := clampf((y - 0.66) / 0.36, 0.0, 1.0)
+	return _glass(_glass_color(z * 0.35 + y * 0.9 - 0.1, top).darkened(0.4))
+
+
+## Windscreen and rear screen (seen from above or from the ends).
+func _screens(p: Vector3, sec: PackedVector2Array) -> Color:
+	var z := p.z
+	var ax := absf(p.x)
+	var th: float = sec[5].x
+	var dark := _matte(Color(0.04, 0.04, 0.05))
+	var ws := Vector2(loft.glass_z.x, _roof.x - 0.02)
+	if z > ws.x and z < ws.y and ax < th - 0.05:
+		if z < ws.x + 0.07:
+			var wiper := absf((z - ws.x - 0.035) - (ax - 0.25) * 0.12)
+			if wiper < 0.008 and ax < 0.55:
+				return _matte(Color(0.02, 0.02, 0.02))
+			return _matte(Color(0.06, 0.06, 0.07))
+		if ax > th - 0.065 or z > ws.y - 0.03:
+			return dark
+		var wz := absf((z - ws.x - 0.12) - (ax - 0.2) * 0.15)
+		if wz < 0.007 and ax < 0.5:
+			return _matte(Color(0.03, 0.03, 0.03))
+		return _glass(_glass_color(0.3 + z * 0.5 + ax * 0.4, 0.6).darkened(0.4))
+	var rs := Vector2(_roof.y + 0.02, loft.glass_z.y)
+	if z > rs.x and z < rs.y and ax < th - 0.07 and p.y > sec[4].y:
+		var fab := String(look.get("roof", "")) == "fabric"
+		if ax > th - 0.085 or z < rs.x + 0.02 or z > rs.y - 0.03:
+			return _fabric(z) if fab else dark
+		if fab and (ax > th * 0.62 or z < rs.x + 0.12 or z > rs.y - 0.1):
+			return _fabric(z)
+		var c := _glass_color(0.2 + z * 0.4 + ax * 0.3, 0.4).darkened(0.4)
+		if not fab and fmod(z - rs.x, 0.06) < 0.006:
+			c = c.darkened(0.25)
+		return _glass(c)
+	return NONE
+
+
+func _top3d(p: Vector3, sec: PackedVector2Array) -> Color:
+	var dc := _details(p, 1)
+	if dc.a >= 0.0:
+		return dc
+	var z := p.z
+	var ax := absf(p.x)
+	var th := sec[5].x
+	var g := 0.8 + 0.07 * (1.0 - clampf(ax / maxf(th, 0.1), 0.0, 1.0))
+	if ax > th:
+		g = 0.88
+		if loft.in_glass(z) and p.y > sec[4].y + 0.005:
+			return _glass3d(z, p.y, sec[4].y, sec[5].y)
+	var gl := _screens(p, sec)
+	if gl.a >= 0.0:
+		return gl
+	var roof := String(look.get("roof", ""))
+	if roof != "" and z > _roof.x - 0.02 and z < _roof.y + 0.02 and ax < th - 0.01:
+		match roof:
+			"fabric":
+				return _fabric(z)
+			"black":
+				return _matte(Color(0.05, 0.05, 0.06).lerp(Color(0.16, 0.17, 0.19), 1.0 - ax / th))
+			"targa":
+				if z > _roof.x + 0.04 and z < _roof.y - 0.1 and ax > 0.06 and ax < th - 0.07:
+					return _glass(_glass_color(0.3 + z * 0.4 + ax * 0.3, 0.5).darkened(0.5))
+	var line := 0.005
+	if z > _hood.x and z < _hood.y and (absf(ax - (th - 0.012)) < line or absf(z - _hood.x - 0.01) < line or absf(z - _hood.y + 0.012) < line):
+		g = 0.28
+	if z > _trunk.x and z < _trunk.y and (absf(ax - (th - 0.012)) < line or absf(z - _trunk.x - 0.012) < line or absf(z - _trunk.y + 0.01) < line):
+		g = 0.28
+	if z > _roof.x - 0.02 and z < _roof.y + 0.04 and absf(ax - (th - 0.01)) < 0.006:
+		g = 0.5
+	match cur.livery:
+		1:
+			if ax > 0.1 and ax < 0.3:
+				return _livery(g)
+		4:
+			if ax < 0.2:
+				return _livery(g)
+	return _paint(g)
+
+
+func _end3d(p: Vector3, front: bool, sec: PackedVector2Array) -> Color:
+	var dc := _details(p, 2 if front else 3)
+	if dc.a >= 0.0:
+		return dc
+	var y := p.y
+	var ax := absf(p.x)
+	if y < (0.065 if front else 0.1):
+		return _matte(Color(0.05, 0.05, 0.055))
+	var gl := _screens(p, sec)
+	if gl.a >= 0.0:
+		return gl
+	if loft.in_glass(p.z) and y > sec[4].y + 0.01:
+		return _glass(_glass_color(0.4 + y * 0.5, 0.5).darkened(0.5))
+	var g := lerpf(0.58 if front else 0.55, 0.78 if front else 0.76, smoothstep(0.06, 0.34, y))
+	var seam := float(look.get("fseam" if front else "rseam", 0.345 if front else 0.42))
+	if absf(y - seam) < 0.005:
+		g = 0.3
+	if y > CarLoft.value(loft.top, p.z) - 0.06:
+		g = 0.86
+	match cur.livery:
+		1:
+			if ax > 0.1 and ax < 0.3 and y > seam:
+				return _livery(g)
+		3:
+			if y < float(look.get("tone_y", 0.2)):
+				return _livery(g)
 	return _paint(g)

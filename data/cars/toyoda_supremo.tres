@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CarSpec" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="CarSpec" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
 [ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
 [ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/vehicle/car_loft.gd" id="4_loft"]
 
 [sub_resource type="Resource" id="Resource_realistic"]
 script = ExtResource("2_tuning")
@@ -70,14 +71,32 @@ drift_boost = 3.0
 drift_speed_retention = 0.85
 air_control = 3.0
 landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_loft"]
+script = ExtResource("4_loft")
+top = PackedVector2Array(-2.2, 0.27, -2.16, 0.36, -2.06, 0.4338, -1.7315, 0.6228, -1.6585, 0.6231, -1.6, 0.6234, -1.5308, 0.6237, -1.33, 0.6246, -1.1293, 0.6443, -1.12, 0.6454, -0.9285, 0.6368, -0.82, 0.632, -0.45, 0.8, -0.05, 0.94, 0.3, 0.96, 0.65, 0.95, 0.9285, 0.8863, 1, 0.87, 1.1293, 0.824, 1.33, 0.7527, 1.45, 0.71, 1.5308, 0.7064, 1.7315, 0.6976, 2.13, 0.68, 2.2, 0.59)
+bottom = PackedVector2Array(-2.2, 0.02, -2, -0.04, 2, -0.04, 2.2, 0.04)
+belt = PackedVector2Array(-2.2, 0.31, -2.04, 0.44, -1.7315, 0.57, -1.5308, 0.57, -1.33, 0.57, -1.1293, 0.57, -0.9285, 0.5858, -0.82, 0.6, 0.4, 0.64, 0.9285, 0.6601, 1.1293, 0.6678, 1.33, 0.6754, 1.45, 0.68, 1.5308, 0.6778, 1.7315, 0.6725, 2.2, 0.66)
+shoulder = PackedVector2Array(-2.2, 0.25, -1.98, 0.36, -1.7315, 0.53, -1.5308, 0.53, -1.33, 0.53, -1.1293, 0.53, -0.9285, 0.53, 0, 0.53, 0.9285, 0.53, 1.1293, 0.53, 1.33, 0.53, 1.5308, 0.53, 1.7315, 0.53, 2, 0.49, 2.2, 0.45)
+half_width = PackedVector2Array(-2.2, 0.64, -2.12, 0.75, -1.9, 0.84, -1.33, 0.9, -0.7, 0.87, 0.5, 0.87, 1.33, 0.91, 1.9, 0.89, 2.12, 0.84, 2.2, 0.78)
+top_half = PackedVector2Array(-2.2, 0.46, -2.02, 0.66, -1, 0.76, -0.82, 0.74, -0.5, 0.65, -0.05, 0.58, 0.65, 0.58, 1.05, 0.66, 1.45, 0.76, 2.2, 0.75)
+crown = PackedVector2Array(-2.2, 0.02, -1.9, 0.045, -0.82, 0.05, -0.7, 0.02, -0.05, 0.045, 0.65, 0.045, 1.45, 0.02, 2.2, 0.03)
+glass_z = Vector2(-0.82, 1.45)
+stations = PackedFloat32Array(-2.2, -2.17, -2.12, -2.06, -1.896, -1.732, -1.593, -1.461, -1.33, -1.199, -1.067, -0.929, -0.82, -0.78, -0.615, -0.45, -0.25, -0.05, 0.125, 0.3, 0.45, 0.65, 0.79, 0.929, 1.067, 1.199, 1.33, 1.45, 1.593, 1.732, 1.926, 2.12, 2.17, 2.2)
+arch_y = 0.14
+arch_radius = 0.365
+wheel_z = 1.33
+door_z = 0.45
+
 [sub_resource type="Resource" id="Resource_shape"]
 script = ExtResource("3_shape")
-profile = PackedVector2Array(-2.15, -0.04, -2.18, 0.08, -2.18, 0.34, -2.1, 0.5, -0.8, 0.62, -0.05, 0.94, 0.75, 0.94, 1.5, 0.68, 2.12, 0.64, 2.18, 0.54, 2.17, 0.06, 2.1, -0.04)
-width_factor = PackedFloat32Array(0.9, 0.93, 0.95, 0.96, 1, 1, 1, 1, 0.97, 0.95, 0.93, 0.9)
-half_width = 0.88
-roof_half_width = 0.66
+profile = PackedVector2Array(-2.15, -0.02, -2.2, 0.08, -2.2, 0.27, -2.06, 0.4338, -0.82, 0.632, -0.05, 0.94, 0.65, 0.95, 1.45, 0.71, 2.13, 0.68, 2.2, 0.59, 2.2, 0.06, 2.12, -0.02)
+width_factor = PackedFloat32Array(0.82, 0.84, 0.86, 0.9, 1, 1, 1, 1, 0.94, 0.9, 0.9, 0.88)
+half_width = 0.885
+roof_half_width = 0.58
 rear_wing = true
-wing_style = 1
+wing_style = 4
+hood_scoop = false
+loft = SubResource("Resource_loft")
 
 [resource]
 script = ExtResource("1_spec")

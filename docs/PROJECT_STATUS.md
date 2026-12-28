@@ -88,6 +88,7 @@ These are built and covered by automated tests. The M6 items among them were app
 - Corkscrew Hills Raceway, Royal Parkland Autodrome and Ardennes Forest Circuit follow real circuits from memory and public descriptions only; they should be checked against real maps.
 - The D-052 and D-053 tracks have missions but are not in story mode yet.
 - Split screen: Player 2 always drives Player 1's car (own car choice not built yet).
+- Car pass: a pale smear shows at the front wheel arches of several cars; the Celibra's nose intake looks heavy. Fixes after the director's review.
 - Mission medal times were measured before the heavier Realistic feel and new grass drag; Realistic targets may now be a little harder (balancing deferred, D-031).
 - Windows Git needs a per-command `safe.directory` exception for this WSL folder. This affects the dev environment only.
 

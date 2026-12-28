@@ -336,7 +336,7 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | B63-04 | Controller: menus, driving, rumble, stick response, hot-plug notice | In Progress | M1-03 | D-064; untested on real pads here |
 | B63-05 | Split-screen co-op (2 players) in quick races | In Progress | B63-04 | D-064; P2 same car in yellow |
 | B63-06 | Scenery pass: HD road, leaves and tree-line textures | In Progress | M16-19 | D-065 |
-| B63-07 | Car pass: all cars lofted with painted textures | In Progress | M16-15 | D-058 |
+| B63-07 | Car pass: all cars lofted with painted textures | In Progress | M16-15 | D-058; all 21 built, awaiting the director; known flaw: pale smear at the front wheel arches |
 | B63-08 | Performance rating and closer quick-race fields | In Progress | M8 | D-066 |
 | B63-09 | Quick-race championship (4 rounds, points) | In Progress | M5 | D-066 |
 | B63-10 | Reverse layouts on every track | In Progress | M4 | D-066 |

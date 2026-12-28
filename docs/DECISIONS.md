@@ -498,6 +498,8 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Fix found on the way:** 21 car textures were imported with an "alpha border fix" that recoloured matte details (lamps, grilles, plates, black trim), contrary to the documented import settings; switched off for all cars, so every car's painted details now show as painted.
 - **Consequences:** the other cars follow one by one after the director approves the Skyrider. No physics or handling change.
 
+- **2026-12-28 update:** the director asked for "the rest of the car's pass"; all 21 cars now follow the Skyrider's method (lofted body, painted texture), names, prices and handling unchanged. Two new wing styles (whale tail, tall wing). Awaiting the director's review.
+
 ## D-059 — Classic TV picture and closer period car finish (director feedback)
 - **Date:** 2026-12-28 · **Decided by:** Director (with a GT1 screenshot: "the original looks blurry but high definition at the same time while ours is either crystal clear (Modern and Enhanced) or pixelized (Authentic). I want to capture the old feel"; "something about the game's car is not quite like ours"). Details are Claude's **Proposals**.
 - **Picture:** new option **TV softness** — the low-resolution picture is blended like a period TV (wider across than down) instead of hard square pixels, which also melts the dithering into smooth gradients. New preset **Classic TV** (240 lines, 15-bit colour, dither, wobble, swim, TV softness). Enhanced stays the default until the director decides; the preset button cycles Enhanced → Classic TV → Authentic → Modern.

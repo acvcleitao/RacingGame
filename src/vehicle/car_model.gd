@@ -141,6 +141,19 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_pa
 					_box(ws, Vector3(side * (hw + 0.02), tail.y + 0.34, wz + 0.04), Vector3(0.03, 0.16, 0.4), black)
 			2:
 				_box(ws, Vector3(0.0, tail.y + 0.045, tail.x - 0.06), Vector3(hw * 1.8, 0.06, 0.16), paint)
+			3:
+				# Two-tier "whale tail": a lip on the boot and a big plane on body-coloured side supports.
+				_box(ws, Vector3(0.0, tail.y + 0.04, tail.x - 0.1), Vector3(hw * 1.6, 0.04, 0.2), paint)
+				for side in [-1.0, 1.0]:
+					_box(ws, Vector3(side * hw * 0.78, tail.y + 0.1, wz - 0.16), Vector3(0.06, 0.16, 0.3), paint)
+				_box(ws, Vector3(0.0, tail.y + 0.2, wz - 0.14), Vector3(hw * 1.66, 0.04, 0.32), paint)
+				_box(ws, Vector3(0.0, tail.y + 0.225, wz + 0.01), Vector3(hw * 1.66, 0.04, 0.03), black)
+			4:
+				# Tall wing on body-coloured uprights near the corners (hoop-style).
+				for side in [-1.0, 1.0]:
+					_box(ws, Vector3(side * hw * 0.8, tail.y + 0.13, wz - 0.02), Vector3(0.07, 0.24, 0.2), paint)
+				_box(ws, Vector3(0.0, tail.y + 0.26, wz), Vector3(hw * 1.72, 0.045, 0.28), paint)
+				_box(ws, Vector3(0.0, tail.y + 0.28, wz + 0.13), Vector3(hw * 1.72, 0.03, 0.03), black)
 			_:
 				for side in [-1.0, 1.0]:
 					_box(ws, Vector3(side * hw * 0.61, tail.y + 0.11, wz - 0.02), Vector3(0.05, 0.16, 0.12), black)

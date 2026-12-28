@@ -35,6 +35,8 @@ extends Resource
 @export var arch_radius: float = 0.4
 ## Wheel centres along the car (half the wheelbase).
 @export var wheel_z: float = 1.33
+## Rear edge of the doors (z); 0 places it 62% of the way along the glasshouse.
+@export var door_z: float = 0.0
 
 ## Atlas layout for lofted cars (wheel and swatch rects are CarModel's).
 const SIDE_RECT := Rect2(0, 0, 512, 160)
@@ -95,6 +97,13 @@ func section(z: float, wheel_z: float) -> PackedVector2Array:
 		Vector2(lerpf(hw, th, 0.2) if in_glass(z) else hw * 0.985, be), Vector2(th, edge_y), Vector2(0.0, t)])
 
 
+## Rear edge of the doors (the door panels end here; the painter draws the shut line on it).
+func door_end(shape: BodyShape) -> float:
+	if door_z != 0.0:
+		return door_z
+	return lerpf(shape.profile[4].x, shape.profile[7].x, 0.62)
+
+
 # --- texture projections ----------------------------------------------------------------------------
 
 static func _uv(r: Rect2, u: float, v: float) -> Vector2:
@@ -136,7 +145,7 @@ func build(body_st: SurfaceTool, part_st: Callable, shape: BodyShape) -> void:
 	var prof := shape.profile
 	var hood := Vector2(prof[3].x, prof[4].x)
 	var trunk := Vector2(prof[7].x, prof[8].x)
-	var door := Vector2(prof[4].x + 0.04, lerpf(prof[4].x, prof[7].x, 0.62))
+	var door := Vector2(prof[4].x + 0.04, door_end(shape))
 	var secs: Array[PackedVector2Array] = []
 	for z in stations:
 		secs.append(section(z, wheel_z))

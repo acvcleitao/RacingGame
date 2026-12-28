@@ -17,6 +17,7 @@ Newest first. Categories: Added · Changed · Removed · Technical · Fixed · R
 - Quick Race → Series "Championship (4 rounds)" with points and standings.
 - Quick Race → Direction "Reverse" for every track.
 - HD scenery textures: lighter road with wear streaks, detailed leaves and tree line.
+- Car pass (D-058): all 21 cars rebuilt after the Skyrider: new low-poly bodies with their own painted textures (pop-up lamps, targa and soft tops, two-tone paint, wagon and saloon shapes, new whale-tail and tall wings). The wonky cars keep their own look.
 
 ### Changed
 - CRT effect on by default (existing players get it on once).
