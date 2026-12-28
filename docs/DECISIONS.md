@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
+_Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -490,6 +490,20 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Reference library:** `references/visual_style/` by subject, for study only, ignored by Godot and kept out of git by default (screenshots of commercial games belong to their owners). **Proposal.**
 - **Consequences:** iteration 2 is as fast as or faster than iteration 1 (lower-resolution textures, cut-outs for far trees). Rollout still waits for the director's approval.
 
+## D-058 — Car pass: cars modelled after the GT1 roster, one car first
+- **Date:** 2026-12-28 · **Decided by:** Director ("improve the car's visuals… take inspiration from GT's cars… recreate it here under the same car maker… do this for 1 car first and show me the finished model"). Details are Claude's **Proposals**.
+- **IP boundary:** no meshes, textures or other assets are taken from Gran Turismo (IP rule; same line as D-034). Each car is modelled after the *real* car that GT1 featured, under our parody maker (D-013), using the period's way of building cars: polygons spent on the silhouette, wheel arches, tumblehome and glasshouse; lights, grille, panel lines and shading painted into the texture. Our own emblems; no real logos.
+- **First car:** Nissun Skyrider (our version of the mid-90s twin-turbo four-wheel-drive coupé in the GT1 list; also the benchmark car).
+- **How:** a second body builder lofts the body through cross-sections (`CarLoft`) and a matching texture painter draws side, top, front and rear views. Cars without a loft are unchanged. Damage (opening bonnet, boot, doors; lamps; dents) works on the new body.
+- **Fix found on the way:** 21 car textures were imported with an "alpha border fix" that recoloured matte details (lamps, grilles, plates, black trim), contrary to the documented import settings; switched off for all cars, so every car's painted details now show as painted.
+- **Consequences:** the other cars follow one by one after the director approves the Skyrider. No physics or handling change.
+
+## D-059 — Classic TV picture and closer period car finish (director feedback)
+- **Date:** 2026-12-28 · **Decided by:** Director (with a GT1 screenshot: "the original looks blurry but high definition at the same time while ours is either crystal clear (Modern and Enhanced) or pixelized (Authentic). I want to capture the old feel"; "something about the game's car is not quite like ours"). Details are Claude's **Proposals**.
+- **Picture:** new option **TV softness** — the low-resolution picture is blended like a period TV (wider across than down) instead of hard square pixels, which also melts the dithering into smooth gradients. New preset **Classic TV** (240 lines, 15-bit colour, dither, wobble, swim, TV softness). Enhanced stays the default until the director decides; the preset button cycles Enhanced → Classic TV → Authentic → Modern.
+- **Car finish (iteration 2 paint):** smooth bright sky sheen on surfaces facing up (bonnet, roof, boot) fading down the flanks, near-black glass with a soft streak (replaces the banded reflections of D-057). Skyrider: wheels fill the arches, slightly higher waistline (shallower windows), new wide bright five-spoke rims (rim style 5).
+- **Consequences:** no measurable cost (8 samples per pixel on a 240-line picture). Gameplay unchanged.
+
 ## Open decisions
 
 Decisions that need the director. Claude will not invent answers; working assumptions are labelled.
@@ -517,4 +531,5 @@ Decisions that need the director. Claude will not invent answers; working assump
 | D-OPEN-18 | ~~Where wonky cars can be used?~~ | — | Resolved by D-050 (Arcade only) |
 | D-OPEN-20 | GT homage tracks and cars: the director asked to copy GT tracks (Mid-Field, Seattle, Matterhorn, SSR11, Apricot Hill, Trial Mountain, El Capitan, Citta di Aria, Grand Valley, Rome, High Speed Ring, Eiger, New York) and GT car models/textures, which the IP rule forbids. Options: (a) original tracks in the same kinds of settings and moods (e.g. a city-at-dusk circuit, a forested mountain circuit with tunnels, a European old-town street course, a fast banked oval-ish speedway, a night city expressway, a lakeside resort circuit); (b) more real-world circuits under D-014; (c) change the IP rule (not recommended) | Track list for M13; legal exposure | Resolved by D-035: (a) + (b) |
 | D-OPEN-22 | GT logo on the Tribute badge: the director asked for it; the IP rule forbids GT branding. Options: (a) keep the game's own Tribute emblem (current); (b) a text-only credit such as "inspired by PS1-era racers" without names or logos; (c) change the IP rule to allow the GT name/logo (not recommended: trademark risk, would need permission before any release) | Track menu; legal exposure | Open |
+| D-OPEN-23 | Make Classic TV the default picture? | First impression of the game | Enhanced stays the default |
 | D-OPEN-19 | Economy: car prices and reward amounts — partly resolved by D-030 (race prizes by position, time-trial best-lap bonus) | Balance of shop/missions/story | First prices in M8 (Proposal); balancing deferred by the director (D-031) |

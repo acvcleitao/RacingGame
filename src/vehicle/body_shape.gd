@@ -22,6 +22,9 @@ const POINTS := 12
 ## Rear wing type when rear_wing is on: 0 pedestal wing · 1 tall GT wing · 2 low ducktail lip.
 @export var wing_style: int = 0
 @export var hood_scoop: bool = false
+## M16 car pass: when set, the visible body is lofted through cross-sections (CarLoft) instead of
+## extruding the profile; the profile above still drives damage pivots, lamps and the shadow.
+@export var loft: CarLoft
 
 
 func half_width_at(i: int) -> float:

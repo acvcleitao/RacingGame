@@ -3,7 +3,7 @@ extends SceneTree
 ## panel lines, glass reflections, lights, plates and multi-spoke rims, reduced to 15-bit colour with
 ## ordered dithering. Each car's style settings (lights, rims, livery) give it its own face.
 ## Uses CarModel's layout and the car's BodyShape so details match the geometry.
-## Run: godot --headless --path . -s res://tools/generate_car_texture.gd
+## Run: godot --headless --path . -s res://tools/generate_car_texture.gd [-- car_file_names...]
 
 const CARS_DIR := "res://data/cars"
 const PAINT := 1.0
@@ -30,8 +30,9 @@ var door_rear: float
 
 func _initialize() -> void:
 	var done := {}
+	var only := OS.get_cmdline_user_args()
 	for file in DirAccess.get_files_at(CARS_DIR):
-		if not file.ends_with(".tres"):
+		if not file.ends_with(".tres") or (not only.is_empty() and not only.has(file.get_basename())):
 			continue
 		var spec := load(CARS_DIR + "/" + file) as CarSpec
 		if spec == null or done.has(spec.texture_path):
@@ -60,8 +61,13 @@ func _paint_car(spec: CarSpec) -> void:
 		green_poly.append(profile[k])
 	img = Image.create(512, 512, false, Image.FORMAT_RGBA8)
 	img.fill(_paint(0.78))
-	_paint_side()
-	_paint_strip()
+	loft = shape.loft
+	_sec_z = INF
+	if loft:
+		_paint_loft()
+	else:
+		_paint_side()
+		_paint_strip()
 	_paint_wheel_face()
 	_paint_tread()
 	_fill(CarModel.UNDER_RECT, _matte(Color(0.05, 0.05, 0.055)))
@@ -471,6 +477,19 @@ func _wheel_face(p: Vector2) -> Color:
 	if rr > 0.66:
 		return _trim(0.95)
 	match cur.rim_style:
+		5:
+			# Wide, bright five-spoke (90s sports car): solid-looking face with small dark windows.
+			if rr > 0.15:
+				var local := fposmod(a * 5.0 / TAU, 1.0) - 0.5
+				var half := 0.26 - 0.1 * rr
+				if absf(local) < half:
+					return _trim(0.9 + 0.08 * signf(local) * (absf(local) / half))
+				if rr > 0.6:
+					return _trim(0.7)
+				return _matte(Color(0.16, 0.16, 0.18).lerp(Color(0.3, 0.3, 0.32), (rr - 0.15) / 0.45))
+			if rr > 0.11:
+				return _trim(0.7)
+			return _trim(0.98 if rr < 0.05 else 0.88)
 		1:
 			if rr > 0.18:
 				var u := p.x + p.y
@@ -539,3 +558,261 @@ func _dither() -> void:
 			c.g = clampf(roundf(c.g * 31.0 + bias), 0.0, 31.0) / 31.0
 			c.b = clampf(roundf(c.b * 31.0 + bias), 0.0, 31.0) / 31.0
 			img.set_pixel(x, y, c)
+
+
+# --- Lofted bodies (M16 car pass): side, top, front and rear drawings in CarLoft's layout ------------
+
+var loft: CarLoft
+var _sec_z := INF
+var _sec := PackedVector2Array()
+
+
+func _section(z: float) -> PackedVector2Array:
+	if z != _sec_z:
+		_sec_z = z
+		_sec = loft.section(z, loft.wheel_z)
+	return _sec
+
+
+func _paint_view(r: Rect2, fn: Callable) -> void:
+	for px in int(r.size.x):
+		for py in int(r.size.y):
+			var u := (px + 0.5) / r.size.x
+			var v := (py + 0.5) / r.size.y
+			img.set_pixel(int(r.position.x) + px, int(r.position.y) + py, fn.call(u, v))
+
+
+func _paint_loft() -> void:
+	_paint_view(CarLoft.SIDE_RECT, func(u: float, v: float) -> Color:
+		return _loft_side(lerpf(CarLoft.VIEW_Z.x, CarLoft.VIEW_Z.y, u), lerpf(CarLoft.VIEW_Y.x, CarLoft.VIEW_Y.y, v)))
+	_paint_view(CarLoft.TOP_RECT, func(u: float, v: float) -> Color:
+		return _loft_top(lerpf(CarLoft.VIEW_Z.x, CarLoft.VIEW_Z.y, u), lerpf(CarLoft.VIEW_X.x, CarLoft.VIEW_X.y, v)))
+	_paint_view(CarLoft.FRONT_RECT, func(u: float, v: float) -> Color:
+		return _loft_front(lerpf(CarLoft.VIEW_X.x, CarLoft.VIEW_X.y, u), lerpf(CarLoft.END_Y.x, CarLoft.END_Y.y, v)))
+	_paint_view(CarLoft.REAR_RECT, func(u: float, v: float) -> Color:
+		return _loft_rear(lerpf(CarLoft.VIEW_X.y, CarLoft.VIEW_X.x, u), lerpf(CarLoft.END_Y.x, CarLoft.END_Y.y, v)))
+
+
+func _loft_door() -> Vector2:
+	return Vector2(profile[4].x + 0.05, lerpf(profile[4].x, profile[7].x, 0.62) - 0.012)
+
+
+## Side view at (z, y).
+func _loft_side(z: float, y: float) -> Color:
+	var sec := _section(z)
+	var b := sec[0].y
+	var sh := sec[3].y
+	var be := sec[4].y
+	var edge := sec[5].y
+	var pt := Vector2(z, y)
+	for wz in [-loft.wheel_z, loft.wheel_z]:
+		var d := pt.distance_to(Vector2(wz, loft.arch_y))
+		if d < loft.arch_radius:
+			return _matte(Color(0.025, 0.025, 0.03))
+		if d < loft.arch_radius + 0.02:
+			return _paint(0.42)
+		if d < loft.arch_radius + 0.035:
+			return _paint(0.95)
+	if y < b + 0.035:
+		return _matte(Color(0.07, 0.07, 0.08))
+	if y > edge + 0.01:
+		return _paint(0.8)
+	if loft.in_glass(z) and y > be:
+		return _loft_glass(z, y, be, edge)
+	var g := lerpf(0.48, 0.8, smoothstep(0.0, 0.42, y))
+	if y > sh:
+		g = 0.86
+	if be - y < 0.03 and be - y > 0.0:
+		g = 0.95
+	if y > be:
+		g = 0.9
+	if absf(y - sh) < 0.006:
+		g *= 0.72
+	elif y > sh + 0.006 and y < sh + 0.02:
+		g = minf(g + 0.1, 1.0)
+	var door := _loft_door()
+	var in_doors := z > door.x - 0.01 and z < door.y + 0.01
+	if (absf(z - door.x) < 0.0065 or absf(z - door.y) < 0.0065) and y > b + 0.07 and y < be - 0.004:
+		g = 0.26
+	if in_doors and absf(y - (b + 0.07)) < 0.005:
+		g = 0.3
+	# Side skirt crease and darker sill.
+	if absf(y - 0.13) < 0.005 and absf(z) < loft.wheel_z - loft.arch_radius - 0.02:
+		g = 0.34
+	# Bumper seams ahead of / behind the wheels.
+	if (z < -loft.wheel_z - loft.arch_radius and absf(y - 0.33) < 0.005) or (z > loft.wheel_z + loft.arch_radius and absf(y - 0.37) < 0.005):
+		g = 0.3
+	if z > door.y - 0.27 and z < door.y - 0.14 and y > be - 0.075 and y < be - 0.05:
+		return _trim(lerpf(0.95, 0.55, (be - 0.05 - y) / 0.025))
+	if z > -0.95 and z < -0.87 and y > 0.47 and y < 0.5:
+		return _matte(Color(1.0, 0.55, 0.12))
+	if z < -2.08 and y > 0.2 and y < 0.27:
+		return _matte(Color(1.0, 0.5, 0.1))
+	if z > 2.07 and y > 0.42 and y < 0.47:
+		return _matte(Color(0.75, 0.06, 0.05))
+	if absf(pt.distance_to(Vector2(loft.wheel_z + 0.47, 0.6)) - 0.055) < 0.005:
+		g = 0.32
+	return _paint(g)
+
+
+## Side glass: door window and quarter light with pillars and rubber.
+func _loft_glass(z: float, y: float, be: float, edge: float) -> Color:
+	var slope := (_section(z + 0.02)[5].y - _section(z - 0.02)[5].y) / 0.04
+	_section(z)
+	var perp := (edge - y) / sqrt(1.0 + slope * slope)
+	if y - be < 0.018:
+		return _matte(Color(0.05, 0.05, 0.06))
+	if perp < 0.045:
+		return _paint(0.84)
+	if perp < 0.06:
+		return _matte(Color(0.04, 0.04, 0.05))
+	var door := _loft_door()
+	var b_pillar := door.y - 0.1
+	if z > b_pillar - 0.05 and z < b_pillar + 0.02:
+		return _matte(Color(0.05, 0.05, 0.06))
+	var q_end := loft.glass_z.y - 0.42 - (y - be) * 0.55
+	if z > q_end + 0.015:
+		return _paint(0.82)
+	if z > q_end:
+		return _matte(Color(0.04, 0.04, 0.05))
+	var top := clampf((y - 0.66) / 0.36, 0.0, 1.0)
+	return _glass(_glass_color(z * 0.35 + y * 0.9 - 0.1, top).darkened(0.4))
+
+
+## Top view at (z, x).
+func _loft_top(z: float, x: float) -> Color:
+	var sec := _section(z)
+	var ax := absf(x)
+	var th := sec[5].x
+	var hw := sec[3].x
+	if ax > hw + 0.01:
+		return _paint(0.8)
+	var hood := Vector2(profile[3].x, profile[4].x)
+	var trunk := Vector2(profile[7].x, profile[8].x)
+	var g := 0.8 + 0.07 * (1.0 - clampf(ax / maxf(th, 0.1), 0.0, 1.0))
+	if ax > th:
+		g = 0.88
+	# Headlight tops.
+	if z < hood.x - 0.03 and ax > 0.34 and ax < 0.76:
+		return _matte(Color(0.62, 0.66, 0.7).lerp(Color(0.85, 0.88, 0.9), clampf((ax - 0.34) / 0.4, 0.0, 1.0)))
+	# Windscreen.
+	if z > loft.glass_z.x and z < -0.12 and ax < th - 0.05:
+		if z < loft.glass_z.x + 0.07:
+			var wiper := absf((z - loft.glass_z.x - 0.035) - (ax - 0.25) * 0.12)
+			if wiper < 0.008 and ax < 0.55:
+				return _matte(Color(0.02, 0.02, 0.02))
+			return _matte(Color(0.06, 0.06, 0.07))
+		if ax > th - 0.065 or z > -0.15:
+			return _matte(Color(0.04, 0.04, 0.05))
+		var wz := absf((z - loft.glass_z.x - 0.12) - (ax - 0.2) * 0.15)
+		if wz < 0.007 and ax < 0.5:
+			return _matte(Color(0.03, 0.03, 0.03))
+		return _glass(_glass_color(0.3 + z * 0.5 + ax * 0.4, 0.6).darkened(0.4))
+	# Rear screen.
+	if z > profile[6].x + 0.04 and z < trunk.x - 0.03 and ax < th - 0.07:
+		if ax > th - 0.085 or z < profile[6].x + 0.06 or z > trunk.x - 0.05:
+			return _matte(Color(0.04, 0.04, 0.05))
+		var c := _glass_color(0.2 + z * 0.4 + ax * 0.3, 0.4).darkened(0.4)
+		if fmod(z - profile[6].x, 0.06) < 0.006:
+			c = c.darkened(0.25)
+		return _glass(c)
+	# Shut lines: bonnet and boot lid.
+	var line := 0.005
+	if z > hood.x and z < hood.y and (absf(ax - (th - 0.012)) < line or absf(z - hood.x - 0.01) < line or absf(z - hood.y + 0.012) < line):
+		g = 0.28
+	if z > trunk.x and z < trunk.y and (absf(ax - (th - 0.012)) < line or absf(z - trunk.x - 0.012) < line or absf(z - trunk.y + 0.01) < line):
+		g = 0.28
+	# Roof drip rails.
+	if z > -0.12 and z < profile[6].x + 0.04 and absf(ax - (th - 0.01)) < 0.006:
+		g = 0.5
+	return _paint(g)
+
+
+## Front view at (x, y): slanted lamps, narrow grille with our emblem, big lower intake.
+func _loft_front(x: float, y: float) -> Color:
+	var ax := absf(x)
+	if y < 0.065:
+		return _matte(Color(0.05, 0.05, 0.055))
+	# Headlights, narrowing outwards.
+	var lo := 0.375 + (ax - 0.3) * 0.07
+	var hi := 0.505 - (ax - 0.3) * 0.1
+	if ax > 0.29 and ax < 0.77 and y > lo - 0.012 and y < hi + 0.012:
+		if ax < 0.3 or ax > 0.76 or y < lo or y > hi:
+			return _matte(Color(0.03, 0.03, 0.035))
+		if ax > 0.64:
+			return _matte(Color(1.0, 0.6, 0.15).lerp(Color(0.9, 0.42, 0.08), (y - lo) / maxf(hi - lo, 0.01)))
+		for cx in [0.38, 0.53]:
+			var d := Vector2(ax - cx, y - (lo + hi) * 0.5).length()
+			if d < 0.05:
+				return _matte(Color(0.95, 0.96, 0.98) if d < 0.022 else Color(0.55, 0.6, 0.66).lerp(Color(0.8, 0.84, 0.88), d / 0.05))
+		return _matte(Color(0.5, 0.55, 0.6).lerp(Color(0.75, 0.8, 0.84), (y - lo) / maxf(hi - lo, 0.01)))
+	# Grille with a small chrome diamond emblem.
+	if ax < 0.27 and y > 0.375 and y < 0.47:
+		var dm := absf(x) / 0.035 + absf(y - 0.422) / 0.028
+		if dm < 1.0:
+			return _trim(0.95 if dm < 0.6 else 0.65)
+		if ax > 0.255 or y < 0.385 or y > 0.46:
+			return _trim(0.7)
+		return _matte(Color(0.02, 0.02, 0.025) if int(y * 160.0) % 2 == 0 else Color(0.08, 0.08, 0.09))
+	# Bumper: plate, intake, fog lamps.
+	if ax < 0.17 and y > 0.255 and y < 0.315:
+		if ax > 0.16 or y < 0.262 or y > 0.308:
+			return _matte(Color(0.1, 0.1, 0.1))
+		if y > 0.272 and y < 0.298 and int((x + 0.17) * 60.0) % 3 != 0 and ax < 0.13:
+			return _matte(Color(0.1, 0.12, 0.16))
+		return _matte(Color(0.92, 0.92, 0.88))
+	if ax < 0.47 and y > 0.09 and y < 0.235:
+		if ax > 0.455 or y < 0.1 or y > 0.225:
+			return _matte(Color(0.02, 0.02, 0.02))
+		var grid := (int((x + 1.0) * 70.0) + int(y * 70.0)) % 2 == 0
+		return _matte(Color(0.03, 0.03, 0.035) if grid else Color(0.09, 0.09, 0.1))
+	if ax > 0.52 and ax < 0.67 and y > 0.12 and y < 0.2:
+		if ax < 0.53 or ax > 0.66 or y < 0.13 or y > 0.19:
+			return _matte(Color(0.03, 0.03, 0.035))
+		return _matte(Color(0.9, 0.88, 0.72).lerp(Color(1.0, 1.0, 0.92), (y - 0.13) / 0.06))
+	var g := lerpf(0.58, 0.78, smoothstep(0.06, 0.34, y))
+	if absf(y - 0.345) < 0.005:
+		g = 0.3
+	if y > 0.52:
+		g = 0.86
+	return _paint(g)
+
+
+## Rear view at (x, y) (x is the car's own, so the drawing is mirrored): four round lamps.
+func _loft_rear(x: float, y: float) -> Color:
+	var ax := absf(x)
+	if y < 0.1:
+		var ex := Vector2(x + 0.46, y - 0.085).length()
+		if ex < 0.04:
+			return _matte(Color(0.02, 0.02, 0.02)) if ex < 0.028 else _trim(0.9)
+		return _matte(Color(0.05, 0.05, 0.055))
+	if y > 0.435 and y < 0.615 and ax < 0.745:
+		for cx in [0.37, 0.6]:
+			var d := Vector2(ax - cx, y - 0.525).length()
+			if d < 0.082:
+				if d > 0.07:
+					return _trim(0.85)
+				if d < 0.03:
+					return _matte(Color(0.95, 0.3, 0.25) if cx > 0.5 else Color(0.92, 0.9, 0.85))
+				return _matte(Color(0.75, 0.06, 0.05).lerp(Color(0.5, 0.02, 0.02), (d - 0.03) / 0.04))
+		if ax < 0.08 and absf(y - 0.525) < 0.016:
+			return _trim(0.9)
+		if y < 0.445 or y > 0.605:
+			return _trim(0.55)
+		return _matte(Color(0.05, 0.05, 0.06))
+	if ax < 0.22 and y > 0.255 and y < 0.405:
+		if ax < 0.17 and y > 0.275 and y < 0.385:
+			if ax > 0.16 or y < 0.282 or y > 0.378:
+				return _matte(Color(0.1, 0.1, 0.1))
+			if y > 0.3 and y < 0.35 and int((x + 0.17) * 60.0) % 3 != 0 and ax < 0.13:
+				return _matte(Color(0.1, 0.12, 0.16))
+			return _matte(Color(0.92, 0.92, 0.88))
+		return _matte(Color(0.07, 0.07, 0.08))
+	var g := lerpf(0.55, 0.76, smoothstep(0.1, 0.42, y))
+	if absf(y - 0.42) < 0.005 or absf(y - 0.105) < 0.004:
+		g = 0.3
+	if y > 0.62:
+		g = 0.86
+	if ax > 0.44 and ax < 0.54 and y > 0.34 and y < 0.38:
+		return _matte(Color(0.85, 0.85, 0.82))
+	return _paint(g)

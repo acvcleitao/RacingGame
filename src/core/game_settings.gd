@@ -143,8 +143,10 @@ static var crt_enabled: bool = false
 ## Picture (D-056, VISUAL_STYLE_GUIDE.md): a preset plus the separate options it sets.
 ## Period lighting (no film tone curve, depth fog, Gouraud surfaces); off only in the Modern preset.
 static var ps1_look: bool = true
-enum PicturePreset { ENHANCED, AUTHENTIC, MODERN, CUSTOM }
-const PICTURE_PRESET_NAMES := ["Enhanced", "Authentic", "Modern", "Custom"]
+enum PicturePreset { ENHANCED, AUTHENTIC, MODERN, CUSTOM, CLASSIC_TV }
+const PICTURE_PRESET_NAMES := ["Enhanced", "Authentic", "Modern", "Custom", "Classic TV"]
+## Order the preset button and the benchmark's F2 step through (Custom is reached by changing an option).
+const PRESET_CYCLE := [PicturePreset.ENHANCED, PicturePreset.CLASSIC_TV, PicturePreset.AUTHENTIC, PicturePreset.MODERN]
 static var picture_preset: int = PicturePreset.ENHANCED
 ## 3D resolution in lines (0 = native); the HUD and menus always use the full resolution.
 const RENDER_LINES := [0, 480, 360, 240]
@@ -153,6 +155,8 @@ static var dither: bool = false
 static var color_15bit: bool = false
 static var wobble: bool = false
 static var swim: bool = false
+## TV softness (D-059): the low-resolution picture blended like a period TV instead of hard pixels.
+static var tv_soft: bool = false
 ## Art style of the world: false = v0.1 look, true = the GT look being built in the visual
 ## benchmark (M16); the main game switches only after the director approves the benchmark.
 static var gt_style: bool = false
@@ -171,6 +175,7 @@ static func apply_picture_preset(p: int) -> void:
 			color_15bit = false
 			wobble = false
 			swim = false
+			tv_soft = false
 		PicturePreset.AUTHENTIC:
 			ps1_look = true
 			render_lines = 240
@@ -178,6 +183,15 @@ static func apply_picture_preset(p: int) -> void:
 			color_15bit = true
 			wobble = true
 			swim = true
+			tv_soft = false
+		PicturePreset.CLASSIC_TV:
+			ps1_look = true
+			render_lines = 240
+			dither = true
+			color_15bit = true
+			wobble = true
+			swim = true
+			tv_soft = true
 		PicturePreset.MODERN:
 			ps1_look = false
 			render_lines = 0
@@ -185,6 +199,13 @@ static func apply_picture_preset(p: int) -> void:
 			color_15bit = false
 			wobble = false
 			swim = false
+			tv_soft = false
+
+
+## The preset after `p` in PRESET_CYCLE (from Custom: the first).
+static func next_picture_preset(p: int) -> int:
+	var i := PRESET_CYCLE.find(p)
+	return PRESET_CYCLE[(i + 1) % PRESET_CYCLE.size()] if i >= 0 else PRESET_CYCLE[0]
 ## Realistic-mode driving guide line (on by default, D-026).
 static var driving_line: bool = true
 ## Car damage on/off (M11, D-044; on by default).
@@ -219,6 +240,7 @@ static func load_settings() -> void:
 			color_15bit = cfg.get_value("video", "color_15bit", false)
 			wobble = cfg.get_value("video", "wobble", false)
 			swim = cfg.get_value("video", "swim", false)
+			tv_soft = cfg.get_value("video", "tv_soft", false)
 		driving_line = cfg.get_value("gameplay", "driving_line", true)
 		damage = cfg.get_value("gameplay", "damage", true)
 		abs_assist = cfg.get_value("gameplay", "abs", -1)
@@ -246,6 +268,7 @@ static func save_settings() -> void:
 	cfg.set_value("video", "color_15bit", color_15bit)
 	cfg.set_value("video", "wobble", wobble)
 	cfg.set_value("video", "swim", swim)
+	cfg.set_value("video", "tv_soft", tv_soft)
 	cfg.set_value("gameplay", "driving_line", driving_line)
 	cfg.set_value("gameplay", "damage", damage)
 	cfg.set_value("gameplay", "abs", abs_assist)

@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
+_Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
 
 ## Current development phase
 
@@ -13,6 +13,10 @@ _Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
 
 
 ## Current active task
+
+**D-059** (director feedback with a GT1 screenshot): new **Classic TV** picture preset (TV softness: the low-resolution picture blended like a period TV instead of hard pixels) and a closer period finish on the cars (bright sheen on top surfaces, near-black glass); the Skyrider's wheels now fill the arches, with a higher waistline and new bright five-spoke rims. Awaiting review; open question D-OPEN-23 (Classic TV as the default picture?).
+
+**M16 car pass (D-058)**: the first car, the Nissun Skyrider, has a new body and texture modelled after the real mid-90s coupé in the GT1 roster (no GT assets), awaiting the director's review before the other cars follow. On the way, a texture import setting that washed out lamps, grilles and plates on 21 cars was fixed.
 
 **M16 iteration 2 (D-057)** is built on the benchmark and awaiting the director's review: calmer painted skies per environment and weather, low-poly and cut-out trees in clumps, texture-based barriers, fence and stands, lower-resolution asphalt with a worn verge, restrained colour, simpler car reflections and tinted glass; CRT off by default and separate from the presets. F1 in the benchmark cycles v0.1 / iteration 1 / iteration 2.
 
@@ -155,6 +159,7 @@ These are built and covered by automated tests. The M6 items among them were app
 
 ## Fixed this session
 
+- Car textures: lamps, grilles, plates and black trim on 21 cars were recoloured at import (alpha-border fix); now shown as painted.
 - Double-tapping the drift button made the car jump (assist speed changes were read as a crash).
 - Game getting slow: real-time shadows and per-sample sound replaced by period tricks (about 150 → 430 fps in an 8-car race).
 - Tyre squeal sounding like a siren.
@@ -174,10 +179,11 @@ These are built and covered by automated tests. The M6 items among them were app
 See [DECISIONS.md](DECISIONS.md#open-decisions):
 
 - D-OPEN-19: car prices and rewards for the larger roster (balancing, M14-05);
-- D-OPEN-22: GT logo on the Tribute badge (IP rule forbids it; own emblem used for now).
+- D-OPEN-22: GT logo on the Tribute badge (IP rule forbids it; own emblem used for now);
+- D-OPEN-23: make Classic TV the default picture?
 
 (D-OPEN-20, GT homage tracks, was resolved by D-035: original tracks in GT-style settings plus real circuits; no copied layouts.)
 
 ## Last documentation update
 
-2026-12-27: period lighting, trees and crowds (D-055); sharper picture and detailed textures (D-054); Tribute tracks (D-053); eight new tracks (D-052); swinging doors, event conditions, PS1 picture, content batch 1 (D-051); doors, assists, damage rules and wonky cars confirmed (D-050); more damage and new menus (D-048), time of day (D-049); weather and hazards (D-047); damage rework and taller waterfall (D-046); M12 wonky cars (D-045); M11 car damage (D-044); D-043 (fewer banners, Azores laps, waterfall formation); D-042 (sponsor banners on all tracks, Azores corner exits, cliff edges, natural waterfall); D-041 (Azores glen and waterfall, dips fixed, steeper serpentine); D-040 (lamps light cars, softer brake lights, Azores serpentine); D-039 (reflections keep car colour, Azores v4); D-038 (car light reflections, brake lights, Castello aqueducts, Azores v3; Alpine and Ardennes approved); second track feedback round D-037 (Alpine, Neon brands, Ardennes, medieval Borgo with variable width, Azores v2); feedback batch D-036 (sections, rain, track reworks, Castello Borgo, Azores); five new tracks (D-035, resolves D-OPEN-20). Director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.
+2026-12-28: Classic TV picture and Skyrider round 2 (D-059); car pass, first car (D-058). 2026-12-27: period lighting, trees and crowds (D-055); sharper picture and detailed textures (D-054); Tribute tracks (D-053); eight new tracks (D-052); swinging doors, event conditions, PS1 picture, content batch 1 (D-051); doors, assists, damage rules and wonky cars confirmed (D-050); more damage and new menus (D-048), time of day (D-049); weather and hazards (D-047); damage rework and taller waterfall (D-046); M12 wonky cars (D-045); M11 car damage (D-044); D-043 (fewer banners, Azores laps, waterfall formation); D-042 (sponsor banners on all tracks, Azores corner exits, cliff edges, natural waterfall); D-041 (Azores glen and waterfall, dips fixed, steeper serpentine); D-040 (lamps light cars, softer brake lights, Azores serpentine); D-039 (reflections keep car colour, Azores v4); D-038 (car light reflections, brake lights, Castello aqueducts, Azores v3; Alpine and Ardennes approved); second track feedback round D-037 (Alpine, Neon brands, Ardennes, medieval Borgo with variable width, Azores v2); feedback batch D-036 (sections, rain, track reworks, Castello Borgo, Azores); five new tracks (D-035, resolves D-OPEN-20). Director feedback batch D-034 (driving, tracks, cars; GT copying declined). Story mode (M10), 6 cars, 3 tracks (D-033). 2026-12-26: missions (M9) and menu look; shop approved (D-032); car shop (M8); careers approved (M7, D-031); careers built; countdown beeps; M6 completed, M7 next (D-029); director approved the slice features (D-028); start lights; Canyon tunnel and cliffs; braking boards and tyre stacks (M6-23); control remapping (M6-24). 2026-12-25: brighter driving-line red, settings and volume (D-027); smooth sky, pause menu, pit building and sponsor bridge; director requests D-026 (sky, driving line, tyre marks, relief, grandstands, forest walls; track variety requirement); third play-test (D-025 period techniques and darker palette, drift-tap jump fix, performance); director answers recorded (D-024: names approved, mixed AI fields, drift boost kept, calmer drift); wrong-way warning, new HUD, car roster and car select (D-023); music by the director (D-022); second retune of drift and Realistic grip; earlier: play-test feedback (D-018 handling/drift/gearbox, D-019 crashes), GT-style scenery and reflections (D-020), car sound (D-021); earlier: races vs AI, CRT filter.

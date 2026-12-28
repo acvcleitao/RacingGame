@@ -22,7 +22,7 @@ enum Drivetrain { FF, FR, MR, AWD }
 ## Painted details that give each car its own face (see tools/generate_car_texture.gd):
 ## headlights 0 twin round · 1 rectangular · 2 pop-up (closed) · 3 slim slit;
 ## tail lights 0 twin round · 1 full-width bar · 2 quad blocks · 3 tall split blocks;
-## rims 0 five-spoke · 1 mesh · 2 dish · 3 steel with hubcap · 4 ten-spoke;
+## rims 0 five-spoke · 1 mesh · 2 dish · 3 steel with hubcap · 4 ten-spoke · 5 wide bright five-spoke;
 ## livery 0 plain · 1 twin stripes · 2 side stripe · 3 two-tone · 4 roundel · 5 side flash.
 @export var headlight_style: int = 0
 @export var taillight_style: int = 0

@@ -405,8 +405,12 @@ func _build_pieces() -> void:
 	for end in [0, 1]:
 		var k := 1 if end == 0 else 10
 		var size := Vector3(hw * shape.width_factor[k] * 1.9, 0.13, 0.16)
-		var side := 1.0 if _rng.randf() < 0.5 else -1.0
 		var center := Vector3(0.0, p[k].y + 0.06, p[k].x + (-0.04 if end == 0 else 0.04))
+		if shape.loft:
+			# Lofted bodies paint their own bumpers: only a slim black lip hangs off.
+			size = Vector3(hw * shape.width_factor[k] * 1.8, 0.07, 0.1)
+			center = Vector3(0.0, p[k].y - 0.01, p[k].x + (-0.01 if end == 0 else 0.01))
+		var side := 1.0 if _rng.randf() < 0.5 else -1.0
 		var m := MeshInstance3D.new()
 		var bm := BoxMesh.new()
 		bm.size = size

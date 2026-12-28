@@ -19,6 +19,8 @@ instance uniform float wear = 0.0;
 
 // Paint finish: 0 = satin, 1 = freshly waxed.
 uniform float gloss : hint_range(0.0, 1.0) = 0.7;
+// Rounded-flank trick for extruded bodies; 0 for lofted bodies, whose real curvature does the job.
+uniform float flank_lean : hint_range(0.0, 1.0) = 1.0;
 // Overall reflection strength (scale down for night tracks).
 uniform float reflection : hint_range(0.0, 2.0) = 1.0;
 // Blur (mip level) of the reflection on paint, glass and chrome.
@@ -77,10 +79,10 @@ void fragment() {
 	// Rounded flanks (D-051): on the body sides (the side texture maps height linearly) the normal
 	// leans up above the shoulder line and tucks under below it, so the flat panel reflects the sky
 	// over a sharp horizon and the road beneath, and shades darker towards the sills.
-	if (UV.y < SIDE_V) {
+	if (UV.y < SIDE_V && flank_lean > 0.0) {
 		float y = SIDE_TOP - UV.y / SIDE_V * SIDE_SPAN;
 		float d = y - SHOULDER_Y;
-		float lean = mix(-0.12 - 0.6 * clamp(-d / 0.4, 0.0, 1.0), 0.22, smoothstep(-0.015, 0.015, d));
+		float lean = mix(-0.12 - 0.6 * clamp(-d / 0.4, 0.0, 1.0), 0.22, smoothstep(-0.015, 0.015, d)) * flank_lean;
 		n_w = normalize(n_w + vec3(0.0, lean, 0.0) * step(0.6, length(n_w.xz)));
 		NORMAL = normalize((VIEW_MATRIX * vec4(n_w, 0.0)).xyz);
 	}
@@ -89,15 +91,17 @@ void fragment() {
 	float fres = pow(1.0 - clamp(dot(n_w, v_w), 0.0, 1.0), 4.0);
 
 #ifdef GT2
-	// M16 iteration 2 (D-057): simpler, period reflections: a soft, low-detail picture of the sky
-	// and horizon in a few bands; glass is dark tinted with a gentle sheen.
-	float k_paint = paint * (0.08 + fres * 0.42) * gloss * (1.0 - wear * 0.6);
-	float k_glass = glass * (0.28 + fres * 0.22);
+	// M16 iteration 2 (D-057): simpler, period reflections.
+	// D-059: a smooth, bright sheen of sky on the surfaces facing up (bonnet, roof, boot), fading
+	// down the flanks, and near-black glass with a soft sky streak, as on the period racers' cars.
+	float up = clamp(n_w.y, 0.0, 1.0);
+	float k_paint = paint * (0.12 + fres * 0.45 + up * up * 0.5) * gloss * (1.0 - wear * 0.6);
+	float k_glass = glass * (0.22 + fres * 0.35);
 	float k_trim = trim * (0.3 + fres * 0.2);
 	float k = (k_paint + k_glass + k_trim) * reflection;
-	vec3 env_p = floor(environment(r, max(paint_blur, 5.0)) * 9.0 + 0.5) / 9.0;
-	vec3 env_g = floor(environment(r, max(glass_blur, 3.5)) * 7.0 + 0.5) / 7.0;
-	col = mix(col, vec3(0.07, 0.085, 0.11), glass);
+	vec3 env_p = environment(r, max(paint_blur, 4.5));
+	vec3 env_g = environment(r, max(glass_blur, 2.5));
+	col = mix(col, vec3(0.03, 0.035, 0.05), glass);
 	vec3 env = env_p * (k_paint * reflection) + env_g * ((k_glass + k_trim) * reflection);
 #else
 	float k_paint = paint * (0.1 + fres * 0.6) * gloss * (1.0 - wear * 0.6);

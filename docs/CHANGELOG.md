@@ -1,10 +1,35 @@
 # Changelog
 
-_Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
+_Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
-## 2026-12-27 — Visual overhaul iteration 2 (D-057, M16)
+## 2026-12-28 — Classic TV picture; Skyrider round 2 (D-059, M16)
+
+### Added
+- Picture option **TV softness** and preset **Classic TV**: the low-resolution picture is blended like a period TV instead of shown as hard pixels.
+- Rim style 5: wide, bright five-spoke (used by the Skyrider).
+
+### Changed
+- Iteration 2 car paint: smooth bright sky sheen on the bonnet, roof and boot; near-black glass with a soft streak.
+- Skyrider: wheels fill the arches; slightly higher waistline; darker glass in its texture.
+- The picture preset button cycles Enhanced → Classic TV → Authentic → Modern.
+
+## 2026-12-28 — Car pass, first car: Nissun Skyrider (D-058, M16)
+
+### Added
+- New Skyrider body modelled after the real mid-90s coupé in the GT1 roster (no GT assets): rounded cross-sections, flared wheel arches, crowned bonnet and roof, sloping glasshouse with tumblehome, short pedestal wing.
+- New Skyrider texture: slanted headlights, narrow grille with our own emblem, big lower intake and fog lamps; four round tail lamps in a dark panel; door and quarter windows with a black pillar; shut lines, handle, side markers, fuel flap.
+
+### Changed
+- Detachable bumpers on lofted cars are a slim black lip (the bumper itself is painted on the body).
+
+### Fixed
+- Matte details on 21 car textures (lamps, grilles, plates, black trim) were being recoloured at import; all cars now show their painted details.
+
+### Technical
+- `CarLoft` body builder and loft texture painter; `flank_lean` shader switch; the texture generator can repaint single cars.
+
 
 ### Added
 - Benchmark: iteration 2 look (F1 now cycles v0.1 / iteration 1 / iteration 2).

@@ -54,7 +54,8 @@ func apply() -> void:
 		root.msaa_3d = Viewport.MSAA_2X
 		lines = win_h
 	# Colour depth and dither on the (enlarged) 3D picture, aligned to its own pixels.
-	_ps1.visible = GameSettings.dither or GameSettings.color_15bit
+	_ps1.visible = GameSettings.dither or GameSettings.color_15bit or (GameSettings.tv_soft and GameSettings.render_lines > 0)
+	_ps1_mat.set_shader_parameter("soft", 1.0 if GameSettings.tv_soft and GameSettings.render_lines > 0 else 0.0)
 	_ps1_mat.set_shader_parameter("lines", lines)
 	_ps1_mat.set_shader_parameter("levels", 32.0 if GameSettings.color_15bit else 256.0)
 	_ps1_mat.set_shader_parameter("dither_amount", 1.0 if GameSettings.dither else 0.0)

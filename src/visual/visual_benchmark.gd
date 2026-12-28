@@ -165,7 +165,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_look((_look() + 1) % LOOK_NAMES.size())
 			get_tree().reload_current_scene()
 		KEY_F2:
-			var p := (GameSettings.picture_preset + 1) % GameSettings.PicturePreset.CUSTOM
+			var p := GameSettings.next_picture_preset(GameSettings.picture_preset)
 			if filter:
 				filter.set_picture_preset(p)
 			get_tree().reload_current_scene()

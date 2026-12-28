@@ -49,15 +49,16 @@ static func rect_center_uv(r: Rect2) -> Vector2:
 	return (r.position + r.size * 0.5) / ATLAS_SIZE
 
 
-static func material(texture_path: String) -> ShaderMaterial:
+static func material(texture_path: String, lofted: bool = false) -> ShaderMaterial:
 	# M16 iteration 2 (D-057): the period paint variant while that look is on.
 	var gt2 := GameSettings.gt_style and GameSettings.gt_iter >= 2
-	var key := texture_path + ("|gt2" if gt2 else "")
+	var key := texture_path + ("|gt2" if gt2 else "") + ("|loft" if lofted else "")
 	if _materials.has(key):
 		return _materials[key]
 	var m := ShaderMaterial.new()
 	m.shader = load("res://src/vehicle/car_paint_gt2.gdshader" if gt2 else "res://src/vehicle/car_paint.gdshader")
 	m.set_shader_parameter("atlas", load(texture_path))
+	m.set_shader_parameter("flank_lean", 0.0 if lofted else 1.0)
 	if _env_map:
 		m.set_shader_parameter("env_map", _env_map)
 	_materials[key] = m
@@ -85,12 +86,75 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_pa
 			s.begin(Mesh.PRIMITIVE_TRIANGLES)
 			part_tools[key] = s
 		return part_tools[key]
-	var center := Vector3(0.0, 0.45, 0.0)
+	var prof := shape.profile
+	if shape.loft != null:
+		# M16 car pass: lofted body; normals come from its smooth groups.
+		shape.loft.build(st, part_st, shape)
+		st.generate_normals()
+		for key: String in part_tools:
+			(part_tools[key] as SurfaceTool).generate_normals()
+	else:
+		_extruded_body(st, part_st, shape, split_parts)
+
+	var paint := rect_center_uv(PAINT_RECT)
+	var black := rect_center_uv(BLACK_RECT)
+	var hw := shape.half_width
+	var cowl: Vector2 = prof[4]
+	var mz := cowl.x + 0.2
+	var my := cowl.y + 0.09
+	for side in [-1.0, 1.0]:
+		var ms: SurfaceTool = part_st.call("mirror_l" if side < 0.0 else "mirror_r")
+		_box(ms, Vector3(side * (hw + 0.04), my, mz), Vector3(0.1, 0.08, 0.13), paint)
+		_box(ms, Vector3(side * (hw - 0.02), my - 0.04, mz), Vector3(0.08, 0.03, 0.05), black)
+	if shape.hood_scoop:
+		var hood_a: Vector2 = prof[3]
+		var sz := lerpf(hood_a.x, cowl.x, 0.55)
+		var sy := lerpf(hood_a.y, cowl.y, 0.55)
+		var ss: SurfaceTool = part_st.call("hood")
+		_box(ss, Vector3(0.0, sy + 0.05, sz), Vector3(0.5, 0.07, 0.42), paint)
+		_box(ss, Vector3(0.0, sy + 0.05, sz - 0.215), Vector3(0.38, 0.045, 0.02), black)
+	if shape.rear_wing:
+		var tail: Vector2 = prof[8]
+		var wz := tail.x - 0.1
+		var ws: SurfaceTool = part_st.call("wing")
+		match shape.wing_style:
+			1:
+				for side in [-1.0, 1.0]:
+					_box(ws, Vector3(side * hw * 0.55, tail.y + 0.2, wz + 0.02), Vector3(0.05, 0.34, 0.14), black)
+				_box(ws, Vector3(0.0, tail.y + 0.38, wz + 0.04), Vector3(hw * 2.02, 0.045, 0.34), paint)
+				for side in [-1.0, 1.0]:
+					_box(ws, Vector3(side * (hw + 0.02), tail.y + 0.34, wz + 0.04), Vector3(0.03, 0.16, 0.4), black)
+			2:
+				_box(ws, Vector3(0.0, tail.y + 0.045, tail.x - 0.06), Vector3(hw * 1.8, 0.06, 0.16), paint)
+			_:
+				for side in [-1.0, 1.0]:
+					_box(ws, Vector3(side * hw * 0.61, tail.y + 0.11, wz - 0.02), Vector3(0.05, 0.16, 0.12), black)
+				_box(ws, Vector3(0.0, tail.y + 0.2, wz), Vector3(hw * 1.84, 0.04, 0.26), paint)
+				for side in [-1.0, 1.0]:
+					_box(ws, Vector3(side * (hw - 0.06), tail.y + 0.17, wz), Vector3(0.03, 0.12, 0.3), paint)
+
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	parent.add_child(mi)
+	var parts := {}
+	for key: String in part_tools:
+		var pm := MeshInstance3D.new()
+		pm.name = key
+		pm.mesh = (part_tools[key] as SurfaceTool).commit()
+		pm.material_override = mat
+		parent.add_child(pm)
+		parts[key] = pm
+	mi.set_meta("parts", parts)
+	return mi
+
+
+## The v0.1 body: the side profile extruded across the car, with chamfers and split door panels.
+static func _extruded_body(st: SurfaceTool, part_st: Callable, shape: BodyShape, split_parts: bool) -> void:
 	var prof := shape.profile
 	var dist := shape.strip_distances()
 	var total := dist[dist.size() - 1]
 	var np := prof.size()
-
 	# Profile normals in (z, y): one per segment, then per point (averaged across gentle bends so the
 	# body shades smoothly like Gouraud-shaded era cars; kept split across sharp creases).
 	var seg_n: Array[Vector2] = []
@@ -194,58 +258,6 @@ static func build_body(parent: Node3D, mat: Material, shape: BodyShape, split_pa
 				_side_fill(st, pg, side_tris, side, false)
 			for pg in Geometry2D.intersect_polygons(poly, door):
 				_side_fill(door_st, pg, side_tris, side, true)
-
-	var paint := rect_center_uv(PAINT_RECT)
-	var black := rect_center_uv(BLACK_RECT)
-	var hw := shape.half_width
-	var cowl: Vector2 = prof[4]
-	var mz := cowl.x + 0.2
-	var my := cowl.y + 0.09
-	for side in [-1.0, 1.0]:
-		var ms: SurfaceTool = part_st.call("mirror_l" if side < 0.0 else "mirror_r")
-		_box(ms, Vector3(side * (hw + 0.04), my, mz), Vector3(0.1, 0.08, 0.13), paint)
-		_box(ms, Vector3(side * (hw - 0.02), my - 0.04, mz), Vector3(0.08, 0.03, 0.05), black)
-	if shape.hood_scoop:
-		var hood_a: Vector2 = prof[3]
-		var sz := lerpf(hood_a.x, cowl.x, 0.55)
-		var sy := lerpf(hood_a.y, cowl.y, 0.55)
-		var ss: SurfaceTool = part_st.call("hood")
-		_box(ss, Vector3(0.0, sy + 0.05, sz), Vector3(0.5, 0.07, 0.42), paint)
-		_box(ss, Vector3(0.0, sy + 0.05, sz - 0.215), Vector3(0.38, 0.045, 0.02), black)
-	if shape.rear_wing:
-		var tail: Vector2 = prof[8]
-		var wz := tail.x - 0.1
-		var ws: SurfaceTool = part_st.call("wing")
-		match shape.wing_style:
-			1:
-				for side in [-1.0, 1.0]:
-					_box(ws, Vector3(side * hw * 0.55, tail.y + 0.2, wz + 0.02), Vector3(0.05, 0.34, 0.14), black)
-				_box(ws, Vector3(0.0, tail.y + 0.38, wz + 0.04), Vector3(hw * 2.02, 0.045, 0.34), paint)
-				for side in [-1.0, 1.0]:
-					_box(ws, Vector3(side * (hw + 0.02), tail.y + 0.34, wz + 0.04), Vector3(0.03, 0.16, 0.4), black)
-			2:
-				_box(ws, Vector3(0.0, tail.y + 0.045, tail.x - 0.06), Vector3(hw * 1.8, 0.06, 0.16), paint)
-			_:
-				for side in [-1.0, 1.0]:
-					_box(ws, Vector3(side * hw * 0.61, tail.y + 0.11, wz - 0.02), Vector3(0.05, 0.16, 0.12), black)
-				_box(ws, Vector3(0.0, tail.y + 0.2, wz), Vector3(hw * 1.84, 0.04, 0.26), paint)
-				for side in [-1.0, 1.0]:
-					_box(ws, Vector3(side * (hw - 0.06), tail.y + 0.17, wz), Vector3(0.03, 0.12, 0.3), paint)
-
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = mat
-	parent.add_child(mi)
-	var parts := {}
-	for key: String in part_tools:
-		var pm := MeshInstance3D.new()
-		pm.name = key
-		pm.mesh = (part_tools[key] as SurfaceTool).commit()
-		pm.material_override = mat
-		parent.add_child(pm)
-		parts[key] = pm
-	mi.set_meta("parts", parts)
-	return mi
 
 
 ## Fills a piece `pg` (z, y) of a body side, lying on the side's triangles `tris` (each [verts,

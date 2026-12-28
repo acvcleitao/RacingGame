@@ -1,6 +1,6 @@
 # Game Design Document
 
-_Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
+_Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
 Each section separates **Confirmed** requirements (stated by the director) from **Proposed** ideas (suggestions awaiting a decision). Proposed items must not be treated as requirements until confirmed. Open questions are collected in [DECISIONS.md § Open decisions](DECISIONS.md#open-decisions).
 
 Sources of confirmed requirements: the original brief ([prompt.txt](../prompt.txt), 2026-12-24) and the director's scope additions of 2026-12-24 (marked **Confirmed — future**: agreed direction, deliberately scheduled late, not to be implemented yet; see D-009).
@@ -251,6 +251,8 @@ A summary line and the Drive button stay visible. The Car Shop is one list group
 - **Car sound (Implemented, D-021, D-025):** synthesised engine loops pitched with rpm and cross-faded by throttle, tyre squeal, wind at speed, crunches for impacts and landings; every car is heard in 3D. Music is composed by the director (D-022).
 
 - **Period lighting D-055 (Implemented, awaiting play-test; details Proposal):** with the PS1 picture on: no film tone curve, livelier colour, depth-cue fog (crisp foreground), per-vertex lighting on the track, gentle texture swim; trees and crowds redrawn with more realistic detail at no extra geometry.
+- **Classic TV picture D-059 (director requirement "capture the old feel"; Implemented, awaiting review; details Proposal):** picture preset with the low-resolution picture blended like a period TV (no hard pixels); Enhanced stays the default pending D-OPEN-23.
+- **Car pass D-058 (director requirement; Skyrider Implemented, awaiting review; details Proposal):** each car is modelled after the real car GT1 featured, under our parody maker, in the period's style (shape in the polygons, details painted); no GT assets or real logos. One car first (Nissun Skyrider), the rest after approval.
 - **Visual overhaul iteration 2 D-057 (Implemented on the benchmark, awaiting review; details Proposal):** calmer painted skies per environment and weather, low-poly and cut-out trees in clumps, texture-based barriers/fence/stands, lower-resolution asphalt with a worn verge, restrained colour per surface, simpler car reflections and tinted glass. Rules: [VISUAL_STYLE_GUIDE.md §7](VISUAL_STYLE_GUIDE.md#7-iteration-2-director-feedback-2026-12-27-d-057).
 - **Visual overhaul D-056 (Planned; director brief, details Proposal):** PS1 Gran Turismo inspired art direction as seen through a modern emulator with texture packs; geometry, textures, lighting and fog first, artefacts optional; one identity for Realistic and Arcade. Picture presets Enhanced (default) / Authentic / Modern / Custom (Implemented). Rules in [VISUAL_STYLE_GUIDE.md](VISUAL_STYLE_GUIDE.md). _(Supersedes the D-054 Sharp/Classic/Off switch 2026-12-27.)_
 - **Sharper picture D-054 (Implemented, awaiting play-test; director feedback, details Proposal):** default Sharp = 480 lines with lighter dithering and finer wobble; Classic 240 lines or Off in Settings; ground and wall textures at four times the detail. _(D-051's 240-line default superseded 2026-12-27.)_

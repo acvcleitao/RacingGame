@@ -618,7 +618,7 @@ func _build_wheels() -> void:
 
 
 func _build_visuals() -> void:
-	var mat := CarModel.material(spec.texture_path)
+	var mat := CarModel.material(spec.texture_path, spec.shape().loft != null)
 	if headlights_on:
 		mat = mat.duplicate()
 	_paint_mat = mat

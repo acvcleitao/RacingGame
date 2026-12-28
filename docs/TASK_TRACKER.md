@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-27 (D-057 visual overhaul iteration 2)_
+_Last updated: 2026-12-28 (D-059 Classic TV picture, Skyrider round 2)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -318,6 +318,9 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | M16-12 | Car materials: per-vertex lighting, simpler reflections, period glass | In Progress | M16-04 | Iteration 2 on the benchmark |
 | M16-13 | CRT independent of presets, off by default, gentler scanlines | In Progress | M16-02 | D-057 |
 | M16-14 | Visual reference library (references/visual_style/) | In Progress | — | Folders and notes created; pictures to be added by the director |
+| M16-15 | Car pass: cars modelled after the GT1 roster (D-058), one car first | In Progress | M16-12 | Nissun Skyrider built; awaiting the director's review before the other cars |
+| M16-17 | Classic TV picture: TV softness option and preset (D-059) | In Progress | M16-02 | Built; awaiting the director's review (and D-OPEN-23, default picture) |
+| M16-16 | Car texture import: matte details recoloured by the alpha-border fix | In Progress | — | Fixed for 21 cars (matches the documented import settings); awaiting the director's check |
 
 ## Menu look (director request 2026-12-26)
 

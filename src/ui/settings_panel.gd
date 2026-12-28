@@ -58,7 +58,7 @@ func _ready() -> void:
 	var preset := _switch()
 	preset.text = _preset_text()
 	preset.pressed.connect(func() -> void:
-		var p := (GameSettings.picture_preset + 1) % GameSettings.PicturePreset.CUSTOM
+		var p := GameSettings.next_picture_preset(GameSettings.picture_preset)
 		var filter := get_node_or_null("/root/CrtFilter")
 		if filter:
 			filter.set_picture_preset(p)
@@ -138,6 +138,8 @@ func _build_picture() -> void:
 			func() -> void: GameSettings.color_15bit = not GameSettings.color_15bit],
 		[func() -> String: return "Dithering: " + ("On" if GameSettings.dither else "Off"),
 			func() -> void: GameSettings.dither = not GameSettings.dither],
+		[func() -> String: return "TV softness: " + ("On" if GameSettings.tv_soft else "Off (sharp pixels)"),
+			func() -> void: GameSettings.tv_soft = not GameSettings.tv_soft],
 		[func() -> String: return "Vertex wobble: " + ("On" if GameSettings.wobble else "Off"),
 			func() -> void: GameSettings.wobble = not GameSettings.wobble],
 		[func() -> String: return "Texture swim: " + ("On" if GameSettings.swim else "Off"),

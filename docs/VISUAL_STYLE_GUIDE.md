@@ -1,6 +1,6 @@
 # Visual Style Guide
 
-_Last updated: 2026-12-27 (iteration 2: director feedback, D-057)_
+_Last updated: 2026-12-28 (Classic TV picture, D-059)_
 
 The authoritative description of how the game should look and how that look is built. Decision record: [DECISIONS.md](DECISIONS.md) D-056, D-057. Picture references: [references/](../references/README.md). Status of the work: [ROADMAP.md](ROADMAP.md) M16, [TASK_TRACKER.md](TASK_TRACKER.md) M16-xx.
 
@@ -125,3 +125,19 @@ Direction approved; a second iteration on the benchmark only. The F1 key in the 
 ## 8. Reference library
 
 [references/visual_style/](../references/README.md) holds reference pictures by subject (gran_turismo_1, gran_turismo_2, ps1_environments, ps1_cars, ps1_textures, ps1_lighting), each with a NOTES.md saying what to take from each picture. They are for study only (never shipped or copied, ignored by Godot) and kept out of git by default.
+
+## 9. Car pass (director, 2026-12-28, D-058)
+
+Each car is modelled after the real car GT1 featured, under our parody maker. Nothing is taken from Gran Turismo itself. Rules (Proposal):
+
+- **Polygons go where the silhouette is:** rounded cross-sections, flared wheel arches, crowned bonnet and roof, tumblehome on the side glass, a believable glasshouse. Small things (lamps, grille, vents, handles, shut lines, plates, badges) are painted, not modelled.
+- **Texture = four drawings of the car** (side, top, front, rear) plus wheel and colour swatches, at period resolution with 15-bit colour and dithering. Shading is baked gently; the per-vertex light does the rest.
+- **Each car's face:** its lamp shapes, grille and intake proportions carry the identity of the real car; our own emblems, no real logos.
+- **Proportions first:** length, wheelbase, track, roof height and overhangs follow the real car; wheels sit in their arches.
+- **Damage keeps working:** bonnet, boot and doors are separate parts of the new body.
+
+## 10. Classic TV picture and car finish (director, 2026-12-28, D-059)
+
+- **The period picture is soft, not blocky:** few pixels, blended by the TV. Classic TV renders 240 lines with 15-bit colour and dither, then blends each pixel into its neighbours (more across than down). Hard square pixels (Authentic) stay available but are not the reference look.
+- **Car finish:** a smooth, bright sky sheen on the surfaces facing up (bonnet, roof, boot) fading down the flanks; near-black glass with a soft streak; wheels filling the arches; bright, solid-looking rims.
+
