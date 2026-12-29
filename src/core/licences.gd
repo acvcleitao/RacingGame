@@ -49,7 +49,7 @@ const LIST := [
 	{"id": "lic_b3", "licence": "B", "title": "Corkscrew Descent", "kind": Kind.SECTOR,
 		"brief": "Over the crest and down the corkscrew. Brake before the drop, not on it.",
 		"track": "corkscrew_hills", "car": TOYODA, "start": 0.45, "finish": 0.75, "speed": 25.0,
-		"targets_r": [30.9, 28.3, 26.2], "targets_a": [27.8, 25.4, 23.6]},
+		"targets_r": [38.6, 35.3, 32.7], "targets_a": [36.6, 33.4, 31.1]},
 	{"id": "lic_a1", "licence": "A", "title": "Braking from the Top", "kind": Kind.BRAKE,
 		"brief": "Four-wheel drive at full speed. One stop, inside the box.",
 		"track": "velocity_speedway", "car": NISSUN, "start": 0.0, "finish": 0.1, "speed": 50.0,

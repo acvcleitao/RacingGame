@@ -63,7 +63,7 @@ const CHAPTERS := [
 		"outro": "Soaked, muddy and first. Vance blames the rain. The tour moves south to the old towns.",
 		"events": [
 			{"id": "forest_rain", "title": "Forest Downpour", "track": "ardennes_forest", "mode": R, "kind": "race", "laps": 2, "opponents": 5, "difficulty": 1, "goal": 3, "prize": 4500, "weather": Weather.Kind.RAIN},
-			{"id": "forest_trial", "title": "Night Trial", "track": "ardennes_forest", "mode": R, "kind": "time", "goal": 137.9, "prize": 4000, "time": TimeOfDay.Kind.NIGHT},
+			{"id": "forest_trial", "title": "Night Trial", "track": "ardennes_forest", "mode": R, "kind": "time", "goal": 207.4, "prize": 4000, "time": TimeOfDay.Kind.NIGHT},
 			{"id": "forest_rival", "title": "Thunder in the Trees", "track": "ardennes_forest", "mode": R, "kind": "race", "laps": 3, "opponents": 5, "difficulty": 2, "goal": 1, "prize": 8000, "rival": true, "weather": Weather.Kind.STORM},
 		]},
 	{"id": "castello", "title": "Old Stones", "location": "Castello, the medieval hill towns", "map": Vector2(0.3, 0.9),
@@ -87,7 +87,7 @@ const CHAPTERS := [
 		"outro": "One more chapter. Vance says the island is where legends are made.",
 		"events": [
 			{"id": "pine_snow", "title": "First Snow", "track": "pine_ridge", "mode": A, "kind": "race", "laps": 2, "opponents": 5, "difficulty": 2, "goal": 2, "prize": 6000, "weather": Weather.Kind.SNOW},
-			{"id": "parkland_trial", "title": "Parkland at Dusk", "track": "royal_parkland", "mode": A, "kind": "time", "goal": 107.9, "prize": 5500, "time": TimeOfDay.Kind.DUSK},
+			{"id": "parkland_trial", "title": "Parkland at Dusk", "track": "royal_parkland", "mode": A, "kind": "time", "goal": 134.9, "prize": 5500, "time": TimeOfDay.Kind.DUSK},
 			{"id": "parkland_rival", "title": "The Royal Race", "track": "royal_parkland", "mode": R, "kind": "race", "laps": 3, "opponents": 7, "difficulty": 2, "goal": 1, "prize": 11000, "rival": true},
 		]},
 	{"id": "island", "title": "Fire Island", "location": "Azores, the volcano island", "map": Vector2(0.86, 0.76),

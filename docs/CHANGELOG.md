@@ -16,6 +16,7 @@ Newest first. Categories: Added · Changed · Removed · Technical · Fixed · R
 
 ### Changed
 - All 38 Tribute tracks redesigned around their originals' signature moments, in order (D-081); landmarks moved, time-attack targets reset.
+- Monza, Spa and Laguna Seca rebuilt to match the real circuits from map data; Lakeshore GP rebuilt to the director's Mid-Field layout with a crossover bridge (D-082). Story and licence goals on those tracks rescaled.
 - Test Course stretched to 10 km; landmark buildings for Rome Night (amphitheatre, obelisk square), New York (plaza with arch and towers) and Mid-Field (grandstand, control tower, lakeside tower and pier).
 
 ## 2026-12-28 — Original names on tracks, play-test fixes (D-078)

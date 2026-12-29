@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-29 (D-081 all 38 Tribute layouts reworked toward their originals)_
+_Last updated: 2026-12-29 (D-082 real-road Tribute tracks, exact Monza/Spa/Laguna Seca, director's Mid-Field layout)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -661,6 +661,21 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Date:** 2026-12-29 · **Decided by:** Director ("Tribute tracks should also match the layout of the original GT tracks… keep the mood and setting"; agreed approach "rework them that way"). Each new layout is Claude's **Proposal**.
 - **Decision:** all 38 Tribute tracks get a new road that plays the original's signature moments (famous straights, hairpins, tunnels, bridges, banking) in lap order, at a similar length and rhythm. Designed from memory of each course, not traced corner for corner. Names, settings, scenery and moods are kept; tunnels, bridges, rivers and shorelines moved to the new signature spots.
 - **Consequences:** most laps change length (e.g. Test Course 5.5 → 7.8 km; Special Stage Route 5 4.95 → 3.8 km; Deep Forest 4.45 → 3.6 km; Tokyo R246 3.1 → 4.2 km). Race missions keep laps and rivals; 14 time-attack targets reset to 1.09 / 1.03 / 0.98 × the new flying lap. Metro Skyway gained a covered section. Director 2026-12-29: stretch Test Course to ~10 km and add landmark buildings to Rome (amphitheatre, monument), New York (plaza) and Mid-Field (grandstand, race-control tower, lakeside lookout tower and pier) — built; Test Course 10.0 km, time-attack targets 144.9/137.0/130.3 s. Open: several originals are longer than their tributes.
+
+## D-082 — Real roads for the GT location tracks; exact Monza, Spa, Laguna Seca; director's Mid-Field layout
+- **Date:** 2026-12-29 · **Decided by:** Director.
+- **Context:** the director asked for the exact (top-view) layouts of the Gran Turismo courses. Claude declined to copy the layouts of GT's own fictional courses (Claude's own limit, not a project rule; D-079 stands) and offered the options below, which the director accepted.
+- **Decision:**
+  1. Lakeshore GP (Mid-Field tribute) is rebuilt to the layout the director supplied (11 corners, crossover bridge, pit lane beside the main straight).
+  2. Corkscrew Hills (Laguna Seca), Royal Parkland (Monza) and Ardennes Forest (Spa) are rebuilt from map and elevation data to match the real circuits, like the other real circuits.
+  3. The ~15 Tribute tracks set in real places (Seattle, Rome, New York, Tokyo R246, Hong Kong, Opera Paris, Madrid, Seoul, Amalfi, Chamonix, Matterhorn, Lago Maggiore, Alsace, Toscana, Grand Canyon) are rebuilt on the real streets and roads of those places from map data. Routes through the famous spots are Claude's **Proposal**; names, scenery and moods are kept.
+  4. The fictional courses (Trial Mountain, Deep Forest, Grand Valley, High Speed Ring and others) keep their D-081 layouts and are tuned from the director's notes.
+- **Consequences:** lap lengths, landmarks and time-attack targets change again on the rebuilt tracks.
+
+## D-083 — Director's own layouts for the fictional Tribute courses
+- **Date:** 2026-12-29 · **Decided by:** Director.
+- **Decision:** 17 fictional-course Tributes are rebuilt to layouts the director designed (references/Track layouts/, inspired by the "journey" of each original): Trial Mountain, Deep Forest, Grand Valley, High Speed Ring, Autumn Ring, Special Stage Route 5 and 11, Test Course, Apricot Hill, Red Rock Valley, Città di Aria, Blue Moon Bay, Sardegna, Dragon Trail, Kyoto Driving Park, Smokey Mountain. Clubman Stage Route 5 (Sodium Loop) added later the same day. Mid-Field likewise (D-082). Names, scenery and moods kept.
+- **Consequences:** supersedes the D-081 layouts (and the 10 km Test Course) for these tracks; landmarks and time-attack targets re-placed and re-timed.
 
 ## Open decisions
 

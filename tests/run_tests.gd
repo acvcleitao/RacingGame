@@ -2391,6 +2391,9 @@ func _test_new_tracks() -> void:
 			for j in range(i + 40, n - (40 - i if i < 40 else 0), 2):
 				var a: Vector3 = tr.samples[i]
 				var b: Vector3 = tr.samples[j]
+				var cx := tr.definition.crossover
+				if cx != Vector3.ZERO and Vector2(a.x - cx.x, a.z - cx.z).length() < 60.0 and Vector2(b.x - cx.x, b.z - cx.z).length() < 60.0:
+					continue
 				var flat := Vector2(a.x - b.x, a.z - b.z).length()
 				stacked = minf(stacked, flat - absf(a.y - b.y))
 				if absf(a.y - b.y) < 7.0:

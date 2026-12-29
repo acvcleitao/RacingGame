@@ -26,6 +26,10 @@ static func build(t: Track) -> void:
 			_harbour(t)
 			_casino(t, _mark(t, 0, 0.27))
 			_tunnel_hotel(t)
+		"lake_gp":
+			_crossover_bridge(t)
+		"monza":
+			_road_overbridge(t, _mark(t, 0, 0.6))
 		"sarthe":
 			_footbridge(t, _mark(t, 0, 0.048), Color(0.9, 0.9, 0.88), Color(0.86, 0.86, 0.84))
 		# "silverstone", "interlagos", "daytona", "glen", "willow", "rbr": layout, terrain and
