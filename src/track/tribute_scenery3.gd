@@ -496,6 +496,12 @@ static func _opera_city(t: Track) -> void:
 		if not (k in used):
 			order.append(k)
 	order.append_array(used)
+	if not _anchor(t, 0).is_empty():
+		var ai: int = _anchor(t, 0)[0]
+		spans.insert(0, Vector2i(ai, 1))
+		order.insert(0, 0)
+		for k in range(1, order.size()):
+			order[k] += 1
 	var reserve: Array[Vector3] = []
 	var walls := TrackExtras._st()
 	var copper := TrackExtras._st()
@@ -1870,6 +1876,20 @@ static func _fp_clear(t: Track, c: Vector3, hx: float, hz: float, basis: Basis, 
 	return true
 
 
+## Landmark k placed by the track data on a real-roads layout (D-082): circuit_marks holds lap
+## fractions, negative = left of the road. Returns [sample index, side] or [] when not set.
+static func _anchor(t: Track, k: int) -> Array:
+	var d := t.definition
+	if d.circuit_set != "" or k >= d.circuit_marks.size():
+		return []
+	var f := absf(d.circuit_marks[k])
+	var side := 1.0 if d.circuit_marks[k] >= 0.0 else -1.0
+	if d.reversed:
+		f = 1.0 - f
+		side = -side
+	return [clampi(int(f * t.samples.size()), 0, t.samples.size() - 1), side]
+
+
 static func _along(t: Track, i: int) -> Vector3:
 	return Vector3(t.tangents[i].x, 0.0, t.tangents[i].z).normalized()
 
@@ -1893,14 +1913,16 @@ static func _rome_night(t: Track) -> void:
 	var walls := TrackExtras._st()
 	var fit := t._fitting_st()
 	var sweep := _sweep_spot(t, 0.003, 0.02)
+	if not _anchor(t, 0).is_empty():
+		sweep = _anchor(t, 0)
 	if not sweep.is_empty():
 		var i: int = sweep[0]
 		var turn: float = sweep[1]
 		var a := _along(t, i)
 		var basis := Basis(a, Vector3.UP, a.cross(Vector3.UP).normalized())
 		var done := false
-		for scale: float in [1.0, 0.85, 0.7]:
-			for side: float in [signf(turn), -signf(turn)]:
+		for side: float in [signf(turn), -signf(turn)]:
+			for scale: float in [1.0, 0.85, 0.7]:
 				if done:
 					break
 				var rx := 50.0 * scale
@@ -1915,6 +1937,8 @@ static func _rome_night(t: Track) -> void:
 			if done:
 				break
 	var hp := _hairpin_spot(t, 30.0)
+	if not _anchor(t, 1).is_empty():
+		hp = [_anchor(t, 1)[0], -_anchor(t, 1)[1]]
 	var hi: int = hp[0]
 	var hturn: float = hp[1]
 	var ha := _along(t, hi)
@@ -2015,11 +2039,15 @@ static func _monument_square(t: Track, st: SurfaceTool, fit: SurfaceTool, c: Vec
 static func _ny_plaza(t: Track) -> void:
 	var outer := TrackExtras._outer(t)
 	var i := _chicane_spot(t, 60.0, 0.2, 1.0, 0.03)
+	var sides: Array[float] = [1.0, -1.0]
+	if not _anchor(t, 0).is_empty():
+		i = _anchor(t, 0)[0]
+		sides = [_anchor(t, 0)[1], -_anchor(t, 0)[1]]
 	if i < 0:
 		return
 	var st := TrackExtras._st()
 	var fit := t._fitting_st()
-	for side: float in [1.0, -1.0]:
+	for side: float in sides:
 		var o := t._flat_out(i, side)
 		var basis := Basis(Vector3.UP.cross(o).normalized(), Vector3.UP, o)
 		var c := t.samples[i] + o * (outer + 16.0 + 34.0)
