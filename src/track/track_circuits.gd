@@ -26,7 +26,7 @@ static func build(t: Track) -> void:
 			_harbour(t)
 			_casino(t, _mark(t, 0, 0.27))
 			_tunnel_hotel(t)
-		"lake_gp":
+		"lake_gp", "crossover":
 			_crossover_bridge(t)
 		"monza":
 			_road_overbridge(t, _mark(t, 0, 0.6))

@@ -314,6 +314,9 @@ static func _road_bridges(t: Track) -> void:
 			if since < pier_gap:
 				continue
 			since = 0.0
+			var xo := t.definition.crossover
+			if xo != Vector3.ZERO and Vector2(t.samples[i].x - xo.x, t.samples[i].z - xo.z).length() < outer + 10.0:
+				continue
 			var basis := _basis_along(t.tangents[i])
 			var g := t.ground_height(t.samples[i].x, t.samples[i].z) - 1.0
 			var top := t.samples[i].y - 0.5 + drop.y
