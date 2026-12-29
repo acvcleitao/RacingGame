@@ -1281,6 +1281,13 @@ static func _grand_capital(t: Track, reserve: Array[Vector3] = []) -> void:
 	var placed: Array[Vector3] = reserve.duplicate()
 	# Plazas at three corners, each with a fountain, kept clear of buildings.
 	var plazas: Array[Vector3] = []
+	var pa := TributeScenery3._anchor(t, 3)
+	if not pa.is_empty():
+		var pc := t.samples[pa[0]] + t._flat_out(pa[0], pa[1]) * (outer + 38.0)
+		pc.y = t.ground_height(pc.x, pc.z)
+		plazas.append(pc)
+		placed.append(Vector3(pc.x, 40.0, pc.z))
+		_plaza(t, walls, gilt, paving, fit, pc)
 	var i := int(n * 0.1)
 	while i < int(n * 0.92) and plazas.size() < 3:
 		if t.curvature[i] > 0.012:
@@ -1301,6 +1308,14 @@ static func _grand_capital(t: Track, reserve: Array[Vector3] = []) -> void:
 	# The triumphal gate over the avenue and a palace facing the longest straight.
 	var spans := TributeScenery._straights(t, 40, 0.002)
 	var gate_done := false
+	if not TributeScenery3._anchor(t, 1).is_empty():
+		var gi: int = TributeScenery3._anchor(t, 1)[0]
+		_gate(t, walls, gilt, gi)
+		gate_done = true
+		placed.append(Vector3(t.samples[gi].x, outer + 20.0, t.samples[gi].z))
+		if not TributeScenery3._anchor(t, 2).is_empty():
+			_palace(t, walls, roofs, gilt, TributeScenery3._anchor(t, 2)[0], placed)
+			spans.clear()
 	for s: Vector2i in spans:
 		var mid := (s.x + s.y / 2) % n
 		if not gate_done and mid > n * 0.12:
@@ -1322,7 +1337,7 @@ static func _grand_capital(t: Track, reserve: Array[Vector3] = []) -> void:
 	for gz in int(b.size.y / grid) + 2:
 		for gx in int(b.size.x / grid) + 2:
 			var c := Vector3(x0 + (gx + 0.5) * grid, 0.0, z0 + (gz + 0.5) * grid)
-			if not t._too_close(c, 300.0):
+			if not t._too_close(c, 300.0) or t._in_lake(c, grid * 0.5):
 				continue
 			var half := Vector3(grid * 0.5 - street, t._rng.randf_range(9.0, 12.0), grid * 0.5 - street)
 			# Shrink the block until it is clear of the road.
