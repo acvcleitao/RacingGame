@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-29 (D-079 IP rule removed; D-080 15 Tribute tracks, 7 real circuits, 29 cars)_
+_Last updated: 2026-12-29 (D-081 all 38 Tribute layouts reworked toward their originals)_
 
 ## Current development phase
 
@@ -12,7 +12,7 @@ _Last updated: 2026-12-29 (D-079 IP rule removed; D-080 15 Tribute tracks, 7 rea
 
 ## Current active task
 
-**2026-12-29:** project IP rule removed (D-079); all 38 Tribute layouts being reworked toward their originals' signature moments; 15 more Tributes and 7 more real circuits built; 29 more cars built (117 cars, D-080).
+**2026-12-29:** project IP rule removed (D-079); all 38 Tribute layouts reworked toward their originals' signature moments (D-081, awaiting play-test); 15 more Tributes and 7 more real circuits built; 29 more cars built (117 cars, D-080).
 
 **Play-test fixes (D-078):** original names beside the Tribute badge and on real circuits, pause menu fits, Tow Matter's hook built; McKween, Beetles and DeLoreans being reshaped.
 

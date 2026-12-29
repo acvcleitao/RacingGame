@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-29 (D-079 IP rule removed; D-080 15 Tribute tracks, 7 real circuits, 29 cars)_
+_Last updated: 2026-12-29 (D-081 all 38 Tribute layouts reworked toward their originals)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -656,6 +656,11 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Real circuits:** Sarthe Endurance Circuit (Le Mans, 13.6 km), Northants Airfield Circuit (Silverstone), Paulista Bowl Circuit (Interlagos), Atlantic Speedway Road Course (Daytona; banking 24°), Finger Lakes Circuit (Watkins Glen), Mojave Willow Raceway (Willow Springs), Styrian Alpine Ring (Red Bull Ring). From OpenStreetMap and elevation data, within about 2 m.
 - **Cars (117 in all):** Skyrider 2000GT-R '71, Datsoon 240Zed, Toyoda 2000-GT, Hondo S2K, Nissun Sylva S15, Hondo Civvy Type-RR, Mitsubashi Lancet Evo VI TMA, Subaro Impressor 22B, Toyoda Celico GT-Fore, Nissun GT-RR R35, Toyoda Supremo A90; Lanchia Delto Integrala, Lanchia Strato, Audy Quatro S1, Peugeut 205 T16, Fjord Escord RS Cosworthy, Mino Cupper S, Fiad Cinquino, Folks Golfo GTI; Lamborgino Countash, Ferraro F-40, Ferraro Testarosso, Porsha 930 Turbo, McLaran F-One, Jagwire XJ-220; race cars Mazdo 787R, Toyoda GT-Uno, Nissun R390 GT1, Mercedez CLK-GTR. Rally cars in their famous colours without sponsor names.
 - **Consequences:** 69 tracks (88 with reversed layouts counted once each), 117 cars. The performance-rating check now allows up to 2000 (race cars 1273–1730, above every road car). 14 cars sit at the $70,000 price cap — balancing open. Le Mans, like the Nordschleife, is checked outside the standard track test (length).
+
+## D-081 — Tribute layouts reworked toward their originals (director request)
+- **Date:** 2026-12-29 · **Decided by:** Director ("Tribute tracks should also match the layout of the original GT tracks… keep the mood and setting"; agreed approach "rework them that way"). Each new layout is Claude's **Proposal**.
+- **Decision:** all 38 Tribute tracks get a new road that plays the original's signature moments (famous straights, hairpins, tunnels, bridges, banking) in lap order, at a similar length and rhythm. Designed from memory of each course, not traced corner for corner. Names, settings, scenery and moods are kept; tunnels, bridges, rivers and shorelines moved to the new signature spots.
+- **Consequences:** most laps change length (e.g. Test Course 5.5 → 7.8 km; Special Stage Route 5 4.95 → 3.8 km; Deep Forest 4.45 → 3.6 km; Tokyo R246 3.1 → 4.2 km). Race missions keep laps and rivals; 14 time-attack targets reset to 1.09 / 1.03 / 0.98 × the new flying lap. Metro Skyway gained a covered section. Open: Test Course could stretch to ~10 km; Rome, New York and Mid-Field have no landmark buildings; several originals are longer than their tributes.
 
 ## Open decisions
 

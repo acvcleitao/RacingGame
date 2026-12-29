@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-29 (D-079 IP rule removed; D-080 15 Tribute tracks, 7 real circuits, 29 cars)_
+_Last updated: 2026-12-29 (D-081 all 38 Tribute layouts reworked toward their originals)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -375,7 +375,7 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | B68-26 | 15 more Tribute tracks (GT2–GT7 originals) | In Progress | M14 | D-080; built and tested, awaiting the director |
 | B68-27 | 7 more real circuits (Le Mans, Silverstone, Interlagos, Daytona, Watkins Glen, Willow Springs, Red Bull Ring) | In Progress | M14 | D-080; built and tested, awaiting the director |
 | B68-28 | 29 more cars (Japanese icons, European, supercars, Le Mans racers) | In Progress | M14 | D-080; built and tested, awaiting the director |
-| B68-29 | Rework all 38 Tribute layouts toward their originals (signature moments in order, length and rhythm; not traced) | In Progress | D-079 | director request 2026-12-29 |
+| B68-29 | Rework all 38 Tribute layouts toward their originals (signature moments in order, length and rhythm; not traced) — built and tested, awaiting the director | In Progress | D-079, D-081 | director request 2026-12-29 |
 
 ## Menu look (director request 2026-12-26)
 

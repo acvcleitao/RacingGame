@@ -1,6 +1,6 @@
 # Changelog
 
-_Last updated: 2026-12-29 (D-079 IP rule removed; D-080 15 Tribute tracks, 7 real circuits, 29 cars)_
+_Last updated: 2026-12-29 (D-081 all 38 Tribute layouts reworked toward their originals)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
 
@@ -12,7 +12,10 @@ Newest first. Categories: Added · Changed · Removed · Technical · Fixed · R
 - Snow road surface.
 
 ### Requirements
-- CLAUDE.md's IP rule removed (D-079); Tribute layouts being reworked toward their originals.
+- CLAUDE.md's IP rule removed (D-079).
+
+### Changed
+- All 38 Tribute tracks redesigned around their originals' signature moments, in order (D-081); landmarks moved, time-attack targets reset.
 
 ## 2026-12-28 — Original names on tracks, play-test fixes (D-078)
 
