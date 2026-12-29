@@ -232,7 +232,7 @@ const LIST := [
 		"targets": [3, 2, 1]},
 	{"id": "r_westmark", "mode": Vehicle.Mode.REALISTIC, "title": "Tribute: Top Speed Run",
 		"brief": "The Viperion on the proving ground: two huge straights, two banked bends, the speed traps watching. One flying lap.",
-		"track": "westmark_proving_ground", "car": "res://data/cars/dodgy_viperion.tres", "kind": Kind.TIME_ATTACK, "targets": [115.9, 109.5, 104.2]},
+		"track": "westmark_proving_ground", "car": "res://data/cars/dodgy_viperion.tres", "kind": Kind.TIME_ATTACK, "targets": [144.9, 137.0, 130.3]},
 	{"id": "a_crimson", "mode": Vehicle.Mode.ARCADE, "title": "Tribute: Canyon Thunder",
 		"brief": "The Camarro through the red-rock canyon: fast sweepers between the mesas and under the stone arch. Two laps, five rivals.",
 		"track": "crimson_gulch", "car": "res://data/cars/chevrolay_camarro.tres", "kind": Kind.RACE, "laps": 2, "opponents": 5, "difficulty": 1,

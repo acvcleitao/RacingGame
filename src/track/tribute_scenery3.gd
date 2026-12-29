@@ -60,6 +60,12 @@ static func build(t: Track) -> void:
 			_wine_villages(t)
 		"scrub_coast":
 			_scrub_coast(t)
+		"rome_night":
+			_rome_night(t)
+		"ny_plaza":
+			_ny_plaza(t)
+		"lake_gp":
+			_lake_gp(t)
 
 
 # --- Helpers ---------------------------------------------------------------------------------------
@@ -1727,3 +1733,442 @@ static func skyway_cover(t: Track) -> void:
 				if (c as Node3D).position.distance_to(t.samples[posmod(i0 + k, n)]) < 6.0:
 					c.queue_free()
 					break
+
+
+# --- Landmarks on reworked Tribute layouts ------------------------------------------------------------
+# Each landmark finds its moment from the shape of the road (so it stays put when the lap is driven
+# in reverse) and keeps its footprint clear of the road, the embankments and the stands.
+
+## Signed heading change from each sample to the next (positive = turning right).
+static func _turns(t: Track) -> PackedFloat32Array:
+	var n := t.samples.size()
+	var out := PackedFloat32Array()
+	out.resize(n)
+	for i in n:
+		var a := t.tangents[i]
+		var b := t.tangents[(i + 1) % n]
+		out[i] = atan2(a.x * b.z - a.z * b.x, a.x * b.x + a.z * b.z)
+	return out
+
+
+static func _turn_sum(d: PackedFloat32Array, a: int, b: int) -> float:
+	var n := d.size()
+	var s := 0.0
+	for k in range(a, b):
+		s += d[posmod(k, n)]
+	return s
+
+
+static func _spacing(t: Track) -> float:
+	var n := t.samples.size()
+	var len := 0.0
+	for i in n:
+		len += Vector2(t.samples[(i + 1) % n].x - t.samples[i].x, t.samples[(i + 1) % n].z - t.samples[i].z).length()
+	return len / n
+
+
+## The sweeping curve with the most turning (curvature between kmin and kmax): [mid index, turn, radius].
+static func _sweep_spot(t: Track, kmin: float, kmax: float) -> Array:
+	var n := t.samples.size()
+	var d := _turns(t)
+	var s0 := 0
+	for i in n:
+		if t.curvature[i] < kmin:
+			s0 = i
+			break
+	var best: Array = []
+	var best_turn := 0.0
+	var run := -1
+	for k in n + 1:
+		var i := (s0 + k) % n
+		var inside := k < n and t.curvature[i] >= kmin and t.curvature[i] <= kmax
+		if inside and run < 0:
+			run = k
+		elif not inside and run >= 0:
+			var tot := _turn_sum(d, s0 + run, s0 + k)
+			if absf(tot) > absf(best_turn):
+				best_turn = tot
+				var arc := (k - run) * _spacing(t)
+				best = [(s0 + run + (k - run) / 2) % n, tot, arc / maxf(absf(tot), 0.01)]
+			run = -1
+	return best
+
+
+## The tightest turn: the most heading change inside a window of `metres` either side: [index, turn].
+static func _hairpin_spot(t: Track, metres: float) -> Array:
+	var n := t.samples.size()
+	var d := _turns(t)
+	var w := maxi(3, int(metres / _spacing(t)))
+	var s := _turn_sum(d, -w, w)
+	var best_i := 0
+	var best_s := 0.0
+	for i in n:
+		if absf(s) > absf(best_s):
+			best_s = s
+			best_i = i
+		s += d[(i + w) % n] - d[posmod(i - w, n)]
+	return [best_i, best_s]
+
+
+## A chicane: a bend one way then the other, each between lo and hi radians inside `metres`, with no
+## square corner (curvature above kmax) in it. Returns the index between the two bends or -1.
+static func _chicane_spot(t: Track, metres: float, lo: float, hi: float, kmax: float) -> int:
+	var n := t.samples.size()
+	var d := _turns(t)
+	var w := maxi(3, int(metres / _spacing(t)))
+	var best := -1
+	var best_score := 0.0
+	for i in n:
+		var a := _turn_sum(d, i - w, i)
+		var b := _turn_sum(d, i, i + w)
+		if signf(a) == signf(b) or absf(a) < lo or absf(b) < lo or absf(a) > hi or absf(b) > hi:
+			continue
+		var ok := true
+		for k in range(-w, w):
+			if t.curvature[posmod(i + k, n)] > kmax:
+				ok = false
+				break
+		var score := minf(absf(a), absf(b))
+		if ok and score > best_score:
+			best_score = score
+			best = i
+	return best
+
+
+## Straight runs (curvature below kmax) round the whole lap, longest first: [start, length].
+static func _all_straights(t: Track, kmax: float) -> Array[Vector2i]:
+	var n := t.samples.size()
+	var s0 := 0
+	for i in n:
+		if t.curvature[i] >= kmax:
+			s0 = i
+			break
+	var out: Array[Vector2i] = []
+	var run := -1
+	for k in n + 1:
+		var i := (s0 + k) % n
+		var ok := k < n and t.curvature[i] < kmax
+		if ok and run < 0:
+			run = k
+		elif not ok and run >= 0:
+			out.append(Vector2i((s0 + run) % n, k - run))
+			run = -1
+	out.sort_custom(func(a: Vector2i, c: Vector2i) -> bool: return a.y > c.y)
+	return out
+
+
+## The footprint (a rectangle of half-size hx, hz on `basis`) keeps `margin` beyond the barriers.
+static func _fp_clear(t: Track, c: Vector3, hx: float, hz: float, basis: Basis, margin: float) -> bool:
+	var outer := TrackExtras._outer(t)
+	for qx: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		for qz: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+			var p := c + basis.x * (hx * qx) + basis.z * (hz * qz)
+			if t._too_close(p, outer + margin) or t._near_stand(p) or t._in_lake(p, 2.0):
+				return false
+			if t.definition.sea and t._in_sea(p, 2.0):
+				return false
+	return true
+
+
+static func _along(t: Track, i: int) -> Vector3:
+	return Vector3(t.tangents[i].x, 0.0, t.tangents[i].z).normalized()
+
+
+## Shared scenery inside the ellipse (centre c, half-axes along basis.x / basis.z) is cleared away.
+static func _clear_ellipse(t: Track, names: Array, c: Vector3, rx: float, rz: float, basis: Basis) -> void:
+	var gone := func(p: Vector3) -> bool:
+		var v := p - c
+		var u := v.dot(basis.x) / rx
+		var w := v.dot(basis.z) / rz
+		return u * u + w * w < 1.0
+	TributeScenery._clear_meshes(t, names, gone)
+	TributeScenery._clear_sprites(t, gone)
+	TributeScenery._clear_extras(t, gone)
+
+
+# --- Via Notturna: the amphitheatre and the monument square --------------------------------------------
+
+static func _rome_night(t: Track) -> void:
+	var outer := TrackExtras._outer(t)
+	var walls := TrackExtras._st()
+	var fit := t._fitting_st()
+	var sweep := _sweep_spot(t, 0.003, 0.02)
+	if not sweep.is_empty():
+		var i: int = sweep[0]
+		var turn: float = sweep[1]
+		var a := _along(t, i)
+		var basis := Basis(a, Vector3.UP, a.cross(Vector3.UP).normalized())
+		var done := false
+		for scale: float in [1.0, 0.85, 0.7]:
+			for side: float in [signf(turn), -signf(turn)]:
+				if done:
+					break
+				var rx := 50.0 * scale
+				var rz := 41.0 * scale
+				var c := t.samples[i] + t._flat_out(i, side) * (outer + 16.0 + rz)
+				if not _fp_clear(t, c, rx + 4.0, rz + 4.0, basis, 6.0):
+					continue
+				_clear_ellipse(t, ["Town", "Roofs"], c, rx + 10.0, rz + 10.0, basis)
+				c.y = TributeScenery2._ground_min(t, c, Vector3(rx, 0.0, rz), basis) - 0.5
+				_amphitheatre(t, walls, fit, c, rx, rz, basis)
+				done = true
+			if done:
+				break
+	var hp := _hairpin_spot(t, 30.0)
+	var hi: int = hp[0]
+	var hturn: float = hp[1]
+	var ha := _along(t, hi)
+	var hb := Basis(ha, Vector3.UP, ha.cross(Vector3.UP).normalized())
+	for side: float in [-signf(hturn), signf(hturn)]:
+		var c := t.samples[hi] + t._flat_out(hi, side) * (outer + 10.0 + 17.0)
+		if not _fp_clear(t, c, 17.0, 17.0, hb, 4.0):
+			continue
+		_clear_ellipse(t, ["Town", "Roofs"], c, 26.0, 26.0, hb)
+		c.y = TributeScenery2._ground_min(t, c, Vector3(17.0, 0.0, 17.0), hb)
+		_monument_square(t, walls, fit, c, hb)
+		break
+	TrackExtras._commit(t, "RomeLandmarks", walls, Track.surface_material(CONCRETE, 4.0, true))
+
+
+## An elliptical amphitheatre: three tiers of arches lit warm from inside, an attic storey, one side
+## fallen to two tiers showing the inner ring, the cavea and the sand of the arena.
+static func _amphitheatre(t: Track, st: SurfaceTool, fit: SurfaceTool, c: Vector3, rx: float, rz: float, basis: Basis) -> void:
+	var stone := Color(0.78, 0.7, 0.56)
+	var segs := 44
+	var tier := 9.0
+	var glow := Color(1.0, 0.72, 0.38)
+	var ell := func(th: float, s: float, y: float) -> Vector3:
+		return c + basis.x * (cos(th) * rx * s) + basis.z * (sin(th) * rz * s) + Vector3.UP * y
+	for k in segs:
+		var t0 := TAU * k / segs
+		var t1 := TAU * (k + 1) / segs
+		var ruined := k >= 30 and k <= 37
+		var top := tier * 2.0 if ruined else tier * 3.0 + 5.0
+		var p0: Vector3 = ell.call(t0, 1.0, 0.0)
+		var p1: Vector3 = ell.call(t1, 1.0, 0.0)
+		var mid := (p0 + p1) * 0.5
+		var out := (mid - c)
+		out.y = 0.0
+		out = out.normalized()
+		var tint := TributeScenery2._vary(t, stone, 0.05)
+		t._lit_quad(st, p0, p1, p1 + Vector3.UP * top, p0 + Vector3.UP * top, tint, out)
+		t._lit_quad(st, p0 + Vector3.UP * top + out * 0.6, p1 + Vector3.UP * top + out * 0.6, p1 + Vector3.UP * top, p0 + Vector3.UP * top, tint.darkened(0.1), Vector3.UP)
+		var along := (p1 - p0).normalized()
+		var sb := Basis(along, Vector3.UP, out)
+		var w := (p1 - p0).length()
+		var tiers := 2 if ruined else 3
+		for q in tiers:
+			var ay := q * tier + 4.2
+			t._box_st(fit, mid + out * 0.12 + Vector3.UP * ay, Vector3(w * 0.27, 3.0, 0.06), sb, glow)
+			t._box_st(st, mid + out * 0.2 + Vector3.UP * (q * tier + 0.3), Vector3(w * 0.5, 0.3, 0.25), sb, tint.darkened(0.12))
+		if not ruined:
+			for e: float in [-0.28, 0.28]:
+				t._box_st(st, mid + along * (w * e) + out * 0.12 + Vector3.UP * (tier * 3.0 + 2.5), Vector3(0.5, 0.9, 0.06), sb, Color(0.3, 0.26, 0.2))
+		var q0: Vector3 = ell.call(t0, 0.62, 0.0)
+		var q1: Vector3 = ell.call(t1, 0.62, 0.0)
+		t._lit_quad(st, q0, q1, q1 + Vector3.UP * 12.0, q0 + Vector3.UP * 12.0, stone.darkened(0.2), -out)
+		var r0: Vector3 = ell.call(t0, 0.97, top - 3.0)
+		var r1: Vector3 = ell.call(t1, 0.97, top - 3.0)
+		t._lit_quad(st, q0 + Vector3.UP * 12.0, q1 + Vector3.UP * 12.0, r1, r0, stone.darkened(0.3), Vector3.UP - out)
+		t._tri_st(st, c + Vector3.UP * 0.4, q0 + Vector3.UP * 0.4, q1 + Vector3.UP * 0.4, Color(0.8, 0.68, 0.5), Vector3.UP)
+		if k % 6 == 0:
+			t._flare(p0 + out * 6.0 + Vector3.UP * 1.0, glow, 4.0)
+
+
+## A paved square with an obelisk on a stepped base and a round fountain, lamps at the corners.
+static func _monument_square(t: Track, st: SurfaceTool, fit: SurfaceTool, c: Vector3, basis: Basis) -> void:
+	var white := Color(0.92, 0.9, 0.84)
+	TrackExtras._box(t, st, c + Vector3.UP * 0.1, Vector3(17.0, 0.35, 17.0), basis, Color(0.62, 0.58, 0.52))
+	for k in 3:
+		var h := 0.6
+		TrackExtras._box(t, st, c + Vector3.UP * (0.45 + h * 0.5 + k * h), Vector3(5.0 - k * 1.1, h * 0.5, 5.0 - k * 1.1), basis, white.darkened(0.05 * k))
+	var base := c + Vector3.UP * 2.3
+	TrackExtras._box(t, st, base + Vector3.UP * 1.6, Vector3(1.9, 1.6, 1.9), basis, white)
+	var h0 := base + Vector3.UP * 3.2
+	var h1 := h0 + Vector3.UP * 24.0
+	var w0 := 1.35
+	var w1 := 0.85
+	var cs: Array[Vector3] = [basis.x + basis.z, basis.x - basis.z, -basis.x - basis.z, -basis.x + basis.z]
+	for k in 4:
+		var a0: Vector3 = cs[k]
+		var a1: Vector3 = cs[(k + 1) % 4]
+		var nrm := (a0 + a1).normalized()
+		t._lit_quad(st, h0 + a0 * w0, h0 + a1 * w0, h1 + a1 * w1, h1 + a0 * w1, Color(0.86, 0.8, 0.68), nrm)
+		t._tri_st(st, h1 + a0 * w1, h1 + a1 * w1, h1 + Vector3.UP * 2.2, Color(0.95, 0.82, 0.5), nrm + Vector3.UP)
+	var fc := c + basis.z * 10.5
+	t._prism(st, fc, _round(16), 5.0, -0.2, 0.9, 1.0, white.darkened(0.1))
+	t._prism(fit, fc, _round(16), 4.4, 0.85, 0.95, 1.0, Color(0.35, 0.6, 0.75))
+	t._prism(st, fc, _round(8), 0.8, 0.9, 3.2, 0.8, white)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var lp := c + basis.x * (15.0 * sx) + basis.z * (15.0 * sz)
+			TrackExtras._beam_box(t, st, lp, lp + Vector3.UP * 5.0, Vector2(0.1, 0.1), Color(0.12, 0.12, 0.12))
+			t._box_st(fit, lp + Vector3.UP * 5.2, Vector3(0.3, 0.35, 0.3), Basis.IDENTITY, Color(1.0, 0.85, 0.6))
+			t._flare(lp + Vector3.UP * 5.2, Color(1.0, 0.8, 0.5), 2.5)
+	for k in 4:
+		var a: Vector3 = cs[k]
+		t._flare(c + Vector3.UP * 3.0 + a * 4.0, Color(1.0, 0.9, 0.75), 3.0)
+
+
+# --- Midtown Grid: the plaza at the chicane --------------------------------------------------------------
+
+static func _ny_plaza(t: Track) -> void:
+	var outer := TrackExtras._outer(t)
+	var i := _chicane_spot(t, 60.0, 0.2, 1.0, 0.03)
+	if i < 0:
+		return
+	var st := TrackExtras._st()
+	var fit := t._fitting_st()
+	for side: float in [1.0, -1.0]:
+		var o := t._flat_out(i, side)
+		var basis := Basis(Vector3.UP.cross(o).normalized(), Vector3.UP, o)
+		var c := t.samples[i] + o * (outer + 16.0 + 34.0)
+		if not _fp_clear(t, c, 40.0, 34.0, basis, 4.0):
+			continue
+		_clear_ellipse(t, ["City", "CityNeon", "CityBlink"], c, 62.0, 52.0, basis)
+		c.y = TributeScenery2._ground_min(t, c, Vector3(40.0, 0.0, 34.0), basis)
+		_plaza(t, st, fit, c, basis)
+		break
+	TrackExtras._commit(t, "PlazaLandmark", st, Track.surface_material(CONCRETE, 4.0, true))
+
+
+## A paved plaza (front = towards the road, -basis.z) with a great stone arch, a fountain in front,
+## clipped trees and four towers round the back, the tallest stepped back to a spire.
+static func _plaza(t: Track, st: SurfaceTool, fit: SurfaceTool, c: Vector3, basis: Basis) -> void:
+	var stone := Color(0.86, 0.84, 0.78)
+	TrackExtras._box(t, st, c + Vector3.UP * 0.1, Vector3(40.0, 0.3, 34.0), basis, Color(0.7, 0.68, 0.64))
+	var ac := c + basis.z * 6.0
+	for e: float in [-1.0, 1.0]:
+		TrackExtras._box(t, st, ac + basis.x * (7.5 * e) + Vector3.UP * 9.0, Vector3(3.2, 9.0, 3.0), basis, stone)
+		TrackExtras._box(t, st, ac + basis.x * (7.5 * e) + Vector3.UP * 7.0 - basis.z * 3.1, Vector3(1.2, 3.5, 0.15), basis, stone.darkened(0.15))
+	TrackExtras._box(t, st, ac + Vector3.UP * 20.5, Vector3(10.7, 2.5, 3.0), basis, stone)
+	TrackExtras._box(t, st, ac + Vector3.UP * 23.6, Vector3(11.2, 0.6, 3.3), basis, stone.darkened(0.08))
+	TrackExtras._box(t, st, ac + Vector3.UP * 20.5 - basis.z * 3.05, Vector3(6.0, 1.1, 0.06), basis, Color(0.3, 0.3, 0.32))
+	var fc := c - basis.z * 16.0
+	t._prism(st, fc, _round(16), 7.0, -0.2, 0.8, 1.0, stone.darkened(0.1))
+	t._prism(st, fc, _round(16), 6.3, 0.75, 0.85, 1.0, Color(0.3, 0.55, 0.72))
+	t._prism(st, fc, _round(8), 1.4, 0.8, 2.6, 0.7, stone)
+	t._prism(st, fc, _round(8), 0.5, 2.6, 4.2, 0.6, Color(0.75, 0.88, 0.95))
+	for sx: float in [-1.0, 1.0]:
+		for q in 3:
+			var tp := c + basis.x * (30.0 * sx) - basis.z * (24.0 - q * 14.0)
+			TrackExtras._beam_box(t, st, tp, tp + Vector3.UP * 2.5, Vector2(0.25, 0.25), Color(0.35, 0.25, 0.15))
+			t._prism(st, tp + Vector3.UP * 2.0, _round(6), 2.4, 0.0, 4.5, 0.6, Color(0.22, 0.42, 0.2))
+	var towers: Array = [[Vector3(-30.0, 0.0, 44.0), 14.0, 95.0], [Vector3(30.0, 0.0, 44.0), 13.0, 120.0], [Vector3(-56.0, 0.0, 18.0), 11.0, 80.0], [Vector3(58.0, 0.0, 20.0), 12.0, 150.0]]
+	for tw: Array in towers:
+		var off: Vector3 = tw[0]
+		var w: float = tw[1]
+		var h: float = tw[2]
+		var p := c + basis.x * off.x + basis.z * off.z
+		if t._too_close(p, TrackExtras._outer(t) + w + 6.0):
+			continue
+		var col := TributeScenery2._vary(t, Color(0.74, 0.7, 0.62), 0.06)
+		var y := 0.0
+		var ww := w
+		var steps := 3 if h > 130.0 else 2
+		for s in steps:
+			var sh := h * (0.62 if s == 0 else 0.22)
+			TrackExtras._box(t, st, p + Vector3.UP * (y + sh * 0.5), Vector3(ww, sh * 0.5, ww), basis, col)
+			for fl in range(int(y) + 4, int(y + sh) - 2, 4):
+				for face: float in [-1.0, 1.0]:
+					t._box_st(fit, p + Vector3.UP * fl + basis.z * ((ww + 0.05) * face), Vector3(ww * 0.8, 0.35, 0.04), basis, Color(0.95, 0.85, 0.55) if (fl / 4) % 3 == 0 else Color(0.35, 0.45, 0.55))
+			y += sh
+			ww *= 0.72
+		if h > 130.0:
+			TrackExtras._cone(t, st, p + Vector3.UP * y, ww * 0.9, p + Vector3.UP * (y + 34.0), 4, Color(0.8, 0.8, 0.82), PI * 0.25)
+
+
+# --- Lakeshore GP: the main grandstand and race control, the lakeside tower and pier -------------------
+
+static func _lake_gp(t: Track) -> void:
+	var d := t.definition
+	var outer := TrackExtras._outer(t)
+	var st := TrackExtras._st()
+	var fit := t._fitting_st()
+	TributeScenery._big_grandstand(t, st)
+	TributeScenery._main_stand_roof(t, st)
+	var n := t.samples.size()
+	var placed: Array[Vector3] = []
+	for k: int in [PIT_MID, -PIT_MID]:
+		var i := posmod(k, n)
+		var o := t._flat_out(i, d.pit_side)
+		var p := t.samples[i] + o * (outer + Track.PIT_GAP + Track.PIT_DEPTH + 9.0)
+		var basis := Basis.looking_at(-o, Vector3.UP)
+		if not _fp_clear(t, p, 8.0, 7.0, basis, Track.PIT_GAP + Track.PIT_DEPTH + 1.0):
+			continue
+		p.y = TributeScenery2._ground_min(t, p, Vector3(8.0, 0.0, 7.0), basis) - 0.3
+		_race_control(t, st, fit, p, basis)
+		placed.append(Vector3(p.x, 12.0, p.z))
+		break
+	if d.sea:
+		var spans := _all_straights(t, 0.002)
+		if spans.size() >= 2:
+			var s1: Vector2i = spans[0]
+			var s2: Vector2i = spans[1]
+			var g1 := posmod(s2.x - (s1.x + s1.y), n)
+			var g2 := posmod(s1.x - (s2.x + s2.y), n)
+			var mx1 := t.samples[(s1.x + s1.y / 2) % n].x
+			var mx2 := t.samples[(s2.x + s2.y / 2) % n].x
+			var anchor := 0
+			if g1 < g2:
+				anchor = s2.x if mx2 > mx1 else (s1.x + s1.y) % n
+			else:
+				anchor = s1.x if mx1 > mx2 else (s2.x + s2.y) % n
+			var z0 := t.samples[anchor].z
+			var shore := d.sea_shore_x
+			for k in 40:
+				var dz := (k / 2) * 12.0 * (1.0 if k % 2 == 0 else -1.0)
+				var p := Vector3(shore - 15.0, 0.0, z0 + dz)
+				if not TributeScenery2._clear(t, p, 9.0, placed):
+					continue
+				p.y = t.ground_height(p.x, p.z)
+				_lake_tower(t, st, fit, p, shore)
+				break
+	TrackExtras._commit(t, "LakeLandmarks", st, Track.surface_material(CONCRETE, 4.0, true))
+
+
+const PIT_MID := 4
+
+
+## Race control above the pits: a glazed three-storey block with a viewing deck and a flag mast.
+static func _race_control(t: Track, st: SurfaceTool, fit: SurfaceTool, p: Vector3, basis: Basis) -> void:
+	var white := Color(0.9, 0.9, 0.88)
+	TrackExtras._box(t, st, p + Vector3.UP * 6.0, Vector3(6.0, 6.0, 5.0), basis, white)
+	TrackExtras._box(t, st, p + Vector3.UP * 14.0, Vector3(8.0, 2.0, 7.0), basis, Color(0.25, 0.3, 0.36))
+	t._box_st(fit, p + Vector3.UP * 14.0 - basis.z * 7.05, Vector3(7.6, 1.5, 0.05), basis, Color(0.6, 0.8, 0.95))
+	TrackExtras._box(t, st, p + Vector3.UP * 16.3, Vector3(8.6, 0.3, 7.6), basis, white)
+	for fl in 3:
+		t._box_st(st, p + Vector3.UP * (2.5 + fl * 3.6) - basis.z * 5.05, Vector3(5.2, 0.9, 0.05), basis, Color(0.3, 0.42, 0.52))
+	TrackExtras._beam_box(t, st, p + Vector3.UP * 16.5, p + Vector3.UP * 26.0, Vector2(0.12, 0.12), Color(0.8, 0.8, 0.8))
+	t._box_st(st, p + Vector3.UP * 25.0 + basis.x * 1.3, Vector3(1.2, 0.8, 0.04), basis, Color(0.1, 0.1, 0.1))
+	t._box_st(st, p + Vector3.UP * 17.6 - basis.z * 7.4, Vector3(6.0, 1.0, 0.06), basis, Color(0.85, 0.15, 0.12))
+
+
+## A white lookout tower on the shore with a round deck, and a timber pier out to a boathouse.
+static func _lake_tower(t: Track, st: SurfaceTool, fit: SurfaceTool, p: Vector3, shore: float) -> void:
+	var white := Color(0.92, 0.92, 0.9)
+	t._prism(st, p, _round(10), 2.6, -1.0, 30.0, 0.85, white)
+	t._prism(st, p, _round(14), 6.0, 30.0, 31.0, 1.0, white.darkened(0.08))
+	t._prism(st, p, _round(14), 5.0, 31.0, 34.0, 1.0, Color(0.35, 0.5, 0.62))
+	t._prism(st, p, _round(14), 6.4, 34.0, 34.8, 1.0, Color(0.8, 0.25, 0.18))
+	TrackExtras._cone(t, st, p + Vector3.UP * 34.8, 6.4, p + Vector3.UP * 39.0, 10, Color(0.8, 0.25, 0.18))
+	t._flare(p + Vector3.UP * 39.5, Color(1.0, 0.2, 0.15), 2.0)
+	var wood := Color(0.5, 0.36, 0.22)
+	var y := 1.1
+	var x0 := shore - 6.0
+	var x1 := shore + 46.0
+	var pz := p.z + 12.0
+	TrackExtras._box(t, st, Vector3((x0 + x1) * 0.5, y, pz), Vector3((x1 - x0) * 0.5, 0.2, 2.2), Basis.IDENTITY, wood)
+	var x := x0
+	while x <= x1:
+		for e: float in [-2.0, 2.0]:
+			TrackExtras._beam_box(t, st, Vector3(x, -2.0, pz + e), Vector3(x, y, pz + e), Vector2(0.2, 0.2), wood.darkened(0.3))
+		x += 6.0
+	var bc := Vector3(x1 + 7.0, 0.0, pz)
+	TrackExtras._box(t, st, Vector3(bc.x, y, bc.z), Vector3(8.0, 0.25, 7.0), Basis.IDENTITY, wood)
+	var walls := TrackExtras._st()
+	var roofs := TrackExtras._st()
+	t._house(walls, roofs, bc + Vector3.UP * (y + 0.2), Vector3(6.0, 2.4, 5.0), Basis(Vector3.UP, PI * 0.5), Color(0.66, 0.42, 0.28), true, Color(0.3, 0.35, 0.3))
+	TrackExtras._commit(t, "Boathouse", walls, Track.surface_material(CONCRETE, 4.0, true))
+	TrackExtras._commit(t, "BoathouseRoof", roofs, Track.surface_material(ROOF, 2.0, true))
+	TributeScenery3._sailboat(t, st, st, Vector3(x1 + 4.0, 0.0, pz - 9.0), Basis(Vector3.UP, 0.3), 8.0)

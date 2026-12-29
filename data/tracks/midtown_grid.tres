@@ -50,3 +50,4 @@ street_lights = false
 stars = false
 sun_disc = true
 tribute = true
+extras = "ny_plaza"

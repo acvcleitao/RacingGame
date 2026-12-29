@@ -45,3 +45,4 @@ tribute = true
 sea = true
 sea_shore_x = 934.3
 pit_side = 1.0
+extras = "lake_gp"
