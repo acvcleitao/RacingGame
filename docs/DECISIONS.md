@@ -674,7 +674,7 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 
 ## D-083 — Director's own layouts for the fictional Tribute courses
 - **Date:** 2026-12-29 · **Decided by:** Director.
-- **Decision:** 17 fictional-course Tributes are rebuilt to layouts the director designed (references/Track layouts/, inspired by the "journey" of each original): Trial Mountain, Deep Forest, Grand Valley, High Speed Ring, Autumn Ring, Special Stage Route 5 and 11, Test Course, Apricot Hill, Red Rock Valley, Città di Aria, Blue Moon Bay, Sardegna, Dragon Trail, Kyoto Driving Park, Smokey Mountain. Clubman Stage Route 5 (Sodium Loop) added later the same day. Mid-Field likewise (D-082). Names, scenery and moods kept.
+- **Decision:** 16 fictional-course Tributes are rebuilt to layouts the director designed (references/Track layouts/, inspired by the "journey" of each original): Trial Mountain, Deep Forest, Grand Valley, High Speed Ring, Autumn Ring, Special Stage Route 5 and 11, Test Course, Apricot Hill, Red Rock Valley, Città di Aria, Blue Moon Bay, Sardegna, Dragon Trail, Kyoto Driving Park, Smokey Mountain. Mid-Field likewise (D-082). Clubman Stage Route 5 (Sodium Loop) keeps its D-081 layout (the drawing sent was a duplicate of Special Stage Route 5; director: ignore). Special Stage Route 11: director lets Claude choose the most natural loop through its junctions. Tokyo Expressway: director approved raising the lap-length limit so it can follow the real ~14.8 km C1 loop. Names, scenery and moods kept.
 - **Consequences:** supersedes the D-081 layouts (and the 10 km Test Course) for these tracks; landmarks and time-attack targets re-placed and re-timed.
 
 ## Open decisions

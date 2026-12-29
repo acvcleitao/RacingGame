@@ -2369,7 +2369,8 @@ func _test_new_tracks() -> void:
 	for c in new_track_runs:
 		var tr := _make_track(GameSettings.TRACKS[c[0]]["path"])
 		var name := tr.definition.display_name
-		_check(tr.length > 1200.0 and tr.length < 11000.0, name + ": length plausible (%.0f m)" % tr.length)
+		var max_len := 15000.0 if c[0] == "aozora_expressway" else 11000.0
+		_check(tr.length > 1200.0 and tr.length < max_len, name + ": length plausible (%.0f m)" % tr.length)
 		if tr.definition.medieval:
 			_check(tr.arch_samples.size() > 0, name + ": street arches span the old-town road (%d)" % tr.arch_samples.size())
 		if tr.definition.width_scale.size() > 0:

@@ -1081,6 +1081,13 @@ static func _day_expressway(t: Track) -> void:
 	# The skyline: towers round the city, a red and white lattice tower.
 	var towers := TrackExtras._st()
 	var placed: Array[Vector3] = []
+	var tower_at: Array[Vector3] = []
+	var ta := _anchor(t, 0)
+	if not ta.is_empty():
+		var tp := t.samples[ta[0]] + t._flat_out(ta[0], ta[1]) * 400.0
+		tp.y = t.ground_height(tp.x, tp.z)
+		tower_at.append(tp)
+		placed.append(Vector3(tp.x, 40.0, tp.z))
 	for k in 1200:
 		if placed.size() >= 60:
 			break
@@ -1094,7 +1101,7 @@ static func _day_expressway(t: Track) -> void:
 		placed.append(Vector3(p.x, 26.0, p.z))
 	TrackExtras._commit(t, "Skyline", towers, Track.surface_material("res://assets/env/facade.png", 14.0, true)).extra_cull_margin = 1200.0
 	var lt := TrackExtras._st()
-	for p in _spots(t, 1, 220.0, 420.0, 40.0, placed):
+	for p in (tower_at if not tower_at.is_empty() else _spots(t, 1, 220.0, 420.0, 40.0, placed)):
 		_lattice_tower(t, lt, fit, p, 190.0)
 	TrackExtras._commit(t, "LatticeTower", lt, Track.surface_material(CONCRETE, 4.0, true)).extra_cull_margin = 1200.0
 
