@@ -703,6 +703,7 @@ func _test_hazards() -> void:
 	var hz := Hazards.new()
 	hz.player = v
 	_world.add_child(hz)
+	hz._rng.seed = 20261228
 	await _steps(TICK)
 	var warned := []
 	hz.warning.connect(func(t: String) -> void: warned.append(t))
@@ -721,10 +722,13 @@ func _test_hazards() -> void:
 	v.global_transform = Transform3D(Basis.IDENTITY, Vector3(v.global_position.x, 0.6, v.global_position.z))
 	v.angular_velocity = Vector3.ZERO
 	v.linear_velocity = Vector3.ZERO
-	seed(77)
-	var rock := hz.spawn_boulder(v.global_position + Vector3(0, 0.8, -14), Vector3.ZERO, 1.3)
+	hz._rng.seed = 77
+	var rock := hz.spawn_boulder(Vector3(v.global_position.x, 1.3, v.global_position.z - 14), Vector3.ZERO, 1.3)
 	rock.angular_velocity = Vector3.ZERO
 	await _steps(TICK)
+	rock.linear_velocity = Vector3.ZERO
+	rock.angular_velocity = Vector3.ZERO
+	rock.global_position = Vector3(v.global_position.x, rock.global_position.y, v.global_position.z - 14)
 	_check(v.damage.health() == 100.0, "no damage before the boulder hit")
 	v.linear_velocity = Vector3(0, 0, -20)
 	v._vel_history.clear()
@@ -1119,6 +1123,8 @@ const SLOW_CARS := [
 	"res://data/cars/jeap_cherroky.tres",
 	"res://data/cars/deloreon_dm82.tres",
 	"res://data/cars/tow_matter.tres",
+	"res://data/cars/mino_cupper.tres",
+	"res://data/cars/fiad_cinquino.tres",
 ]
 const SLOW_TOP_KMH := 95.0
 
@@ -2349,7 +2355,14 @@ var new_track_runs := [["seaside_highway", Vehicle.Mode.REALISTIC], ["alpine_pas
 	["crimson_gulch", Vehicle.Mode.ARCADE], ["motu_ridge", Vehicle.Mode.ARCADE], ["kasumi_avenue", Vehicle.Mode.REALISTIC],
 	["jade_harbour", Vehicle.Mode.ARCADE], ["costa_limonara", Vehicle.Mode.REALISTIC], ["avenida_castellar", Vehicle.Mode.ARCADE],
 	["kanto_club", Vehicle.Mode.REALISTIC], ["snowcap_peak", Vehicle.Mode.ARCADE], ["riviera_harbour", Vehicle.Mode.ARCADE],
-	["tablelands_mountain", Vehicle.Mode.REALISTIC], ["kentish_downs", Vehicle.Mode.ARCADE]]
+	["tablelands_mountain", Vehicle.Mode.REALISTIC], ["kentish_downs", Vehicle.Mode.ARCADE],
+	["northants_airfield", Vehicle.Mode.REALISTIC], ["paulista_bowl", Vehicle.Mode.ARCADE], ["atlantic_speedway", Vehicle.Mode.ARCADE],
+	["finger_lakes", Vehicle.Mode.REALISTIC], ["mojave_willow", Vehicle.Mode.ARCADE], ["styrian_ring", Vehicle.Mode.REALISTIC],
+	["blackbark_hollow", Vehicle.Mode.ARCADE], ["gletscherpass", Vehicle.Mode.REALISTIC], ["boulevard_lumiere", Vehicle.Mode.ARCADE],
+	["riverlight_central", Vehicle.Mode.REALISTIC], ["vermilion_rim", Vehicle.Mode.ARCADE], ["mont_givre", Vehicle.Mode.REALISTIC],
+	["colle_cipressi", Vehicle.Mode.ARCADE], ["aozora_expressway", Vehicle.Mode.REALISTIC], ["sodium_loop", Vehicle.Mode.ARCADE],
+	["kamena_bay", Vehicle.Mode.REALISTIC], ["momiji_hills", Vehicle.Mode.ARCADE], ["azure_point", Vehicle.Mode.REALISTIC],
+	["lago_serena", Vehicle.Mode.ARCADE], ["rebstock_village", Vehicle.Mode.REALISTIC], ["capo_mirto", Vehicle.Mode.ARCADE]]
 
 
 func _test_new_tracks() -> void:
@@ -2651,7 +2664,14 @@ func _test_performance_rating() -> void:
 	_check(civic.performance_rating() < viper.performance_rating(), "a hot hatch rates below a supercar")
 	for path: String in GameSettings.CARS:
 		var pr := (load(path) as CarSpec).performance_rating()
-		_check(pr > 150 and pr < 900, "%s has a sensible rating (%d)" % [path.get_file(), pr])
+		_check(pr > 150 and pr < 2000, "%s has a sensible rating (%d)" % [path.get_file(), pr])
+	var road_best := 0
+	for path: String in GameSettings.CARS.slice(0, 54):
+		road_best = maxi(road_best, (load(path) as CarSpec).performance_rating())
+	var race_worst := 100000
+	for car: String in ["mazdo_787r", "toyoda_gtuno", "nissun_r390", "mercedez_clk_gtr"]:
+		race_worst = mini(race_worst, (load("res://data/cars/%s.tres" % car) as CarSpec).performance_rating())
+	_check(race_worst > road_best, "slowest race car (%d) rates above the fastest original road car (%d)" % [race_worst, road_best])
 	_check("PR " in civic.summary(), "the rating shows in the car summary")
 
 

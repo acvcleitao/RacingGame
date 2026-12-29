@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+inspired_by = "Swiss Alps"
+display_name = "Gletscherpass"
+description = "A high alpine rally stage on gravel: up the switchbacks past the hay barns and the last chalets, under glaciers and snow peaks that fill the sky."
+intended_mode = 0
+points = PackedVector3Array(0, 10, 0, 45.8, 10.2, -0, 91.6, 10.8, -0, 137.4, 11.7, -0, 183.3, 12.8, -0, 229.1, 14.2, -0, 274.9, 15.7, -0, 320.7, 17.2, -0, 364.4, 18.6, 12, 396.9, 19.9, 43.6, 419.8, 20.9, 83.3, 442.7, 21.6, 122.9, 472.2, 22, 156.9, 516.5, 22.1, 158.1, 549.5, 22.7, 127, 579, 23.9, 91.9, 608.4, 25.5, 56.9, 637.9, 27.5, 21.8, 667.3, 29.6, -13.3, 699.7, 31.9, -45.4, 742.2, 34.1, -61.7, 787.9, 36.1, -62.9, 833.7, 37.8, -62.9, 879.5, 39.1, -62.9, 925.4, 39.8, -62.9, 971.2, 40, -62.9, 1016.6, 40.5, -59.8, 1044.8, 41.6, -26.1, 1031.4, 43.2, 15.7, 992.4, 45.1, 39.6, 952.7, 47.1, 62.5, 913, 49, 85.4, 873.4, 50.6, 108.3, 833.7, 51.6, 131.2, 800.4, 52, 161.9, 789.5, 51.7, 205.7, 789.5, 50.6, 251.5, 789.5, 48.9, 297.3, 771.4, 46.8, 338.2, 729.8, 44.4, 354.4, 684.6, 42.1, 347.1, 639.5, 40.2, 339.2, 594.4, 38.8, 331.2, 549.3, 38.1, 323.3, 504.1, 37.8, 315.3, 459, 36.7, 307.3, 413.9, 34.7, 299.4, 369.2, 32.1, 289.8, 330.2, 29.2, 266.3, 299.9, 26.2, 231.9, 270.5, 23.5, 196.8, 241, 21.4, 161.8, 211.6, 20.3, 126.7, 176.3, 20, 98.6, 131.4, 19.5, 99.2, 88.4, 18.6, 114.9, 45.3, 17.2, 130.5, 1.4, 15.6, 142.9, -41.9, 13.9, 130.5, -69.1, 12.4, 94.7, -69.6, 11.1, 49.7, -43, 10.3, 13.3)
+banking_deg = PackedFloat32Array(5, 2, 2, 2, 2, 2, 2, 5, 5, 5, 2, 4, 5, 5, 2.5, 2, 2, 2, 2, 5, 5, 2, 2, 2, 2, 2, 5, 5, 5, 2, 2, 2, 2, 4.6, 5, 5, 2, 5, 5, 5, 2, 2, 2, 2, 2, 2, 2, 5, 5, 2, 2, 2, 4.2, 5, 5, 2, 2, 5, 5, 5, 5, 5)
+tribute = true
+road_width = 12.0
+kerb_width = 0.2
+shoulder_width = 3.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 0.8
+checkpoints = 10
+road_color = Color(0.72, 0.66, 0.58, 1)
+shoulder_color = Color(0.42, 0.56, 0.28, 1)
+wall_color = Color(0.62, 0.48, 0.32, 1)
+ground_color = Color(0.44, 0.6, 0.3, 1)
+scenery = "alpine"
+scenery_color = Color(0.45, 0.45, 0.48, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.06, 0.3, 0.84, 1)
+sky_horizon_color = Color(0.88, 0.92, 1, 1)
+cloud_count = 7
+sun_elevation_deg = 45.0
+sun_azimuth_deg = 40.0
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.3
+ambient_energy = 0.8
+fog_color = Color(0.84, 0.88, 0.94, 1)
+fog_density = 0.0004
+grade_saturation = 0.85
+terrain_height = 40.0
+shoulder_bump = 0.35
+grandstands = 0
+tree_walls = false
+hoardings = false
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true
+road_surface = "dirt"
+road_texture = "res://assets/env/gravel.png"
+road_tile = 8.0
+wall_texture = "res://assets/env/fence.png"
+backdrop_height = 90.0
+extras = "alpine_rally"

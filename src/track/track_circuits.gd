@@ -3,7 +3,8 @@ extends RefCounted
 ## Landmarks of the real-circuit reproductions (TrackDefinition.circuit_set, D-014), built after the
 ## shared scenery in the same flat-lit low-poly style: the figure-eight crossover, a big wheel behind
 ## the paddock, a footbridge, a snow-capped volcano on the horizon, a road bridge over the forest
-## circuit, and the harbour, yachts, casino and tunnel hotel of the street circuit. No real names,
+## circuit, the harbour, yachts, casino and tunnel hotel of the street circuit, and the arch
+## footbridge over the endurance circuit's hill. No real names,
 ## logos or sponsors: plain shapes and colours only.
 
 const CONCRETE := "res://assets/env/concrete.png"
@@ -25,6 +26,10 @@ static func build(t: Track) -> void:
 			_harbour(t)
 			_casino(t, _mark(t, 0, 0.27))
 			_tunnel_hotel(t)
+		"sarthe":
+			_footbridge(t, _mark(t, 0, 0.048), Color(0.9, 0.9, 0.88), Color(0.86, 0.86, 0.84))
+		# "silverstone", "interlagos", "daytona", "glen", "willow", "rbr": layout, terrain and
+		# scenery only (the set still switches on the real-circuit ground rules in ground_reach).
 
 
 ## Sample index of landmark k (a fraction of the lap; mirrored on the reversed layout).

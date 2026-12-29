@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+inspired_by = "Smokey Mountain"
+display_name = "Blackbark Hollow"
+description = "A loose-surface rally road through misty mountain woods: red-earth hairpins between tall dark firs, past the logging camp and the old lookout tower."
+intended_mode = 1
+points = PackedVector3Array(0, 6, 0, 48.8, 6.2, -0, 97.6, 6.6, -0, 146.3, 7.4, -0, 195.1, 8.3, -0, 243.9, 9.4, -0, 292.7, 10.6, -0, 341.5, 11.7, -0, 388.2, 12.6, 11, 419, 13.4, 47.7, 428.9, 13.8, 95.4, 452.8, 14, 136.1, 499.5, 14.2, 141.6, 545.3, 15, 124.9, 591.1, 16.1, 108.2, 637, 17.5, 91.6, 682.8, 19.1, 74.9, 728.7, 20.9, 58.2, 776.7, 22.5, 54, 820, 23.9, 75.1, 852, 25, 111.8, 883.4, 25.8, 149.2, 914.7, 26, 186.6, 939.8, 25.9, 227.7, 930.2, 25.5, 274.1, 889.8, 25, 299.1, 841.8, 24.2, 307.6, 793.8, 23.4, 316.3, 753.1, 22.6, 341.9, 733.5, 21.8, 385.8, 725, 21, 433.9, 712, 20.5, 480.5, 674.2, 20.1, 509.7, 626.1, 20, 508.6, 578, 19.8, 500.2, 530, 19.2, 491.7, 481.9, 18.3, 483.2, 433.9, 17.1, 474.8, 385.9, 15.7, 466.3, 337.9, 14.3, 457.6, 294.9, 12.9, 435.5, 266.3, 11.7, 396.4, 249.5, 10.8, 350.6, 232.9, 10.2, 304.8, 216.2, 10, 259, 199.5, 9.9, 213.1, 182.8, 9.7, 167.3, 149.3, 9.3, 133.7, 101.4, 8.8, 133, 53.3, 8.3, 141.5, 5.2, 7.7, 149.7, -41.4, 7.2, 138.5, -71.7, 6.7, 101.4, -73.4, 6.3, 53.5, -45.7, 6.1, 14.4)
+banking_deg = PackedFloat32Array(5, 2, 2, 2, 2, 2, 2, 4.5, 5, 5, 5, 5, 5, 2, 2, 2, 2, 5, 5, 5, 2, 2, 3, 5, 5, 5, 2, 5, 5, 4.8, 2, 5, 5, 3, 2, 2, 2, 2, 2, 5, 5, 5, 2, 2, 2, 2, 5, 5, 3.7, 2, 5, 5, 5, 5, 5)
+tribute = true
+road_width = 12.0
+kerb_width = 0.2
+shoulder_width = 3.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 0.8
+checkpoints = 10
+road_color = Color(0.62, 0.46, 0.34, 1)
+shoulder_color = Color(0.3, 0.42, 0.2, 1)
+wall_color = Color(0.62, 0.48, 0.32, 1)
+ground_color = Color(0.26, 0.38, 0.18, 1)
+scenery = "deep_forest"
+scenery_color = Color(0.1, 0.26, 0.12, 1)
+sky_texture = "res://assets/env/sky_overcast.png"
+sky_top_color = Color(0.06, 0.3, 0.84, 1)
+sky_horizon_color = Color(0.88, 0.92, 1, 1)
+cloud_count = 7
+sun_elevation_deg = 45.0
+sun_azimuth_deg = 40.0
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.05
+ambient_energy = 0.8
+fog_color = Color(0.7, 0.74, 0.76, 1)
+fog_density = 0.0022
+grade_saturation = 0.85
+terrain_height = 32.0
+shoulder_bump = 0.35
+grandstands = 0
+tree_walls = true
+hoardings = false
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true
+road_surface = "dirt"
+road_texture = "res://assets/env/gravel.png"
+road_tile = 8.0
+wall_texture = "res://assets/env/fence.png"
+extras = "smoky_forest"

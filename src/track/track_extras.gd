@@ -34,6 +34,7 @@ static func build(t: Track) -> void:
 		"skyway":
 			_skyway_signs(t)
 			TributeScenery.night_streets(t)
+			TributeScenery3.skyway_cover(t)
 		"beach_resort":
 			_beach_resort(t)
 		_:
@@ -260,7 +261,7 @@ static func _bridged(t: Track, i: int) -> bool:
 ## and, by track theme, steel arches (river mouth), riveted girders (railway) or T-piers (skyway).
 static func _road_bridges(t: Track) -> void:
 	var n := t.samples.size()
-	var style: String = {"railway": "girder", "estuary": "arch", "skyway": "skyway", "orchard_hills": "stone", "darkpine": "arch"}.get(t.definition.extras, "concrete")
+	var style: String = {"railway": "girder", "estuary": "arch", "skyway": "skyway", "orchard_hills": "stone", "darkpine": "arch", "river_city": "arch", "day_expressway": "skyway"}.get(t.definition.extras, "concrete")
 	var outer := _outer(t)
 	var st := _st()
 	var steel := _st()

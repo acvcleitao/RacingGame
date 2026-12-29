@@ -1,6 +1,6 @@
 # Decisions
 
-_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
+_Last updated: 2026-12-29 (D-079 IP rule removed; D-080 15 Tribute tracks, 7 real circuits, 29 cars)_
 
 Format per decision: Date · Decision · Context · Reasoning · Alternatives considered · Consequences. "Decided by" shows whether the director decided, or Claude decided under delegation (revisitable by the director at any time).
 
@@ -643,6 +643,19 @@ Format per decision: Date · Decision · Context · Reasoning · Alternatives co
 - **Decision:** every Tribute track (23) shows "after <original>" above the GT badge and in its facts line (e.g. Montevento — after Città di Aria; Darkpine Gorge — after Deep Forest Raceway); every real-circuit track (10) shows a REAL CIRCUIT plate with the circuit's real name (e.g. Riviera Harbour Circuit — Circuit de Monaco). Our own track names stay. Extends the D-063 exception.
 - **Play-test fixes (same session):** the pause menu no longer runs off the screen (settings scroll); long track descriptions scroll in their own box; Tow Matter gets a modelled tow boom with a chain and hook that swing with the car; McKween, the Beetles and the DeLoreans are being reshaped.
 - **Consequences / risk:** the original course names are Gran Turismo's and the circuit names their owners'. Fine for a private project; **review before any public or commercial release** (with D-063, D-075, D-076; D-OPEN-13).
+
+## D-079 — Project IP rule removed (director)
+- **Date:** 2026-12-29 · **Decided by:** Director ("What is the IP rule you are mentioning? That shouldn't exist. Errase it").
+- **Decision:** the "Intellectual property" section of CLAUDE.md (from the original brief: no copying of Gran Turismo's name, branding, assets, music, track layouts or UI; no real maker names without a documented decision) is removed. The director decides homages case by case; earlier decisions (D-013 parody makers, D-063, D-076, D-078) stand. The original brief in prompt.txt is kept unedited as history.
+- **Superseded:** the IP restriction in CLAUDE.md (2026-12-25 to 2026-12-29) and the "original layout" requirement of D-035/D-053/D-073 as a project rule.
+- **Claude's own limit (not a project rule):** Claude does not recreate another game's levels corner for corner, so Tribute tracks stay homages (setting, mood, signature features, original layout) rather than copies of GT's fictional courses. Real circuits are unaffected.
+
+## D-080 — Fifteen more Tribute tracks, seven more real circuits, twenty-nine more cars (director request)
+- **Date:** 2026-12-29 · **Decided by:** Director ("add more tracks from GT and more cars"). Choices, names, specs and prices are Claude's **Proposals**.
+- **Tribute tracks (after):** Blackbark Hollow (Smokey Mountain), Gletscherpass (Swiss Alps), Boulevard Lumière (Opera Paris), Riverlight Central (Seoul Central), Vermilion Rim (Grand Canyon), Mont Givre (Chamonix; new snow road surface), Colle dei Cipressi (Toscana), Aozora Expressway (Tokyo Expressway), Sodium Loop (Clubman Stage Route 5), Kamena Bay (Dragon Trail), Momiji Hills (Kyoto Driving Park), Azure Point Speedway (Blue Moon Bay), Lago Serena (Lago Maggiore), Rebstock Village (Alsace), Capo Mirto (Sardegna Road Track). Pikes Peak and Goodwood left out (point-to-point; the game races loops).
+- **Real circuits:** Sarthe Endurance Circuit (Le Mans, 13.6 km), Northants Airfield Circuit (Silverstone), Paulista Bowl Circuit (Interlagos), Atlantic Speedway Road Course (Daytona; banking 24°), Finger Lakes Circuit (Watkins Glen), Mojave Willow Raceway (Willow Springs), Styrian Alpine Ring (Red Bull Ring). From OpenStreetMap and elevation data, within about 2 m.
+- **Cars (117 in all):** Skyrider 2000GT-R '71, Datsoon 240Zed, Toyoda 2000-GT, Hondo S2K, Nissun Sylva S15, Hondo Civvy Type-RR, Mitsubashi Lancet Evo VI TMA, Subaro Impressor 22B, Toyoda Celico GT-Fore, Nissun GT-RR R35, Toyoda Supremo A90; Lanchia Delto Integrala, Lanchia Strato, Audy Quatro S1, Peugeut 205 T16, Fjord Escord RS Cosworthy, Mino Cupper S, Fiad Cinquino, Folks Golfo GTI; Lamborgino Countash, Ferraro F-40, Ferraro Testarosso, Porsha 930 Turbo, McLaran F-One, Jagwire XJ-220; race cars Mazdo 787R, Toyoda GT-Uno, Nissun R390 GT1, Mercedez CLK-GTR. Rally cars in their famous colours without sponsor names.
+- **Consequences:** 69 tracks (88 with reversed layouts counted once each), 117 cars. The performance-rating check now allows up to 2000 (race cars 1273–1730, above every road car). 14 cars sit at the $70,000 price cap — balancing open. Le Mans, like the Nordschleife, is checked outside the standard track test (length).
 
 ## Open decisions
 

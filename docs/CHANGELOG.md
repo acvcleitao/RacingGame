@@ -1,8 +1,18 @@
 # Changelog
 
-_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
+_Last updated: 2026-12-29 (D-079 IP rule removed; D-080 15 Tribute tracks, 7 real circuits, 29 cars)_
 
 Newest first. Categories: Added · Changed · Removed · Technical · Fixed · Requirements.
+
+## 2026-12-29 — More tracks and cars; IP rule removed (D-079, D-080)
+
+### Added
+- 15 Tribute tracks (GT2–GT7 originals), 7 real circuits (Le Mans, Silverstone, Interlagos, Daytona, Watkins Glen, Willow Springs, Red Bull Ring), each with a mission.
+- 29 cars: Japanese icons, European classics and rally cars, supercars, four Le Mans racers (117 cars).
+- Snow road surface.
+
+### Requirements
+- CLAUDE.md's IP rule removed (D-079); Tribute layouts being reworked toward their originals.
 
 ## 2026-12-28 — Original names on tracks, play-test fixes (D-078)
 

@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+inspired_by = "Tokyo Expressway"
+display_name = "Aozora Expressway"
+description = "The elevated city expressway by day: fast sweepers on the viaducts between the towers, through the covered tunnel sections and under the green direction boards."
+intended_mode = 0
+points = PackedVector3Array(0, 14, 0, 55, 14, 0, 109.9, 14.1, 0, 164.9, 14.2, 0, 219.9, 14.3, 0, 274.8, 14.5, 0, 329.8, 14.7, 0, 384.8, 14.9, 0, 439.7, 15.2, 0, 494.7, 15.4, 0, 549.7, 15.7, 0, 604.6, 15.9, 0, 659.6, 16.1, 0, 714.5, 16.4, 0, 768.9, 16.5, 6.5, 817.4, 16.7, 31.6, 853.7, 16.8, 72.5, 872.9, 16.9, 123.7, 875.2, 17, 178.5, 875.2, 17, 233.5, 875.2, 17, 288.4, 875.2, 16.9, 343.4, 875.2, 16.9, 398.4, 875.2, 16.8, 453.3, 876.4, 16.6, 508.3, 889.5, 16.5, 561.4, 916.6, 16.3, 609.1, 954.2, 16.2, 649.1, 993.1, 16, 687.9, 1031.9, 15.9, 726.8, 1070.8, 15.7, 765.7, 1109.7, 15.5, 804.5, 1146.4, 15.4, 845.3, 1168.1, 15.3, 895.4, 1170.4, 15.2, 950, 1153, 15.1, 1001.8, 1118.2, 15, 1044, 1070.6, 15, 1070.8, 1016.5, 15, 1078.9, 961.5, 15, 1078.9, 906.6, 15.1, 1078.9, 851.6, 15.3, 1078.9, 796.6, 15.4, 1078.9, 741.7, 15.6, 1078.9, 686.7, 15.8, 1078.9, 631.7, 16, 1078.9, 576.8, 16.3, 1078.9, 521.8, 16.5, 1078.9, 466.8, 16.8, 1078.9, 412.5, 17, 1073.3, 365.6, 17.2, 1045.5, 335.9, 17.5, 999.8, 328.7, 17.6, 945.7, 328.7, 17.8, 890.7, 328.7, 17.9, 835.8, 328.7, 18, 780.8, 328.7, 18, 725.8, 328.7, 18, 670.9, 328.7, 17.9, 615.9, 325.3, 17.8, 561.2, 306.6, 17.6, 509.7, 273.3, 17.4, 466.3, 228.6, 17.1, 434.5, 181, 16.9, 407, 133.4, 16.5, 379.5, 85.8, 16.2, 352, 38.2, 15.9, 324.6, -9.4, 15.5, 297.1, -57, 15.2, 269.6, -101.6, 14.9, 237.9, -131.4, 14.7, 192.1, -141.5, 14.4, 138.4, -130.2, 14.2, 85, -99.4, 14.1, 39.9, -53.7, 14, 10.1)
+banking_deg = PackedFloat32Array(3.3, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2.1, 6.1, 6.2, 6.2, 5.4, 2, 2, 2, 2, 2, 2, 3.8, 4.7, 4.1, 2, 2, 2, 2, 2, 5.6, 6.2, 6.2, 6.2, 6.2, 6.2, 2.6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 7.3, 7.8, 7.5, 2.4, 2, 2, 2, 2, 2, 2, 4.9, 5.2, 5.1, 2, 2, 2, 2, 2, 2, 2, 6.4, 6.7, 6.7, 6.7, 6.7, 6.7)
+tribute = true
+road_width = 13.0
+kerb_width = 0.8
+shoulder_width = 2.0
+shoulder_surface = "tarmac"
+walls = true
+wall_height = 1.1
+checkpoints = 10
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.5, 0.5, 0.5, 1)
+wall_color = Color(0.86, 0.86, 0.84, 1)
+ground_color = Color(0.44, 0.44, 0.45, 1)
+scenery = "city"
+scenery_color = Color(0.3, 0.3, 0.35, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.06, 0.3, 0.84, 1)
+sky_horizon_color = Color(0.88, 0.92, 1, 1)
+cloud_count = 7
+sun_elevation_deg = 45.0
+sun_azimuth_deg = 40.0
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.3
+ambient_energy = 0.8
+fog_color = Color(0.84, 0.88, 0.94, 1)
+fog_density = 0.0007
+grade_saturation = 0.85
+terrain_height = 0.0
+shoulder_bump = 0.0
+grandstands = 0
+tree_walls = false
+hoardings = true
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = false
+ground_texture = "res://assets/env/concrete.png"
+shoulder_texture = "res://assets/env/concrete.png"
+catch_fence = true
+road_bridges = PackedVector3Array(515, 539, 99999)
+extras = "day_expressway"

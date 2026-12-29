@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+inspired_by = "Clubman Stage Route 5"
+display_name = "Sodium Loop"
+description = "A short, twisty night run on a city ring road: sodium lamps, sound walls and overhead signs, down through the lit tunnel and round the junction loops."
+intended_mode = 1
+points = PackedVector3Array(0, 5, 0, 26.3, 5, 0, 52.6, 5.1, 0, 78.9, 5.3, 0, 105.2, 5.4, 0, 131.5, 5.7, 0, 157.8, 5.9, 0, 184.1, 6.2, 0, 210.4, 6.5, 0, 236.7, 6.8, 0, 263, 7.1, 0, 289.3, 7.3, 0, 315.6, 7.6, 0, 341.9, 7.7, 0, 368, 7.9, 2.6, 392.7, 8, 11.4, 414.6, 8, 25.9, 432.3, 8, 45.3, 444.8, 8.1, 68.3, 451.5, 8.2, 93.7, 456.1, 8.3, 119.6, 460.7, 8.5, 145.5, 465.2, 8.7, 171.4, 469.8, 8.9, 197.3, 474.4, 9.1, 223.2, 478.9, 9.4, 249.1, 483.5, 9.6, 275, 488.1, 9.8, 300.9, 492.6, 10.1, 326.8, 498.5, 10.3, 352.4, 512.1, 10.5, 374.7, 531.8, 10.7, 392.1, 551.9, 10.8, 409, 572, 10.9, 426, 584, 11, 448.9, 580.3, 11, 474.5, 562.3, 11, 493.1, 536.8, 10.8, 497.6, 511.9, 10.5, 489.5, 487.2, 10.2, 480.5, 462.4, 9.8, 471.5, 437.7, 9.3, 462.5, 413, 8.8, 453.5, 388.3, 8.4, 444.5, 363.6, 7.9, 435.5, 338.9, 7.6, 426.5, 314.2, 7.3, 417.5, 289.4, 7.1, 408.5, 264.7, 7, 399.6, 240, 7, 390.6, 215.3, 7, 381.6, 190.6, 6.9, 372.6, 165.9, 6.8, 363.6, 141.2, 6.7, 354.6, 116.5, 6.6, 345.6, 91.7, 6.5, 336.6, 67, 6.4, 327.6, 42.3, 6.3, 318.6, 17.6, 6.2, 309.6, -7.1, 6.1, 300.6, -30.5, 6.1, 288.6, -51.3, 6, 272.6, -68.9, 6, 253.1, -82.6, 6, 230.7, -92, 5.9, 206.2, -96.9, 5.8, 180.4, -97.5, 5.6, 154.1, -97.5, 5.4, 127.8, -97.5, 5.3, 101.5, -95.3, 5.1, 75.3, -86.2, 5, 50.8, -70.8, 5, 29.5, -50.2, 5, 13.3, -26, 5, 3.2)
+banking_deg = PackedFloat32Array(4.4, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3.6, 5, 5, 5, 5, 5, 3.1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 5, 2, 2, 5, 5, 5, 5, 5, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4.4, 5, 5, 5, 5, 5, 5, 2, 2, 3.1, 5, 5, 5, 5, 5)
+tribute = true
+road_width = 12.0
+kerb_width = 1.2
+shoulder_width = 3.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.0
+checkpoints = 10
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.42, 0.56, 0.28, 1)
+wall_color = Color(0.86, 0.86, 0.84, 1)
+ground_color = Color(0.24, 0.3, 0.2, 1)
+scenery = "trees"
+scenery_color = Color(0.12, 0.2, 0.14, 1)
+sky_texture = "res://assets/env/sky_city.png"
+sky_top_color = Color(0.01, 0.02, 0.08, 1)
+sky_horizon_color = Color(0.14, 0.12, 0.26, 1)
+cloud_count = 0
+sun_elevation_deg = 45.0
+sun_azimuth_deg = 40.0
+sun_color = Color(0.5, 0.6, 0.95, 1)
+sun_energy = 0.3
+ambient_energy = 0.5
+fog_color = Color(0.06, 0.07, 0.16, 1)
+fog_density = 0.001
+grade_saturation = 1.0
+terrain_height = 12.0
+shoulder_bump = 0.35
+grandstands = 1
+tree_walls = false
+hoardings = true
+pit_building = true
+sponsor_bridge = true
+terrain_follows_road = true
+grade_brightness = 1.0
+street_lights = true
+stars = true
+tunnel = true
+tunnel_samples = 60
+tunnel_at = 0.511
+catch_fence = true
+extras = "night_highway"

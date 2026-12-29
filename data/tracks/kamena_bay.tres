@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+inspired_by = "Dragon Trail"
+display_name = "Kamena Bay"
+description = "A seaside circuit on a rocky coast: past the old harbour town of stone houses under its tall bell tower, along the cliffs and back by the blue sea."
+intended_mode = 0
+points = PackedVector3Array(0, 6, 0, -0, 6.1, 42.7, -0, 6.4, 85.4, -0, 6.9, 128.1, -0, 7.6, 170.8, -0, 8.4, 213.5, -0, 9.3, 256.2, -0, 10.3, 298.9, -0, 11.2, 341.6, -0, 12.1, 384.3, -0, 12.8, 427, -2.3, 13.4, 469.5, -20.9, 13.8, 507.5, -54.5, 14, 533.2, -94.5, 14.1, 548, -134.6, 14.5, 562.6, -167.8, 15.3, 588, -175.1, 16.3, 629.1, -161.1, 17.7, 669.4, -146.5, 19.2, 709.5, -131.9, 20.8, 749.6, -117.3, 22.5, 789.8, -102.7, 24, 829.9, -93.3, 25.4, 871.4, -96.9, 26.5, 913.7, -113.2, 27.4, 953, -139.5, 27.9, 986.6, -170.7, 28, 1014.9, -212.2, 27.9, 1014.3, -239.9, 27.6, 983.4, -247.8, 27.2, 941.5, -255.2, 26.7, 899.4, -262.6, 26, 857.4, -270, 25.4, 815.3, -277.5, 24.6, 773.3, -284.9, 24, 731.2, -292.3, 23.3, 689.2, -299.7, 22.8, 647.1, -307.1, 22.4, 605.1, -314.5, 22.1, 563, -322.9, 22, 521.2, -343.8, 21.9, 484.4, -375.8, 21.5, 456.1, -408.5, 20.8, 428.6, -441.2, 19.8, 401.2, -473.9, 18.6, 373.8, -506.6, 17.3, 346.3, -539.3, 15.9, 318.9, -564.9, 14.5, 285.5, -566.7, 13.2, 243.5, -543.9, 12, 208.2, -511.2, 11.1, 180.8, -478.5, 10.4, 153.4, -445.8, 10.1, 125.9, -413.1, 10, 98.5, -380.3, 9.9, 71, -347.6, 9.7, 43.6, -314.9, 9.4, 16.1, -282.2, 9, -11.3, -249.5, 8.6, -38.7, -216.8, 8.1, -66.2, -184, 7.7, -93.5, -145.9, 7.2, -112.3, -103.6, 6.8, -115.9, -62.9, 6.5, -104, -29.2, 6.2, -78.1, -7.3, 6.1, -41.8)
+banking_deg = PackedFloat32Array(3.8, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 2, 6, 6, 6, 2, 2, 2, 2, 2.9, 6, 6, 5.9, 3.9, 6, 6, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 6, 6, 2, 2, 2, 2, 2, 4.8, 6, 6, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5.2, 6, 6, 6, 6, 6)
+tribute = true
+road_width = 13.0
+kerb_width = 1.2
+shoulder_width = 3.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.0
+checkpoints = 10
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.5, 0.54, 0.3, 1)
+wall_color = Color(0.86, 0.86, 0.84, 1)
+ground_color = Color(0.52, 0.56, 0.32, 1)
+scenery = "coast"
+scenery_color = Color(0.22, 0.38, 0.18, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.06, 0.3, 0.84, 1)
+sky_horizon_color = Color(0.88, 0.92, 1, 1)
+cloud_count = 7
+sun_elevation_deg = 45.0
+sun_azimuth_deg = 40.0
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.3
+ambient_energy = 0.8
+fog_color = Color(0.84, 0.88, 0.94, 1)
+fog_density = 0.0007
+grade_saturation = 0.85
+terrain_height = 30.0
+shoulder_bump = 0.35
+grandstands = 2
+tree_walls = false
+hoardings = true
+pit_building = true
+sponsor_bridge = true
+terrain_follows_road = true
+sea = true
+sea_shore_x = 61
+extras = "old_harbour"

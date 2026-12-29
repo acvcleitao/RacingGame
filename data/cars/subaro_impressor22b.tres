@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
+[ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
+[ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/vehicle/car_loft.gd" id="4_loft"]
+
+[sub_resource type="Resource" id="Resource_realistic"]
+script = ExtResource("2_tuning")
+grip = 1.45
+rear_grip_mult = 1.08
+peak_slip_angle_deg = 9.0
+slide_grip = 0.8
+load_sensitivity = 0.15
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.75
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 30.0
+steer_rate_deg = 180.0
+high_speed_steer_factor = 0.62
+steer_grip_limit = 1.4
+power_mult = 1.0
+final_drive_mult = 1.0
+drag_mult = 1.0
+offroad_penalty = 1.0
+grass_drag = 0.1
+downforce = 0.5
+extra_gravity = 0.0
+roll_reduction = 0.1
+spring_mult = 1.0
+inertia_mult = 1.45
+stability_assist = 0.0
+crash_launch = 0.7
+drift_enabled = false
+air_control = 0.0
+[sub_resource type="Resource" id="Resource_arcade"]
+script = ExtResource("2_tuning")
+grip = 1.35
+rear_grip_mult = 1.1
+peak_slip_angle_deg = 9.0
+slide_grip = 0.85
+load_sensitivity = 0.05
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.85
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 32.0
+steer_rate_deg = 300.0
+high_speed_steer_factor = 0.55
+steer_grip_limit = 1.1
+power_mult = 1.7
+final_drive_mult = 0.9
+drag_mult = 0.8
+offroad_penalty = 0.4
+downforce = 1.2
+extra_gravity = 4.0
+roll_reduction = 0.6
+spring_mult = 1.3
+stability_assist = 15.0
+crash_launch = 1.0
+drift_enabled = true
+drift_min_speed = 10.0
+drift_rear_grip = 0.3
+drift_yaw_assist = 2.5
+drift_max_angle_deg = 42.0
+drift_min_angle_deg = 18.0
+drift_tight_radius = 18.0
+drift_wide_radius = 60.0
+drift_boost = 3.0
+drift_speed_retention = 0.85
+air_control = 3.0
+landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_loft"]
+script = ExtResource("4_loft")
+top = PackedVector2Array(-2.185, 0.41, -2.155, 0.5, -2.095, 0.54, -1.785, 0.5868, -1.6615, 0.608, -1.5885, 0.6084, -1.4607, 0.6171, -1.26, 0.6307, -1.1, 0.6416, -1.0593, 0.6427, -1.05, 0.643, -0.8585, 0.6468, -0.8, 0.648, -0.5, 0.9128, -0.2, 1.065, 0.02, 1.08, 0.33, 1.08, 0.55, 1.065, 0.825, 0.985, 0.8585, 0.9673, 1.0593, 0.8615, 1.1, 0.84, 1.25, 0.832, 1.26, 0.8319, 1.4607, 0.829, 1.6615, 0.8262, 2.095, 0.82, 2.155, 0.78, 2.185, 0.7)
+bottom = PackedVector2Array(-2.185, 0.02, -1.985, -0.04, 1.985, -0.04, 2.185, 0.04)
+belt = PackedVector2Array(-2.185, 0.46, -2.065, 0.54, -1.6615, 0.5974, -1.4607, 0.626, -1.26, 0.6545, -1.0593, 0.6831, -0.8585, 0.7117, -0.8, 0.72, 0.8585, 0.7375, 1.0593, 0.7396, 1.1, 0.74, 1.26, 0.7465, 1.4607, 0.7546, 1.6615, 0.7628, 2.085, 0.78, 2.185, 0.72)
+shoulder = PackedVector2Array(-2.185, 0.34, -1.985, 0.44, -1.6615, 0.53, -1.4607, 0.53, -1.26, 0.53, -1.0593, 0.53, -0.8585, 0.53, 0, 0.53, 0.8585, 0.5335, 1.0593, 0.5343, 1.26, 0.5351, 1.4607, 0.5359, 1.6615, 0.5367, 1.985, 0.54, 2.185, 0.52)
+half_width = PackedVector2Array(-2.185, 0.765, -2.105, 0.835, -1.885, 0.865, -1.26, 0.885, -0.7, 0.88, 0.5, 0.88, 1.26, 0.885, 1.885, 0.873, 2.105, 0.845, 2.185, 0.805)
+top_half = PackedVector2Array(-2.185, 0.685, -2.035, 0.755, -0.9, 0.765, -0.8, 0.745, -0.55, 0.685, -0.2, 0.655, 0.55, 0.655, 1.1, 0.735, 1.2, 0.755, 2.185, 0.755)
+crown = PackedVector2Array(-2.185, 0.015, -1.885, 0.03, -0.8, 0.035, -0.68, 0.02, -0.2, 0.035, 0.55, 0.035, 1.1, 0.02, 2.185, 0.025)
+glass_z = Vector2(-0.8, 1.1)
+stations = PackedFloat32Array(-2.185, -2.155, -2.105, -1.945, -1.785, -1.661, -1.523, -1.391, -1.26, -1.129, -0.997, -0.859, -0.8, -0.76, -0.63, -0.5, -0.35, -0.2, 0.02, 0.175, 0.33, 0.45, 0.55, 0.705, 0.859, 0.997, 1.1, 1.129, 1.26, 1.391, 1.523, 1.661, 1.878, 2.095, 2.155, 2.185)
+arch_y = 0.14
+arch_radius = 0.365
+wheel_z = 1.26
+door_z = 0.45
+round_side = 0.1
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("3_shape")
+profile = PackedVector2Array(-2.135, -0.02, -2.185, 0.08, -2.185, 0.41, -2.095, 0.54, -0.8, 0.648, -0.2, 1.065, 0.55, 1.065, 1.1, 0.84, 2.095, 0.82, 2.185, 0.7, 2.185, 0.06, 2.105, -0.02)
+width_factor = PackedFloat32Array(0.82, 0.84, 0.86, 0.9, 1, 1, 1, 1, 0.94, 0.9, 0.9, 0.88)
+half_width = 0.895
+roof_half_width = 0.655
+rear_wing = true
+wing_style = 0
+hood_scoop = true
+loft = SubResource("Resource_loft")
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Subaro Impressor 22B"
+maker = "Subaro"
+price = 64500
+description = "Wide-arched two-door homologation special in deep blue with gold wheels, a flat-four turbo and a bonnet scoop."
+mass = 1270.0
+wheelbase = 2.52
+track_width = 1.55
+wheel_radius = 0.32
+weight_front = 0.58
+cg_height = 0.26
+body_size = Vector3(1.77, 0.6, 4.37)
+body_color = Color(0.08, 0.18, 0.55, 1)
+texture_path = "res://assets/cars/subaro_impressor22b_atlas.png"
+trim_color = Color(0.8, 0.65, 0.2, 1)
+headlight_style = 1
+taillight_style = 2
+rim_style = 4
+livery = 0
+livery_color = Color(0.95, 0.85, 0.25, 1)
+spring_front = 31000.0
+spring_rear = 29000.0
+damper = 2500.0
+anti_roll_front = 11000.0
+anti_roll_rear = 8000.0
+torque_curve = PackedVector2Array(1000, 254, 3200, 363, 6000, 332, 7500, 245)
+idle_rpm = 800.0
+redline_rpm = 7500.0
+gear_ratios = PackedFloat32Array(3.3, 2.0, 1.4, 1.05, 0.82)
+final_drive = 4.0
+drivetrain = 3
+awd_front_split = 0.45
+drivetrain_efficiency = 0.8
+brake_force = 19000.0
+drag = 0.38
+body_shape = SubResource("Resource_shape")
+mount_height = 0.35
+rest_length = 0.3
+rolling_resistance = 0.015
+engine_braking = 0.12
+shift_time = 0.25
+reverse_ratio = 3.2
+brake_bias_front = 0.65
+handbrake_force = 7000.0
+realistic = SubResource("Resource_realistic")
+arcade = SubResource("Resource_arcade")

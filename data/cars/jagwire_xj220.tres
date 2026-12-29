@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
+[ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
+[ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/vehicle/car_loft.gd" id="4_loft"]
+
+[sub_resource type="Resource" id="Resource_realistic"]
+script = ExtResource("2_tuning")
+grip = 1.45
+rear_grip_mult = 1.08
+peak_slip_angle_deg = 9.0
+slide_grip = 0.8
+load_sensitivity = 0.15
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.75
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 30.0
+steer_rate_deg = 180.0
+high_speed_steer_factor = 0.62
+steer_grip_limit = 1.4
+power_mult = 1.0
+final_drive_mult = 1.0
+drag_mult = 1.0
+offroad_penalty = 1.0
+grass_drag = 0.1
+downforce = 0.5
+extra_gravity = 0.0
+roll_reduction = 0.1
+spring_mult = 1.0
+inertia_mult = 1.45
+stability_assist = 0.0
+crash_launch = 0.7
+drift_enabled = false
+air_control = 0.0
+[sub_resource type="Resource" id="Resource_arcade"]
+script = ExtResource("2_tuning")
+grip = 1.35
+rear_grip_mult = 1.1
+peak_slip_angle_deg = 9.0
+slide_grip = 0.85
+load_sensitivity = 0.05
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.85
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 32.0
+steer_rate_deg = 300.0
+high_speed_steer_factor = 0.55
+steer_grip_limit = 1.1
+power_mult = 1.7
+final_drive_mult = 0.9
+drag_mult = 0.8
+offroad_penalty = 0.4
+downforce = 1.2
+extra_gravity = 4.0
+roll_reduction = 0.6
+spring_mult = 1.3
+stability_assist = 15.0
+crash_launch = 1.0
+drift_enabled = true
+drift_min_speed = 10.0
+drift_rear_grip = 0.3
+drift_yaw_assist = 2.5
+drift_max_angle_deg = 42.0
+drift_min_angle_deg = 18.0
+drift_tight_radius = 18.0
+drift_wide_radius = 60.0
+drift_boost = 3.0
+drift_speed_retention = 0.85
+air_control = 3.0
+landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_loft"]
+script = ExtResource("4_loft")
+top = PackedVector2Array(-2.2, 0.17, -2.17, 0.26, -2.11, 0.3, -1.8, 0.3483, -1.7325, 0.5177, -1.6575, 0.5181, -1.5263, 0.5186, -1.32, 0.5195, -1.1138, 0.5204, -1.05, 0.5207, -1, 0.5209, -0.9075, 0.5213, -0.75, 0.468, -0.45, 0.7018, -0.15, 0.835, 0.075, 0.85, 0.3, 0.835, 0.7725, 0.735, 0.9075, 0.7151, 1.1138, 0.6848, 1.32, 0.6544, 1.35, 0.65, 1.5263, 0.6431, 1.7325, 0.6351, 2.12, 0.62, 2.17, 0.59, 2.2, 0.52)
+bottom = PackedVector2Array(-2.2, -0.08, -2, -0.14, 2, -0.14, 2.2, -0.06)
+belt = PackedVector2Array(-2.2, 0.22, -2.08, 0.3, -1.7325, 0.48, -1.5263, 0.48, -1.32, 0.48, -1.1138, 0.48, -0.9075, 0.5116, -0.75, 0.54, 0.9075, 0.5558, 1.1138, 0.5578, 1.32, 0.5597, 1.35, 0.56, 1.5263, 0.5647, 1.7325, 0.5702, 2.1, 0.58, 2.2, 0.52)
+shoulder = PackedVector2Array(-2.2, 0.1, -2, 0.2, -1.7325, 0.44, -1.5263, 0.44, -1.32, 0.44, -1.1138, 0.44, -0.9075, 0.44, 0, 0.44, 0.9075, 0.44, 1.1138, 0.44, 1.32, 0.44, 1.5263, 0.44, 1.7325, 0.44, 2, 0.36, 2.2, 0.32)
+half_width = PackedVector2Array(-2.2, 0.86, -2.12, 0.93, -1.9, 0.96, -1.32, 0.98, -0.7, 0.975, 0.5, 0.975, 1.32, 0.98, 1.9, 0.968, 2.12, 0.94, 2.2, 0.9)
+top_half = PackedVector2Array(-2.2, 0.78, -2.05, 0.85, -0.85, 0.86, -0.75, 0.84, -0.5, 0.69, -0.15, 0.66, 0.3, 0.66, 1.35, 0.83, 1.45, 0.85, 2.2, 0.85)
+crown = PackedVector2Array(-2.2, 0.015, -1.9, 0.03, -0.75, 0.035, -0.63, 0.02, -0.15, 0.035, 0.3, 0.035, 1.35, 0.02, 2.2, 0.025)
+glass_z = Vector2(-0.75, 1.35)
+stations = PackedFloat32Array(-2.2, -2.17, -2.12, -1.927, -1.733, -1.59, -1.455, -1.32, -1.185, -1.05, -0.907, -0.75, -0.71, -0.58, -0.45, -0.3, -0.15, 0.075, 0.3, 0.536, 0.772, 0.907, 1.05, 1.185, 1.32, 1.35, 1.455, 1.59, 1.733, 1.927, 2.12, 2.17, 2.2)
+arch_y = 0.04
+arch_radius = 0.375
+wheel_z = 1.32
+door_z = 0.3
+round_side = 0.5
+smooth = 2
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("3_shape")
+profile = PackedVector2Array(-2.15, -0.02, -2.2, 0.08, -2.2, 0.17, -2.11, 0.3, -0.75, 0.468, -0.15, 0.835, 0.3, 0.835, 1.35, 0.65, 2.12, 0.62, 2.2, 0.52, 2.2, 0.06, 2.12, -0.02)
+width_factor = PackedFloat32Array(0.82, 0.84, 0.86, 0.9, 1, 1, 1, 1, 0.94, 0.9, 0.9, 0.88)
+half_width = 0.99
+roof_half_width = 0.66
+rear_wing = false
+wing_style = 2
+hood_scoop = false
+loft = SubResource("Resource_loft")
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Jagwire XJ-220"
+maker = "Jagwire"
+price = 70000
+description = "Huge, smooth silver supercar with side scallops and a twin-turbo V6. Very long, very wide, very fast."
+mass = 1470.0
+wheelbase = 2.64
+track_width = 1.7
+wheel_radius = 0.33
+weight_front = 0.42
+cg_height = 0.24
+body_size = Vector3(1.96, 0.6, 4.4)
+body_color = Color(0.72, 0.74, 0.76, 1)
+texture_path = "res://assets/cars/jagwire_xj220_atlas.png"
+trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 1
+taillight_style = 1
+rim_style = 1
+livery = 0
+livery_color = Color(0.08, 0.08, 0.09, 1)
+spring_front = 31000.0
+spring_rear = 30000.0
+damper = 2600.0
+anti_roll_front = 14000.0
+anti_roll_rear = 5000.0
+torque_curve = PackedVector2Array(1000, 451, 4500, 644, 7200, 536, 7500, 473)
+idle_rpm = 800.0
+redline_rpm = 7500.0
+gear_ratios = PackedFloat32Array(3.3, 2.0, 1.4, 1.05, 0.82)
+final_drive = 3.01
+drivetrain = 2
+drivetrain_efficiency = 0.85
+brake_force = 23000.0
+drag = 0.32
+body_shape = SubResource("Resource_shape")
+mount_height = 0.35
+rest_length = 0.411
+rolling_resistance = 0.015
+engine_braking = 0.12
+shift_time = 0.25
+reverse_ratio = 3.2
+brake_bias_front = 0.65
+handbrake_force = 7000.0
+realistic = SubResource("Resource_realistic")
+arcade = SubResource("Resource_arcade")

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+inspired_by = "Blue Moon Bay Speedway"
+display_name = "Azure Point Speedway"
+description = "A banked tri-oval on the coast: flat out round the high banking with the sea beside the back straight, the big grandstands and the infield course behind the pit wall."
+intended_mode = 0
+points = PackedVector3Array(0, 2, 0, 0, 2, -70, 0, 2, -140.1, 0, 2, -210.1, 0, 2, -280.1, 0, 2, -350.2, 5.9, 2, -419.9, 21.5, 2, -488.1, 46.4, 2, -553.5, 79.7, 2, -615.1, 114.7, 2, -675.7, 149.7, 2, -736.4, 184.7, 2, -797, 219.7, 2, -857.7, 256.5, 2, -917.2, 307, 2, -965.3, 369.6, 2, -996, 438.6, 2, -1006.6, 507.5, 2, -996, 570.1, 2, -965.2, 620.6, 2, -917.1, 654.3, 2, -856, 668.2, 2, -787.6, 661, 2, -718.3, 642.8, 2, -650.6, 624.7, 2, -583, 606.6, 2, -515.3, 588.5, 2, -447.7, 570.3, 2, -380, 552.2, 2, -312.4, 534.1, 2, -244.7, 516, 2, -177.1, 497.8, 2, -109.5, 479.7, 2, -41.8, 461.6, 2, 25.8, 441.1, 2, 92.7, 404.1, 2, 151.8, 351, 2, 197.1, 286.8, 2, 224.4, 217.4, 2, 231.2, 149.1, 2, 216.8, 88.3, 2, 182.7, 40.5, 2, 131.8, 10.1, 2, 69)
+banking_deg = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 14, 14, 14, 14, 14, 14, 14, 14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 14, 14, 14, 14, 14, 14, 14, 14)
+tribute = true
+road_width = 18.0
+kerb_width = 1.2
+shoulder_width = 10.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.2
+checkpoints = 10
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.42, 0.56, 0.28, 1)
+wall_color = Color(0.86, 0.86, 0.84, 1)
+ground_color = Color(0.42, 0.58, 0.28, 1)
+scenery = "coast"
+scenery_color = Color(0.18, 0.4, 0.18, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.06, 0.3, 0.84, 1)
+sky_horizon_color = Color(0.88, 0.92, 1, 1)
+cloud_count = 7
+sun_elevation_deg = 45.0
+sun_azimuth_deg = 40.0
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.3
+ambient_energy = 0.8
+fog_color = Color(0.84, 0.88, 0.94, 1)
+fog_density = 0.0007
+grade_saturation = 0.85
+terrain_height = 2.0
+shoulder_bump = 0.35
+grandstands = 10
+tree_walls = false
+hoardings = true
+pit_building = true
+sponsor_bridge = true
+terrain_follows_road = false
+sea = true
+sea_shore_x = 738
+catch_fence = true
+extras = "bay_oval"

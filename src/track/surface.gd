@@ -8,6 +8,8 @@ const GRASS := "grass"
 const GRAVEL := "gravel"
 ## Packed earth: the road surface of loose-surface (rally) tracks.
 const DIRT := "dirt"
+## Packed snow and ice: the road surface of winter tracks.
+const SNOW := "snow"
 
 const TABLE := {
 	TARMAC: {"grip": 1.0, "rolling": 0.015},
@@ -15,6 +17,7 @@ const TABLE := {
 	GRASS: {"grip": 0.6, "rolling": 0.08},
 	GRAVEL: {"grip": 0.45, "rolling": 0.2},
 	DIRT: {"grip": 0.74, "rolling": 0.035},
+	SNOW: {"grip": 0.58, "rolling": 0.04},
 }
 
 

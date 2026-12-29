@@ -1,6 +1,6 @@
 # Project Status
 
-_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
+_Last updated: 2026-12-29 (D-079 IP rule removed; D-080 15 Tribute tracks, 7 real circuits, 29 cars)_
 
 ## Current development phase
 
@@ -11,6 +11,8 @@ _Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 ca
 **M6 — Vertical Slice** (2026-12-26, D-029) is the last milestone formally closed. The work of M7–M14 and most of M16 was approved on 2026-12-28; [ROADMAP.md](ROADMAP.md) shows which milestones are now complete.
 
 ## Current active task
+
+**2026-12-29:** project IP rule removed (D-079); all 38 Tribute layouts being reworked toward their originals' signature moments; 15 more Tributes and 7 more real circuits built; 29 more cars built (117 cars, D-080).
 
 **Play-test fixes (D-078):** original names beside the Tribute badge and on real circuits, pause menu fits, Tow Matter's hook built; McKween, Beetles and DeLoreans being reshaped.
 

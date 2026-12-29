@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+inspired_by = "Grand Canyon"
+display_name = "Vermilion Rim"
+description = "A red-earth trail along the rim of a vast canyon: one side a sheer drop to the river far below, the other the desert plateau of junipers and boulders."
+intended_mode = 1
+points = PackedVector3Array(0, 92, 0, -4.9, 92.1, 48.3, -9.8, 92.2, 96.5, -14.7, 92.5, 144.8, -19.7, 92.8, 193.1, -24.6, 93.2, 241.3, -29.4, 93.7, 289.6, -30.3, 94.1, 338.1, -25.6, 94.6, 386.4, -20.4, 95, 434.6, -15.2, 95.4, 482.9, -10, 95.7, 531.1, -4.7, 95.9, 579.3, 0.5, 96, 627.6, 5.1, 96, 675.9, 4.4, 96.1, 724.3, -0.5, 96.3, 772.6, -6.9, 96.6, 820.6, -31.9, 97, 861.5, -75.1, 97.4, 881.9, -122.3, 97.9, 874, -168.8, 98.3, 861.8, -210.5, 98.8, 884, -244.7, 99.2, 918.1, -291, 99.5, 928.9, -332.9, 99.8, 906.4, -352, 99.9, 862.7, -356.5, 100, 814.4, -383.8, 99.9, 776.1, -430.9, 99.7, 765.5, -475.3, 99.4, 747.5, -505.1, 99, 709.8, -514.7, 98.5, 662.7, -504.2, 97.9, 615.6, -484, 97.4, 571.5, -463.8, 96.8, 527.4, -443.6, 96.2, 483.2, -423.5, 95.8, 439.1, -403.3, 95.4, 395, -383.1, 95.2, 350.9, -362.9, 95, 306.7, -342.8, 95, 262.6, -322.6, 94.9, 218.5, -302.4, 94.8, 174.4, -282.2, 94.5, 130.2, -262.1, 94.2, 86.1, -241.9, 93.9, 42, -221.7, 93.6, -2.1, -201.5, 93.2, -46.3, -172.3, 92.9, -84.4, -128.9, 92.6, -105.3, -80.8, 92.4, -105.5, -37.2, 92.2, -85.1, -7.5, 92, -47.3)
+banking_deg = PackedFloat32Array(5, 2, 2, 2, 2, 2, 2, 2.3, 2, 2, 2, 2, 2, 2, 2.3, 2, 2, 5, 5, 5, 2, 5, 5, 5, 5, 5, 5, 5, 5, 3.3, 5, 5, 5, 4.1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 4.4, 5, 5, 5, 5, 5)
+tribute = true
+road_width = 12.0
+kerb_width = 0.2
+shoulder_width = 3.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 0.8
+checkpoints = 10
+road_color = Color(0.74, 0.46, 0.32, 1)
+shoulder_color = Color(0.74, 0.48, 0.32, 1)
+wall_color = Color(0.62, 0.48, 0.32, 1)
+ground_color = Color(0.76, 0.5, 0.34, 1)
+scenery = "rocks"
+scenery_color = Color(0.7, 0.36, 0.22, 1)
+sky_texture = "res://assets/env/sky_canyon.png"
+sky_top_color = Color(0.06, 0.3, 0.84, 1)
+sky_horizon_color = Color(0.96, 0.86, 0.72, 1)
+cloud_count = 7
+sun_elevation_deg = 45.0
+sun_azimuth_deg = -110.0
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.3
+ambient_energy = 0.8
+fog_color = Color(0.94, 0.82, 0.7, 1)
+fog_density = 0.0004
+grade_saturation = 0.85
+terrain_height = 14.0
+shoulder_bump = 0.35
+grandstands = 0
+tree_walls = false
+hoardings = false
+pit_building = false
+sponsor_bridge = true
+terrain_follows_road = true
+road_surface = "dirt"
+road_texture = "res://assets/env/gravel.png"
+road_tile = 8.0
+wall_texture = "res://assets/env/fence.png"
+ground_texture = "res://assets/env/sand.png"
+shoulder_texture = "res://assets/env/sand.png"
+cliff_walls = false
+sea = true
+sea_shore_x = 110
+extras = "canyon_rim"

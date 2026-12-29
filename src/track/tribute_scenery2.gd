@@ -41,6 +41,8 @@ static func build(t: Track) -> void:
 			_amalfi(t)
 		"grand_capital":
 			_grand_capital(t)
+		_:
+			TributeScenery3.build(t)
 
 
 # --- Helpers ---------------------------------------------------------------------------------------
@@ -1267,7 +1269,7 @@ static func _church(t: Track, walls: SurfaceTool, domes: SurfaceTool, near: Vect
 const STONE_TINTS := [Color(0.92, 0.86, 0.74), Color(0.88, 0.8, 0.66), Color(0.95, 0.92, 0.86), Color(0.86, 0.72, 0.56), Color(0.9, 0.82, 0.7)]
 
 
-static func _grand_capital(t: Track) -> void:
+static func _grand_capital(t: Track, reserve: Array[Vector3] = []) -> void:
 	var outer := TrackExtras._outer(t)
 	var n := t.samples.size()
 	TributeScenery._thin_sprites(t, ["Trees_", "Pines", "Broadleaves"], 0.06)
@@ -1276,7 +1278,7 @@ static func _grand_capital(t: Track) -> void:
 	var gilt := TrackExtras._st()
 	var paving := TrackExtras._st()
 	var fit := t._fitting_st()
-	var placed: Array[Vector3] = []
+	var placed: Array[Vector3] = reserve.duplicate()
 	# Plazas at three corners, each with a fountain, kept clear of buildings.
 	var plazas: Array[Vector3] = []
 	var i := int(n * 0.1)
@@ -1285,7 +1287,7 @@ static func _grand_capital(t: Track) -> void:
 			var found := false
 			for side: float in [-1.0, 1.0]:
 				var c := t.samples[i] + t._flat_out(i, side) * (outer + 38.0)
-				if not TributeScenery._flat_near(t, c, outer + 34.0):
+				if not TributeScenery._flat_near(t, c, outer + 34.0) and TributeScenery._free(c, 40.0, placed):
 					c.y = t.ground_height(c.x, c.z)
 					plazas.append(c)
 					placed.append(Vector3(c.x, 40.0, c.z))

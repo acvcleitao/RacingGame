@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+inspired_by = "Sardegna Road Track"
+display_name = "Capo Mirto"
+description = "A fast coastal circuit on a sunny island: sweepers through the Mediterranean scrub and granite boulders, with the turquoise sea always in sight."
+intended_mode = 1
+points = PackedVector3Array(0, 5, 0, 0, 5.1, 54.9, 0, 5.2, 109.7, 0, 5.5, 164.6, 0, 5.8, 219.4, 0, 6.3, 274.3, 0, 6.8, 329.1, 0, 7.3, 384, 0, 7.9, 438.8, -6.2, 8.5, 493.2, -26.8, 9.1, 543.8, -59.7, 9.7, 587.6, -94.9, 10.2, 629.7, -129.8, 10.7, 672, -152.8, 11.2, 721.5, -156.6, 11.5, 775.9, -147.4, 11.8, 829.9, -137.8, 11.9, 884, -128.3, 12, 938, -118.8, 12.1, 992, -120.7, 12.2, 1046.3, -148.2, 12.5, 1093.1, -194.8, 12.9, 1121, -248.7, 13.4, 1131.2, -302.7, 14, 1140.7, -356.7, 14.6, 1150.3, -411, 15.3, 1157.9, -465.6, 16, 1154.6, -518.3, 16.7, 1139.7, -569.9, 17.4, 1120.9, -621.4, 18, 1102.2, -673, 18.6, 1083.4, -724.5, 19.1, 1064.7, -776.1, 19.5, 1045.9, -827.6, 19.8, 1027.1, -877.1, 19.9, 1004, -912.5, 20, 962.7, -926.1, 19.9, 910.1, -915, 19.7, 856.8, -883.1, 19.3, 812.4, -847.9, 18.8, 770.4, -812.6, 18.2, 728.4, -777.4, 17.5, 686.3, -742.1, 16.7, 644.3, -706.8, 15.9, 602.3, -671.6, 15, 560.3, -636.3, 14.1, 518.3, -601, 13.3, 476.2, -565.8, 12.5, 434.2, -534, 11.8, 389.7, -516.5, 11.2, 337.9, -513.8, 10.7, 283.2, -513.8, 10.3, 228.4, -513.8, 10.1, 173.5, -513.8, 10, 118.6, -513.8, 10, 63.8, -513.8, 9.8, 8.9, -513.8, 9.7, -45.9, -513.8, 9.4, -100.8, -513.6, 9.1, -155.6, -500.1, 8.8, -208.4, -467.5, 8.4, -252.1, -420.6, 7.9, -280, -366.7, 7.5, -287.9, -313.8, 7.1, -274.6, -266.1, 6.6, -247.5, -218.6, 6.3, -220.1, -171.1, 5.9, -192.7, -123.6, 5.6, -165.3, -76.1, 5.3, -137.8, -35.2, 5.2, -101.7, -8.8, 5, -53.9)
+banking_deg = PackedFloat32Array(2.9, 2, 2, 2, 2, 2, 2, 2, 2.1, 4.7, 4.4, 2, 2, 4.4, 6, 4.1, 2, 2, 2, 3.7, 6, 6, 6, 2, 2, 2, 3.5, 3.7, 2, 2, 2, 2, 2, 2, 2, 6, 6, 6, 6, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 4.8, 2, 2, 2, 2, 2, 2, 2, 2, 4.3, 6, 6, 6, 6, 4.6, 2, 2, 2, 2, 3.5, 5.9, 5.9)
+tribute = true
+road_width = 14.0
+kerb_width = 1.2
+shoulder_width = 3.0
+shoulder_surface = "grass"
+walls = true
+wall_height = 1.0
+checkpoints = 10
+road_color = Color(0.3, 0.3, 0.32, 1)
+shoulder_color = Color(0.54, 0.52, 0.3, 1)
+wall_color = Color(0.86, 0.86, 0.84, 1)
+ground_color = Color(0.66, 0.6, 0.4, 1)
+scenery = "coast"
+scenery_color = Color(0.18, 0.4, 0.18, 1)
+sky_texture = "res://assets/env/sky_hillcrest.png"
+sky_top_color = Color(0.06, 0.3, 0.84, 1)
+sky_horizon_color = Color(0.88, 0.92, 1, 1)
+cloud_count = 7
+sun_elevation_deg = 55.0
+sun_azimuth_deg = 40.0
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.3
+ambient_energy = 0.8
+fog_color = Color(0.84, 0.88, 0.94, 1)
+fog_density = 0.0007
+grade_saturation = 0.85
+terrain_height = 18.0
+shoulder_bump = 0.35
+grandstands = 2
+tree_walls = false
+hoardings = true
+pit_building = true
+sponsor_bridge = true
+terrain_follows_road = true
+sea = true
+sea_shore_x = 71
+ground_texture = "res://assets/env/sand.png"
+extras = "scrub_coast"

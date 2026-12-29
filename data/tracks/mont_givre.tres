@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="TrackDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/track/track_definition.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+inspired_by = "Chamonix"
+display_name = "Mont Givre"
+description = "A mountain road deep in winter: packed snow and ice between snow-laden pines, up past the chalets of the ski village with the great white peaks above."
+intended_mode = 0
+points = PackedVector3Array(0, 20, 0, 45.4, 20.2, 0, 90.8, 20.9, 0, 136.2, 22, 0, 181.6, 23.4, 0, 227, 25, 0, 272.3, 26.7, 0.9, 312.8, 28.3, 20, 336.1, 29.7, 58.2, 347.8, 30.9, 102, 364.8, 31.7, 143.6, 405.2, 32, 160.8, 444.7, 32.2, 141.2, 476.8, 33, 109.1, 508.9, 34.3, 77, 541, 36.1, 44.9, 573.1, 38.2, 12.8, 610.3, 40.4, -12.4, 655, 42.6, -16.8, 699, 44.6, -5.6, 742.8, 46.3, 6.1, 786.7, 47.4, 17.9, 830.5, 47.9, 29.7, 864.8, 48.1, 57.7, 869.6, 48.9, 101.7, 842.2, 50.2, 136.5, 801.2, 51.9, 155.8, 760, 53.7, 175, 718.9, 55.5, 194.2, 677.7, 56.9, 213.4, 636.7, 57.8, 232.8, 607, 58, 266.1, 602.8, 57.3, 310.5, 614.5, 55.8, 354.4, 609.4, 53.6, 398.6, 577, 51, 429.1, 532.4, 48.4, 433, 487.2, 46.2, 429, 442, 44.7, 425.1, 396.7, 44, 421.1, 351.5, 43.6, 417.2, 306.3, 42.3, 413.2, 261.1, 40, 409.2, 215.9, 37.2, 405.3, 170.6, 34.2, 401.2, 128.4, 31.5, 385.8, 96.5, 29.4, 353.9, 70.4, 28.2, 316.7, 44.4, 28, 279.6, 18.4, 27.5, 242.4, -7.7, 26.5, 205.2, -33.7, 25.2, 168, -59.7, 23.7, 130.8, -78.6, 22.3, 90.1, -72.5, 21.1, 45.7, -43.1, 20.3, 12)
+banking_deg = PackedFloat32Array(5, 2, 2, 2, 2, 2, 5, 5, 5, 2.7, 5, 5, 5, 2, 2, 2, 4, 5, 5, 2, 2, 2, 5, 5, 5, 5, 2, 2, 2, 2, 5, 5, 5, 5, 5, 5, 3.7, 2, 2, 2, 2, 2, 2, 2, 5, 5, 3.7, 2, 2, 2, 2, 2, 3.7, 5, 5, 5)
+tribute = true
+road_width = 12.0
+kerb_width = 0.3
+shoulder_width = 3.0
+shoulder_surface = "snow"
+walls = true
+wall_height = 1.0
+checkpoints = 10
+road_color = Color(0.86, 0.88, 0.92, 1)
+shoulder_color = Color(0.9, 0.92, 0.96, 1)
+wall_color = Color(0.86, 0.86, 0.84, 1)
+ground_color = Color(0.92, 0.94, 0.98, 1)
+scenery = "alpine"
+scenery_color = Color(0.5, 0.5, 0.54, 1)
+sky_texture = "res://assets/env/sky_overcast.png"
+sky_top_color = Color(0.06, 0.3, 0.84, 1)
+sky_horizon_color = Color(0.86, 0.9, 0.96, 1)
+cloud_count = 7
+sun_elevation_deg = 45.0
+sun_azimuth_deg = 40.0
+sun_color = Color(1, 0.96, 0.88, 1)
+sun_energy = 1.15
+ambient_energy = 0.8
+fog_color = Color(0.88, 0.9, 0.95, 1)
+fog_density = 0.0012
+grade_saturation = 0.85
+terrain_height = 38.0
+shoulder_bump = 0.35
+grandstands = 1
+tree_walls = false
+hoardings = false
+pit_building = true
+sponsor_bridge = true
+terrain_follows_road = true
+road_surface = "snow"
+road_texture = "res://assets/env/snow.png"
+road_tile = 10.0
+ground_texture = "res://assets/env/snow.png"
+shoulder_texture = "res://assets/env/snow.png"
+backdrop_height = 110.0
+extras = "snow_mountain"

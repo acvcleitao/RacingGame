@@ -1,6 +1,6 @@
 # Task Tracker
 
-_Last updated: 2026-12-28 (D-071…D-077 garage, crates, tracks, circuits, 88 cars, film cars; D-078 original names on Tribute tracks and real circuits)_
+_Last updated: 2026-12-29 (D-079 IP rule removed; D-080 15 Tribute tracks, 7 real circuits, 29 cars)_
 
 Statuses: `Not Started` · `In Progress` · `Blocked` · `Completed`. "Completed" means the acceptance criteria are met — not just that code exists. Milestone context: [ROADMAP.md](ROADMAP.md).
 
@@ -372,6 +372,10 @@ Started 2026-12-27 (D-047, Proposal design). Track themes in M13 are tracked und
 | B68-23 | Original names beside the Tribute badge and on real circuits | In Progress | — | D-078 |
 | B68-24 | Pause menu fits the screen; track descriptions scroll | In Progress | — | D-078 |
 | B68-25 | Tow Matter's swinging hook; McKween, Beetle, DeLorean reshaped | In Progress | B68-20 | D-078 |
+| B68-26 | 15 more Tribute tracks (GT2–GT7 originals) | In Progress | M14 | D-080; built and tested, awaiting the director |
+| B68-27 | 7 more real circuits (Le Mans, Silverstone, Interlagos, Daytona, Watkins Glen, Willow Springs, Red Bull Ring) | In Progress | M14 | D-080; built and tested, awaiting the director |
+| B68-28 | 29 more cars (Japanese icons, European, supercars, Le Mans racers) | In Progress | M14 | D-080; built and tested, awaiting the director |
+| B68-29 | Rework all 38 Tribute layouts toward their originals (signature moments in order, length and rhythm; not traced) | In Progress | D-079 | director request 2026-12-29 |
 
 ## Menu look (director request 2026-12-26)
 

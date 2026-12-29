@@ -157,7 +157,8 @@ var reversed := false
 
 @export_group("Real circuits")
 ## Landmark set of a real-circuit reproduction built by TrackCircuits: "" (none), "suzuka",
-## "tsukuba", "fuji", "nords", "monaco", "bathurst" or "brands".
+## "tsukuba", "fuji", "nords", "monaco", "bathurst", "brands", "sarthe", "silverstone", "interlagos",
+## "daytona", "glen", "willow" or "rbr".
 @export var circuit_set: String = ""
 ## Where that set's landmarks stand, as fractions of the lap (meaning depends on the set).
 @export var circuit_marks: PackedFloat32Array = PackedFloat32Array()

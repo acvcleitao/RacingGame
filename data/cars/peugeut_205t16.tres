@@ -1,0 +1,147 @@
+[gd_resource type="Resource" script_class="CarSpec" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://src/vehicle/car_spec.gd" id="1_spec"]
+[ext_resource type="Script" path="res://src/vehicle/handling_tuning.gd" id="2_tuning"]
+[ext_resource type="Script" path="res://src/vehicle/body_shape.gd" id="3_shape"]
+[ext_resource type="Script" path="res://src/vehicle/car_loft.gd" id="4_loft"]
+
+[sub_resource type="Resource" id="Resource_realistic"]
+script = ExtResource("2_tuning")
+grip = 1.45
+rear_grip_mult = 1.08
+peak_slip_angle_deg = 9.0
+slide_grip = 0.8
+load_sensitivity = 0.15
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.75
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 30.0
+steer_rate_deg = 180.0
+high_speed_steer_factor = 0.62
+steer_grip_limit = 1.4
+power_mult = 1.0
+final_drive_mult = 1.0
+drag_mult = 1.0
+offroad_penalty = 1.0
+grass_drag = 0.1
+downforce = 0.5
+extra_gravity = 0.0
+roll_reduction = 0.1
+spring_mult = 1.0
+inertia_mult = 1.45
+stability_assist = 0.0
+crash_launch = 0.7
+drift_enabled = false
+air_control = 0.0
+[sub_resource type="Resource" id="Resource_arcade"]
+script = ExtResource("2_tuning")
+grip = 1.35
+rear_grip_mult = 1.1
+peak_slip_angle_deg = 9.0
+slide_grip = 0.85
+load_sensitivity = 0.05
+cornering_load_sensitivity = 0.4
+kinetic_grip = 0.85
+abs_enabled = true
+tcs_enabled = true
+max_steer_deg = 32.0
+steer_rate_deg = 300.0
+high_speed_steer_factor = 0.55
+steer_grip_limit = 1.1
+power_mult = 1.7
+final_drive_mult = 0.9
+drag_mult = 0.8
+offroad_penalty = 0.4
+downforce = 1.2
+extra_gravity = 4.0
+roll_reduction = 0.6
+spring_mult = 1.3
+stability_assist = 15.0
+crash_launch = 1.0
+drift_enabled = true
+drift_min_speed = 10.0
+drift_rear_grip = 0.3
+drift_yaw_assist = 2.5
+drift_max_angle_deg = 42.0
+drift_min_angle_deg = 18.0
+drift_tight_radius = 18.0
+drift_wide_radius = 60.0
+drift_boost = 3.0
+drift_speed_retention = 0.85
+air_control = 3.0
+landing_assist = 3.0
+[sub_resource type="Resource" id="Resource_loft"]
+script = ExtResource("4_loft")
+top = PackedVector2Array(-1.91, 0.37, -1.88, 0.46, -1.82, 0.5, -1.6605, 0.5945, -1.5895, 0.5971, -1.51, 0.5975, -1.4652, 0.5978, -1.27, 0.5988, -1.0748, 0.605, -0.95, 0.6193, -0.9, 0.623, -0.8795, 0.6234, -0.65, 0.628, -0.4, 0.8928, -0.15, 1.045, 0.07, 1.06, 0.8795, 1.06, 0.88, 1.06, 1.0748, 1.0467, 1.1, 1.045, 1.27, 0.977, 1.35, 0.945, 1.4652, 0.8782, 1.6, 0.8, 1.6605, 0.7955, 1.87, 0.78, 1.91, 0.71)
+bottom = PackedVector2Array(-1.91, 0.02, -1.71, -0.04, 1.71, -0.04, 1.91, 0.04)
+belt = PackedVector2Array(-1.91, 0.42, -1.79, 0.5, -1.6605, 0.56, -1.4652, 0.56, -1.27, 0.5912, -1.0748, 0.6255, -0.8795, 0.6597, -0.65, 0.7, 0.8795, 0.7136, 1.0748, 0.7153, 1.27, 0.7171, 1.4652, 0.7188, 1.6, 0.72, 1.6605, 0.7258, 1.81, 0.74, 1.91, 0.68)
+shoulder = PackedVector2Array(-1.91, 0.3, -1.71, 0.4, -1.6605, 0.52, -1.4652, 0.52, -1.27, 0.52, -1.0748, 0.52, -0.8795, 0.52, 0, 0.52, 0.8795, 0.52, 1.0748, 0.52, 1.27, 0.52, 1.4652, 0.52, 1.6605, 0.52, 1.71, 0.52, 1.91, 0.48)
+half_width = PackedVector2Array(-1.91, 0.73, -1.83, 0.8, -1.61, 0.83, -1.27, 0.85, -0.7, 0.845, 0.5, 0.845, 1.27, 0.85, 1.61, 0.838, 1.83, 0.81, 1.91, 0.77)
+top_half = PackedVector2Array(-1.91, 0.65, -1.76, 0.72, -0.75, 0.73, -0.65, 0.71, -0.4, 0.65, -0.15, 0.62, 1.1, 0.62, 1.6, 0.7, 1.7, 0.72, 1.91, 0.72)
+crown = PackedVector2Array(-1.91, 0.015, -1.61, 0.03, -0.65, 0.035, -0.53, 0.02, -0.15, 0.035, 1.1, 0.035, 1.6, 0.02, 1.91, 0.025)
+glass_z = Vector2(-0.65, 1.6)
+stations = PackedFloat32Array(-1.91, -1.88, -1.83, -1.661, -1.526, -1.398, -1.27, -1.142, -1.014, -0.879, -0.65, -0.61, -0.4, -0.275, -0.15, 0.07, 0.235, 0.4, 0.639, 0.879, 1.014, 1.1, 1.142, 1.27, 1.398, 1.526, 1.6, 1.661, 1.83, 1.87, 1.91)
+arch_y = 0.14
+arch_radius = 0.355
+wheel_z = 1.27
+door_z = 0.4
+
+[sub_resource type="Resource" id="Resource_shape"]
+script = ExtResource("3_shape")
+profile = PackedVector2Array(-1.86, -0.02, -1.91, 0.08, -1.91, 0.37, -1.82, 0.5, -0.65, 0.628, -0.15, 1.045, 1.1, 1.045, 1.6, 0.8, 1.87, 0.78, 1.91, 0.71, 1.91, 0.06, 1.83, -0.02)
+width_factor = PackedFloat32Array(0.82, 0.84, 0.86, 0.9, 1, 1, 1, 1, 0.94, 0.9, 0.9, 0.88)
+half_width = 0.86
+roof_half_width = 0.62
+rear_wing = true
+wing_style = 2
+hood_scoop = false
+loft = SubResource("Resource_loft")
+
+[resource]
+script = ExtResource("1_spec")
+display_name = "Peugeut 205 T16"
+maker = "Peugeut"
+price = 70000
+description = "Mid-engined four-wheel-drive Group B hatch hiding under a shopping-car silhouette. White with blue, yellow and red stripes."
+mass = 940.0
+wheelbase = 2.54
+track_width = 1.45
+wheel_radius = 0.31
+weight_front = 0.45
+cg_height = 0.26
+body_size = Vector3(1.7, 0.6, 3.82)
+body_color = Color(0.95, 0.95, 0.93, 1)
+texture_path = "res://assets/cars/peugeut_205t16_atlas.png"
+trim_color = Color(0.12, 0.12, 0.13, 1)
+headlight_style = 1
+taillight_style = 2
+rim_style = 4
+livery = 0
+livery_color = Color(0.1, 0.25, 0.6, 1)
+spring_front = 31000.0
+spring_rear = 29000.0
+damper = 2500.0
+anti_roll_front = 11000.0
+anti_roll_rear = 8000.0
+torque_curve = PackedVector2Array(1000, 322, 5000, 460, 7500, 380, 8000, 328)
+idle_rpm = 800.0
+redline_rpm = 8000.0
+gear_ratios = PackedFloat32Array(3.3, 2.0, 1.4, 1.05, 0.82)
+final_drive = 4.76
+drivetrain = 3
+awd_front_split = 0.45
+drivetrain_efficiency = 0.8
+brake_force = 18000.0
+drag = 0.42
+body_shape = SubResource("Resource_shape")
+mount_height = 0.35
+rest_length = 0.3
+rolling_resistance = 0.015
+engine_braking = 0.12
+shift_time = 0.25
+reverse_ratio = 3.2
+brake_bias_front = 0.65
+handbrake_force = 7000.0
+realistic = SubResource("Resource_realistic")
+arcade = SubResource("Resource_arcade")
